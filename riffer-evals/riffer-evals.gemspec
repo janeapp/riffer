@@ -1,0 +1,42 @@
+# frozen_string_literal: true
+
+require_relative "../riffer-core/lib/riffer/version"
+require_relative "lib/riffer/evals/version"
+
+Gem::Specification.new do |spec|
+  spec.name = "riffer-evals"
+  spec.version = Riffer::Evals::VERSION
+  spec.authors = ["Jake Bottrall"]
+  spec.email = ["jakebottrall@gmail.com"]
+
+  spec.summary = "LLM-as-judge evals for Riffer agents."
+  spec.description = "Measure the quality of Riffer agent outputs with evaluators, scenarios, and an " \
+                     "LLM-as-judge runner."
+  spec.homepage = "https://riffer.ai/guides/evals/"
+  spec.license = "MIT"
+  spec.required_ruby_version = ">= 3.3.0"
+
+  spec.metadata["allowed_push_host"] = "https://rubygems.org"
+  spec.metadata["rubygems_mfa_required"] = "true"
+
+  spec.metadata["homepage_uri"] = spec.homepage
+  spec.metadata["source_code_uri"] = "https://github.com/janeapp/riffer/tree/main/riffer-evals"
+  spec.metadata["changelog_uri"] = "https://github.com/janeapp/riffer/blob/main/riffer-evals/CHANGELOG.md"
+
+  spec.extra_rdoc_files = ["README.md", "CHANGELOG.md", "LICENSE.txt"]
+  spec.rdoc_options = ["--main", "README.md", "--title", "Riffer Evals Documentation", "--markup", "markdown"]
+
+  gemspec = File.basename(__FILE__)
+  spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
+    ls.readlines("\x0", chomp: true).reject do |f|
+      (f == gemspec) || f.start_with?(*%w[test/ examples/])
+    end
+  end
+  spec.require_paths = ["lib"]
+
+  # Released and tested alongside the riffer in this repo, so it requires at
+  # least that version.
+  spec.add_dependency "riffer", ">= #{Riffer::VERSION}", "< 1.0"
+  # 2.6.8 adds Zeitwerk::Loader.for_gem_extension.
+  spec.add_dependency "zeitwerk", "~> 2.6", ">= 2.6.8"
+end

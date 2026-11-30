@@ -89,17 +89,26 @@ jobs:
         include:
           - path: riffer-core
             require: riffer
+          # Installs riffer from this checkout too: the riffer version it
+          # requires may not be published yet.
+          - path: riffer-evals
+            with: riffer-core
+            require: riffer/evals
 
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
-      - name: Build gem
-        working-directory: ${{ matrix.path }}
-        run: gem build --output "$RUNNER_TEMP/package.gem" ./*.gemspec
+      - name: Build gems
+        run: |
+          for dir in ${{ matrix.with }} ${{ matrix.path }}; do
+            (cd "$dir" && gem build --output "$RUNNER_TEMP/$dir.gem" ./*.gemspec)
+          done
       - name: Install, require and eager-load
         env:
           GEM_HOME: ${{ runner.temp }}/gems
           GEM_PATH: ${{ runner.temp }}/gems
         run: |
-          gem install --no-document "$RUNNER_TEMP/package.gem"
+          for dir in ${{ matrix.with }} ${{ matrix.path }}; do
+            gem install --no-document "$RUNNER_TEMP/$dir.gem"
+          done
           ruby -e 'require "${{ matrix.require }}"; Zeitwerk::Loader.eager_load_all'

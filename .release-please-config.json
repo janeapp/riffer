@@ -7,6 +7,12 @@
       "package-name": "riffer",
       "version-file": "lib/riffer/version.rb",
       "bump-minor-pre-major": true
+    },
+    "riffer-evals": {
+      "release-type": "ruby",
+      "package-name": "riffer-evals",
+      "version-file": "lib/riffer/evals/version.rb",
+      "bump-minor-pre-major": true
     }
   }
 }

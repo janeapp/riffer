@@ -1,9 +1,12 @@
 # Minimal signatures for the `zeitwerk` gem (autoloader), which ships no RBS.
 #
-# Only the surface used in lib/riffer.rb to set up the loader is declared.
+# Only the surface the gems in this repo use to set up their loaders is
+# declared.
 module Zeitwerk
   class Loader
     def self.for_gem: (*untyped) -> Zeitwerk::Loader
+
+    def self.for_gem_extension: (Module) -> Zeitwerk::Loader
 
     def ignore: (*String) -> void
 

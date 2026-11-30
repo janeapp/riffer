@@ -4,6 +4,39 @@ Each breaking release has an upgrade guide below. See the [stability policy](htt
 
 ## Unreleased
 
+### Evals move to the `riffer-evals` gem
+
+`Riffer::Evals`, `Riffer::Config::Evals` and `config.evals` are gone from riffer, which deprecated them in 0.57.0. Evals now ship in the [`riffer-evals`](https://riffer.ai/guides/evals/) gem, which keeps the `Riffer::Evals` API, so evaluators and `Riffer::Evals::EvaluatorRunner.run` calls work unchanged once it's installed. Without it, referencing `Riffer::Evals` raises `NameError` and calling `config.evals` raises `NoMethodError`.
+
+Add the gem next to riffer:
+
+```ruby
+gem "riffer"
+gem "riffer-evals"
+```
+
+Bundler requires it for you; without Bundler's auto-require, `require "riffer/evals"`.
+
+Move the default judge model to the gem's own config. Before:
+
+```ruby
+Riffer.configure do |config|
+  config.evals.judge_model = "anthropic/claude-opus-4-5-20251101"
+end
+```
+
+After:
+
+```ruby
+Riffer::Evals.configure do |config|
+  config.judge_model = "anthropic/claude-opus-4-5-20251101"
+end
+```
+
+Drop `:evals` and `:config_evals` from `config.silenced_deprecations`; nothing reports them any more.
+
+The judge now runs through a `Riffer::Agent` with structured output instead of calling the provider with an `evaluation` tool, so `Riffer::Evals::Judge::EvaluationTool` is gone and `Riffer::Evals::Judge.new` takes `identifier:` in place of `tags:`. Its calls still carry `kind: "judge"` and the evaluator's identifier as `agent`, and now emit the same spans as any agent run (see [Tracing](https://riffer.ai/guides/tracing/)). A judge answer that doesn't match the schema raises `Riffer::Error` as before.
+
 ### MCP client support is removed
 
 Riffer no longer connects to MCP servers. 0.57.0 deprecated MCP client support, and this release removes it:

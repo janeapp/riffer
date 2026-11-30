@@ -133,18 +133,6 @@ Streaming is tested with the default `net_http` adapter.
 - A non-success status raises `Riffer::APIError` (a `Riffer::Error`). `status` holds the HTTP status (`nil` for an error event inside a stream) and `body` the raw response text.
 - Transport failures are raised as Faraday's own errors, such as `Faraday::TimeoutError` and `Faraday::ConnectionFailed` (both `Faraday::Error`s).
 
-### Evals (deprecated)
-
-`config.evals` is deprecated and will move out of riffer into the `riffer-evals` gem along with [evals](EVALS.md). Reading it reports a [deprecation](#deprecations).
-
-```ruby
-Riffer.configure do |config|
-  config.evals.judge_model = "anthropic/claude-opus-4-5-20251101"
-end
-```
-
-`judge_model` is the default model evaluators use as the judge when they don't set their own. It must be a `provider/model` string or `nil` (the default); anything else raises `Riffer::ArgumentError`. See [Evals](EVALS.md).
-
 ### Tool Runtime
 
 Configure the default tool runtime for all agents:
@@ -395,7 +383,7 @@ Each report starts with its deprecation id in brackets (`param_class_types` abov
 ```ruby
 Riffer.configure do |config|
   config.deprecations = :raise if Rails.env.local?
-  config.silenced_deprecations = %i[evals config_evals param_class_types]
+  config.silenced_deprecations = %i[param_class_types files_sha256_check]
 end
 ```
 

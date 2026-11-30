@@ -7,6 +7,13 @@ PATH
       faraday-net_http (>= 3.0)
       zeitwerk (~> 2.6, >= 2.6.0)
 
+PATH
+  remote: riffer-evals
+  specs:
+    riffer-evals (0.0.0)
+      riffer (>= 0.60.0, < 1.0)
+      zeitwerk (~> 2.6, >= 2.6.8)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -287,6 +294,7 @@ DEPENDENCIES
   rake (~> 13.0)
   rbs-inline (~> 0.12)
   riffer!
+  riffer-evals!
   rouge (~> 4.6)
   rubocop
   rubocop-minitest
