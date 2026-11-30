@@ -1,6 +1,5 @@
 # Generated from lib/riffer/messages/tool/loaded_tool.rb with RBS::Inline
 
-# A deferred tool's definition as it was when a tool result loaded it.
 class Riffer::Messages::Tool::LoadedTool
   attr_reader name: String
 

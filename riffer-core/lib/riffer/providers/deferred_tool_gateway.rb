@@ -6,8 +6,6 @@ require "json"
 module Riffer::Providers::DeferredToolGateway
   extend self
 
-  # From the history alone, never the agent's current deferred tools, so an earlier message goes out the same on
-  # every request, even after its tool stops being deferred.
   #--
   #: (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
   def wrap_messages(messages)
@@ -37,11 +35,6 @@ module Riffer::Providers::DeferredToolGateway
     parts.map { |part| part.is_a?(Riffer::Messages::Assistant::ToolCall) ? unwrap_tool_call(part, deferred_tools) : part }
   end
 
-  # A gateway call without a string name and string arguments, or naming a tool that isn't deferred, stays a call to
-  # the gateway, which is never one of the agent's tools, so the model gets an +:unknown_tool+ error result. A
-  # deferred tool's call is either run once loaded or refused as not loaded, and both are wrapped again on the way
-  # out, so unwrapping any other name would replay its arguments to the provider as they came, unparseable JSON
-  # included.
   #--
   #: (Riffer::Messages::Assistant::ToolCall, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Assistant::ToolCall
   def unwrap_tool_call(tool_call, deferred_tools)
@@ -53,6 +46,8 @@ module Riffer::Providers::DeferredToolGateway
     name, arguments = call
     # The model may name a loaded tool in the wire-safe form it sees on the agent's other tools.
     decoded = Riffer::Wire.decode_tool_name(name, tools: deferred_tools)
+    # Only a deferred tool's call is wrapped again on the way out, so unwrapping any other name would replay its
+    # arguments to the provider as they came, unparseable JSON included.
     return tool_call unless deferred_tools.any? { |tool| tool.name == decoded }
 
     Riffer::Messages::Assistant::ToolCall.new(call_id: tool_call.call_id, name: decoded, arguments: arguments)
@@ -79,12 +74,11 @@ module Riffer::Providers::DeferredToolGateway
     nil
   end
 
-  # A call goes through the gateway once an earlier result has loaded its tool, and so does a call refused as not
-  # loaded: a deferred tool is never in the tool list, so the model reached it through the gateway too.
   #--
   #: (Array[Riffer::Messages::Base]) -> Array[String]
   def gateway_call_ids(messages)
     tool_messages = messages.grep(Riffer::Messages::Tool) #: Array[Riffer::Messages::Tool]
+    # A deferred tool is never in the tool list, so the model reached a refused call through the gateway too.
     refused_ids = tool_messages.select { |message| refused?(message) }.map(&:tool_call_id)
     initial = [[], refused_ids] #: [Array[String], Array[String]]
     _, call_ids = messages.reduce(initial) do |(loaded_names, ids), message|
@@ -139,8 +133,6 @@ module Riffer::Providers::DeferredToolGateway
     )
   end
 
-  # A gateway call's result is renamed along with its call, since Gemini sends the name with a function response
-  # and rejects one that names no declared function.
   #--
   #: (Riffer::Messages::Tool, Array[String]) -> Riffer::Messages::Tool
   def wrap_tool_result(message, call_ids)
@@ -151,6 +143,7 @@ module Riffer::Providers::DeferredToolGateway
     Riffer::Messages::Tool.new(
       loaded.empty? ? message.content : [message.content, describe_loaded_tools(loaded)].reject(&:empty?).join("\n\n"),
       tool_call_id: message.tool_call_id,
+      # Gemini sends the name with a function response and rejects one that names no declared function.
       name: gateway_call ? Tool.name : message.name,
       id: message.id,
       error: message.error,
@@ -159,11 +152,10 @@ module Riffer::Providers::DeferredToolGateway
     )
   end
 
-  # From the load's snapshot, not the tools' current definitions, and deterministic, so an earlier tool result reads
-  # the same on every request even after a loaded tool's definition changes, and the prompt cache holds.
   #--
   #: (Array[Riffer::Messages::Tool::LoadedTool]) -> String
   def describe_loaded_tools(loaded_tools)
+    # Rendered again on every request, so it must come out the same each time for the prompt cache to hold.
     [loaded_tools_header, JSON.generate(loaded_tools.map(&:to_h))].join("\n\n")
   end
 

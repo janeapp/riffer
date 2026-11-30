@@ -3,7 +3,6 @@
 
 require "json"
 
-# A deferred tool's definition as it was when a tool result loaded it.
 class Riffer::Messages::Tool::LoadedTool
   attr_reader :name #: String # @dynamic name
 

@@ -485,9 +485,7 @@ class Riffer::Providers::Base
   #: (Hash[Symbol, untyped], Array[Riffer::Messages::Base]) -> Hash[Symbol, untyped]
   def request_options(options, messages)
     gateway = gateway?(options)
-    # Every request with deferred tools carries the gateway, before a load and after, so the tool list never changes,
-    # and so does every request whose history went through it, so that history still replays against the same tool
-    # list after its tools stop being deferred.
+    # The tool list stays the same for the whole conversation, so the prompt cache holds.
     carries_gateway = !gateway_deferred_tools(options).empty? ||
                       (gateway && Riffer::Providers::DeferredToolGateway.used_in?(messages))
     options = options.except(:riffer_reasoning_level, :riffer_deferred_tools_strategy)
