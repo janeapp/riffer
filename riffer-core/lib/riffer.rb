@@ -30,6 +30,8 @@ module Riffer
 
   class ArgumentError < ::ArgumentError; end
 
+  class InvalidToolsError < ArgumentError; end
+
   class ValidationError < Error; end
 
   class APIError < Error
