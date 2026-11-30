@@ -375,7 +375,6 @@ class Riffer::Agent
     tools += [Riffer::Providers::DeferredToolGateway::Tool] if @config.deferred_tools_strategy == :gateway
     assert_distinct_tool_names!(tools)
     deferred.each(&:validate_as_tool!)
-    # Only a tool the agent has up front can load a deferred tool; the gateway calls loaded tools but loads none.
     if @tools.empty?
       raise Riffer::InvalidToolsError,
             "Deferred tools need a tool in uses_tools to load them: #{deferred.map(&:name).join(', ')}"
