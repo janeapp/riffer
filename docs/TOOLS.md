@@ -386,7 +386,9 @@ An agent with the gateway strategy can't have a tool of its own with the gateway
 
 ### History and config
 
-Riffer treats a conversation's history (its messages, tool calls and results, and each load's [`loaded_tools`](MESSAGES.md#tool) snapshot) as a record and replays it as recorded: what it sends for an earlier message comes only from the history and riffer's own code. The agent's config (instructions, `uses_tools`, `deferred_tools` and the tools' definitions, the model) is read live on every request and governs what happens next: what's in the tool list, which tools a new call can reach, and how a new call is validated and run.
+Riffer treats a conversation's history (its messages, tool calls and results, and each load's [`loaded_tools`](MESSAGES.md#tool) snapshot) as a record and replays it as recorded: what it sends for an earlier message comes only from the history and riffer's own code. The agent's config (`uses_tools`, `deferred_tools` and the tools' definitions, the model) is read live on every request and governs what happens next: what's in the tool list, which tools a new call can reach, and how a new call is validated and run.
+
+An agent's [`instructions`](AGENTS.md#instructions) seed a new conversation's system message. From then on that message is history, so a resumed conversation keeps the instructions it started with. To change them mid-conversation, add to the history.
 
 With the [gateway strategy](#the-gateway-strategy), that means:
 
