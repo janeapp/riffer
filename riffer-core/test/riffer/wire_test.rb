@@ -25,14 +25,4 @@ describe Riffer::Wire do
       expect(Riffer::Wire.decode_tool_name("unknown__tool", tools: [tool])).must_equal "unknown__tool"
     end
   end
-
-  describe ".parse_tool_arguments" do
-    it "parses JSON arguments" do
-      expect(Riffer::Wire.parse_tool_arguments('{"path":"a.txt"}')).must_equal({ "path" => "a.txt" })
-    end
-
-    it "returns an empty hash for empty arguments" do
-      expect(Riffer::Wire.parse_tool_arguments("")).must_equal({})
-    end
-  end
 end
