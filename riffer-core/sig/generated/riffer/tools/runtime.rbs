@@ -27,6 +27,12 @@ class Riffer::Tools::Runtime
   # : (Riffer::Messages::Assistant::ToolCall, tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) -> Riffer::Tools::Response
   def dispatch_tool_call: (Riffer::Messages::Assistant::ToolCall, tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) -> Riffer::Tools::Response
 
+  # The call is replayed with +{}+ arguments (see Riffer::Wire.replayable_messages), so this result is the only
+  # place the model sees what it sent.
+  # --
+  # : (String, String) -> Riffer::Tools::Response
+  def invalid_arguments_error: (String, String) -> Riffer::Tools::Response
+
   # --
   # : (String) -> untyped
   def parse_arguments: (String) -> untyped

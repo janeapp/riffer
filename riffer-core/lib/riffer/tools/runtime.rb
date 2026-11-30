@@ -72,15 +72,23 @@ class Riffer::Tools::Runtime
     arguments = parse_arguments(tool_call.arguments)
 
     unless arguments.is_a?(Hash)
-      return Riffer::Tools::Response.error(
-        "Invalid JSON in tool arguments: expected an object, got #{arguments.class}",
-        type: :validation_error,
-      )
+      return invalid_arguments_error("expected an object, got #{arguments.class}", tool_call.arguments)
     end
 
     tool_instance.call_with_validation(context: context, **arguments)
   rescue JSON::ParserError => e
-    Riffer::Tools::Response.error("Invalid JSON in tool arguments: #{e.message}", type: :validation_error)
+    invalid_arguments_error(e.message, tool_call.arguments)
+  end
+
+  # The call is replayed with +{}+ arguments (see Riffer::Wire.replayable_messages), so this result is the only
+  # place the model sees what it sent.
+  #--
+  #: (String, String) -> Riffer::Tools::Response
+  def invalid_arguments_error(reason, arguments)
+    Riffer::Tools::Response.error(
+      "Invalid JSON in tool arguments: #{reason}. Received: #{arguments}",
+      type: :validation_error,
+    )
   end
 
   #--
