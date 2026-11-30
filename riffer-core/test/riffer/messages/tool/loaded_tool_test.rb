@@ -33,6 +33,15 @@ describe Riffer::Messages::Tool::LoadedTool do
 
       expect(restored).must_equal(loaded_tool)
     end
+
+    it "keeps its description when the tool's description is changed in place" do
+      tool = stub_tool("ListEvents") { description(+"Lists calendar events") }
+
+      loaded_tool = Riffer::Messages::Tool::LoadedTool.from_tool(tool)
+      tool.description << " for a date"
+
+      expect(loaded_tool.description).must_equal "Lists calendar events"
+    end
   end
 
   describe ".from_hash" do

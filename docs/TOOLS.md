@@ -386,11 +386,13 @@ An agent with the gateway strategy can't have a tool of its own with the gateway
 
 ### History and config
 
-Riffer treats a conversation's history (its messages, tool calls and results, and each load's [`loaded_tools`](MESSAGES.md#tool) snapshot) as a record and replays it as recorded: what it sends for an earlier message comes only from the history and riffer's own code. The agent's config (`uses_tools`, `deferred_tools` and the tools' definitions, the model) is read live on every request and governs what happens next: what's in the tool list, which tools a new call can reach, and how a new call is validated and run.
+With the [gateway strategy](#the-gateway-strategy), riffer treats a conversation's history (its messages, tool calls and results, and each load's [`loaded_tools`](MESSAGES.md#tool) snapshot) as a record and replays it as recorded: what it sends for an earlier message comes only from the history and riffer's own code. The agent's config (`uses_tools`, `deferred_tools` and the tools' definitions, the model) is read live on every request and governs what happens next: what's in the tool list, which tools a new call can reach, and how a new call is validated and run.
 
 An agent's [`instructions`](AGENTS.md#instructions) seed a new conversation's system message. From then on that message is history, so a resumed conversation keeps the instructions it started with. To change them mid-conversation, add to the history.
 
-With the [gateway strategy](#the-gateway-strategy), that means:
+Native loading is the provider's own mechanism and follows its rules: riffer sends each load with the deferred tools' current definitions ([OpenAI](providers/OPENAI.md#deferred-tools-experimental)) or references to them ([Anthropic](providers/ANTHROPIC.md#deferred-tools)), so changing or removing a deferred tool can change how an earlier load is sent. Keep deferred tools stable while their conversations run, or use the gateway strategy.
+
+With the gateway strategy, that means:
 
 - When a loaded tool's definition changes mid-conversation, the model still sees the definition from its load, while a new call is validated against, and runs, the current definition. Riffer doesn't detect or announce the change. Detecting it, for example with `Riffer::Messages::Tool::LoadedTool.from_tool(tool) != snapshot`, and telling the model, for example by loading the tool again so that load carries the new definition, is up to your app.
 - Removing a tool from `deferred_tools` doesn't change the earlier history: its load is still described and its earlier calls still go through the gateway. A new call to it gets an `:unknown_tool` error.

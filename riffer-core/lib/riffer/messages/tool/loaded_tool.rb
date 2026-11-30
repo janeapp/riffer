@@ -15,7 +15,7 @@ class Riffer::Messages::Tool::LoadedTool
   def self.from_tool(tool)
     # The JSON round trip gives the schema the symbol keys a restored snapshot has, so the two compare equal.
     parameters = JSON.parse(JSON.generate(tool.parameters_schema), symbolize_names: true)
-    new(name: tool.name, description: tool.description, parameters: parameters)
+    new(name: tool.name, description: tool.description&.dup, parameters: parameters)
   end
 
   #--
