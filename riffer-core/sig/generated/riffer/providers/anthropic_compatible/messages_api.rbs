@@ -106,11 +106,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # : (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
   def partition_messages: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
 
-  # Claude signs each thinking block over the conversation before it, so the
-  # thinking after a load that lost references no longer verifies. Earlier turns
-  # can go without it, but the API requires the current turn to keep its
-  # thinking, so a load that lost references inside the current turn can't be
-  # sent once thinking follows it.
   # --
   # : (Array[Riffer::Messages::Base], Array[String]) -> Range[Integer]
   def stale_thinking_indices: (Array[Riffer::Messages::Base], Array[String]) -> Range[Integer]

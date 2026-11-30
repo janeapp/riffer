@@ -309,11 +309,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     }
   end
 
-  # Claude signs each thinking block over the conversation before it, so the
-  # thinking after a load that lost references no longer verifies. Earlier turns
-  # can go without it, but the API requires the current turn to keep its
-  # thinking, so a load that lost references inside the current turn can't be
-  # sent once thinking follows it.
   #--
   #: (Array[Riffer::Messages::Base], Array[String]) -> Range[Integer]
   def stale_thinking_indices(messages, deferred_names)
@@ -325,6 +320,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     end #: Array[[Integer, Array[String]]]
     return 0...0 if dropped.empty?
 
+    # The API requires the current turn to keep its thinking.
     turn_start = messages.rindex { |message| message.is_a?(Riffer::Messages::User) } || -1
     in_turn = dropped.find { |index, _names| index > turn_start }
     if in_turn && messages.drop(in_turn[0] + 1).any? { |message| signed_thinking?(message) }
@@ -333,6 +329,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
             "deferred, so Claude's thinking after the load can't be replayed; keep them deferred until the turn ends"
     end
 
+    # Claude signs thinking over the conversation before it, so thinking after a
+    # lost reference no longer verifies.
     (dropped.first.first + 1)...turn_start
   end
 
