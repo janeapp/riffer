@@ -375,7 +375,6 @@ module Riffer::Agent::Run
     yield tripwire if tripwire
   end
 
-  # Tools don't add files, so one pass before the step loop covers the run.
   #--
   #: (Riffer::Agent, Hash[String, String]) -> void
   def download_files(agent, tags)
