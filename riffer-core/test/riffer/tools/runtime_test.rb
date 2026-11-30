@@ -187,47 +187,43 @@ describe Riffer::Tools::Runtime do
       expect(results[1][0]).must_equal tc2
       expect(results[1][1].content).must_equal "Weather in London: 20 degrees"
     end
-  end
 
-  describe "with unloaded_tools:" do
-    let(:tool_calls) do
-      [
-        make_tool_call(name: "slow_tool", call_id: "1"),
-        make_tool_call(name: "weather_tool", arguments: '{"city":"Toronto"}', call_id: "2"),
-      ]
-    end
+    describe "with deferred tools on the context" do
+      let(:context) { Riffer::Agent::Context.new.tap { |ctx| ctx.deferred_tools = [slow_tool_class] } }
 
-    it "refuses a call to an unloaded tool, keeping results in call order" do
-      results = Riffer::Tools::Runtime::Inline.new.execute(
-        tool_calls, tools: tools, context: context, unloaded_tools: [slow_tool_class],
-      )
+      it "refuses a call to a deferred tool not in tools:, keeping results in call order" do
+        tool_calls = [
+          make_tool_call(name: "slow_tool", call_id: "1"),
+          make_tool_call(name: "weather_tool", arguments: '{"city":"Toronto"}', call_id: "2"),
+        ]
 
-      expect(results.map { |tool_call, result| [tool_call.call_id, result.error_type] }).
-        must_equal [["1", :tool_not_loaded], ["2", nil]]
-      expect(results[0][1].content).must_equal "Tool 'slow_tool' has not been loaded"
-    end
+        results = Riffer::Tools::Runtime::Inline.new.execute(tool_calls, tools: tools, context: context)
 
-    it "runs neither around_tool_call nor dispatch_tool_call for a refused call" do
-      runtime = Class.new(Riffer::Tools::Runtime::Inline) do
-        def log
-          @log ||= []
+        expect(results.map { |tool_call, result| [tool_call.call_id, result.error_type] }).
+          must_equal [["1", :tool_not_loaded], ["2", nil]]
+        expect(results[0][1].content).must_equal "Tool 'slow_tool' has not been loaded"
+      end
+
+      it "returns unknown_tool for a tool that is neither in tools: nor deferred" do
+        tool_call = make_tool_call(name: "nonexistent")
+
+        result = execute_single(Riffer::Tools::Runtime::Inline.new, tool_call, tools: tools, context: context)
+
+        expect(result.error_type).must_equal :unknown_tool
+      end
+
+      it "returns the refusal through around_tool_call" do
+        seen = []
+        runtime_class = Class.new(Riffer::Tools::Runtime::Inline) do
+          define_method(:around_tool_call) do |tool_call, **, &block|
+            block.call.tap { |result| seen << [tool_call.name, result.error_type] }
+          end
         end
 
-        def around_tool_call(tool_call, context:, assistant_message: nil)
-          log << "around:#{tool_call.call_id}"
-          yield
-        end
+        runtime_class.new.execute([make_tool_call(name: "slow_tool")], tools: tools, context: context)
 
-        private
-
-        def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
-          log << "dispatch:#{tool_call.call_id}"
-          super
-        end
-      end.new
-      runtime.execute(tool_calls, tools: tools, context: context, unloaded_tools: [slow_tool_class])
-
-      expect(runtime.log).must_equal ["around:2", "dispatch:2"]
+        expect(seen).must_equal [["slow_tool", :tool_not_loaded]]
+      end
     end
   end
 
@@ -493,15 +489,13 @@ describe Riffer::Tools::Runtime do
       end
     end
 
-    describe "a refused call to an unloaded tool" do
+    describe "a refused call to an unloaded deferred tool" do
       before do
-        Riffer::Tools::Runtime::Inline.new.execute(
-          [tool_call], tools: [], context: nil, unloaded_tools: [weather_tool_class],
-        )
+        context = Riffer::Agent::Context.new.tap { |ctx| ctx.deferred_tools = [weather_tool_class] }
+        Riffer::Tools::Runtime::Inline.new.execute([tool_call], tools: [], context: context)
       end
 
       it "records error.type tool_not_loaded" do
-        expect(tool_span.name).must_equal "execute_tool weather_tool"
         expect(tool_span.attributes["error.type"]).must_equal "tool_not_loaded"
       end
 

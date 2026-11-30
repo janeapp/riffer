@@ -296,10 +296,6 @@ module Riffer::Agent::Run
     # resumed turn already has some of its results in the session.
     earlier = agent.session.messages.take_while { |message| !message.equal?(assistant_message) }
     loaded = loaded_tools(earlier, agent.deferred_tools)
-    unloaded = agent.deferred_tools - loaded
-    # Passed only when non-empty, so an +execute+ override without the kwarg keeps working for an agent with no
-    # deferred tools left to load.
-    unloaded_option = unloaded.empty? ? {} : { unloaded_tools: unloaded } #: Hash[Symbol, Array[singleton(Riffer::Tool)]]
 
     results = agent.tool_runtime.execute(
       tool_calls,
@@ -307,7 +303,6 @@ module Riffer::Agent::Run
       context: agent.context,
       assistant_message: assistant_message,
       tags: tags,
-      **unloaded_option,
     ).to_h { |tool_call, result| [tool_call, reject_invalid_load(agent, result)] }
 
     tool_calls.each do |tool_call|

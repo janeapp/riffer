@@ -18,8 +18,8 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?unloaded_tools: Array[singleton(Riffer::Tool)]) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
-  def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {}, unloaded_tools: [])
+  #: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String]) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
+  def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {})
     # Each Runner worker runs in its own thread/fiber, where the OTEL context
     # starts empty — capture here so the execute_tool span parents correctly.
     trace_context = Riffer::Tracing.current_context
@@ -27,12 +27,6 @@ class Riffer::Tools::Runtime
       Riffer::Tracing.with_context(trace_context) do
         # Outside around_tool_call so host enrichment spans nest beneath it.
         instrument_tool_call(tool_call, tags) do
-          # Refused ahead of around_tool_call, so a host hook (an approval step) never sees a call that won't run,
-          # and ahead of dispatch_tool_call, so an override dispatching elsewhere can't run it.
-          if unloaded_tools.any? { |tool| tool.name == tool_call.name }
-            next Riffer::Tools::Response.error("Tool '#{tool_call.name}' has not been loaded", type: :tool_not_loaded)
-          end
-
           around_tool_call(tool_call, context: context, assistant_message: assistant_message) do
             dispatch_tool_call(tool_call, tools: tools, context: context, assistant_message: assistant_message)
           end
@@ -66,6 +60,10 @@ class Riffer::Tools::Runtime
   #: (Riffer::Messages::Assistant::ToolCall, tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) -> Riffer::Tools::Response
   def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
     tool_class = tools.find { |tc| tc.name == tool_call.name }
+
+    if tool_class.nil? && context&.deferred_tools&.any? { |tool| tool.name == tool_call.name }
+      return Riffer::Tools::Response.error("Tool '#{tool_call.name}' has not been loaded", type: :tool_not_loaded)
+    end
 
     if tool_class.nil?
       return Riffer::Tools::Response.error(
