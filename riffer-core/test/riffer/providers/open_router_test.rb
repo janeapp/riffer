@@ -629,7 +629,6 @@ describe Riffer::Providers::OpenRouter do
       expect(JSON.parse(error.body, symbolize_names: true)[:error][:metadata]).must_equal(provider_name: "DeepInfra")
     end
 
-    # The openai gem raises on any stream chunk that carries an error.
     it "raises the SDK's APIStatusError for an error chunk sent mid-stream" do
       chunk = { id: "gen-1", object: "chat.completion.chunk", created: 1, model: "meta-llama/llama-4-scout" }
       events = [

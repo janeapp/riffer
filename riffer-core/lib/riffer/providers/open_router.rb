@@ -121,8 +121,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
     params.compact
   end
 
-  # OpenRouter returns an upstream provider's rejection as a 200 response with
-  # an +error+ and no +choices+.
   #--
   #: (Hash[Symbol, untyped]) -> untyped
   def execute_generate(params)
