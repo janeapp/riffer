@@ -773,6 +773,34 @@ describe Riffer::Providers::AmazonBedrock do
       end
     end
 
+    describe "replaying tool names" do
+      def replayed_name(name)
+        call = Riffer::Messages::Assistant::ToolCall.new(call_id: "call_1", name: name, arguments: "{}")
+        convert([], content: "", tool_calls: [call])[:content].first[:tool_use][:name]
+      end
+
+      it "sends a placeholder for a name with a leading space" do
+        expect(replayed_name(" list_events")).must_equal "invalid_tool_name"
+      end
+
+      it "sends a placeholder for a name containing a [TOOL_CALLS] marker" do
+        expect(replayed_name("[TOOL_CALLS]list_events")).must_equal "invalid_tool_name"
+      end
+
+      it "sends a placeholder for a name over 64 characters" do
+        expect(replayed_name("a" * 65)).must_equal "invalid_tool_name"
+      end
+
+      it "passes valid names through unchanged" do
+        expect(replayed_name("a" * 64)).must_equal "a" * 64
+        expect(replayed_name("get_weather")).must_equal "get_weather"
+      end
+
+      it "encodes a namespaced name rather than replacing it" do
+        expect(replayed_name("mcp/list_events")).must_equal "mcp__list_events"
+      end
+    end
+
     describe "replaying reasoning" do
       it "sends recognized parts as reasoning_content blocks ahead of text and tool_use, in order" do
         reasoning = [

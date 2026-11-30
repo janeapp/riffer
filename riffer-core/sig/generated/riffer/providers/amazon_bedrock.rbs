@@ -142,6 +142,17 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
   def convert_assistant_to_bedrock_format: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
 
+  VALID_TOOL_NAME: Regexp
+
+  INVALID_TOOL_NAME_PLACEHOLDER: String
+
+  # Bedrock validates toolUse names in replayed history, so a name the model made up
+  # would fail every later request. The toolResult pairs by id, so the placeholder loses nothing.
+  # Stripping characters instead could produce a real tool's name.
+  # --
+  # : (String) -> String
+  def replayable_tool_name: (String) -> String
+
   # --
   # : (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
   def convert_reasoning_part_to_bedrock_format: (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
