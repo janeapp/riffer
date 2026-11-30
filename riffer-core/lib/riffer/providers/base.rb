@@ -42,7 +42,7 @@ class Riffer::Providers::Base
     options = apply_reasoning(model, options)
     gateway_tools = gateway_deferred_tools(options)
     params = build_request_params(
-      request_messages(messages, gateway_tools),
+      Riffer::Providers::DeferredToolGateway.wrap_messages(messages, gateway_tools),
       model,
       request_options(options),
     )
@@ -84,7 +84,7 @@ class Riffer::Providers::Base
     options = apply_reasoning(model, options)
     gateway_tools = gateway_deferred_tools(options)
     params = build_request_params(
-      request_messages(messages, gateway_tools),
+      Riffer::Providers::DeferredToolGateway.wrap_messages(messages, gateway_tools),
       model,
       request_options(options),
     )
@@ -177,12 +177,6 @@ class Riffer::Providers::Base
   def decodable_tools(options)
     tools = (options[:tools] || []) + (options[:deferred_tools] || [])
     gateway_deferred_tools(options).empty? ? tools : tools + [Riffer::Providers::DeferredToolGateway::Tool]
-  end
-
-  #--
-  #: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Base]
-  def request_messages(messages, gateway_tools)
-    Riffer::Wire.replayable_messages(Riffer::Providers::DeferredToolGateway.wrap_messages(messages, gateway_tools))
   end
 
   #--
@@ -493,10 +487,23 @@ class Riffer::Providers::Base
     Riffer::Agent::StructuredOutput::Parser.parse(content)
   end
 
+  # A model can emit arguments that aren't a JSON object. Its call already has an error result, but replaying the
+  # arguments as they came fails every later request, so they go out as +{}+.
   #--
   #: (String) -> Hash[String, untyped]
   def parse_tool_arguments(arguments)
-    Riffer::Wire.parse_tool_arguments(arguments)
+    return {} if arguments.empty?
+
+    parsed = JSON.parse(arguments)
+    parsed.is_a?(Hash) ? parsed : {}
+  rescue JSON::ParserError
+    {}
+  end
+
+  #--
+  #: (String) -> String
+  def tool_arguments_json(arguments)
+    parse_tool_arguments(arguments).empty? ? "{}" : arguments
   end
 
   #--

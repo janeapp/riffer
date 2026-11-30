@@ -520,8 +520,8 @@ describe Riffer::Providers::Gemini do
     end
   end
 
-  describe "malformed tool calls in the history" do
-    it "replays them in a form Gemini accepts, with results named after their calls" do
+  describe "malformed tool arguments in the history" do
+    it "replays arguments that aren't a JSON object as {}" do
       requests = []
       client = Object.new
       client.define_singleton_method(:post) do |_path, body|
@@ -532,11 +532,9 @@ describe Riffer::Providers::Gemini do
 
       Riffer::Providers::Gemini.new.generate_text(messages: malformed_tool_call_history, model: "gemini-3.5-flash-lite")
 
-      calls = requests.last[:contents][1][:parts].map { |part| part[:functionCall].slice(:name, :args) }
-      results = requests.last[:contents][2][:parts].map { |part| part[:functionResponse][:name] }
+      args = requests.last[:contents][1][:parts].map { |part| part[:functionCall][:args] }
 
-      expect(calls).must_equal [{ name: Riffer::Wire::INVALID_TOOL_NAME, args: {} }, { name: "list_events", args: {} }]
-      expect(results).must_equal [Riffer::Wire::INVALID_TOOL_NAME, "list_events"]
+      expect(args).must_equal [{}, {}, { "day" => "mon" }]
     end
   end
 

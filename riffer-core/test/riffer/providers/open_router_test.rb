@@ -1360,6 +1360,14 @@ describe Riffer::Providers::OpenRouter do
       expect(message.tool_calls).must_equal [list_events_call]
     end
 
+    it "replays tool arguments that aren't a JSON object as {}" do
+      params = provider.send(:build_request_params, malformed_tool_call_history, "openai/gpt-5.4-mini", {})
+
+      arguments = params[:messages][1][:tool_calls].map { |call| call[:function][:arguments] }
+
+      expect(arguments).must_equal ["{}", "{}", '{"day":"mon"}']
+    end
+
     it "sends a call to a loaded tool back through the gateway" do
       requests = []
       install_completion(provider, requests)

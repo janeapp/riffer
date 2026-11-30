@@ -1295,8 +1295,8 @@ describe Riffer::Providers::AmazonBedrock do
     end
   end
 
-  describe "malformed tool calls in the history" do
-    it "replays them in a form Bedrock accepts" do
+  describe "malformed tool arguments in the history" do
+    it "replays arguments that aren't a JSON object as {}" do
       client = stub_converse
 
       Riffer::Providers::AmazonBedrock.new.generate_text(
@@ -1305,8 +1305,9 @@ describe Riffer::Providers::AmazonBedrock do
       )
 
       expect(client.api_requests.last[:params][:messages][1][:content].map { |block| block[:tool_use] }).must_equal [
-        { tool_use_id: "c_1", name: Riffer::Wire::INVALID_TOOL_NAME, input: {} },
+        { tool_use_id: "c_1", name: "list_events", input: {} },
         { tool_use_id: "c_2", name: "list_events", input: {} },
+        { tool_use_id: "c_3", name: "list_events", input: { "day" => "mon" } },
       ]
     end
   end

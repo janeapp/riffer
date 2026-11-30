@@ -273,6 +273,14 @@ describe Riffer::Providers::OpenAI do
       provider.send(:convert_assistant_to_openai_format, assistant, deferred_tools: [])
     end
 
+    it "replays tool arguments that aren't a JSON object as {}" do
+      params = provider.send(:build_request_params, malformed_tool_call_history, "gpt-5.4-mini", {})
+
+      arguments = params[:input].select { |item| item[:type] == "function_call" }.map { |item| item[:arguments] }
+
+      expect(arguments).must_equal ["{}", "{}", '{"day":"mon"}']
+    end
+
     describe "capturing reasoning items" do
       it "maps each summary, content entry, and the encrypted payload onto parts sharing the item id" do
         response = response_with(

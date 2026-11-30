@@ -123,13 +123,15 @@ end
 
 def malformed_tool_call_history
   calls = [
-    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_1", name: " list_events", arguments: "{}"),
-    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_2", name: "list_events", arguments: '{"day":'),
+    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_1", name: "list_events", arguments: '{"day":'),
+    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_2", name: "list_events", arguments: "[1]"),
+    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_3", name: "list_events", arguments: '{"day":"mon"}'),
   ]
   [
     Riffer::Messages::User.new("What's on?"),
     Riffer::Messages::Assistant.new("", tool_calls: calls),
-    Riffer::Messages::Tool.new("Unknown tool ' list_events'", tool_call_id: "c_1", name: " list_events"),
+    Riffer::Messages::Tool.new("Invalid JSON in tool arguments", tool_call_id: "c_1", name: "list_events"),
     Riffer::Messages::Tool.new("Invalid JSON in tool arguments", tool_call_id: "c_2", name: "list_events"),
+    Riffer::Messages::Tool.new("3 events", tool_call_id: "c_3", name: "list_events"),
   ]
 end
