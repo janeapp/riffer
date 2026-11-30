@@ -104,7 +104,7 @@ describe Riffer::Tools::Runtime do
 
       expect(result.error?).must_equal true
       expect(result.error_type).must_equal :validation_error
-      expect(result.content).must_match(/Invalid JSON in tool arguments/)
+      expect(result.content).must_match(/\AInvalid JSON in tool arguments: .+\. Received: \{"city":\z/)
     end
 
     it "returns error response for validation failure on non-object JSON arguments" do
@@ -115,7 +115,7 @@ describe Riffer::Tools::Runtime do
 
       expect(result.error?).must_equal true
       expect(result.error_type).must_equal :validation_error
-      expect(result.content).must_equal "Invalid JSON in tool arguments: expected an object, got Array"
+      expect(result.content).must_equal "Invalid tool arguments: expected an object, got Array. Received: [1,2]"
     end
 
     it "returns unhandled_error response for RuntimeError" do

@@ -100,8 +100,7 @@ http_interactions:
         follow them instead of activating the skill again.\n\n- **code-review**: Reviews
         code for quality, style, and potential issues.\n- **data-analysis**: Analyzes
         datasets and generates summary reports."},{"role":"user","content":"Review
-        this Ruby code: def add(a, b) a + b end"},{"role":"assistant","tool_calls":[{"id":"call_655aa849f66e4e18a9f876f7","type":"function","function":{"name":"skill_activate","arguments":"{\"name\":
-        \"code-review\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        this Ruby code: def add(a, b) a + b end"},{"role":"assistant","tool_calls":[{"id":"call_655aa849f66e4e18a9f876f7","type":"function","function":{"name":"skill_activate","arguments":"{\"name\":\"code-review\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user wants me to review Ruby code. The `code-review` skill matches this request.
         I should activate it.","format":"unknown"}]},{"role":"tool","tool_call_id":"call_655aa849f66e4e18a9f876f7","content":"<skill_content
         name=\"code-review\">\nYou are a code review assistant.\n\nReview the code

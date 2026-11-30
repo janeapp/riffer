@@ -490,7 +490,15 @@ class Riffer::Providers::Base
   #--
   #: (String) -> Hash[String, untyped]
   def parse_tool_arguments(arguments)
-    Riffer::Wire.parse_tool_arguments(arguments)
+    return {} if arguments.empty?
+
+    parsed = JSON.parse(arguments)
+    return {} unless parsed.is_a?(Hash)
+
+    JSON.generate(parsed)
+    parsed
+  rescue JSON::ParserError, JSON::GeneratorError
+    {}
   end
 
   #--

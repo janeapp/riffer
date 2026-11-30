@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require "json"
+
 class Riffer::Providers::OpenAI < Riffer::Providers::Base
   WEB_SEARCH_TOOL_TYPE = "web_search_preview" #: String
 
@@ -459,7 +461,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
           # The API rejects a replayed call to a tool loaded through additional_tools unless it carries the
           # namespace the model returned, which is always the tool's own name; it accepts one on an unloaded call too.
           namespace: (name if deferred_tools.any? { |tool| tool.name == tc.name }),
-          arguments: tc.arguments,
+          arguments: JSON.generate(parse_tool_arguments(tc.arguments)),
         }.compact
       end
     end

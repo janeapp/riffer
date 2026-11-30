@@ -326,9 +326,8 @@ http_interactions:
         for you.","tool_calls":[{"id":"call_af4d7b57dee343d192794811","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user wants to know the weather in Toronto. I''ll use the get_weather tool.","format":"unknown"}]},{"role":"tool","tool_call_id":"call_af4d7b57dee343d192794811","content":"It
         is 15 degrees Celsius in Toronto."},{"role":"assistant","content":"It''s currently
-        **15°C** in Toronto."},{"role":"user","content":"And in Paris?"},{"role":"assistant","tool_calls":[{"id":"call_Wkd86mBTZnchvqUUlynRaYfz","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Paris\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The user
-        wants to know the weather in Paris. Simple tool call.","format":"unknown"}]},{"role":"tool","tool_call_id":"call_Wkd86mBTZnchvqUUlynRaYfz","content":"It
+        **15°C** in Toronto."},{"role":"user","content":"And in Paris?"},{"role":"assistant","tool_calls":[{"id":"call_Wkd86mBTZnchvqUUlynRaYfz","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Paris\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        user wants to know the weather in Paris. Simple tool call.","format":"unknown"}]},{"role":"tool","tool_call_id":"call_Wkd86mBTZnchvqUUlynRaYfz","content":"It
         is 22 degrees Celsius in Paris."}],"metadata":{"kind":"agent","agent":""},"tools":[{"type":"function","function":{"name":"get_weather","description":"Get
         the current weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false},"strict":true}}],"stream_options":{"include_usage":true},"stream":true}'

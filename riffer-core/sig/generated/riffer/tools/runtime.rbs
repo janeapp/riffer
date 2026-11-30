@@ -28,6 +28,10 @@ class Riffer::Tools::Runtime
   def dispatch_tool_call: (Riffer::Messages::Assistant::ToolCall, tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) -> Riffer::Tools::Response
 
   # --
+  # : (String, String) -> Riffer::Tools::Response
+  def invalid_arguments_error: (String, String) -> Riffer::Tools::Response
+
+  # --
   # : (String) -> untyped
   def parse_arguments: (String) -> untyped
 

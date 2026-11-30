@@ -93,8 +93,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"If
         you need a tool you don''t have, use find_tools. Be concise."},{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-a2106661182e8c75","type":"function","function":{"name":"find_tools","arguments":"{\"query\":
-        \"check calendar events for a date\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-a2106661182e8c75","type":"function","function":{"name":"find_tools","arguments":"{\"query\":\"check
+        calendar events for a date\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user wants to know what''s on their calendar on 2026-11-06. I don''t have
         a calendar tool loaded, so I need to find one using find_tools.","format":"unknown"}]},{"role":"tool","tool_call_id":"chatcmpl-tool-a2106661182e8c75","content":"These
         tools are now loaded. They are not in your tool list, so calling one by its
@@ -190,8 +190,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"If
         you need a tool you don''t have, use find_tools. Be concise."},{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-a2106661182e8c75","type":"function","function":{"name":"find_tools","arguments":"{\"query\":
-        \"check calendar events for a date\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-a2106661182e8c75","type":"function","function":{"name":"find_tools","arguments":"{\"query\":\"check
+        calendar events for a date\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user wants to know what''s on their calendar on 2026-11-06. I don''t have
         a calendar tool loaded, so I need to find one using find_tools.","format":"unknown"}]},{"role":"tool","tool_call_id":"chatcmpl-tool-a2106661182e8c75","content":"These
         tools are now loaded. They are not in your tool list, so calling one by its

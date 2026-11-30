@@ -94,8 +94,7 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"Use
         the tools to answer. Be concise."},{"role":"user","content":"What is the weather
-        in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-9b74ddae3a85ac84","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Toronto\"}"}}]},{"role":"tool","tool_call_id":"chatcmpl-tool-9b74ddae3a85ac84","content":"It
+        in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-9b74ddae3a85ac84","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}]},{"role":"tool","tool_call_id":"chatcmpl-tool-9b74ddae3a85ac84","content":"It
         is 15 degrees Celsius in Toronto."}],"metadata":{"kind":"agent","agent":""},"tools":[{"type":"function","function":{"name":"get_weather","description":"Get
         the current weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false},"strict":true}}],"stream_options":{"include_usage":true},"stream":true}'
@@ -174,8 +173,7 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"Use
         the tools to answer. Be concise."},{"role":"user","content":"What is the weather
-        in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-9b74ddae3a85ac84","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Toronto\"}"}}]},{"role":"tool","tool_call_id":"chatcmpl-tool-9b74ddae3a85ac84","content":"It
+        in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-9b74ddae3a85ac84","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}]},{"role":"tool","tool_call_id":"chatcmpl-tool-9b74ddae3a85ac84","content":"It
         is 15 degrees Celsius in Toronto."},{"role":"assistant","content":"It''s currently
         15°C in Toronto."},{"role":"user","content":"And in Paris?"}],"metadata":{"kind":"agent","agent":""},"tools":[{"type":"function","function":{"name":"get_weather","description":"Get
         the current weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string","description":"The
@@ -308,12 +306,10 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"Use
         the tools to answer. Be concise."},{"role":"user","content":"What is the weather
-        in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-9b74ddae3a85ac84","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Toronto\"}"}}]},{"role":"tool","tool_call_id":"chatcmpl-tool-9b74ddae3a85ac84","content":"It
+        in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-9b74ddae3a85ac84","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}]},{"role":"tool","tool_call_id":"chatcmpl-tool-9b74ddae3a85ac84","content":"It
         is 15 degrees Celsius in Toronto."},{"role":"assistant","content":"It''s currently
-        15°C in Toronto."},{"role":"user","content":"And in Paris?"},{"role":"assistant","tool_calls":[{"id":"call_NedTcbAFzN7ZGD62uQyY7WQx","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Paris\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The user
-        wants to know the weather in Paris. I''ll call get_weather for Paris.","format":"unknown"}]},{"role":"tool","tool_call_id":"call_NedTcbAFzN7ZGD62uQyY7WQx","content":"It
+        15°C in Toronto."},{"role":"user","content":"And in Paris?"},{"role":"assistant","tool_calls":[{"id":"call_NedTcbAFzN7ZGD62uQyY7WQx","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Paris\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        user wants to know the weather in Paris. I''ll call get_weather for Paris.","format":"unknown"}]},{"role":"tool","tool_call_id":"call_NedTcbAFzN7ZGD62uQyY7WQx","content":"It
         is 22 degrees Celsius in Paris."}],"metadata":{"kind":"agent","agent":""},"tools":[{"type":"function","function":{"name":"get_weather","description":"Get
         the current weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false},"strict":true}}],"stream_options":{"include_usage":true},"stream":true}'
