@@ -236,13 +236,14 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
       end
 
       it "replays every thinking block on a gateway request" do
-        messages = [
+        history = [
           question,
           thinking_call("sig-1", "toolu_1"),
-          load_result("toolu_1", "send_invoice"),
+          load_result("toolu_1", "send_invoice", "archived_tool"),
           thinking_call("sig-2", "toolu_2"),
           load_result("toolu_2"),
         ]
+        messages = Riffer::Providers::DeferredToolGateway.wrap_messages(history, [send_invoice])
         params = request(messages, deferred_tools: [], tools: [find_tools, Riffer::Providers::DeferredToolGateway::Tool])
 
         expect(signatures(params)).must_equal [["sig-1"], ["sig-2"]]

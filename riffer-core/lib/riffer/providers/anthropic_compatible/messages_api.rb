@@ -202,9 +202,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   def build_request_params(messages, model, options)
     tools = options[:tools]
     deferred_tools = options[:deferred_tools] || []
-    # A gateway request sends a load as text, so no load ever loses a reference.
-    gateway = tools&.include?(Riffer::Providers::DeferredToolGateway::Tool) || false
-    partitioned_messages = partition_messages(messages, deferred_tools, gateway: gateway)
+    partitioned_messages = partition_messages(messages, deferred_tools)
     structured_output = options[:structured_output]
     web_search = options[:web_search]
     tags = options[:tags] || {}
@@ -272,10 +270,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)], gateway: bool) -> Hash[Symbol, untyped]
-  def partition_messages(messages, deferred_tools, gateway:)
+  #: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
+  def partition_messages(messages, deferred_tools)
     deferred_names = deferred_tools.map(&:name)
-    stale_thinking = gateway ? (0...0) : stale_thinking_indices(messages, deferred_names)
+    stale_thinking = stale_thinking_indices(messages, deferred_names)
     system_prompts = [] #: Array[Hash[Symbol, untyped]]
     conversation_messages = [] #: Array[Hash[Symbol, untyped]]
 

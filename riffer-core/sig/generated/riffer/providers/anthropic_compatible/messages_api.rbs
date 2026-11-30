@@ -103,8 +103,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   def structured_output_config: (Riffer::Agent::StructuredOutput) -> Hash[Symbol, untyped]
 
   # --
-  # : (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)], gateway: bool) -> Hash[Symbol, untyped]
-  def partition_messages: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)], gateway: bool) -> Hash[Symbol, untyped]
+  # : (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
+  def partition_messages: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
 
   # Claude signs each thinking block over the conversation before it, so the
   # thinking after a load that lost references no longer verifies. Earlier turns
