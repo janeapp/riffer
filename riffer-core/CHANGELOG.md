@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.60.0](https://github.com/janeapp/riffer/compare/riffer/v0.59.1...riffer/v0.60.0) (2026-11-30)
+
+
+### Features
+
+* **agent:** raise InvalidToolsError for tool sets that can't be sent ([#622](https://github.com/janeapp/riffer/issues/622)) ([9e6bd5a](https://github.com/janeapp/riffer/commit/9e6bd5a6fa95218ebd46b4b20f526edd3949f30e))
+* **files:** move file policy to guardrails behind config.future.file_downloads ([#615](https://github.com/janeapp/riffer/issues/615)) ([ae1abd5](https://github.com/janeapp/riffer/commit/ae1abd5ac148c84e1399e8f29a17f1ee16e9cb07))
+
+
+### Bug Fixes
+
+* **providers:** raise APIError for OpenRouter 200 responses carrying an error ([#621](https://github.com/janeapp/riffer/issues/621)) ([805b06b](https://github.com/janeapp/riffer/commit/805b06b32d176c59aae015c84e8df7ff8b4561cd))
+
 ## [0.59.1](https://github.com/janeapp/riffer/compare/riffer/v0.59.0...riffer/v0.59.1) (2026-11-26)
 
 
