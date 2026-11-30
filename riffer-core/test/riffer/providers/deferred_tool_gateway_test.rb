@@ -124,17 +124,7 @@ describe Riffer::Providers::DeferredToolGateway do
         result("c_2", "connect_calendar", loaded: ["archived_tool"]),
       ]
 
-      expect(gateway.wrap_messages(messages, deferred).map(&:content)).must_equal messages.map(&:content)
-    end
-
-    it "clears every result's loaded tools, since the load goes as text" do
-      messages = [
-        result("c_1", "connect_calendar", loaded: ["calendar/list_events"]),
-        result("c_2", "connect_calendar", loaded: ["calendar/list_events"], error: "Calendar is down"),
-        result("c_3", "connect_calendar", loaded: ["archived_tool"]),
-      ]
-
-      expect(gateway.wrap_messages(messages, deferred).map(&:loaded_tools)).must_equal [[], [], []]
+      expect(gateway.wrap_messages(messages, deferred)).must_equal messages
     end
 
     it "returns the same bytes on every call" do
