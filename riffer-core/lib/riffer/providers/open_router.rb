@@ -124,7 +124,11 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
   #--
   #: (Hash[Symbol, untyped]) -> untyped
   def execute_generate(params)
-    client.chat.completions.create(**params)
+    response = client.chat.completions.create(**params)
+    error = response[:error] #: Hash[Symbol, untyped]?
+    return response unless error
+
+    raise Riffer::APIError.new("OpenRouter API error (#{error[:code]}): #{error[:message]}", body: response.to_json)
   end
 
   #--
