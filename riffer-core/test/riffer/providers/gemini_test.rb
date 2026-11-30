@@ -534,7 +534,7 @@ describe Riffer::Providers::Gemini do
 
       args = requests.last[:contents][1][:parts].map { |part| part[:functionCall][:args] }
 
-      expect(args).must_equal [{}, {}, { "day" => "mon" }]
+      expect(args).must_equal [{}, {}, { "day" => "mon" }, {}]
     end
   end
 

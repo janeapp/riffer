@@ -1308,6 +1308,7 @@ describe Riffer::Providers::AmazonBedrock do
         { tool_use_id: "c_1", name: "list_events", input: {} },
         { tool_use_id: "c_2", name: "list_events", input: {} },
         { tool_use_id: "c_3", name: "list_events", input: { "day" => "mon" } },
+        { tool_use_id: "c_4", name: "list_events", input: {} },
       ]
     end
   end

@@ -115,7 +115,7 @@ describe Riffer::Tools::Runtime do
 
       expect(result.error?).must_equal true
       expect(result.error_type).must_equal :validation_error
-      expect(result.content).must_equal "Invalid JSON in tool arguments: expected an object, got Array. Received: [1,2]"
+      expect(result.content).must_equal "Invalid tool arguments: expected an object, got Array. Received: [1,2]"
     end
 
     it "returns unhandled_error response for RuntimeError" do

@@ -278,7 +278,7 @@ describe Riffer::Providers::OpenAI do
 
       arguments = params[:input].select { |item| item[:type] == "function_call" }.map { |item| item[:arguments] }
 
-      expect(arguments).must_equal ["{}", "{}", '{"day":"mon"}']
+      expect(arguments).must_equal ["{}", "{}", '{"day":"mon"}', "{}"]
     end
 
     describe "capturing reasoning items" do

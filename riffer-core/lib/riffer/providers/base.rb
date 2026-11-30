@@ -493,8 +493,11 @@ class Riffer::Providers::Base
     return {} if arguments.empty?
 
     parsed = JSON.parse(arguments)
-    parsed.is_a?(Hash) ? parsed : {}
-  rescue JSON::ParserError
+    return {} unless parsed.is_a?(Hash)
+
+    JSON.generate(parsed)
+    parsed
+  rescue JSON::ParserError, JSON::GeneratorError
     {}
   end
 

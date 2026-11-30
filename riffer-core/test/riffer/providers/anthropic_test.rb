@@ -688,6 +688,7 @@ describe Riffer::Providers::Anthropic do
         { type: "tool_use", id: "c_1", name: "list_events", input: {} },
         { type: "tool_use", id: "c_2", name: "list_events", input: {} },
         { type: "tool_use", id: "c_3", name: "list_events", input: { day: "mon" } },
+        { type: "tool_use", id: "c_4", name: "list_events", input: {} },
       ]
     end
   end
