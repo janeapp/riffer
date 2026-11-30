@@ -751,13 +751,25 @@ describe Riffer::Providers::Gemini do
         name: "list_events",
         arguments: '{"date":"2026-11-06"}',
       )
+      load_call = Riffer::Messages::Assistant::ToolCall.new(
+        call_id: "gemini_call_#{'b' * 24}_g0",
+        name: "connect_calendar",
+        arguments: "{}",
+      )
       messages = [
         Riffer::Messages::User.new("What's on?"),
+        Riffer::Messages::Assistant.new("", tool_calls: [load_call]),
+        Riffer::Messages::Tool.new(
+          "",
+          tool_call_id: load_call.call_id,
+          name: "connect_calendar",
+          loaded_tools: [Riffer::Messages::Tool::LoadedTool.from_tool(list_events)],
+        ),
         Riffer::Messages::Assistant.new("", tool_calls: [call]),
         Riffer::Messages::Tool.new("3 events", tool_call_id: call.call_id, name: "list_events"),
       ]
       Riffer::Providers::Gemini.new.generate_text(messages: messages, **request_options)
-      contents = requests.first[:contents]
+      contents = requests.first[:contents].drop(2)
       gateway_call = {
         id: "g1",
         name: gateway_wire_name,

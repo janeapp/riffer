@@ -393,9 +393,11 @@ module Riffer::Agent::Run
     opts[:structured_output] = agent.structured_output if agent.structured_output
     reasoning = agent.config.reasoning
     opts[:riffer_reasoning_level] = reasoning if reasoning
-    unless agent.deferred_tools.empty?
+    strategy = agent.config.deferred_tools_strategy
+    # The gateway strategy goes on even once the agent defers nothing, since the history may have gone through it.
+    unless agent.deferred_tools.empty? && strategy == :native
       opts[:deferred_tools] = agent.deferred_tools
-      opts[:riffer_deferred_tools_strategy] = agent.config.deferred_tools_strategy
+      opts[:riffer_deferred_tools_strategy] = strategy
     end
     # Providers extract :tags for native request metadata; it never reaches an
     # SDK call verbatim.

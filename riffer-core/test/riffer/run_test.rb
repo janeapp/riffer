@@ -4413,12 +4413,12 @@ describe Riffer::Agent::Run do
     end
 
     describe "with the gateway strategy" do
-      def gateway_agent(uses:, deferred:)
-        stub_agent("GatewayAgent") do
+      def gateway_agent(uses:, deferred:, name: "GatewayAgent", **options)
+        stub_agent(name) do
           model "mock/riffer-1"
           uses_tools uses
           deferred_tools deferred, strategy: :gateway
-        end.new
+        end.new(**options)
       end
 
       def gateway_call(name, id)
@@ -4482,6 +4482,28 @@ describe Riffer::Agent::Run do
 
         expect(restored.provider.calls.last[:messages][2][:content]).must_equal load_text
         expect(load_text).must_include '"description":"Lists calendar events"'
+      end
+
+      { "defers nothing" => false, "defers another tool" => true }.each do |label, defers_another|
+        it "replays the history, and a new call is unknown, once the loaded tool isn't deferred (#{label})" do
+          loader = connect_calendar(list_events)
+          original = gateway_agent(uses: [loader], deferred: [list_events])
+          stub_load_and_call(original)
+          original.generate("What's on today?")
+          before = original.provider.calls.last
+          session = Riffer::Agent::Session.new(messages: original.session.messages)
+          deferred = defers_another ? [create_event] : []
+
+          restored = gateway_agent(uses: [loader], deferred: deferred, name: "RedeployedAgent", session: session)
+          restored.provider.stub_response("", tool_calls: [gateway_call("list_events", "c_3")])
+          restored.provider.stub_response("Done")
+          restored.generate("And tomorrow?")
+          sent = restored.provider.calls.first
+
+          expect(sent[:tools]).must_equal before[:tools]
+          expect(sent[:messages].take(before[:messages].size)).must_equal before[:messages]
+          expect(tool_results(restored).last).must_equal ["c_3", :unknown_tool, []]
+        end
       end
 
       it "refuses a gateway call to a tool that hasn't been loaded" do

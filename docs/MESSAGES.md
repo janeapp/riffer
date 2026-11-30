@@ -316,7 +316,7 @@ msg.error       # => "API rate limit exceeded"
 msg.error_type  # => :execution_error
 ```
 
-A tool result that [loaded deferred tools](TOOLS.md#loading-deferred-tools-experimental) records each loaded tool in `loaded_tools` (`[]` otherwise) as a `Riffer::Messages::Tool::LoadedTool`: a snapshot of its `name`, `description` and `parameters` (its parameters' JSON Schema) taken when it loaded. The [gateway strategy](TOOLS.md#the-gateway-strategy) describes a load from this snapshot, so a later change to the tool's definition doesn't change what the earlier result says. `to_h` includes the key only when it isn't empty, and `from_hash` reads it back, so the loaded set and its definitions travel with the history:
+A tool result that [loaded deferred tools](TOOLS.md#loading-deferred-tools-experimental) records each loaded tool in `loaded_tools` (`[]` otherwise) as a `Riffer::Messages::Tool::LoadedTool`: a snapshot of its `name`, `description` and `parameters` (its parameters' JSON Schema) taken when it loaded. The [gateway strategy](TOOLS.md#the-gateway-strategy) describes a load from this snapshot, so a later change to the tool's definition doesn't change what the earlier result says, while new calls run against the current definition; see [History and config](TOOLS.md#history-and-config). `to_h` includes the key only when it isn't empty, and `from_hash` reads it back, so the loaded set and its definitions travel with the history:
 
 ```ruby
 msg = Riffer::Messages::Tool.new(

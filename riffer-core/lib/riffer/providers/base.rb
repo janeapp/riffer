@@ -41,11 +41,7 @@ class Riffer::Providers::Base
     messages = with_structured_output_prompt(merge_consecutive_messages(messages), options[:structured_output])
     options = apply_reasoning(model, options)
     gateway_tools = gateway_deferred_tools(options)
-    params = build_request_params(
-      Riffer::Providers::DeferredToolGateway.wrap_messages(messages, gateway_tools),
-      model,
-      request_options(options),
-    )
+    params = build_request_params(gateway_messages(messages, options), model, request_options(options, messages))
 
     in_chat_span(model, messages, options) do |span|
       response = execute_generate(params)
@@ -83,11 +79,7 @@ class Riffer::Providers::Base
     messages = with_structured_output_prompt(merge_consecutive_messages(messages), options[:structured_output])
     options = apply_reasoning(model, options)
     gateway_tools = gateway_deferred_tools(options)
-    params = build_request_params(
-      Riffer::Providers::DeferredToolGateway.wrap_messages(messages, gateway_tools),
-      model,
-      request_options(options),
-    )
+    params = build_request_params(gateway_messages(messages, options), model, request_options(options, messages))
 
     # The enumerator body runs in its own fiber, where the fiber-local OTEL
     # context is empty — capture here so the chat span parents to the caller's
@@ -152,7 +144,19 @@ class Riffer::Providers::Base
   #--
   #: (Hash[Symbol, untyped]) -> Array[singleton(Riffer::Tool)]
   def gateway_deferred_tools(options)
-    options[:riffer_deferred_tools_strategy] == :gateway ? options[:deferred_tools] || [] : []
+    gateway?(options) ? options[:deferred_tools] || [] : []
+  end
+
+  #--
+  #: (Hash[Symbol, untyped]) -> bool
+  def gateway?(options)
+    options[:riffer_deferred_tools_strategy] == :gateway
+  end
+
+  #--
+  #: (Array[Riffer::Messages::Base], Hash[Symbol, untyped]) -> Array[Riffer::Messages::Base]
+  def gateway_messages(messages, options)
+    gateway?(options) ? Riffer::Providers::DeferredToolGateway.wrap_messages(messages) : messages
   end
 
   #--
@@ -478,14 +482,19 @@ class Riffer::Providers::Base
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def request_options(options)
-    gateway = !gateway_deferred_tools(options).empty?
-    options = options.except(:riffer_reasoning_level, :riffer_deferred_tools_strategy)
+  #: (Hash[Symbol, untyped], Array[Riffer::Messages::Base]) -> Hash[Symbol, untyped]
+  def request_options(options, messages)
+    gateway = gateway?(options)
     # Every request with deferred tools carries the gateway, before a load and after, so the tool list never changes,
-    # and a gateway request must not also load natively.
-    if gateway
-      options = options.except(:deferred_tools).merge(tools: (options[:tools] || []) + [Riffer::Providers::DeferredToolGateway::Tool])
+    # and so does every request whose history went through it, so that history still replays against the same tool
+    # list after its tools stop being deferred.
+    carries_gateway = !gateway_deferred_tools(options).empty? ||
+                      (gateway && Riffer::Providers::DeferredToolGateway.used_in?(messages))
+    options = options.except(:riffer_reasoning_level, :riffer_deferred_tools_strategy)
+    # A gateway request must not also load natively.
+    options = options.except(:deferred_tools) if gateway
+    if carries_gateway
+      options = options.merge(tools: (options[:tools] || []) + [Riffer::Providers::DeferredToolGateway::Tool])
     end
     options[:structured_output]&.prompted? ? options.except(:structured_output) : options
   end

@@ -1,20 +1,25 @@
 # Generated from lib/riffer/providers/deferred_tool_gateway.rb with RBS::Inline
 
 module Riffer::Providers::DeferredToolGateway
-  # +deferred_tools+ are the ones the gateway carries for the request. With none there is no gateway, and every
-  # function here returns its input.
+  # From the history alone, never the agent's current deferred tools, so an earlier message goes out the same on
+  # every request, even after its tool stops being deferred.
   # --
-  # : (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Base]
-  def wrap_messages: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Base]
+  # : (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
+  def wrap_messages: (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
+
+  # --
+  # : (Array[Riffer::Messages::Base]) -> bool
+  def used_in?: (Array[Riffer::Messages::Base]) -> bool
 
   # --
   # : (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart], Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
   def unwrap_parts: (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart], Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # A gateway call without a string name and string arguments, or naming a tool that isn't deferred, stays a call to
-  # the gateway, which is never one of the agent's tools, so the model gets an +:unknown_tool+ error result. Only a
-  # deferred tool's call is wrapped again on the way out, so unwrapping any other name would replay its arguments
-  # to the provider as they came, unparseable JSON included.
+  # the gateway, which is never one of the agent's tools, so the model gets an +:unknown_tool+ error result. A
+  # deferred tool's call is either run once loaded or refused as not loaded, and both are wrapped again on the way
+  # out, so unwrapping any other name would replay its arguments to the provider as they came, unparseable JSON
+  # included.
   # --
   # : (Riffer::Messages::Assistant::ToolCall, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Assistant::ToolCall
   def unwrap_tool_call: (Riffer::Messages::Assistant::ToolCall, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Assistant::ToolCall
@@ -29,6 +34,20 @@ module Riffer::Providers::DeferredToolGateway
   # : (String) -> [String, String]?
   def parse_gateway_arguments: (String) -> [ String, String ]?
 
+  # A call goes through the gateway once an earlier result has loaded its tool, and so does a call refused as not
+  # loaded: a deferred tool is never in the tool list, so the model reached it through the gateway too.
+  # --
+  # : (Array[Riffer::Messages::Base]) -> Array[String]
+  def gateway_call_ids: (Array[Riffer::Messages::Base]) -> Array[String]
+
+  # --
+  # : (Riffer::Messages::Tool) -> Array[Riffer::Messages::Tool::LoadedTool]
+  def loaded_by: (Riffer::Messages::Tool) -> Array[Riffer::Messages::Tool::LoadedTool]
+
+  # --
+  # : (Riffer::Messages::Tool) -> bool
+  def refused?: (Riffer::Messages::Tool) -> bool
+
   # --
   # : (Riffer::Messages::Assistant, Array[String]) -> Riffer::Messages::Assistant
   def wrap_assistant: (Riffer::Messages::Assistant, Array[String]) -> Riffer::Messages::Assistant
@@ -37,15 +56,11 @@ module Riffer::Providers::DeferredToolGateway
   # : (Riffer::Messages::Assistant::ToolCall, Array[String]) -> Riffer::Messages::Assistant::ToolCall
   def wrap_tool_call: (Riffer::Messages::Assistant::ToolCall, Array[String]) -> Riffer::Messages::Assistant::ToolCall
 
-  # A result for a deferred tool is renamed along with its call, since Gemini sends the name with a function
-  # response and rejects one that names no declared function.
+  # A gateway call's result is renamed along with its call, since Gemini sends the name with a function response
+  # and rejects one that names no declared function.
   # --
-  # : (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Tool
-  def wrap_tool_result: (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Tool
-
-  # --
-  # : (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Tool::LoadedTool]
-  def loaded_deferred_tools: (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Tool::LoadedTool]
+  # : (Riffer::Messages::Tool, Array[String]) -> Riffer::Messages::Tool
+  def wrap_tool_result: (Riffer::Messages::Tool, Array[String]) -> Riffer::Messages::Tool
 
   # From the load's snapshot, not the tools' current definitions, and deterministic, so an earlier tool result reads
   # the same on every request even after a loaded tool's definition changes, and the prompt cache holds.

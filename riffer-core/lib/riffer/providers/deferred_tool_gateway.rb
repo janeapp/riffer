@@ -6,20 +6,26 @@ require "json"
 module Riffer::Providers::DeferredToolGateway
   extend self
 
-  # +deferred_tools+ are the ones the gateway carries for the request. With none there is no gateway, and every
-  # function here returns its input.
+  # From the history alone, never the agent's current deferred tools, so an earlier message goes out the same on
+  # every request, even after its tool stops being deferred.
   #--
-  #: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Base]
-  def wrap_messages(messages, deferred_tools)
-    return messages if deferred_tools.empty?
-
-    deferred_names = deferred_tools.map(&:name)
+  #: (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
+  def wrap_messages(messages)
+    call_ids = gateway_call_ids(messages)
     messages.map do |message|
       case message
-      when Riffer::Messages::Assistant then wrap_assistant(message, deferred_names)
-      when Riffer::Messages::Tool then wrap_tool_result(message, deferred_tools)
+      when Riffer::Messages::Assistant then wrap_assistant(message, call_ids)
+      when Riffer::Messages::Tool then wrap_tool_result(message, call_ids)
       else message
       end
+    end
+  end
+
+  #--
+  #: (Array[Riffer::Messages::Base]) -> bool
+  def used_in?(messages)
+    messages.any? do |message|
+      message.is_a?(Riffer::Messages::Tool) && (!loaded_by(message).empty? || refused?(message))
     end
   end
 
@@ -32,9 +38,10 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   # A gateway call without a string name and string arguments, or naming a tool that isn't deferred, stays a call to
-  # the gateway, which is never one of the agent's tools, so the model gets an +:unknown_tool+ error result. Only a
-  # deferred tool's call is wrapped again on the way out, so unwrapping any other name would replay its arguments
-  # to the provider as they came, unparseable JSON included.
+  # the gateway, which is never one of the agent's tools, so the model gets an +:unknown_tool+ error result. A
+  # deferred tool's call is either run once loaded or refused as not loaded, and both are wrapped again on the way
+  # out, so unwrapping any other name would replay its arguments to the provider as they came, unparseable JSON
+  # included.
   #--
   #: (Riffer::Messages::Assistant::ToolCall, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Assistant::ToolCall
   def unwrap_tool_call(tool_call, deferred_tools)
@@ -72,15 +79,46 @@ module Riffer::Providers::DeferredToolGateway
     nil
   end
 
+  # A call goes through the gateway once an earlier result has loaded its tool, and so does a call refused as not
+  # loaded: a deferred tool is never in the tool list, so the model reached it through the gateway too.
+  #--
+  #: (Array[Riffer::Messages::Base]) -> Array[String]
+  def gateway_call_ids(messages)
+    tool_messages = messages.grep(Riffer::Messages::Tool) #: Array[Riffer::Messages::Tool]
+    refused_ids = tool_messages.select { |message| refused?(message) }.map(&:tool_call_id)
+    initial = [[], refused_ids] #: [Array[String], Array[String]]
+    _, call_ids = messages.reduce(initial) do |(loaded_names, ids), message|
+      case message
+      when Riffer::Messages::Assistant
+        [loaded_names, ids | message.tool_calls.select { |call| loaded_names.include?(call.name) }.map(&:call_id)]
+      when Riffer::Messages::Tool then [loaded_names | loaded_by(message).map(&:name), ids]
+      else [loaded_names, ids]
+      end
+    end
+    call_ids
+  end
+
+  #--
+  #: (Riffer::Messages::Tool) -> Array[Riffer::Messages::Tool::LoadedTool]
+  def loaded_by(message)
+    message.error? ? [] : message.loaded_tools
+  end
+
+  #--
+  #: (Riffer::Messages::Tool) -> bool
+  def refused?(message)
+    message.error_type == :tool_not_loaded
+  end
+
   #--
   #: (Riffer::Messages::Assistant, Array[String]) -> Riffer::Messages::Assistant
-  def wrap_assistant(message, deferred_names)
-    return message if message.tool_calls.none? { |tool_call| deferred_names.include?(tool_call.name) }
+  def wrap_assistant(message, call_ids)
+    return message if message.tool_calls.none? { |tool_call| call_ids.include?(tool_call.call_id) }
 
     Riffer::Messages::Assistant.new(
       id: message.id,
       parts: message.parts.map do |part|
-        part.is_a?(Riffer::Messages::Assistant::ToolCall) ? wrap_tool_call(part, deferred_names) : part
+        part.is_a?(Riffer::Messages::Assistant::ToolCall) ? wrap_tool_call(part, call_ids) : part
       end,
       token_usage: message.token_usage,
       structured_output: message.structured_output,
@@ -91,8 +129,8 @@ module Riffer::Providers::DeferredToolGateway
 
   #--
   #: (Riffer::Messages::Assistant::ToolCall, Array[String]) -> Riffer::Messages::Assistant::ToolCall
-  def wrap_tool_call(tool_call, deferred_names)
-    return tool_call unless deferred_names.include?(tool_call.name)
+  def wrap_tool_call(tool_call, call_ids)
+    return tool_call unless call_ids.include?(tool_call.call_id)
 
     Riffer::Messages::Assistant::ToolCall.new(
       call_id: tool_call.call_id,
@@ -101,33 +139,24 @@ module Riffer::Providers::DeferredToolGateway
     )
   end
 
-  # A result for a deferred tool is renamed along with its call, since Gemini sends the name with a function
-  # response and rejects one that names no declared function.
+  # A gateway call's result is renamed along with its call, since Gemini sends the name with a function response
+  # and rejects one that names no declared function.
   #--
-  #: (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Tool
-  def wrap_tool_result(message, deferred_tools)
-    loaded = loaded_deferred_tools(message, deferred_tools)
-    deferred_call = deferred_tools.any? { |tool| tool.name == message.name }
-    return message if loaded.empty? && !deferred_call
+  #: (Riffer::Messages::Tool, Array[String]) -> Riffer::Messages::Tool
+  def wrap_tool_result(message, call_ids)
+    loaded = loaded_by(message)
+    gateway_call = call_ids.include?(message.tool_call_id)
+    return message if loaded.empty? && !gateway_call
 
     Riffer::Messages::Tool.new(
       loaded.empty? ? message.content : [message.content, describe_loaded_tools(loaded)].reject(&:empty?).join("\n\n"),
       tool_call_id: message.tool_call_id,
-      name: deferred_call ? Tool.name : message.name,
+      name: gateway_call ? Tool.name : message.name,
       id: message.id,
       error: message.error,
       error_type: message.error_type,
       loaded_tools: message.loaded_tools,
     )
-  end
-
-  #--
-  #: (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Tool::LoadedTool]
-  def loaded_deferred_tools(message, deferred_tools)
-    return [] if message.error?
-
-    deferred_names = deferred_tools.map(&:name)
-    message.loaded_tools.select { |loaded_tool| deferred_names.include?(loaded_tool.name) }
   end
 
   # From the load's snapshot, not the tools' current definitions, and deterministic, so an earlier tool result reads

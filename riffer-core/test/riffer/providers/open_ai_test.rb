@@ -408,7 +408,8 @@ describe Riffer::Providers::OpenAI do
 
     it "sends effort none for :off" do
       options = provider.send(:apply_reasoning, "gpt-5.1", { riffer_reasoning_level: :off })
-      params = provider.send(:build_request_params, messages, "gpt-5.1", provider.send(:request_options, options))
+      params = provider.send(:build_request_params, messages, "gpt-5.1",
+                             provider.send(:request_options, options, messages),)
 
       expect(params[:reasoning]).must_equal({ effort: "none", summary: "auto" })
     end

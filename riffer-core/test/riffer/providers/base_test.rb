@@ -230,6 +230,34 @@ describe Riffer::Providers::Base do
         must_equal({ tool_call_id: "c_2", name: gateway_name, content: "3 events" })
     end
 
+    it "sends the history and the tools the same after the loaded tool stops being deferred" do
+      create_event = stub_tool("CreateEvent") { description "Creates a calendar event" }
+      generate(loaded_history)
+      [[create_event], []].each do |deferred|
+        provider.generate_text(messages: loaded_history, **request_options, deferred_tools: deferred)
+      end
+
+      sent = provider.calls.map { |c| c.slice(:messages, :tools) }
+
+      expect(sent.drop(1)).must_equal [sent.first, sent.first]
+    end
+
+    it "keeps a call made while the tool was one of the agent's own as a direct call" do
+      direct = [
+        Riffer::Messages::Assistant.new("", tool_calls: [call("calendar/list_events", "c_0", '{"day":0}')]),
+        result("c_0", "calendar/list_events", "2 events"),
+      ]
+      generate([question, *direct, *loaded_history.drop(1)])
+
+      expect(provider.calls.last[:messages][1, 2]).must_equal direct.map(&:to_h)
+    end
+
+    it "sends no gateway when the agent defers nothing and the history hasn't gone through it" do
+      provider.generate_text(messages: [question], **request_options, deferred_tools: [])
+
+      expect(provider.calls.last[:tools]).must_equal [loader]
+    end
+
     it "leaves the caller's messages as they were" do
       history = loaded_history
       before = history.map(&:to_h)

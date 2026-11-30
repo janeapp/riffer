@@ -13,8 +13,25 @@ describe Riffer::Messages::Tool::LoadedTool do
       loaded_tool = Riffer::Messages::Tool::LoadedTool.from_tool(tool)
 
       expect(loaded_tool.to_h).must_equal(
-        { name: "list_events", description: "Lists calendar events", parameters: tool.parameters_schema },
+        {
+          name: "list_events",
+          description: "Lists calendar events",
+          parameters: JSON.parse(JSON.generate(tool.parameters_schema), symbolize_names: true),
+        },
       )
+    end
+
+    it "equals the same snapshot after a JSON round trip" do
+      tool = stub_tool("ListEvents") do
+        description "Lists calendar events"
+        params { required :date, :string }
+      end
+
+      loaded_tool = Riffer::Messages::Tool::LoadedTool.from_tool(tool)
+      json = JSON.generate(loaded_tool.to_h)
+      restored = Riffer::Messages::Tool::LoadedTool.from_hash(JSON.parse(json, symbolize_names: true))
+
+      expect(restored).must_equal(loaded_tool)
     end
   end
 

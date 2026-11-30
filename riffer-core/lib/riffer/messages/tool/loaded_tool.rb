@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require "json"
+
 # A deferred tool's definition as it was when a tool result loaded it.
 class Riffer::Messages::Tool::LoadedTool
   attr_reader :name #: String # @dynamic name
@@ -12,7 +14,9 @@ class Riffer::Messages::Tool::LoadedTool
   #--
   #: (singleton(Riffer::Tool)) -> Riffer::Messages::Tool::LoadedTool
   def self.from_tool(tool)
-    new(name: tool.name, description: tool.description, parameters: tool.parameters_schema)
+    # The JSON round trip gives the schema the symbol keys a restored snapshot has, so the two compare equal.
+    parameters = JSON.parse(JSON.generate(tool.parameters_schema), symbolize_names: true)
+    new(name: tool.name, description: tool.description, parameters: parameters)
   end
 
   #--
