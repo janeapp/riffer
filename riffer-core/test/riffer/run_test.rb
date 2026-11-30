@@ -4492,20 +4492,6 @@ describe Riffer::Agent::Run do
       end
     end
 
-    # Runs any call it is handed, ignoring +tools:+, the way a remote runtime might.
-    let(:permissive_runtime) do
-      Class.new(Riffer::Tools::Runtime::Inline) do
-        attr_reader :dispatched
-
-        private
-
-        def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
-          (@dispatched ||= []) << tool_call.name
-          Riffer::Tools::Response.text("ran #{tool_call.name}")
-        end
-      end.new
-    end
-
     it "passes every deferred tool to the provider alongside the loaded-up-front tools" do
       loader = connect_calendar(list_events)
       agent = deferred_agent(uses: [loader], deferred: [list_events, create_event])
@@ -4555,13 +4541,23 @@ describe Riffer::Agent::Run do
         must_equal "Tool 'list_events' has not been loaded"
     end
 
-    it "keeps an unloaded call from a runtime that ignores tools:" do
-      runtime = permissive_runtime
+    it "passes no unloaded tool to the runtime in tools:" do
+      runtime = Class.new(Riffer::Tools::Runtime::Inline) do
+        attr_reader :tool_names
+
+        private
+
+        def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
+          @tool_names = tools.map(&:name)
+          super
+        end
+      end.new
       agent = deferred_agent(uses: [get_weather], deferred: [list_events], runtime: runtime)
-      agent.provider.stub_response("", tool_calls: [call("list_events", "c_1"), call("get_weather", "c_2")])
+      agent.provider.stub_response("", tool_calls: [call("list_events", "c_1")])
       agent.generate("hi")
 
-      expect(runtime.dispatched).must_equal ["get_weather"]
+      expect(runtime.tool_names).must_equal ["get_weather"]
+      expect(tool_results(agent)).must_equal [["c_1", :tool_not_loaded, []]]
     end
 
     it "refuses a call made in the same turn as the load of its tool" do
@@ -4633,16 +4629,25 @@ describe Riffer::Agent::Run do
       original.provider.stub_response("", tool_calls: [call("connect_calendar", "c_1")])
       original.generate("hi")
 
+      # A body-less shell can't run, so a call to a tool in +tools:+ is answered without running it.
+      runtime = Class.new(Riffer::Tools::Runtime::Inline) do
+        private
+
+        def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
+          return super unless tools.any? { |tool| tool.name == tool_call.name }
+
+          Riffer::Tools::Response.text("ran #{tool_call.name}")
+        end
+      end.new
       rebuilt = Riffer::Agent.from_h(
         original.to_h,
         session: Riffer::Agent::Session.new(messages: original.session.messages.dup),
-        tool_runtime: permissive_runtime,
+        tool_runtime: runtime,
       )
       rebuilt.provider.stub_response("", tool_calls: [call("list_events", "c_2")])
       rebuilt.generate("And now?")
 
       expect(tool_results(rebuilt).last).must_equal ["c_2", nil, []]
-      expect(rebuilt.tool_runtime.dispatched).must_equal ["list_events"]
     end
 
     it "matches a load against shells by name" do
@@ -4685,6 +4690,35 @@ describe Riffer::Agent::Run do
       agent.generate
 
       expect(tool_results(agent)).must_equal [["c_1", nil, ["list_events"]], ["c_2", :tool_not_loaded, []]]
+    end
+
+    it "leaves a refusal pending until resume when a runtime hook interrupts the turn" do
+      runtime = Class.new(Riffer::Tools::Runtime::Inline) do
+        attr_accessor :approved
+
+        def hooked
+          @hooked ||= []
+        end
+
+        def around_tool_call(tool_call, context:, assistant_message: nil)
+          hooked << tool_call.call_id
+          throw :riffer_interrupt, "approval needed" unless approved
+          yield
+        end
+      end.new
+      agent = deferred_agent(uses: [get_weather], deferred: [list_events], runtime: runtime)
+      agent.provider.stub_response("", tool_calls: [call("list_events", "c_1"), call("get_weather", "c_2")])
+      agent.provider.stub_response("Done")
+
+      expect(agent.generate("hi").outcome.reason).must_equal :interrupted
+      expect(tool_results(agent)).must_be_empty
+      expect(agent.session.pending_tool_calls.last.map(&:call_id)).must_equal %w[c_1 c_2]
+
+      runtime.approved = true
+      agent.generate
+
+      expect(runtime.hooked).must_equal %w[c_1 c_1 c_2]
+      expect(tool_results(agent)).must_equal [["c_1", :tool_not_loaded, []], ["c_2", nil, []]]
     end
 
     describe "with the gateway strategy" do

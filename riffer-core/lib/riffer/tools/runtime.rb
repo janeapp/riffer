@@ -61,6 +61,10 @@ class Riffer::Tools::Runtime
   def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
     tool_class = tools.find { |tc| tc.name == tool_call.name }
 
+    if tool_class.nil? && context&.deferred_tools&.any? { |tool| tool.name == tool_call.name }
+      return Riffer::Tools::Response.error("Tool '#{tool_call.name}' has not been loaded", type: :tool_not_loaded)
+    end
+
     if tool_class.nil?
       return Riffer::Tools::Response.error(
         "Unknown tool '#{tool_call.name}'",

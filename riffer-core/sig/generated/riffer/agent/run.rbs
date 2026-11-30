@@ -65,10 +65,6 @@ module Riffer::Agent::Run
   def reject_invalid_load: (Riffer::Agent, Riffer::Tools::Response) -> Riffer::Tools::Response
 
   # --
-  # : (Riffer::Messages::Assistant::ToolCall) -> Riffer::Tools::Response
-  def tool_not_loaded: (Riffer::Messages::Assistant::ToolCall) -> Riffer::Tools::Response
-
-  # --
   # : (Riffer::Agent, ?Hash[String, String]) -> void
   def execute_pending_tool_calls: (Riffer::Agent, ?Hash[String, String]) -> void
 

@@ -236,6 +236,9 @@ class HttpToolRuntime < Riffer::Tools::Runtime
   private
 
   def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
+    # The base class refuses a tool that isn't offered (unknown, or a deferred tool not yet loaded)
+    return super unless tools.any? { |tool| tool.name == tool_call.name }
+
     # Dispatch tool execution to an external service
     response = HttpClient.post("/tools/execute", {
       name: tool_call.name,
@@ -248,7 +251,7 @@ class HttpToolRuntime < Riffer::Tools::Runtime
 end
 ```
 
-Anything that escapes `dispatch_tool_call` propagates out of the run — rescue whatever your transport can raise and return an error response. The base class handles only an unknown tool name and malformed argument JSON.
+Anything that escapes `dispatch_tool_call` propagates out of the run — rescue whatever your transport can raise and return an error response. The base class handles only an unknown or unloaded tool name and malformed argument JSON.
 
 ### Around-Call Hook
 
