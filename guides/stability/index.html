@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.59.1</span>
+            <span class="version">v0.60.0</span>
           </div>
         </nav>
       </div>
@@ -186,6 +186,14 @@
                 >
               </li>
             </ul>
+            <span class="group-label rose">Add-ons</span>
+            <ul>
+              <li>
+                <a href="/guides/community-gems/"
+                  ><span class="num">19</span> Community Gems</a
+                >
+              </li>
+            </ul>
           </div>
         </details>
       </aside>
@@ -202,10 +210,11 @@
               <li><a href="#deprecations">Deprecations</a></li>
               <li><a href="#breaking-releases">Breaking releases</a></li>
               <li><a href="#saved-formats">Saved formats</a></li>
+              <li><a href="#packages">Packages</a></li>
             </ul>
           </nav>
           
-<p>This page covers which parts of Riffer you can depend on, how changes to them are announced, and how breaking releases work. Riffer is not at 1.0 yet; the <a href="https://github.com/janeapp/riffer/issues/528">roadmap</a> tracks the path there.</p>
+<p>This page covers which parts of Riffer you can depend on, how changes to them are announced, how breaking releases work, and which gems this repo maintains. Riffer is not at 1.0 yet; the <a href="https://github.com/janeapp/riffer/issues/528">roadmap</a> tracks the path there.</p>
 
 <h2 id="public-api">Public API</h2>
 
@@ -215,7 +224,7 @@
 
 <h2 id="experimental-features">Experimental features</h2>
 
-<p>Experimental features are labelled <em>experimental</em> in the guides, like the <a href="/guides/agents/#structured-output-strategy-experimental">prompted structured output strategy</a>. They can change in any minor release, and the <a href="https://github.com/janeapp/riffer/blob/main/CHANGELOG.md">CHANGELOG</a> notes each change.</p>
+<p>Experimental features are labelled <em>experimental</em> in the guides, like the <a href="/guides/agents/#structured-output-strategy-experimental">prompted structured output strategy</a>. They can change in any minor release, and the <a href="https://github.com/janeapp/riffer/blob/main/riffer-core/CHANGELOG.md">CHANGELOG</a> notes each change.</p>
 
 <h2 id="deprecations">Deprecations</h2>
 
@@ -237,6 +246,44 @@
 </ul>
 
 <p>See <a href="/guides/serialization/#versioning">Serialization → Versioning</a> for how agent data records its format version.</p>
+
+<h2 id="packages">Packages</h2>
+
+<p>Jane maintains every gem in this repo, releases them all through the same pipeline, and covers each one with the policies on this page. Each gem has its own version and is released separately.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Gem</th>
+      <th>What it covers</th>
+      <th>Owner</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>riffer</code></td>
+      <td>The core framework in these guides</td>
+      <td><code>@janeapp/jane-ai</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="adding-a-gem">Adding a gem</h3>
+
+<p>A gem joins this repo only when all of these hold:</p>
+
+<ul>
+  <li>Jane uses it in production.</li>
+  <li>It builds on Riffer’s public extension points, such as <a href="/guides/tools/">tools</a>, hooks, <a href="/guides/providers/custom/">providers</a> and <a href="#saved-formats">saved runs</a>, rather than a specific vendor or app concern.</li>
+</ul>
+
+<h3 id="retiring-a-gem">Retiring a gem</h3>
+
+<p>If a gem loses its owner or Jane stops using it, it’s deprecated for at least one release. After that, it’s handed to a community maintainer or archived.</p>
+
+<h3 id="community-gems">Community gems</h3>
+
+<p>Anything else is welcome as a community gem. See <a href="/guides/community-gems/">Community Gems</a> for the ones we know about and how to add yours.</p>
 
         </article>
 

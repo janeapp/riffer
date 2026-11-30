@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.59.1</span>
+            <span class="version">v0.60.0</span>
           </div>
         </nav>
       </div>
@@ -183,6 +183,14 @@
               <li>
                 <a href="/guides/providers/custom/"
                   ><span class="num">10</span> Creating Custom Providers</a
+                >
+              </li>
+            </ul>
+            <span class="group-label rose">Add-ons</span>
+            <ul>
+              <li>
+                <a href="/guides/community-gems/"
+                  ><span class="num">19</span> Community Gems</a
                 >
               </li>
             </ul>
@@ -477,7 +485,7 @@
 <p>Things to know:</p>
 
 <ul>
-  <li>At least one tool in the request must not be deferred, or the API returns a 400 (<code>All tools cannot be deferred</code>). An agent needs a tool in <code>uses_tools</code> to load its deferred tools anyway.</li>
+  <li>At least one tool in the request must not be deferred, or the API returns a 400. Riffer raises <code>Riffer::InvalidToolsError</code> before sending such a request, for example from a direct <code>generate_text</code> or <code>stream_text</code> call with <code>deferred_tools:</code> and no <code>tools:</code>; web search counts as a tool that isn’t deferred. An agent can’t get there, since <a href="/guides/agents/#deferred_tools-experimental">building one</a> with deferred tools and no tool to load them raises the same error.</li>
   <li>A deferred tool can’t carry <code>cache_control</code> (400). Riffer never sets it on a tool; the top-level <code>model_options cache_control: {type: "ephemeral"}</code> works with deferred tools.</li>
   <li>Deferred loading needs Claude Haiku 4.5, Sonnet 4.5, Opus 4.5 or a later model. An older model gets the API’s own error.</li>
 </ul>

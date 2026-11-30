@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.59.1</span>
+            <span class="version">v0.60.0</span>
           </div>
         </nav>
       </div>
@@ -186,6 +186,14 @@
                 >
               </li>
             </ul>
+            <span class="group-label rose">Add-ons</span>
+            <ul>
+              <li>
+                <a href="/guides/community-gems/"
+                  ><span class="num">19</span> Community Gems</a
+                >
+              </li>
+            </ul>
           </div>
         </details>
       </aside>
@@ -204,6 +212,7 @@
               <li><a href="#chat-model--the-llm-call-span">chat {model} — the LLM call span</a></li>
               <li><a href="#execute_tool-tool--the-tool-call-span">execute_tool {tool} — the tool call span</a></li>
               <li><a href="#execute_guardrail-name--the-guardrail-span">execute_guardrail {name} — the guardrail span</a></li>
+              <li><a href="#download_files--the-file-download-span">download_files — the file download span</a></li>
               <li><a href="#example-trace">Example trace</a></li>
               <li><a href="#token-usage-and-cost">Token usage and cost</a></li>
               <li><a href="#message-content-capture">Message content capture</a></li>
@@ -279,10 +288,12 @@
 
 <h2 id="spans">Spans</h2>
 
-<p>Riffer emits four span types. A single agent run produces one <code>invoke_agent</code> span wrapping one <code>chat</code> span per model call, one <code>execute_tool</code> span per tool call, and one <code>execute_guardrail</code> span per guardrail execution, interleaved in execution order:</p>
+<p>Riffer emits five span types. A single agent run produces one <code>invoke_agent</code> span wrapping one <code>chat</code> span per model call, one <code>execute_tool</code> span per tool call, one <code>execute_guardrail</code> span per guardrail execution, and, with <code>config.future.file_downloads</code>, one <code>download_files</code> span when the agent downloads files, interleaved in execution order:</p>
 
 <pre><code>invoke_agent {agent}             INTERNAL
 ├─ execute_guardrail {name}      INTERNAL   (one per before-phase guardrail)
+├─ download_files                INTERNAL   (with config.future.file_downloads, when a file needs downloading)
+├─ execute_guardrail {name}      INTERNAL   (one per after_files_download-phase guardrail)
 ├─ chat {model}                  CLIENT     (one per LLM call)
 ├─ execute_tool {tool}           INTERNAL   (one per tool call)
 │   └─ (host spans nest here via around_tool_call / tool internals)
@@ -307,7 +318,7 @@
 
 <h3 id="per-call-tags-riffertag">Per-call tags (<code>riffer.tag.*</code>)</h3>
 
-<p>Any tags passed to <code>#generate</code> / <code>#stream</code> via <code>tags:</code> are stamped on <strong>all four</strong> span types as <code>riffer.tag.&lt;key&gt;</code> (string), so the per-span tables below omit them. They appear on every span the tagged call emits and are absent otherwise. Example: <code>tags: {team: "growth"}</code> adds <code>riffer.tag.team</code> → <code>"growth"</code> to the <code>invoke_agent</code>, <code>chat</code>, <code>execute_tool</code>, and <code>execute_guardrail</code> spans. The <a href="/guides/agents/#default-tags">default tags</a> are always present, e.g. <code>riffer.tag.kind</code> → <code>"agent"</code> and <code>riffer.tag.agent</code> → the agent identifier. See <a href="/guides/agents/#per-call-tags">Per-Call Tags</a> for the full surface and the per-provider request-metadata mapping.</p>
+<p>Any tags passed to <code>#generate</code> / <code>#stream</code> via <code>tags:</code> are stamped on <strong>all five</strong> span types as <code>riffer.tag.&lt;key&gt;</code> (string), so the per-span tables below omit them. They appear on every span the tagged call emits and are absent otherwise. Example: <code>tags: {team: "growth"}</code> adds <code>riffer.tag.team</code> → <code>"growth"</code> to the <code>invoke_agent</code>, <code>chat</code>, <code>execute_tool</code>, <code>execute_guardrail</code>, and <code>download_files</code> spans. The <a href="/guides/agents/#default-tags">default tags</a> are always present, e.g. <code>riffer.tag.kind</code> → <code>"agent"</code> and <code>riffer.tag.agent</code> → the agent identifier. See <a href="/guides/agents/#per-call-tags">Per-Call Tags</a> for the full surface and the per-provider request-metadata mapping.</p>
 
 <h2 id="invoke_agent-agent--the-run-span"><code>invoke_agent {agent}</code> — the run span</h2>
 
@@ -400,7 +411,7 @@
     <tr>
       <td><code>riffer.tripwire.phase</code></td>
       <td>string</td>
-      <td>On a guardrail tripwire (<code>"before"</code> / <code>"after"</code>)</td>
+      <td>On a guardrail tripwire (<code>"before"</code> / <code>"after"</code> / <code>"after_files_download"</code>)</td>
     </tr>
     <tr>
       <td><code>error.type</code></td>
@@ -629,7 +640,7 @@
     <tr>
       <td><code>riffer.guardrail.phase</code></td>
       <td>string</td>
-      <td>Always (<code>"before"</code> / <code>"after"</code>)</td>
+      <td>Always (<code>"before"</code> / <code>"after"</code> / <code>"after_files_download"</code>)</td>
     </tr>
     <tr>
       <td><code>riffer.guardrail.action</code></td>
@@ -652,6 +663,32 @@
 <p><code>riffer.guardrail.*</code> holds the facts true of any execution — name, phase, action. A reason exists only on a block, so it reuses the run-level <code>riffer.tripwire.reason</code> key: one query finds the reason on both the per-guardrail span and the enclosing <code>invoke_agent</code> summary.</p>
 
 <p>A block is a <strong>handled outcome</strong>: <code>riffer.guardrail.action</code> is <code>block</code> and the <strong>span status stays unset</strong> — the same convention <code>execute_tool</code> uses for a returned error response. Only a guardrail that <strong>raises</strong> sets <code>error.type</code> to the exception class name and marks the <strong>span status <code>ERROR</code></strong> (with the exception recorded); on a raise no result is produced, so <code>riffer.guardrail.action</code> is absent.</p>
+
+<h2 id="download_files--the-file-download-span"><code>download_files</code> — the file download span</h2>
+
+<p><code>INTERNAL</code>. With <code>config.future.file_downloads</code>, one per agent run that downloads files, around the call to <code>config.files.downloader</code>. A run where no file needs downloading has no <code>download_files</code> span. See <a href="/guides/configuration/#file-downloads">File Downloads</a>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Type</th>
+      <th>Present</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>riffer.files.count</code></td>
+      <td>int</td>
+      <td>Always — the number of files in the batch</td>
+    </tr>
+    <tr>
+      <td><code>error.type</code></td>
+      <td>string</td>
+      <td>On an unhandled exception</td>
+    </tr>
+  </tbody>
+</table>
 
 <h2 id="example-trace">Example trace</h2>
 

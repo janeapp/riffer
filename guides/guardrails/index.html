@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.59.1</span>
+            <span class="version">v0.60.0</span>
           </div>
         </nav>
       </div>
@@ -186,6 +186,14 @@
                 >
               </li>
             </ul>
+            <span class="group-label rose">Add-ons</span>
+            <ul>
+              <li>
+                <a href="/guides/community-gems/"
+                  ><span class="num">19</span> Community Gems</a
+                >
+              </li>
+            </ul>
           </div>
         </details>
       </aside>
@@ -207,6 +215,7 @@
               <li><a href="#response-object">Response Object</a></li>
               <li><a href="#streaming-with-guardrails">Streaming with Guardrails</a></li>
               <li><a href="#custom-guardrail-examples">Custom Guardrail Examples</a></li>
+              <li><a href="#files">Files</a></li>
               <li><a href="#error-handling">Error Handling</a></li>
             </ul>
           </nav>
@@ -322,6 +331,23 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
+<h3 id="process_downloaded_files">process_downloaded_files</h3>
+
+<p>Override to process the messages after the agent downloads their files, before the first LLM call. It runs in the <code>:after_files_download</code> phase, which needs <code>config.future.file_downloads</code> (see <a href="/guides/configuration/#file-downloads">File Downloads</a>):</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">process_downloaded_files</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">context</span><span class="p">:)</span>
+  <span class="c1"># messages - Array of Riffer::Messages::Base, with downloaded bytes on their files</span>
+  <span class="c1"># context - Optional context passed to the agent</span>
+
+  <span class="c1"># Return one of:</span>
+  <span class="n">pass</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>           <span class="c1"># Continue unchanged</span>
+  <span class="n">transform</span><span class="p">(</span><span class="n">new_messages</span><span class="p">)</span>  <span class="c1"># Continue with transformed data</span>
+  <span class="n">block</span><span class="p">(</span><span class="s2">"reason"</span><span class="p">)</span>          <span class="c1"># Halt execution</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>Takes and returns the same shape as <code>process_input</code>. A transform is recorded as a modification and a block ends the run with <code>:guardrail_blocked</code>, as in the other phases. See <a href="#files">Files</a> for what it sees.</p>
+
 <h2 id="result-helpers">Result Helpers</h2>
 
 <p>Inside guardrail methods, use these helpers to return results:</p>
@@ -381,6 +407,7 @@
   <li><code>:before</code> - Runs before the LLM call on input messages</li>
   <li><code>:after</code> - Runs after the LLM call on the response</li>
   <li><code>:around</code> - Runs on both before and after</li>
+  <li><code>:after_files_download</code> - Runs once per run, after the agent downloads files and before the first LLM call. Needs <code>config.future.file_downloads</code>; registering it without the flag raises <code>Riffer::ArgumentError</code>, so turn the flag on before your agent classes load. <code>:around</code> doesn’t include it.</li>
 </ul>
 
 <h3 id="multiple-guardrails">Multiple Guardrails</h3>
@@ -570,6 +597,46 @@
   <span class="k">end</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<h2 id="files">Files</h2>
+
+<p>With <code>config.future.file_downloads</code>, riffer checks nothing about files itself, and file policy goes in guardrails (see <a href="/guides/configuration/#file-downloads">File Downloads</a>). Both phases see every file in the messages:</p>
+
+<ul>
+  <li><strong><code>:before</code></strong> runs before anything is downloaded. URL policy goes here: host allowlists, file counts, requiring <code>sha256</code>, hashing inline bytes, or presigning URLs with <code>transform</code>. A host allowlist only checks the first URL, and redirects can lead elsewhere.</li>
+  <li><strong><code>:after_files_download</code></strong> runs with the downloaded bytes on the files. Content policy goes here: checking <code>sha256</code>, checking content against <code>media_type</code>, malware scans.</li>
+</ul>
+
+<p>Files the provider sends as URLs are never downloaded, so they have no bytes in <code>:after_files_download</code>; tell them apart with <code>file.data_bytes.nil?</code>. Nothing downloads a file that an <code>:after_files_download</code> transform adds or swaps in: if the provider needs its bytes, it raises <code>Riffer::FileDataMissingError</code>. Swap URLs in <code>:before</code>.</p>
+
+<p>For example, one guardrail for both phases:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">FilePolicy</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Guardrail</span>
+  <span class="no">ALLOWED_HOSTS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"files.example.com"</span><span class="p">].</span><span class="nf">freeze</span>
+
+  <span class="k">def</span> <span class="nf">process_input</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">context</span><span class="p">:)</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="n">messages</span><span class="p">.</span><span class="nf">grep</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">User</span><span class="p">).</span><span class="nf">flat_map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:files</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">block</span><span class="p">(</span><span class="s2">"too many files"</span><span class="p">)</span> <span class="k">if</span> <span class="n">files</span><span class="p">.</span><span class="nf">size</span> <span class="o">&gt;</span> <span class="mi">10</span>
+    <span class="k">return</span> <span class="n">block</span><span class="p">(</span><span class="s2">"host not allowed"</span><span class="p">)</span> <span class="k">if</span> <span class="n">files</span><span class="p">.</span><span class="nf">any?</span> <span class="p">{</span> <span class="o">|</span><span class="n">f</span><span class="o">|</span> <span class="n">f</span><span class="p">.</span><span class="nf">url</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="no">ALLOWED_HOSTS</span><span class="p">.</span><span class="nf">include?</span><span class="p">(</span><span class="no">URI</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="nf">url</span><span class="p">).</span><span class="nf">host</span><span class="p">)</span> <span class="p">}</span>
+
+    <span class="n">pass</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="nf">process_downloaded_files</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">context</span><span class="p">:)</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="n">messages</span><span class="p">.</span><span class="nf">grep</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">User</span><span class="p">).</span><span class="nf">flat_map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:files</span><span class="p">)</span>
+    <span class="n">bad</span> <span class="o">=</span> <span class="n">files</span><span class="p">.</span><span class="nf">find</span> <span class="p">{</span> <span class="o">|</span><span class="n">f</span><span class="o">|</span> <span class="n">f</span><span class="p">.</span><span class="nf">sha256</span> <span class="o">&amp;&amp;</span> <span class="n">f</span><span class="p">.</span><span class="nf">data_bytes</span> <span class="o">&amp;&amp;</span> <span class="no">Digest</span><span class="o">::</span><span class="no">SHA256</span><span class="p">.</span><span class="nf">hexdigest</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="nf">data_bytes</span><span class="p">)</span> <span class="o">!=</span> <span class="n">f</span><span class="p">.</span><span class="nf">sha256</span> <span class="p">}</span>
+    <span class="n">bad</span> <span class="p">?</span> <span class="n">block</span><span class="p">(</span><span class="s2">"checksum mismatch"</span><span class="p">)</span> <span class="p">:</span> <span class="n">pass</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="nc">MyAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
+  <span class="n">model</span> <span class="s2">"amazon_bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0"</span>
+  <span class="n">guardrail</span> <span class="ss">:before</span><span class="p">,</span> <span class="ss">with: </span><span class="no">FilePolicy</span>
+  <span class="n">guardrail</span> <span class="ss">:after_files_download</span><span class="p">,</span> <span class="ss">with: </span><span class="no">FilePolicy</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>The checksum check covers inline <code>data:</code> or <code>bytes:</code> files and downloaded ones alike, since both have <code>data_bytes</code> by then.</p>
 
 <h2 id="error-handling">Error Handling</h2>
 

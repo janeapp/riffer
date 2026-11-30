@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.59.1</span>
+            <span class="version">v0.60.0</span>
           </div>
         </nav>
       </div>
@@ -183,6 +183,14 @@
               <li>
                 <a href="/guides/providers/custom/"
                   ><span class="num">10</span> Creating Custom Providers</a
+                >
+              </li>
+            </ul>
+            <span class="group-label rose">Add-ons</span>
+            <ul>
+              <li>
+                <a href="/guides/community-gems/"
+                  ><span class="num">19</span> Community Gems</a
                 >
               </li>
             </ul>
@@ -630,7 +638,7 @@
   <li>A gateway call riffer can’t read, because its arguments aren’t a JSON object with a string <code>name</code> and a string <code>arguments</code> or its <code>name</code> isn’t one of the agent’s deferred tools, stays a call to the gateway, which no agent has as a tool, so the model gets an <code>:unknown_tool</code> error result and can try again.</li>
 </ul>
 
-<p>An agent with the gateway strategy can’t have a tool of its own with the gateway’s name, in <code>uses_tools</code> or <code>deferred_tools</code>: building it raises <code>Riffer::ArgumentError</code>. Like the rest of deferred tools, the gateway is experimental, and its name, description and the text it adds to a load can change in any minor release.</p>
+<p>An agent with the gateway strategy can’t have a tool of its own with the gateway’s name, in <code>uses_tools</code> or <code>deferred_tools</code>: building it raises <code>Riffer::InvalidToolsError</code>. Like the rest of deferred tools, the gateway is experimental, and its name, description and the text it adds to a load can change in any minor release.</p>
 
         </article>
 

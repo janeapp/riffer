@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.59.1</span>
+            <span class="version">v0.60.0</span>
           </div>
         </nav>
       </div>
@@ -183,6 +183,14 @@
               <li>
                 <a href="/guides/providers/custom/"
                   ><span class="num">10</span> Creating Custom Providers</a
+                >
+              </li>
+            </ul>
+            <span class="group-label rose">Add-ons</span>
+            <ul>
+              <li>
+                <a href="/guides/community-gems/"
+                  ><span class="num">19</span> Community Gems</a
                 >
               </li>
             </ul>
@@ -483,12 +491,131 @@
 
 <h3 id="file-downloads">File Downloads</h3>
 
-<p>File-attachment-download policy lives under <code>config.files</code>. Before an LLM call, riffer resolves every <code>Riffer::Messages::User::FilePart</code> attached to a user message against the provider’s own capability — some providers accept a URL as-is, some need the bytes inline, and some can’t take an attachment at all. See <a href="/guides/messages/#file-parts">Messages — File Parts</a> for <code>FilePart</code> itself and its <code>sha256:</code> field.</p>
+<p>File downloads are configured under <code>config.files</code>. How they work depends on the <code>file_downloads</code> <a href="#future-flags">future flag</a>. See <a href="/guides/messages/#file-parts">Messages — File Parts</a> for <code>FilePart</code> itself.</p>
+
+<h4 id="with-configfuturefile_downloads">With <code>config.future.file_downloads</code></h4>
+
+<p>Riffer doesn’t check file content. It carries each file’s data, works out how the provider needs the file, and downloads it when the provider needs the bytes. Policy such as host allowlists, file counts, checksums or malware scans goes in <a href="/guides/guardrails/#files">guardrails</a>.</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">future</span><span class="p">.</span><span class="nf">file_downloads</span> <span class="o">=</span> <span class="kp">true</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">allow_downloads</span> <span class="o">=</span> <span class="kp">true</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>In an agent run:</p>
+
+<ol>
+  <li>The <code>:before</code> guardrails run on every message, files included.</li>
+  <li>The agent asks the provider how it sends each file in the session’s user messages (<code>provider.file_delivery(file)</code>): as a URL, as base64 or as raw bytes. Files sent as base64 or bytes that have no data go to the downloader in one batch, and riffer stores the result on each file in the form the provider needs.</li>
+  <li>The <a href="/guides/guardrails/#process_downloaded_files"><code>:after_files_download</code> guardrails</a> run, with the bytes on the files.</li>
+  <li>The provider is called.</li>
+</ol>
+
+<p>Files sent as URLs are never downloaded. The download runs once per run, before the first model call. <code>to_h</code> doesn’t save downloaded data, so a restored session downloads again and both guardrail phases run again.</p>
+
+<p>Providers never download. A direct <code>generate_text</code> or <code>stream_text</code> call runs no guardrails and downloads nothing: pass <code>data:</code> or <code>bytes:</code>, or use URL files with a provider that takes URLs. A file the provider sends as base64 or bytes that has no data raises <code>Riffer::FileDataMissingError</code>. To download for a direct call yourself, use <code>provider.file_delivery(file)</code> and <code>Riffer.config.files.downloader.call(files)</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>allow_downloads</code></td>
+      <td>Whether the agent may download files. With <code>false</code> (the default), a file that needs downloading raises <code>Riffer::FileDownloadsDisabledError</code>. Accepts booleans or <code>'true'</code>/<code>'false'</code>/<code>'1'</code>/<code>'0'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>downloader</code></td>
+      <td>The object that fetches files; it must respond to <code>#call(files)</code>. See <a href="#custom-downloaders">Custom downloaders</a>. Defaults to <code>Riffer::Files::Downloader.new</code>. Raises <code>Riffer::ArgumentError</code> unless it responds to <code>call</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code>max_bytes</code>, <code>timeout</code>, <code>runner</code> and <code>max_per_message</code> have no effect with the flag on.</p>
+
+<p>A file that riffer can’t send raises a <code>Riffer::FileError</code> subclass: <code>Riffer::FileUnsupportedError</code>, <code>Riffer::FileDownloadsDisabledError</code>, <code>Riffer::FileDownloadError</code>, <code>Riffer::FileDataMissingError</code> or <code>Riffer::FileEncodingError</code>.</p>
+
+<h5 id="the-default-downloader">The default downloader</h5>
+
+<p><code>Riffer::Files::Downloader</code> fetches each file over http or https with Faraday’s default adapter (<code>net_http</code> unless your app changes it), one file at a time, on a new connection each time. It:</p>
+
+<ul>
+  <li>follows up to 3 redirects, resolving a relative <code>Location</code> against the URL that sent it, between http and https too;</li>
+  <li>sets no timeouts, so Net::HTTP’s defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download;</li>
+  <li>has no size cap, and reads the whole body into memory;</li>
+  <li>raises <code>Riffer::FileDownloadError</code> for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as <code>cause</code>.</li>
+</ul>
+
+<h5 id="custom-downloaders">Custom downloaders</h5>
+
+<p>A downloader gets the files that need bytes, each with a <code>url</code>, and returns their raw bytes (not base64) in the same order. It isn’t called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn’t handle partial results. It gets no <code>context:</code>, so anything that depends on the tenant goes in a <code>:before</code> guardrail that transforms the file, for example by presigning its URL.</p>
+
+<p>The examples below subclass the default downloader and only work with <code>config.future.file_downloads</code> on. Without the flag, riffer calls a custom downloader on the deprecated contract, with a URL string.</p>
+
+<p>For example, a downloader that fetches up to four files at a time:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ParallelDownloader</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Files</span><span class="o">::</span><span class="no">Downloader</span>
+  <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="ss">max_concurrency: </span><span class="mi">4</span><span class="p">)</span>
+    <span class="k">super</span><span class="p">()</span>
+    <span class="vi">@max_concurrency</span> <span class="o">=</span> <span class="n">max_concurrency</span>
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+    <span class="n">files</span><span class="p">.</span><span class="nf">each_slice</span><span class="p">(</span><span class="vi">@max_concurrency</span><span class="p">).</span><span class="nf">flat_map</span> <span class="k">do</span> <span class="o">|</span><span class="n">group</span><span class="o">|</span>
+      <span class="n">threads</span> <span class="o">=</span> <span class="n">group</span><span class="p">.</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">file</span><span class="o">|</span>
+        <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="k">do</span>
+          <span class="k">super</span><span class="p">([</span><span class="n">file</span><span class="p">]).</span><span class="nf">first</span>
+        <span class="k">rescue</span> <span class="no">StandardError</span> <span class="o">=&gt;</span> <span class="n">e</span>
+          <span class="n">e</span>
+        <span class="k">end</span>
+      <span class="k">end</span>
+      <span class="n">results</span> <span class="o">=</span> <span class="n">threads</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:value</span><span class="p">)</span>
+      <span class="n">error</span> <span class="o">=</span> <span class="n">results</span><span class="p">.</span><span class="nf">find</span> <span class="p">{</span> <span class="o">|</span><span class="n">result</span><span class="o">|</span> <span class="n">result</span><span class="p">.</span><span class="nf">is_a?</span><span class="p">(</span><span class="no">StandardError</span><span class="p">)</span> <span class="p">}</span>
+      <span class="k">raise</span> <span class="n">error</span> <span class="k">if</span> <span class="n">error</span>
+
+      <span class="n">results</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="p">{</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span> <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">downloader</span> <span class="o">=</span> <span class="no">ParallelDownloader</span><span class="p">.</span><span class="nf">new</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>Each thread returns its error instead of raising it, so a failed file fails the batch only after every download in its group has finished.</p>
+
+<p>Or one that checks each file’s <code>sha256</code>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ChecksumMismatchError</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">FileError</span><span class="p">;</span> <span class="k">end</span>
+
+<span class="k">class</span> <span class="nc">ChecksumDownloader</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Files</span><span class="o">::</span><span class="no">Downloader</span>
+  <span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+    <span class="k">super</span><span class="p">.</span><span class="nf">zip</span><span class="p">(</span><span class="n">files</span><span class="p">).</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">bytes</span><span class="p">,</span> <span class="n">file</span><span class="o">|</span>
+      <span class="k">raise</span> <span class="no">ChecksumMismatchError</span><span class="p">,</span> <span class="n">file</span><span class="p">.</span><span class="nf">url</span> <span class="k">if</span> <span class="n">file</span><span class="p">.</span><span class="nf">sha256</span> <span class="o">&amp;&amp;</span> <span class="no">Digest</span><span class="o">::</span><span class="no">SHA256</span><span class="p">.</span><span class="nf">hexdigest</span><span class="p">(</span><span class="n">bytes</span><span class="p">)</span> <span class="o">!=</span> <span class="n">file</span><span class="p">.</span><span class="nf">sha256</span>
+
+      <span class="n">bytes</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="p">{</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span> <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">downloader</span> <span class="o">=</span> <span class="no">ChecksumDownloader</span><span class="p">.</span><span class="nf">new</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>To get both, inherit <code>ChecksumDownloader</code> from <code>ParallelDownloader</code>. Custom downloaders and guardrails define their own errors, or subclass <code>Riffer::FileError</code>.</p>
+
+<h5 id="sha256"><code>sha256</code></h5>
+
+<p>Riffer never checks <code>sha256</code>. Check it in a custom downloader, as above, or in an <a href="/guides/guardrails/#files"><code>:after_files_download</code> guardrail</a>. A file sent as a URL never passes through riffer, so its <code>sha256</code> can’t be checked, and whether a file goes out as a URL depends on the provider.</p>
+
+<h4 id="without-the-flag">Without the flag</h4>
+
+<p>This is the default, and it is deprecated; see <a href="https://github.com/janeapp/riffer/blob/main/UPGRADING.md#file-downloads-move-to-the-agent">UPGRADING.md</a> to move off it. Before an LLM call, the provider resolves every <code>Riffer::Messages::User::FilePart</code> attached to a user message against its own capability: some providers accept a URL as-is, some need the bytes inline, and some can’t take an attachment at all.</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">allow_downloads</span> <span class="o">=</span> <span class="kp">true</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">max_bytes</span> <span class="o">=</span> <span class="mi">5_000_000</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">max_per_message</span> <span class="o">=</span> <span class="mi">4</span>
 <span class="k">end</span>
 </code></pre></div></div>
 
@@ -502,6 +629,8 @@
 </ol>
 
 <p>Every download in step 3 or 4 is gated by <code>allow_downloads</code>; with it <code>false</code> (the default), reaching either of those steps raises <code>Riffer::FileDownloadsDisabledError</code> instead of fetching anything. This means upgrading to a riffer version with this feature never starts downloading arbitrary URLs on your behalf — you have to opt in.</p>
+
+<p>Verifying <code>sha256:</code> reports the <code>files_sha256_check</code> <a href="#deprecations">deprecation</a>.</p>
 
 <table>
   <thead>
@@ -517,28 +646,30 @@
     </tr>
     <tr>
       <td><code>max_bytes</code></td>
-      <td>Maximum size, in bytes, of a downloaded file; the download is aborted once the streamed body exceeds this, independent of (and regardless of a missing/lying) <code>content-length</code> header. Defaults to <code>3_500_000</code>.</td>
+      <td>Deprecated. Maximum size, in bytes, of a downloaded file; the download is aborted once the streamed body exceeds this, independent of (and regardless of a missing/lying) <code>content-length</code> header. Defaults to <code>3_500_000</code>.</td>
     </tr>
     <tr>
       <td><code>timeout</code></td>
-      <td>Open and read timeout, in seconds, for a single download attempt. Defaults to <code>60</code>.</td>
+      <td>Deprecated. Open and read timeout, in seconds, for a single download attempt. Defaults to <code>60</code>.</td>
     </tr>
     <tr>
       <td><code>max_per_message</code></td>
-      <td>Maximum number of files allowed on a single user message; checked against each message as originally authored, before consecutive messages are merged. <code>nil</code> (default) means uncapped.</td>
+      <td>Deprecated. Maximum number of files allowed on a single user message; checked against each message as originally authored, before consecutive messages are merged. <code>nil</code> (default) means uncapped.</td>
     </tr>
     <tr>
       <td><code>runner</code></td>
-      <td>A <code>Riffer::Runner</code> instance that resolves every file across a call’s messages. Defaults to <code>Riffer::Runner::Sequential.new</code>; assign <code>Riffer::Runner::Threaded.new</code> (or <code>Riffer::Runner::Fibers.new</code> inside a fiber-based host) to resolve multiple files concurrently.</td>
+      <td>Deprecated. A <code>Riffer::Runner</code> instance that resolves every file across a call’s messages. Defaults to <code>Riffer::Runner::Sequential.new</code>; assign <code>Riffer::Runner::Threaded.new</code> (or <code>Riffer::Runner::Fibers.new</code> inside a fiber-based host) to resolve multiple files concurrently.</td>
     </tr>
     <tr>
       <td><code>downloader</code></td>
-      <td>The object that fetches a URL’s bytes; must respond to <code>#call(url, max_bytes:, timeout:)</code> returning the raw (not base64-encoded) file content. Riffer caches it as base64 or raw bytes, whichever the provider actually needs, rather than producing both. Defaults to <code>Riffer::Files::Downloader.new</code>, which fetches over HTTPS only, following up to 3 redirects. Assign your own to add logging/metrics, or to fetch from a non-HTTPS store (e.g. <code>s3://</code>).</td>
+      <td>The object that fetches a URL’s bytes. The default, <code>Riffer::Files::Downloader.new</code>, fetches over HTTPS only, following up to 3 redirects, within <code>max_bytes</code> and <code>timeout</code>. Any other downloader must respond to <code>#call(url, max_bytes:, timeout:)</code> returning the raw (not base64-encoded) file content, which is deprecated. Riffer caches it as base64 or raw bytes, whichever the provider actually needs, rather than producing both. Assign your own to add logging/metrics, or to fetch from a non-HTTPS store (e.g. <code>s3://</code>).</td>
     </tr>
   </tbody>
 </table>
 
-<p>A file that fails resolution raises a <code>Riffer::FileError</code> subclass — <code>Riffer::FileUnsupportedError</code>, <code>Riffer::FileDownloadsDisabledError</code>, <code>Riffer::TooManyFilesError</code>, <code>Riffer::FileChecksumMismatchError</code>, <code>Riffer::FileTooLargeError</code>, <code>Riffer::FileDownloadError</code>, or <code>Riffer::FileEncodingError</code> — so callers can <code>rescue Riffer::FileError</code> for any attachment problem, or a specific subclass to handle one case.</p>
+<p>Setting <code>max_bytes</code>, <code>timeout</code>, <code>max_per_message</code> or <code>runner</code> reports a <a href="#deprecations">deprecation</a> (<code>files_max_bytes</code>, <code>files_timeout</code>, <code>files_max_per_message</code>, <code>files_runner</code>), and so does calling a custom downloader (<code>files_downloader_contract</code>).</p>
+
+<p>A file that fails resolution raises a <code>Riffer::FileError</code> subclass — <code>Riffer::FileUnsupportedError</code>, <code>Riffer::FileDownloadsDisabledError</code>, <code>Riffer::TooManyFilesError</code>, <code>Riffer::FileChecksumMismatchError</code>, <code>Riffer::FileTooLargeError</code>, <code>Riffer::FileDownloadError</code>, or <code>Riffer::FileEncodingError</code> — so callers can <code>rescue Riffer::FileError</code> for any attachment problem, or a specific subclass to handle one case. <code>Riffer::TooManyFilesError</code>, <code>Riffer::FileChecksumMismatchError</code> and <code>Riffer::FileTooLargeError</code> are deprecated: referencing one reports the <code>file_error_constants</code> deprecation.</p>
 
 <h3 id="model-catalog">Model Catalog</h3>
 
@@ -624,7 +755,7 @@
 <p><code>config.future</code> lets you turn on new behaviour before it becomes the default, so you can try it and adapt ahead of the breaking release that switches it on for everyone:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">future</span><span class="p">.</span><span class="nf">some_flag</span> <span class="o">=</span> <span class="kp">true</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">future</span><span class="p">.</span><span class="nf">file_downloads</span> <span class="o">=</span> <span class="kp">true</span>
 <span class="k">end</span>
 </code></pre></div></div>
 
@@ -648,9 +779,9 @@
   </thead>
   <tbody>
     <tr>
-      <td><em>(none)</em></td>
-      <td> </td>
-      <td>Riffer has no future flags yet.</td>
+      <td><code>file_downloads</code></td>
+      <td>Opt-in</td>
+      <td>The agent downloads files before the model call, with an <code>:after_files_download</code> guardrail phase. See <a href="#file-downloads">File Downloads</a>.</td>
     </tr>
   </tbody>
 </table>

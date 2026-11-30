@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.59.1</span>
+            <span class="version">v0.60.0</span>
           </div>
         </nav>
       </div>
@@ -186,6 +186,14 @@
                 >
               </li>
             </ul>
+            <span class="group-label rose">Add-ons</span>
+            <ul>
+              <li>
+                <a href="/guides/community-gems/"
+                  ><span class="num">19</span> Community Gems</a
+                >
+              </li>
+            </ul>
           </div>
         </details>
       </aside>
@@ -321,6 +329,8 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
+<p>Building the agent raises <code>Riffer::InvalidToolsError</code> when its tools can’t be sent as configured: two tools share a name, a tool shares the name of the <a href="/guides/skills/">skills</a> activation tool, or a tool has a blank description or identifier. <code>Riffer::InvalidToolsError</code> is a <code>Riffer::ArgumentError</code>, so existing rescues still catch it, and a host that builds agents from external tool definitions can rescue it on its own to reject the one bad definition. <code>Agent.from_h</code> builds through <code>Agent.new</code>, so it raises the same error.</p>
+
 <h3 id="deferred_tools-experimental">deferred_tools (experimental)</h3>
 
 <p>Holds tools back from the model until one of the agent’s own tools loads them. Every tool you pass to <code>uses_tools</code> costs tokens on every request, and models pick tools less reliably from a long list, so defer the ones most turns don’t need:</p>
@@ -339,11 +349,13 @@
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">deferred_tools</span> <span class="o">-&gt;</span><span class="p">(</span><span class="n">context</span><span class="p">)</span> <span class="p">{</span> <span class="n">context</span><span class="p">[</span><span class="ss">:billing</span><span class="p">]</span> <span class="p">?</span> <span class="p">[</span><span class="no">ListEvents</span><span class="p">,</span> <span class="no">SendInvoice</span><span class="p">]</span> <span class="p">:</span> <span class="p">[</span><span class="no">ListEvents</span><span class="p">]</span> <span class="p">}</span>
 </code></pre></div></div>
 
-<p>A tool can’t be both: one that’s in <code>uses_tools</code> (or comes from skills) and in <code>deferred_tools</code> raises <code>Riffer::ArgumentError</code> when the agent is built. The resolved list is <code>agent.deferred_tools</code>, and tools read it at call time as <code>context.deferred_tools</code>.</p>
+<p>A tool can’t be both: one that’s in <code>uses_tools</code> (or comes from skills) and in <code>deferred_tools</code> raises <code>Riffer::InvalidToolsError</code> when the agent is built. The resolved list is <code>agent.deferred_tools</code>, and tools read it at call time as <code>context.deferred_tools</code>.</p>
 
 <p>Any tool loads deferred tools by returning <code>load_tools(...)</code>; see <a href="/guides/tools/#loading-deferred-tools-experimental">Tools → Loading deferred tools</a>. Riffer records each load in the conversation, so a loaded tool stays loaded for the rest of it, including after the agent and its session are <a href="/guides/serialization/">serialized</a> and restored. A call to a deferred tool that hasn’t been loaded is refused.</p>
 
 <p>By default deferred tools load natively. <code>anthropic</code> and <code>anthropic_vertex</code> (see <a href="/guides/providers/anthropic/#deferred-tools">Anthropic → Deferred Tools</a>), <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a> and <a href="/guides/providers/azure-openai/#deferred-tools-experimental">Azure OpenAI</a> load them natively, and the <a href="/guides/providers/mock/">Mock provider</a> does too, for tests. The agent builds on any provider, but on one without native loading in riffer, each <code>generate</code> or <code>stream</code> raises <code>Riffer::ArgumentError</code> before sending a request, pointing at the <a href="#deferred-tools-strategy-experimental">gateway strategy</a>; a <a href="/guides/providers/custom/#deferred-tools-experimental">custom provider</a> decides for itself. Native loading is per model, and riffer doesn’t check which models support it, so an unsupported model on one of those providers gets the provider’s own error.</p>
+
+<p>Only one of the agent’s own tools can load a deferred tool, so an agent with deferred tools and no tool in <code>uses_tools</code> or from skills raises <code>Riffer::InvalidToolsError</code> when it’s built. Web search and the <a href="#deferred-tools-strategy-experimental">gateway</a> don’t count: neither loads tools.</p>
 
 <p>Nothing tells the model that more tools exist unless you do, in a tool’s description or the instructions. If no tool ever returns <code>load_tools</code>, the deferred tools can’t be reached, and riffer can’t detect that.</p>
 
@@ -772,7 +784,7 @@
 
 <ol>
   <li>The provider’s native per-request metadata field (see the mapping below).</li>
-  <li>Observability — stamped as <code>riffer.tag.&lt;key&gt;</code> on <strong>every</strong> span the call emits (<code>invoke_agent</code>, <code>chat</code>, <code>execute_tool</code>, <code>execute_guardrail</code>). See <a href="/guides/tracing/">Tracing</a>.</li>
+  <li>Observability — stamped as <code>riffer.tag.&lt;key&gt;</code> on <strong>every</strong> span the call emits (<code>invoke_agent</code>, <code>chat</code>, <code>execute_tool</code>, <code>execute_guardrail</code>, <code>download_files</code>). See <a href="/guides/tracing/">Tracing</a>.</li>
 </ol>
 
 <h3 id="default-tags">Default tags</h3>
