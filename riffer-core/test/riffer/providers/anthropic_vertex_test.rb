@@ -198,10 +198,11 @@ describe Riffer::Providers::AnthropicVertex do
       loader = stub_tool("FindTools") { description "Find more tools" }
       deferred = stub_tool("ListEvents") { description "List calendar events" }
       call = Riffer::Messages::Assistant::ToolCall.new(call_id: "toolu_1", name: "find_tools", arguments: "{}")
+      loaded_tools = [Riffer::Messages::Tool::LoadedTool.from_tool(deferred)]
       messages = [
         Riffer::Messages::User.new("What's on my calendar?"),
         Riffer::Messages::Assistant.new("", tool_calls: [call]),
-        Riffer::Messages::Tool.new("", tool_call_id: "toolu_1", name: "find_tools", loaded_tools: ["list_events"]),
+        Riffer::Messages::Tool.new("", tool_call_id: "toolu_1", name: "find_tools", loaded_tools: loaded_tools),
       ]
       transport.response = message_body
       provider.generate_text(messages: messages, model: model, tools: [loader], deferred_tools: [deferred])

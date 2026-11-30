@@ -305,8 +305,7 @@ module Riffer::Agent::Run
           name: tool_call.name,
           error: result.error_message,
           error_type: result.error_type,
-          loaded_tools: result.loaded_tools.map(&:name),
-          loaded_tools_description: describe_loaded_tools(result.loaded_tools),
+          loaded_tools: result.loaded_tools.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) },
         ),
       )
     end
@@ -318,16 +317,9 @@ module Riffer::Agent::Run
     return [] if deferred_tools.empty?
 
     tool_messages = messages.grep(Riffer::Messages::Tool) #: Array[Riffer::Messages::Tool]
-    names = tool_messages.reject(&:error?).flat_map(&:loaded_tools)
+    names = tool_messages.reject(&:error?).flat_map(&:loaded_tools).map(&:name)
     # By name, since an agent rebuilt with +from_h+ holds body-less shells rather than the original classes.
     deferred_tools.select { |tool| names.include?(tool.name) }
-  end
-
-  # Stored whatever the agent's strategy, since a gateway agent can later send this history.
-  #--
-  #: (Array[singleton(Riffer::Tool)]) -> String?
-  def describe_loaded_tools(tools)
-    Riffer::Providers::DeferredToolGateway.describe_loaded_tools(tools) unless tools.empty?
   end
 
   #--

@@ -4203,7 +4203,7 @@ describe Riffer::Agent::Run do
 
     def tool_results(agent)
       agent.session.messages.grep(Riffer::Messages::Tool).map do |m|
-        [m.tool_call_id, m.error_type, m.loaded_tools]
+        [m.tool_call_id, m.error_type, m.loaded_tools.map(&:name)]
       end
     end
 
@@ -4255,14 +4255,14 @@ describe Riffer::Agent::Run do
       expect(agent.session.messages.grep(Riffer::Messages::Tool).last.content).must_equal "3 events"
     end
 
-    it "stores the gateway's description of a load on the tool message that loaded it" do
+    it "records a snapshot of each loaded tool's definition on the tool message that loaded it, and none otherwise" do
       agent = deferred_agent(uses: [connect_calendar(list_events)], deferred: [list_events])
       agent.provider.stub_response("", tool_calls: [call("connect_calendar", "c_1")])
       agent.provider.stub_response("", tool_calls: [call("list_events", "c_2")])
       agent.generate("What's on today?")
 
-      expect(agent.session.messages.grep(Riffer::Messages::Tool).map(&:loaded_tools_description)).
-        must_equal [Riffer::Providers::DeferredToolGateway.describe_loaded_tools([list_events]), nil]
+      expect(agent.session.messages.grep(Riffer::Messages::Tool).map(&:loaded_tools)).
+        must_equal [[Riffer::Messages::Tool::LoadedTool.from_tool(list_events)], []]
     end
 
     it "refuses a call to an unloaded tool, keeping results in call order" do

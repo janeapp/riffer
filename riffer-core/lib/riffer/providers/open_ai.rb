@@ -429,7 +429,8 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
   def loaded_deferred_tools(message, deferred_tools)
     return [] if message.error?
 
-    deferred_tools.select { |tool| message.loaded_tools.include?(tool.name) }
+    names = message.loaded_tools.map(&:name)
+    deferred_tools.select { |tool| names.include?(tool.name) }
   end
 
   #--

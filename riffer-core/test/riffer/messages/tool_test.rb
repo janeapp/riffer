@@ -93,7 +93,7 @@ describe Riffer::Messages::Tool do
         error_type: :unknown_tool,
       )
 
-      assert_round_trips message, omitted: %i[loaded_tools loaded_tools_description]
+      assert_round_trips message, omitted: [:loaded_tools]
     end
 
     it "round-trips every attribute of a load" do
@@ -102,11 +102,26 @@ describe Riffer::Messages::Tool do
         id: "t-1",
         tool_call_id: "123",
         name: "find_tools",
-        loaded_tools: %w[list_events create_event],
-        loaded_tools_description: "These tools are now loaded.",
+        loaded_tools: [
+          Riffer::Messages::Tool::LoadedTool.new(
+            name: "list_events",
+            description: "Lists calendar events",
+            parameters: { type: "object", properties: { date: { type: "string" } }, required: ["date"] },
+          ),
+          Riffer::Messages::Tool::LoadedTool.new(name: "create_event", description: nil, parameters: {}),
+        ],
       )
 
       assert_round_trips message, omitted: %i[error error_type]
+    end
+
+    it "reads loaded_tools back as snapshots" do
+      loaded_tool = Riffer::Messages::Tool::LoadedTool.new(name: "list_events", description: "Lists", parameters: {})
+      message = Riffer::Messages::Tool.new("", tool_call_id: "123", name: "find_tools", loaded_tools: [loaded_tool])
+
+      reloaded = Riffer::Messages::Tool.from_hash(JSON.parse(JSON.generate(message.to_h), symbolize_names: true))
+
+      expect(reloaded.loaded_tools).must_equal [loaded_tool]
     end
 
     it "defaults loaded_tools to empty when the hash has none" do
@@ -152,15 +167,16 @@ describe Riffer::Messages::Tool do
     end
 
     it "includes loaded_tools when the result loaded tools" do
-      message = Riffer::Messages::Tool.new("", tool_call_id: "123", name: "find_tools", loaded_tools: ["list_events"])
+      loaded_tool = Riffer::Messages::Tool::LoadedTool.new(name: "list_events", description: "Lists", parameters: {})
+      message = Riffer::Messages::Tool.new("", tool_call_id: "123", name: "find_tools", loaded_tools: [loaded_tool])
 
-      expect(message.to_h[:loaded_tools]).must_equal ["list_events"]
+      expect(message.to_h[:loaded_tools]).must_equal [{ name: "list_events", description: "Lists", parameters: {} }]
     end
 
-    it "excludes loaded_tools and loaded_tools_description when nothing was loaded" do
+    it "excludes loaded_tools when nothing was loaded" do
       message = Riffer::Messages::Tool.new("Success", tool_call_id: "123", name: "my_tool")
 
-      expect(message.to_h.keys & %i[loaded_tools loaded_tools_description]).must_equal []
+      expect(message.to_h.key?(:loaded_tools)).must_equal false
     end
   end
 

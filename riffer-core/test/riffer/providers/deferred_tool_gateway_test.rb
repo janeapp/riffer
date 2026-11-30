@@ -25,9 +25,13 @@ describe Riffer::Providers::DeferredToolGateway do
     tool_call(gateway_name, id, arguments)
   end
 
-  def result(id, name, content: "", loaded: [], error: nil, description: nil)
+  def result(id, name, content: "", loaded: [], error: nil)
     Riffer::Messages::Tool.new(
-      content, tool_call_id: id, name: name, loaded_tools: loaded, error: error, loaded_tools_description: description,
+      content,
+      tool_call_id: id,
+      name: name,
+      loaded_tools: loaded.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) },
+      error: error,
     )
   end
 
@@ -90,7 +94,7 @@ describe Riffer::Providers::DeferredToolGateway do
     end
 
     it "appends each loaded tool's name, description and parameters to the result that loaded it" do
-      loading = result("c_1", "connect_calendar", loaded: %w[create_event calendar/list_events])
+      loading = result("c_1", "connect_calendar", loaded: [list_events, create_event])
 
       wrapped = gateway.wrap_messages([loading], deferred).first
 
@@ -102,35 +106,36 @@ describe Riffer::Providers::DeferredToolGateway do
       TEXT
     end
 
-    it "replays a load's stored description word for word after its tools' definitions change" do
-      stored = gateway.describe_loaded_tools([list_events])
+    it "replays a load's snapshot after a loaded tool's description and parameters change" do
+      loading = result("c_1", "connect_calendar", loaded: [list_events])
+      before = gateway.wrap_messages([loading], deferred).first.content
       list_events.description "Lists calendar events, newest first"
-      loading = result("c_1", "connect_calendar", content: "Done.", loaded: [list_events.name], description: stored)
+      list_events.params { required :day, :string }
 
-      expect(gateway.wrap_messages([loading], deferred).first.content).must_equal "Done.\n\n#{stored}"
+      expect(gateway.wrap_messages([loading], deferred).first.content).must_equal before
     end
 
-    it "describes a load from the current definitions once one of its stored tools is no longer deferred" do
-      stored = gateway.describe_loaded_tools([list_events, create_event])
-      loading = result("c_1", "connect_calendar", loaded: %w[create_event calendar/list_events], description: stored)
+    it "leaves out a snapshot entry whose tool is no longer deferred" do
+      loading = result("c_1", "connect_calendar", loaded: [list_events, create_event])
+      create_only = result("c_1", "connect_calendar", loaded: [create_event])
 
       expect(gateway.wrap_messages([loading], [create_event]).first.content).
-        must_equal gateway.describe_loaded_tools([create_event])
+        must_equal gateway.wrap_messages([create_only], [create_event]).first.content
     end
 
     it "keeps a loading result's own content ahead of the description" do
-      loading = result("c_1", "connect_calendar", content: "Connected.", loaded: ["create_event"])
+      loading = result("c_1", "connect_calendar", content: "Connected.", loaded: [create_event])
 
       content = gateway.wrap_messages([loading], deferred).first.content
 
       expect(content).must_match(/\AConnected\.\n\nThese tools are now loaded\./)
     end
 
-    it "describes a body-less tool shell from its stored schema" do
+    it "describes a load deferred as a body-less tool shell" do
       descriptor = JSON.parse(Riffer::Agent::Serializer.send(:tool_descriptor, list_events).to_json,
                               symbolize_names: true,)
       shell = Riffer::Agent::Serializer::DEFAULT_TOOL_RESOLVER.call(descriptor)
-      loading = result("c_1", "connect_calendar", loaded: ["calendar/list_events"])
+      loading = result("c_1", "connect_calendar", loaded: [list_events])
 
       expect(gateway.wrap_messages([loading], [shell]).first.content).
         must_equal gateway.wrap_messages([loading], [list_events]).first.content
@@ -138,8 +143,8 @@ describe Riffer::Providers::DeferredToolGateway do
 
     it "describes nothing for an error result or a name that isn't deferred" do
       messages = [
-        result("c_1", "connect_calendar", loaded: ["calendar/list_events"], error: "Calendar is down"),
-        result("c_2", "connect_calendar", loaded: ["archived_tool"]),
+        result("c_1", "connect_calendar", loaded: [list_events], error: "Calendar is down"),
+        result("c_2", "connect_calendar", loaded: [stub_tool("ArchivedTool")]),
       ]
 
       expect(gateway.wrap_messages(messages, deferred)).must_equal messages
@@ -149,7 +154,7 @@ describe Riffer::Providers::DeferredToolGateway do
       messages = [
         Riffer::Messages::User.new("What's on?"),
         Riffer::Messages::Assistant.new("", tool_calls: [tool_call("connect_calendar", "c_1")]),
-        result("c_1", "connect_calendar", loaded: ["calendar/list_events"]),
+        result("c_1", "connect_calendar", loaded: [list_events]),
         Riffer::Messages::Assistant.new("", tool_calls: [tool_call("calendar/list_events", "c_2", '{"date":"x"}')]),
         result("c_2", "calendar/list_events", content: "3 events"),
       ]
@@ -160,7 +165,7 @@ describe Riffer::Providers::DeferredToolGateway do
 
     it "leaves the messages it is given untouched" do
       assistant = Riffer::Messages::Assistant.new("", tool_calls: [tool_call("create_event", "c_1")])
-      loading = result("c_2", "connect_calendar", loaded: ["create_event"])
+      loading = result("c_2", "connect_calendar", loaded: [create_event])
       before = [assistant, loading].map(&:to_h)
 
       gateway.wrap_messages([assistant, loading], deferred)

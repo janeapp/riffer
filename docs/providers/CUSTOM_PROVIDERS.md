@@ -235,7 +235,7 @@ end
 
 ### Deferred tools (experimental)
 
-With an agent's default `:native` [strategy](../AGENTS.md#deferred-tools-strategy-experimental), `build_request_params` receives `options[:deferred_tools]`, every one of the agent's [deferred tools](../AGENTS.md#deferred_tools-experimental) whether loaded or not, next to `options[:tools]`. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from its `loaded_tools`. A provider without native loading calls `reject_native_deferred_tools!(options)` first, which raises `Riffer::ArgumentError` pointing the caller at `strategy: :gateway` when the request carries deferred tools. Either way, keep `:deferred_tools` out of anything you splat into your SDK request.
+With an agent's default `:native` [strategy](../AGENTS.md#deferred-tools-strategy-experimental), `build_request_params` receives `options[:deferred_tools]`, every one of the agent's [deferred tools](../AGENTS.md#deferred_tools-experimental) whether loaded or not, next to `options[:tools]`. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from the names in its `loaded_tools`. A provider without native loading calls `reject_native_deferred_tools!(options)` first, which raises `Riffer::ArgumentError` pointing the caller at `strategy: :gateway` when the request carries deferred tools. Either way, keep `:deferred_tools` out of anything you splat into your SDK request.
 
 ```ruby
 def build_request_params(messages, model, options)

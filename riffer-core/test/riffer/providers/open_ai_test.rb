@@ -772,7 +772,8 @@ describe Riffer::Providers::OpenAI do
     end
 
     def result(id, name, loaded: [], error: nil)
-      Riffer::Messages::Tool.new("", tool_call_id: id, name: name, loaded_tools: loaded, error: error)
+      loaded_tools = loaded.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) }
+      Riffer::Messages::Tool.new("", tool_call_id: id, name: name, loaded_tools: loaded_tools, error: error)
     end
 
     def loading_turn(id, *loaded)
@@ -811,7 +812,7 @@ describe Riffer::Providers::OpenAI do
     end
 
     it "leaves every deferred tool out of tools, loaded or not" do
-      params = request([question, *loading_turn("call_1", "calendar/list_events")])
+      params = request([question, *loading_turn("call_1", list_events)])
 
       expect(params[:tools].map { |tool| tool[:name] }).must_equal %w[connect_calendar get_weather]
     end
@@ -824,7 +825,7 @@ describe Riffer::Providers::OpenAI do
       messages = [
         question,
         assistant_calling(%w[connect_calendar call_1], %w[get_weather call_2]),
-        result("call_1", "connect_calendar", loaded: ["calendar/list_events"]),
+        result("call_1", "connect_calendar", loaded: [list_events]),
         result("call_2", "get_weather"),
       ]
 
@@ -842,9 +843,9 @@ describe Riffer::Providers::OpenAI do
     it "sends the definitions again after every result that loaded them" do
       messages = [
         question,
-        *loading_turn("call_1", "calendar/list_events"),
-        *loading_turn("call_2", "create_event", "calendar/list_events"),
-        *loading_turn("call_3", "create_event"),
+        *loading_turn("call_1", list_events),
+        *loading_turn("call_2", create_event, list_events),
+        *loading_turn("call_3", create_event),
       ]
 
       expect(additional_tools_names(request(messages))).must_equal [
@@ -858,8 +859,8 @@ describe Riffer::Providers::OpenAI do
       messages = [
         question,
         assistant_calling(%w[connect_calendar call_1]),
-        result("call_1", "connect_calendar", loaded: ["calendar/list_events"], error: "Calendar is down"),
-        *loading_turn("call_2", "get_weather"),
+        result("call_1", "connect_calendar", loaded: [list_events], error: "Calendar is down"),
+        *loading_turn("call_2", get_weather),
       ]
 
       expect(request(messages)[:input].map { |item| item[:type] }).wont_include "additional_tools"
@@ -868,7 +869,7 @@ describe Riffer::Providers::OpenAI do
     it "sends a call to a deferred tool back with its wire name as the namespace" do
       messages = [
         question,
-        *loading_turn("call_1", "calendar/list_events"),
+        *loading_turn("call_1", list_events),
         assistant_calling(%w[calendar/list_events call_2], %w[get_weather call_3]),
       ]
       calls = request(messages)[:input].select { |item| item[:type] == "function_call" }
@@ -882,7 +883,7 @@ describe Riffer::Providers::OpenAI do
 
     it "keeps the tools and every earlier input item identical as the conversation grows" do
       before_load = [question, assistant_calling(%w[connect_calendar call_1])]
-      after_load = [*before_load, result("call_1", "connect_calendar", loaded: ["calendar/list_events"])]
+      after_load = [*before_load, result("call_1", "connect_calendar", loaded: [list_events])]
       after_call = [
         *after_load,
         assistant_calling(%w[calendar/list_events call_2]),
@@ -900,7 +901,7 @@ describe Riffer::Providers::OpenAI do
     it "rebuilds the same input from a history restored with to_h and from_hash" do
       messages = [
         question,
-        *loading_turn("call_1", "calendar/list_events"),
+        *loading_turn("call_1", list_events),
         assistant_calling(%w[calendar/list_events call_2]),
       ]
       restored = messages.map do |message|

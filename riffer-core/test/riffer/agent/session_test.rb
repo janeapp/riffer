@@ -334,6 +334,10 @@ describe Riffer::Agent::Session do
   end
 
   describe "#update with tool_call_id:" do
+    let(:snapshot) do
+      Riffer::Messages::Tool::LoadedTool.new(name: "weather", description: "Gets the weather", parameters: {})
+    end
+
     it "replaces tool result content preserving name and id" do
       result = session.update(tool_call_id: "c_1", content: "rainy")
 
@@ -351,32 +355,17 @@ describe Riffer::Agent::Session do
       expect(result.error?).must_equal true
     end
 
-    it "keeps loaded_tools and loaded_tools_description when another attribute changes" do
-      loading = Riffer::Messages::Tool.new(
-        "", id: "t_1", tool_call_id: "c_1", name: "find", loaded_tools: ["weather"], loaded_tools_description: "Loaded",
-      )
+    it "keeps loaded_tools when another attribute changes" do
+      loading = Riffer::Messages::Tool.new("", id: "t_1", tool_call_id: "c_1", name: "find", loaded_tools: [snapshot])
       session = Riffer::Agent::Session.new(messages: [user, tool_assistant, loading])
 
-      result = session.update(tool_call_id: "c_1", content: "")
-
-      expect([result.loaded_tools, result.loaded_tools_description]).must_equal [["weather"], "Loaded"]
-    end
-
-    it "drops loaded_tools_description when loaded_tools changes without a new description" do
-      loading = Riffer::Messages::Tool.new(
-        "", id: "t_1", tool_call_id: "c_1", name: "find", loaded_tools: ["weather"], loaded_tools_description: "Loaded",
-      )
-      session = Riffer::Agent::Session.new(messages: [user, tool_assistant, loading])
-
-      result = session.update(tool_call_id: "c_1", loaded_tools: %w[weather news])
-
-      expect([result.loaded_tools, result.loaded_tools_description]).must_equal [%w[weather news], nil]
+      expect(session.update(tool_call_id: "c_1", content: "").loaded_tools).must_equal [snapshot]
     end
 
     it "replaces loaded_tools when given" do
-      result = session.update(tool_call_id: "c_1", loaded_tools: ["weather"])
+      result = session.update(tool_call_id: "c_1", loaded_tools: [snapshot])
 
-      expect(result.loaded_tools).must_equal ["weather"]
+      expect(result.loaded_tools).must_equal [snapshot]
     end
 
     it "raises Riffer::ArgumentError on unknown tool_call_id" do

@@ -190,14 +190,15 @@ describe Riffer::Providers::Base do
     end
 
     def result(id, name, content, loaded: [])
-      Riffer::Messages::Tool.new(content, tool_call_id: id, name: name, loaded_tools: loaded)
+      loaded_tools = loaded.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) }
+      Riffer::Messages::Tool.new(content, tool_call_id: id, name: name, loaded_tools: loaded_tools)
     end
 
     def loaded_history
       [
         question,
         Riffer::Messages::Assistant.new("", tool_calls: [call("connect_calendar", "c_1")]),
-        result("c_1", "connect_calendar", "", loaded: ["calendar/list_events"]),
+        result("c_1", "connect_calendar", "", loaded: [list_events]),
         Riffer::Messages::Assistant.new("", tool_calls: [call("calendar/list_events", "c_2", '{"day":1}')]),
         result("c_2", "calendar/list_events", "3 events"),
       ]
