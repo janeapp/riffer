@@ -1,6 +1,8 @@
 # Generated from lib/riffer/providers/anthropic_compatible/messages_api.rb with RBS::Inline
 
 class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::Base
+  @prefix_digest: String?
+
   WEB_SEARCH_TOOL_TYPE: String
 
   FINISH_REASONS: Hash[String, Symbol]
@@ -47,8 +49,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> Hash[Symbol, untyped]
-  def stream_message: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> Hash[Symbol, untyped]
+  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink, prefix_digest: String) -> Hash[Symbol, untyped]
+  def stream_message: (Hash[Symbol, untyped], Riffer::Providers::_EventSink, prefix_digest: String) -> Hash[Symbol, untyped]
 
   # To resume a paused turn, resend the same request with the paused response's
   # content array appended as an assistant message, copied as-is and with nothing after it.
@@ -91,6 +93,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
   # --
+  # : (Integer) -> void
+  def warn_omitted_thinking: (Integer) -> void
+
+  # --
   # : (Hash[String, untyped]) -> Hash[Symbol, untyped]?
   def request_metadata: (Hash[String, untyped]) -> Hash[Symbol, untyped]?
 
@@ -105,6 +111,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # --
   # : (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
   def partition_messages: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
+
+  # --
+  # : (Riffer::Messages::Assistant) -> Array[String]
+  def recorded_thinking_digests: (Riffer::Messages::Assistant) -> Array[String]
 
   # A load goes as tool_reference blocks alone, since the API rejects them mixed
   # with text. Only this request's deferred tools are referenced: the API rejects

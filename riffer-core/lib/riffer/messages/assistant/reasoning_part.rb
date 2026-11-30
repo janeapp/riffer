@@ -16,6 +16,10 @@ class Riffer::Messages::Assistant::ReasoningPart
   # formats they recognize, so it is never validated here.
   attr_reader :format #: String? # @dynamic format
 
+  # Owned by the producing adapter, like +format+: the Anthropic adapter records the conversation the part was produced
+  # after, to tell when that conversation has changed.
+  attr_reader :prefix_digest #: String? # @dynamic prefix_digest
+
   #--
   #: ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart)) -> Riffer::Messages::Assistant::ReasoningPart
   def self.from_hash(part)
@@ -28,12 +32,13 @@ class Riffer::Messages::Assistant::ReasoningPart
       signature: part[:signature],
       id: part[:id],
       format: part[:format],
+      prefix_digest: part[:prefix_digest],
     )
   end
 
   #--
-  #: (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?) -> void
-  def initialize(type:, text: nil, data: nil, signature: nil, id: nil, format: nil)
+  #: (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?, ?prefix_digest: String?) -> void
+  def initialize(type:, text: nil, data: nil, signature: nil, id: nil, format: nil, prefix_digest: nil)
     unless TYPES.include?(type)
       raise Riffer::ArgumentError,
             "type must be one of #{TYPES.inspect}, got #{type.inspect}"
@@ -45,12 +50,14 @@ class Riffer::Messages::Assistant::ReasoningPart
     @signature = signature
     @id = id
     @format = format
+    @prefix_digest = prefix_digest
   end
 
   #--
   #: () -> Hash[Symbol, untyped]
   def to_h
-    { type: type, text: text, data: data, signature: signature, id: id, format: format }.compact
+    { type: type, text: text, data: data, signature: signature, id: id, format: format,
+      prefix_digest: prefix_digest, }.compact
   end
 
   #--

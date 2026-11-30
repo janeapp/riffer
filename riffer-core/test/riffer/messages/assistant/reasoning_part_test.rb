@@ -12,6 +12,7 @@ describe Riffer::Messages::Assistant::ReasoningPart do
         signature: "sig",
         id: "rs_1",
         format: "mock-v1",
+        prefix_digest: "digest",
       )
 
       expect(part.type).must_equal :encrypted
@@ -20,6 +21,7 @@ describe Riffer::Messages::Assistant::ReasoningPart do
       expect(part.signature).must_equal "sig"
       expect(part.id).must_equal "rs_1"
       expect(part.format).must_equal "mock-v1"
+      expect(part.prefix_digest).must_equal "digest"
     end
 
     it "defaults the optional fields to nil" do
@@ -30,6 +32,7 @@ describe Riffer::Messages::Assistant::ReasoningPart do
       expect(part.signature).must_be_nil
       expect(part.id).must_be_nil
       expect(part.format).must_be_nil
+      expect(part.prefix_digest).must_be_nil
     end
 
     it "accepts every supported type" do
@@ -86,6 +89,7 @@ describe Riffer::Messages::Assistant::ReasoningPart do
         signature: "sig",
         id: "r-1",
         format: "anthropic-claude-v1",
+        prefix_digest: "digest",
       )
 
       assert_round_trips part
@@ -106,10 +110,12 @@ describe Riffer::Messages::Assistant::ReasoningPart do
         signature: "sig",
         id: "rs_1",
         format: "mock-v1",
+        prefix_digest: "digest",
       )
 
       expect(part.to_h).must_equal(
-        { type: :encrypted, data: "ciphertext", signature: "sig", id: "rs_1", format: "mock-v1" },
+        { type: :encrypted, data: "ciphertext", signature: "sig", id: "rs_1", format: "mock-v1",
+          prefix_digest: "digest", },
       )
     end
 

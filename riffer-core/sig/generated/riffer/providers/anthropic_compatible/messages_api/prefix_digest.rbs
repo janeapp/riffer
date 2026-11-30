@@ -1,0 +1,54 @@
+# Generated from lib/riffer/providers/anthropic_compatible/messages_api/prefix_digest.rb with RBS::Inline
+
+module Riffer::Providers::AnthropicCompatible::MessagesAPI::PrefixDigest
+  THINKING_TYPES: Array[String]
+
+  # Claude binds a thinking block to the system prompt, the tools and every message before it, and rejects a replayed
+  # block once any of them changes.
+  # --
+  # : (Hash[Symbol, untyped]) -> String
+  def of: (Hash[Symbol, untyped]) -> String
+
+  # The digest moves on over each message as sent, so thinking produced after riffer started leaving earlier
+  # thinking out still matches.
+  # --
+  # : (Hash[Symbol, untyped], Hash[Integer, Array[String]]) -> [Array[Hash[Symbol, untyped]], Integer]
+  def omit_stale_thinking: (Hash[Symbol, untyped], Hash[Integer, Array[String]]) -> [ Array[Hash[Symbol, untyped]], Integer ]
+
+  private
+
+  # A deferred tool doesn't count until a tool_reference names it.
+  # --
+  # : (Hash[Symbol, untyped], Array[Hash[Symbol, untyped]]) -> String
+  def seed: (Hash[Symbol, untyped], Array[Hash[Symbol, untyped]]) -> String
+
+  # --
+  # : (String, Hash[Symbol, untyped], Array[Hash[Symbol, untyped]]) -> String
+  def advance: (String, Hash[Symbol, untyped], Array[Hash[Symbol, untyped]]) -> String
+
+  # --
+  # : (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  def without_thinking: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+
+  # --
+  # : (Array[Hash[Symbol, untyped]]) -> Integer
+  def thinking_count: (Array[Hash[Symbol, untyped]]) -> Integer
+
+  # --
+  # : (Hash[Symbol, untyped]) -> bool
+  def thinking?: (Hash[Symbol, untyped]) -> bool
+
+  # --
+  # : (untyped, Array[Hash[Symbol, untyped]]) -> String
+  def canonical: (untyped, Array[Hash[Symbol, untyped]]) -> String
+
+  # The API's check ignores key order and cache_control, and expands a tool_reference into the definition it names,
+  # so a change to that definition counts from there.
+  # --
+  # : (untyped, Array[Hash[Symbol, untyped]]) -> untyped
+  def normalize: (untyped, Array[Hash[Symbol, untyped]]) -> untyped
+
+  # --
+  # : (String) -> String
+  def sha: (String) -> String
+end

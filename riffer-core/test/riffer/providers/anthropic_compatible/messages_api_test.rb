@@ -202,6 +202,127 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     end
   end
 
+  describe "replaying thinking" do
+    let(:get_weather) { stub_tool("GetWeather") { description "Get the weather" } }
+    let(:find_tools) { stub_tool("FindTools") { description "Find more tools" } }
+    let(:list_events) do
+      stub_tool("ListEvents") do
+        identifier "calendar/list_events"
+        description "List calendar events"
+      end
+    end
+    let(:question) { Riffer::Messages::User.new("Weather in Paris?") }
+
+    def reply(messages, call_id:, tool_name:, signature:, **options)
+      blocks = [
+        { type: "thinking", thinking: "Reasoning", signature: signature },
+        { type: "tool_use", id: call_id, name: tool_name, input: {} },
+      ]
+      stub_request(:post, "https://llm.example.test/models/claude-x:rawPredict").
+        to_return(status: 200, body: { content: blocks, stop_reason: "tool_use" }.to_json)
+      provider.generate_text(messages: messages, model: "claude-x", **options)
+    end
+
+    def request(messages, **options)
+      provider.send(:build_request_params, messages, "claude-x", options)
+    end
+
+    def with_warnings
+      result = nil
+      _, err = capture_io { result = yield }
+      [result, err]
+    end
+
+    def signatures(params)
+      params[:messages].flat_map { |message| Array(message[:content]) }.filter_map do |block|
+        block[:signature] if block.is_a?(Hash) && block[:type] == "thinking"
+      end
+    end
+
+    def reword_weather = get_weather.description("Get today's weather")
+
+    def weather_turn(history, call_id:, signature:)
+      assistant, = with_warnings do
+        reply(history, call_id: call_id, tool_name: "get_weather", signature: signature, tools: [get_weather])
+      end
+      [*history, assistant, Riffer::Messages::Tool.new("Sunny", tool_call_id: call_id, name: "get_weather")]
+    end
+
+    it "replays every thinking block while the conversation is unchanged" do
+      history = weather_turn([question], call_id: "toolu_1", signature: "sig-1")
+
+      assert_silent do
+        expect(signatures(request(history, tools: [get_weather]))).must_equal ["sig-1"]
+      end
+    end
+
+    it "leaves out thinking whose earlier conversation changed, keeping the rest of the turn, and warns" do
+      history = weather_turn([question], call_id: "toolu_1", signature: "sig-1")
+      reword_weather
+
+      params, err = with_warnings { request(history, tools: [get_weather]) }
+
+      expect(signatures(params)).must_be_empty
+      expect(params[:messages][1][:content].map { |block| block[:type] }).must_equal ["tool_use"]
+      expect(err).must_equal "riffer: left 1 thinking block out of the Anthropic request: a tool, the system prompt " \
+                             "or an earlier message changed after Claude produced it, so the API would reject it\n"
+    end
+
+    it "keeps thinking produced after the change" do
+      history = weather_turn([question], call_id: "toolu_1", signature: "sig-1")
+      reword_weather
+      history = weather_turn(history, call_id: "toolu_2", signature: "sig-2")
+
+      params, = with_warnings { request(history, tools: [get_weather]) }
+
+      expect(signatures(params)).must_equal ["sig-2"]
+    end
+
+    it "warns once per request with the number of thinking blocks left out" do
+      history = weather_turn([question], call_id: "toolu_1", signature: "sig-1")
+      history = weather_turn(history, call_id: "toolu_2", signature: "sig-2")
+
+      params, err = with_warnings do
+        request([Riffer::Messages::System.new("Be terse."), *history], tools: [get_weather])
+      end
+
+      expect(signatures(params)).must_be_empty
+      expect(err.lines.size).must_equal 1
+      expect(err).must_include "left 2 thinking blocks out"
+    end
+
+    it "leaves out the thinking after a load whose tool the agent no longer defers" do
+      load_call = reply([question], call_id: "toolu_1", tool_name: "find_tools", signature: "sig-1",
+                                    tools: [find_tools], deferred_tools: [list_events],)
+      loaded = [
+        question,
+        load_call,
+        Riffer::Messages::Tool.new("", tool_call_id: "toolu_1", name: "find_tools",
+                                       loaded_tools: ["calendar/list_events"],),
+      ]
+      events_call = reply(loaded, call_id: "toolu_2", tool_name: "calendar__list_events", signature: "sig-2",
+                                  tools: [find_tools], deferred_tools: [list_events],)
+      history = [*loaded, events_call,
+                 Riffer::Messages::Tool.new("Lunch", tool_call_id: "toolu_2", name: "calendar/list_events"),]
+
+      params, err = with_warnings { request(history, tools: [find_tools]) }
+
+      expect(signatures(params)).must_equal ["sig-1"]
+      expect(err).must_include "left 1 thinking block out"
+    end
+
+    it "replays thinking with no recorded digest" do
+      reasoning = Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: "Reasoning", signature: "sig-1",
+                                                                 format: "anthropic-messages-v1",)
+      call = Riffer::Messages::Assistant::ToolCall.new(call_id: "toolu_1", name: "get_weather", arguments: "{}")
+      history = [question, Riffer::Messages::Assistant.new("", reasoning: [reasoning], tool_calls: [call])]
+
+      assert_silent do
+        expect(signatures(request(history, tools: [get_weather]))).must_equal ["sig-1"]
+      end
+    end
+  end
+
   describe "file conversion" do
     it "sends a raw bytes file as a base64 source" do
       file = Riffer::Messages::User::FilePart.new(bytes: "png-bytes", media_type: "image/png")

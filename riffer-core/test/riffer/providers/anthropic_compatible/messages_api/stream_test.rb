@@ -6,7 +6,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream do
   let(:tool) do
     stub_tool("Lookup") { description "Look things up" }.tap { |t| t.identifier("crm/lookup") }
   end
-  let(:stream) { Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream.new(tools: [tool]) }
+  let(:stream) { Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream.new(tools: [tool], prefix_digest: "d1") }
 
   def message_start(usage: { input_tokens: 10, output_tokens: 1 })
     { type: "message_start", message: { id: "msg_1", role: "assistant", content: [], usage: usage } }
@@ -53,7 +53,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream do
     end).must_equal ["Let me check. ", "The answer is 42."]
   end
 
-  it "yields reasoning deltas and one signed ReasoningDone per thinking block" do
+  it "yields reasoning deltas and one ReasoningDone per thinking block, stamped with the request's digest" do
     events = feed(
       block_start(0, { type: "thinking", thinking: "", signature: "" }),
       delta(0, { type: "thinking_delta", thinking: "Let me " }),
@@ -66,8 +66,8 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream do
 
     expect(events.grep(Riffer::StreamEvents::ReasoningDelta).map(&:content)).must_equal ["Let me ", "think."]
     expect(events.grep(Riffer::StreamEvents::ReasoningDone).map { |e| e.part.to_h }).must_equal [
-      { type: :text, text: "Let me think.", signature: "sig", format: "anthropic-messages-v1" },
-      { type: :encrypted, data: "opaque", format: "anthropic-messages-v1" },
+      { type: :text, text: "Let me think.", signature: "sig", format: "anthropic-messages-v1", prefix_digest: "d1" },
+      { type: :encrypted, data: "opaque", format: "anthropic-messages-v1", prefix_digest: "d1" },
     ]
   end
 

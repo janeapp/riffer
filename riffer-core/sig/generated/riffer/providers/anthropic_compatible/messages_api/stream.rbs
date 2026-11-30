@@ -9,6 +9,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   @message: Hash[Symbol, untyped]
 
+  @prefix_digest: String
+
   @tools: Array[singleton(Riffer::Tool)]
 
   # Each server tool has its own result type (web search run from code execution returns
@@ -18,16 +20,16 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   SERVER_TOOL_RESULT_TYPE: Regexp
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ReasoningPart?
-  def self.reasoning_part: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ReasoningPart?
+  # : (Hash[Symbol, untyped], prefix_digest: String?) -> Riffer::Messages::Assistant::ReasoningPart?
+  def self.reasoning_part: (Hash[Symbol, untyped], prefix_digest: String?) -> Riffer::Messages::Assistant::ReasoningPart?
 
   # --
   # : (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ServerToolPart
   def self.server_tool_part: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ServerToolPart
 
   # --
-  # : (tools: Array[singleton(Riffer::Tool)]) -> void
-  def initialize: (tools: Array[singleton(Riffer::Tool)]) -> void
+  # : (tools: Array[singleton(Riffer::Tool)], prefix_digest: String) -> void
+  def initialize: (tools: Array[singleton(Riffer::Tool)], prefix_digest: String) -> void
 
   # Raises Riffer::APIError on a stream +error+ event.
   # --

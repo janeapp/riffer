@@ -19,13 +19,17 @@ class Riffer::Messages::Assistant::ReasoningPart
   # formats they recognize, so it is never validated here.
   attr_reader format: String?
 
+  # Owned by the producing adapter, like +format+: the Anthropic adapter records the conversation the part was produced
+  # after, to tell when that conversation has changed.
+  attr_reader prefix_digest: String?
+
   # --
   # : ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart)) -> Riffer::Messages::Assistant::ReasoningPart
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart) -> Riffer::Messages::Assistant::ReasoningPart
 
   # --
-  # : (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?) -> void
-  def initialize: (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?) -> void
+  # : (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?, ?prefix_digest: String?) -> void
+  def initialize: (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?, ?prefix_digest: String?) -> void
 
   # --
   # : () -> Hash[Symbol, untyped]

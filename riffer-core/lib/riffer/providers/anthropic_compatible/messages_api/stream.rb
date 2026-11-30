@@ -5,6 +5,7 @@ require "json"
 
 class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   # @rbs @tools: Array[singleton(Riffer::Tool)]
+  # @rbs @prefix_digest: String
   # @rbs @message: Hash[Symbol, untyped]
   # @rbs @partial_json: Hash[Integer, String]
   # @rbs @web_search_query: String?
@@ -17,8 +18,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   SERVER_TOOL_RESULT_TYPE = /\A(?!mcp_)\w+_tool_result\z/ #: Regexp
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ReasoningPart?
-  def self.reasoning_part(block)
+  #: (Hash[Symbol, untyped], prefix_digest: String?) -> Riffer::Messages::Assistant::ReasoningPart?
+  def self.reasoning_part(block, prefix_digest:)
     format = Riffer::Providers::AnthropicCompatible::MessagesAPI::REASONING_FORMAT
 
     case block[:type]
@@ -28,9 +29,15 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
         text: block[:thinking],
         signature: block[:signature],
         format: format,
+        prefix_digest: prefix_digest,
       )
     when "redacted_thinking"
-      Riffer::Messages::Assistant::ReasoningPart.new(type: :encrypted, data: block[:data], format: format)
+      Riffer::Messages::Assistant::ReasoningPart.new(
+        type: :encrypted,
+        data: block[:data],
+        format: format,
+        prefix_digest: prefix_digest,
+      )
     end
   end
 
@@ -49,9 +56,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (tools: Array[singleton(Riffer::Tool)]) -> void
-  def initialize(tools:)
+  #: (tools: Array[singleton(Riffer::Tool)], prefix_digest: String) -> void
+  def initialize(tools:, prefix_digest:)
     @tools = tools
+    @prefix_digest = prefix_digest
     @message = { content: [] }
     @partial_json = {}
     @web_search_query = nil
@@ -154,7 +162,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
         arguments: input ? input.to_json : raw,
       )
     when "thinking", "redacted_thinking"
-      part = self.class.reasoning_part(block) #: Riffer::Messages::Assistant::ReasoningPart
+      part = self.class.reasoning_part(block, prefix_digest: @prefix_digest) #: Riffer::Messages::Assistant::ReasoningPart
       yielder << Riffer::StreamEvents::ReasoningDone.new(part)
     when "server_tool_use"
       block[:input] = parse_input(@partial_json.delete(index).to_s) || {}

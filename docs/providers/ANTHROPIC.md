@@ -195,6 +195,16 @@ If you persist sessions, `to_h` keeps the web search results and the turn's bloc
 
 If you change a turn's text, drop that turn's reasoning yourself; see [Editing a turn](../MESSAGES.md#parts).
 
+Claude binds each thinking block to the system prompt, the tools and every message before it, and the API rejects a thinking block whose earlier conversation has changed. So riffer records, on each reasoning part, a digest of the conversation Claude produced it after (`prefix_digest`), and checks it on every request. When the conversation before a turn has changed since Claude produced that turn's thinking (a tool's definition, the system prompt or an earlier message), riffer sends the turn without its thinking blocks, keeping its text and tool calls, and prints one warning per request saying how many blocks it left out:
+
+```
+riffer: left 1 thinking block out of the Anthropic request: a tool, the system prompt or an earlier message changed after Claude produced it, so the API would reject it
+```
+
+Claude carries on without that reasoning, and thinking produced after the change is sent as usual. Key order and `cache_control` don't count as changes, and neither does a [deferred tool](#deferred-tools) until a load references it.
+
+To keep the reasoning, keep the system prompt and tools stable within a conversation, and persist messages verbatim, including each tool message's `loaded_tools` and every reasoning part with its `prefix_digest`. Reasoning parts saved without a `prefix_digest` are sent back as they are, since riffer can't tell what they were produced after.
+
 Only reasoning that this provider produced is sent back to Anthropic. A conversation that switches providers midway still works: reasoning from other providers (including OpenRouter's `anthropic-claude-v1` parts) is kept on the messages but left out of Anthropic requests.
 
 ## Web Search
@@ -249,7 +259,7 @@ end
 ```
 
 - Every deferred tool is sent on every request with `defer_loading: true`, after the agent's other tools, whether it has been loaded or not. The `tools` array stays the same for the whole conversation, so a load doesn't break the prompt cache.
-- A tool result that [loads tools](../TOOLS.md#loading-deferred-tools-experimental) is sent as `tool_reference` blocks only, one per loaded tool. From then on Claude sees those tools' definitions and calls them by their own names. A load that names a tool the agent no longer defers, for example in a restored history, leaves that tool out, since the API rejects a reference to a tool that isn't in the request.
+- A tool result that [loads tools](../TOOLS.md#loading-deferred-tools-experimental) is sent as `tool_reference` blocks only, one per loaded tool. From then on Claude sees those tools' definitions and calls them by their own names. A load that names a tool the agent no longer defers, for example in a restored history, leaves that tool out, since the API rejects a reference to a tool that isn't in the request. That changes the conversation, so the thinking Claude produced after the load is left out (see [Reasoning Replay](#reasoning-replay)).
 
 Things to know:
 

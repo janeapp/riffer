@@ -2,6 +2,8 @@
 # rbs_inline: enabled
 
 class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::Base
+  # @rbs @prefix_digest: String?
+
   WEB_SEARCH_TOOL_TYPE = "web_search_20250305" #: String
 
   FINISH_REASONS = {
@@ -63,6 +65,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   #--
   #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   def execute_generate(params)
+    @prefix_digest = PrefixDigest.of(params)
     continue_paused_turn(params) do |request|
       client.post(messages_path(request[:model], stream: false), request_body(request, stream: false))
     end
@@ -73,7 +76,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   #--
   #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
   def execute_stream(params, yielder)
-    message = continue_paused_turn(params) { |request| stream_message(request, yielder) }
+    prefix_digest = PrefixDigest.of(params)
+    message = continue_paused_turn(params) { |request| stream_message(request, yielder, prefix_digest: prefix_digest) }
 
     text = message[:content].filter_map { |block| block[:text] if block[:type] == "text" }.join
     yielder << Riffer::StreamEvents::TextDone.new(text) unless text.empty?
@@ -83,9 +87,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> Hash[Symbol, untyped]
-  def stream_message(params, yielder)
-    stream = Stream.new(tools: @current_tools)
+  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink, prefix_digest: String) -> Hash[Symbol, untyped]
+  def stream_message(params, yielder, prefix_digest:)
+    stream = Stream.new(tools: @current_tools, prefix_digest: prefix_digest)
     decoder = Riffer::Wire::SSE.new
 
     client.post_stream(messages_path(params[:model], stream: true), request_body(params, stream: true)) do |chunk|
@@ -146,7 +150,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
           arguments: (block[:input] || {}).to_json,
         )
       when "server_tool_use", Stream::SERVER_TOOL_RESULT_TYPE then Stream.server_tool_part(block)
-      else Stream.reasoning_part(block)
+      else Stream.reasoning_part(block, prefix_digest: @prefix_digest)
       end
     end
   end
@@ -236,7 +240,17 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
     params[:tools] = api_tools unless api_tools.empty?
 
-    params
+    sent, omitted = PrefixDigest.omit_stale_thinking(params, partitioned_messages[:thinking_digests])
+    warn_omitted_thinking(omitted) if omitted.positive?
+    params.merge(messages: sent)
+  end
+
+  #--
+  #: (Integer) -> void
+  def warn_omitted_thinking(count)
+    blocks, them = count == 1 ? %w[block it] : %w[blocks them]
+    Kernel.warn "riffer: left #{count} thinking #{blocks} out of the Anthropic request: a tool, the system prompt " \
+                "or an earlier message changed after Claude produced #{them}, so the API would reject #{them}"
   end
 
   #--
@@ -275,6 +289,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     deferred_names = deferred_tools.map(&:name)
     system_prompts = [] #: Array[Hash[Symbol, untyped]]
     conversation_messages = [] #: Array[Hash[Symbol, untyped]]
+    thinking_digests = {} #: Hash[Integer, Array[String]]
 
     messages.each do |message|
       case message
@@ -289,6 +304,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
           conversation_messages << { role: "user", content: content }
         end
       when Riffer::Messages::Assistant
+        digests = recorded_thinking_digests(message)
+        thinking_digests[conversation_messages.size] = digests unless digests.empty?
         conversation_messages << convert_assistant(message)
       when Riffer::Messages::Tool
         conversation_messages << {
@@ -305,7 +322,14 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     {
       system: system_prompts.empty? ? nil : system_prompts,
       conversation: conversation_messages,
+      thinking_digests: thinking_digests,
     }
+  end
+
+  #--
+  #: (Riffer::Messages::Assistant) -> Array[String]
+  def recorded_thinking_digests(message)
+    message.reasoning.filter_map { |part| part.prefix_digest if part.format == REASONING_FORMAT }
   end
 
   # A load goes as tool_reference blocks alone, since the API rejects them mixed

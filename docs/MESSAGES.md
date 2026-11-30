@@ -157,16 +157,17 @@ A readable part next to an opaque one is the common shape, not a contrived one: 
 
 Each part carries:
 
-| Field       | Type      | Description                                                                                                     |
-| ----------- | --------- | --------------------------------------------------------------------------------------------------------------- |
-| `type`      | `Symbol`  | One of `:text` (readable reasoning), `:summary` (a provider-condensed digest), `:encrypted` (an opaque payload) |
-| `text`      | `String?` | The reasoning prose, for `:text` and `:summary` parts                                                           |
-| `data`      | `String?` | The opaque payload, for `:encrypted` parts                                                                      |
-| `signature` | `String?` | The provider's signature over the part, when it issues one                                                      |
-| `id`        | `String?` | The provider's identifier for the part, when it issues one                                                      |
-| `format`    | `String?` | The wire format, owned by the adapter that produced the part (e.g. `"anthropic-messages-v1"`)                   |
+| Field           | Type      | Description                                                                                                     |
+| --------------- | --------- | --------------------------------------------------------------------------------------------------------------- |
+| `type`          | `Symbol`  | One of `:text` (readable reasoning), `:summary` (a provider-condensed digest), `:encrypted` (an opaque payload) |
+| `text`          | `String?` | The reasoning prose, for `:text` and `:summary` parts                                                           |
+| `data`          | `String?` | The opaque payload, for `:encrypted` parts                                                                      |
+| `signature`     | `String?` | The provider's signature over the part, when it issues one                                                      |
+| `id`            | `String?` | The provider's identifier for the part, when it issues one                                                      |
+| `format`        | `String?` | The wire format, owned by the adapter that produced the part (e.g. `"anthropic-messages-v1"`)                   |
+| `prefix_digest` | `String?` | A digest of the conversation the part was produced after, owned by the adapter that produced the part           |
 
-A `type` outside the three values raises `Riffer::ArgumentError`. `format` is a free string riffer never validates — it exists so an adapter can tell its own parts apart from another adapter's.
+A `type` outside the three values raises `Riffer::ArgumentError`. `format` is a free string riffer never validates — it exists so an adapter can tell its own parts apart from another adapter's. `prefix_digest` is likewise the adapter's own: the Anthropic adapter records it so it can tell when the conversation before a thinking block has changed (see [Anthropic — Reasoning Replay](providers/ANTHROPIC.md#reasoning-replay)). Keep it when you persist parts.
 
 `reasoning?` is true when the message carries any part. `reasoning_text` joins the `text` of the `:text` and `:summary` parts with blank lines, skipping `:encrypted` parts, and is `nil` when there is nothing to join. The run's final assistant message projects its parts onto `response.reasoning` (see [Agent Lifecycle — Response Attributes](AGENT_LIFECYCLE.md#response-attributes)).
 

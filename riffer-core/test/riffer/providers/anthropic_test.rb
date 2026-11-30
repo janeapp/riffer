@@ -21,6 +21,8 @@ describe Riffer::Providers::Anthropic do
     original.each { |key, value| ENV[key] = value }
   end
 
+  def digest_of(request) = Riffer::Providers::AnthropicCompatible::MessagesAPI::PrefixDigest.of(request)
+
   def block_start(index, block) = { type: "content_block_start", index: index, content_block: block }
   def delta(index, delta) = { type: "content_block_delta", index: index, delta: delta }
   def block_stop(index) = { type: "content_block_stop", index: index }
@@ -479,6 +481,10 @@ describe Riffer::Providers::Anthropic do
     end
     let(:cut_off) { segment([text_block("Let me"), search_call_block("srvtoolu_1")], "max_tokens") }
 
+    def with_thinking(segment, signature)
+      segment.merge(content: [{ type: "thinking", thinking: "Hmm", signature: signature }, *segment[:content]])
+    end
+
     describe "#generate_text" do
       it "continues the turn with the paused content as the last message, otherwise unchanged" do
         requests = stub_messages([paused.to_json, finished.to_json])
@@ -548,6 +554,14 @@ describe Riffer::Providers::Anthropic do
         expect([result.finish_reason, result.finish_reason_raw]).must_equal [:other, "pause_turn"]
       end
 
+      it "stamps every segment's thinking with the digest of the request that started the turn" do
+        requests = stub_messages([with_thinking(paused, "sig-1").to_json, with_thinking(finished, "sig-2").to_json])
+
+        result = provider.generate_text(prompt: "Latest Ruby?", model: model, web_search: true)
+
+        expect(result.reasoning.map(&:prefix_digest)).must_equal [digest_of(requests[0])] * 2
+      end
+
       it "does not continue a turn cut off by max_tokens" do
         requests = stub_messages([cut_off.to_json])
 
@@ -559,6 +573,15 @@ describe Riffer::Providers::Anthropic do
     end
 
     describe "#stream_text" do
+      it "stamps every segment's thinking with the digest of the request that started the turn" do
+        requests = stub_messages([sse_body(with_thinking(paused, "sig-1")), sse_body(with_thinking(finished, "sig-2"))])
+
+        events = provider.stream_text(prompt: "Latest Ruby?", model: model, web_search: true).to_a
+
+        expect(events.grep(Riffer::StreamEvents::ReasoningDone).map { |event| event.part.prefix_digest }).
+          must_equal [digest_of(requests[0])] * 2
+      end
+
       it "continues the turn with the paused content as the last message, otherwise unchanged" do
         requests = stub_messages([sse_body(paused), sse_body(finished)])
 
@@ -814,6 +837,10 @@ describe Riffer::Providers::Anthropic do
       provider.send(:extract_parts, response).grep(Riffer::Messages::Assistant::ReasoningPart)
     end
 
+    def hi_digest
+      digest_of(provider.send(:build_request_params, [Riffer::Messages::User.new("Hi")], model, {}))
+    end
+
     def search_call_block = { type: "server_tool_use", id: "srvtoolu_1", name: "web_search", input: { query: "ruby" } }
     def search_result_block = { type: "web_search_tool_result", tool_use_id: "srvtoolu_1", content: [] }
 
@@ -932,7 +959,7 @@ describe Riffer::Providers::Anthropic do
 
         expect(result.content).must_equal "42"
         expect(result.reasoning.map(&:to_h)).must_equal [
-          { type: :text, text: "Think", signature: "sig", format: "anthropic-messages-v1" },
+          { type: :text, text: "Think", signature: "sig", format: "anthropic-messages-v1", prefix_digest: hi_digest },
         ]
       end
     end
@@ -943,7 +970,7 @@ describe Riffer::Providers::Anthropic do
 
         expect(events.grep(Riffer::StreamEvents::ReasoningDelta)).must_be_empty
         expect(events.grep(Riffer::StreamEvents::ReasoningDone).map { |e| e.part.to_h }).must_equal [
-          { type: :encrypted, data: "opaque", format: "anthropic-messages-v1" },
+          { type: :encrypted, data: "opaque", format: "anthropic-messages-v1", prefix_digest: hi_digest },
         ]
       end
 
@@ -951,7 +978,7 @@ describe Riffer::Providers::Anthropic do
         events = stream_events(thinking_events(0))
 
         expect(events.grep(Riffer::StreamEvents::ReasoningDone).map { |e| e.part.to_h }).must_equal [
-          { type: :text, text: "", signature: "sig", format: "anthropic-messages-v1" },
+          { type: :text, text: "", signature: "sig", format: "anthropic-messages-v1", prefix_digest: hi_digest },
         ]
       end
 

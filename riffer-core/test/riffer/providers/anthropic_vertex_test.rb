@@ -155,10 +155,11 @@ describe Riffer::Providers::AnthropicVertex do
     it "reads content, reasoning, usage and finish reason from the response" do
       transport.response = message_body
       result = provider.generate_text(prompt: "Say hello", model: model)
+      digest = Riffer::Providers::AnthropicCompatible::MessagesAPI::PrefixDigest.of(transport.requests.first.last)
 
       expect(result.content).must_equal "Hello!"
       expect(result.reasoning.map(&:to_h)).must_equal [
-        { type: :text, text: "Hmm", signature: "sig", format: "anthropic-messages-v1" },
+        { type: :text, text: "Hmm", signature: "sig", format: "anthropic-messages-v1", prefix_digest: digest },
       ]
       expect(result.token_usage.to_h).must_equal({ input_tokens: 15, output_tokens: 4, cache_read_tokens: 5 })
       expect([result.finish_reason, result.finish_reason_raw]).must_equal [:stop, "end_turn"]
