@@ -189,6 +189,48 @@ describe Riffer::Tools::Runtime do
     end
   end
 
+  describe "with unloaded_tools:" do
+    let(:tool_calls) do
+      [
+        make_tool_call(name: "slow_tool", call_id: "1"),
+        make_tool_call(name: "weather_tool", arguments: '{"city":"Toronto"}', call_id: "2"),
+      ]
+    end
+
+    it "refuses a call to an unloaded tool, keeping results in call order" do
+      results = Riffer::Tools::Runtime::Inline.new.execute(
+        tool_calls, tools: tools, context: context, unloaded_tools: [slow_tool_class],
+      )
+
+      expect(results.map { |tool_call, result| [tool_call.call_id, result.error_type] }).
+        must_equal [["1", :tool_not_loaded], ["2", nil]]
+      expect(results[0][1].content).must_equal "Tool 'slow_tool' has not been loaded"
+    end
+
+    it "runs neither around_tool_call nor dispatch_tool_call for a refused call" do
+      runtime = Class.new(Riffer::Tools::Runtime::Inline) do
+        def log
+          @log ||= []
+        end
+
+        def around_tool_call(tool_call, context:, assistant_message: nil)
+          log << "around:#{tool_call.call_id}"
+          yield
+        end
+
+        private
+
+        def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
+          log << "dispatch:#{tool_call.call_id}"
+          super
+        end
+      end.new
+      runtime.execute(tool_calls, tools: tools, context: context, unloaded_tools: [slow_tool_class])
+
+      expect(runtime.log).must_equal ["around:2", "dispatch:2"]
+    end
+  end
+
   describe "#around_tool_call" do
     it "yields by default" do
       runtime = Riffer::Tools::Runtime::Inline.new
@@ -448,6 +490,23 @@ describe Riffer::Tools::Runtime do
         event = tool_span.events.find { |e| e.name == "exception" }
 
         expect(event.attributes["exception.type"]).must_equal "NoMethodError"
+      end
+    end
+
+    describe "a refused call to an unloaded tool" do
+      before do
+        Riffer::Tools::Runtime::Inline.new.execute(
+          [tool_call], tools: [], context: nil, unloaded_tools: [weather_tool_class],
+        )
+      end
+
+      it "records error.type tool_not_loaded" do
+        expect(tool_span.name).must_equal "execute_tool weather_tool"
+        expect(tool_span.attributes["error.type"]).must_equal "tool_not_loaded"
+      end
+
+      it "keeps the span status unset (handled outcome)" do
+        expect(tool_span.status.code).must_equal OpenTelemetry::Trace::Status::UNSET
       end
     end
 
