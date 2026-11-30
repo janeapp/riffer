@@ -459,7 +459,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
           # The API rejects a replayed call to a tool loaded through additional_tools unless it carries the
           # namespace the model returned, which is always the tool's own name; it accepts one on an unloaded call too.
           namespace: (name if deferred_tools.any? { |tool| tool.name == tc.name }),
-          arguments: tool_arguments_json(tc.arguments),
+          arguments: JSON.generate(parse_tool_arguments(tc.arguments)),
         }.compact
       end
     end

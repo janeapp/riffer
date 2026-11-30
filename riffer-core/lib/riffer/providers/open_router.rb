@@ -431,7 +431,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
           type: "function",
           function: {
             name: encode_tool_name(tc.name),
-            arguments: tool_arguments_json(tc.arguments),
+            arguments: JSON.generate(parse_tool_arguments(tc.arguments)),
           },
         }
       end

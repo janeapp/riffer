@@ -80,8 +80,6 @@ class Riffer::Tools::Runtime
     invalid_arguments_error(e.message, tool_call.arguments)
   end
 
-  # Providers replay the call with +{}+ arguments (see Riffer::Providers::Base#parse_tool_arguments), so this result
-  # is the only place the model sees what it sent.
   #--
   #: (String, String) -> Riffer::Tools::Response
   def invalid_arguments_error(reason, arguments)

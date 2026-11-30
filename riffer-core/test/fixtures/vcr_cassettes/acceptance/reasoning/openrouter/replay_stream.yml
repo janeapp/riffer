@@ -227,8 +227,7 @@ http_interactions:
         Canadian provincial capital has the largest population? Get the weather there."},{"role":"assistant","content":"Toronto,
         the capital of Ontario, is the largest Canadian provincial capital with a
         population of roughly 2.9 million (over 6 million in the greater metropolitan
-        area). Let me get the weather there.","tool_calls":[{"id":"chatcmpl-tool-8503ec175e07a5a4","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        area). Let me get the weather there.","tool_calls":[{"id":"chatcmpl-tool-8503ec175e07a5a4","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user wants to know which Canadian provincial capital has the largest population,
         then get the weather there.\n\nCanadian provincial capitals:\n- Toronto (Ontario)
         - ~2.8 million\n- Quebec City (Quebec) - ~540,000\n- Victoria (BC) - ~90,000\n-

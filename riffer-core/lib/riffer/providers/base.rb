@@ -487,8 +487,6 @@ class Riffer::Providers::Base
     Riffer::Agent::StructuredOutput::Parser.parse(content)
   end
 
-  # A model can emit arguments that aren't a JSON object. Its call already has an error result, but replaying the
-  # arguments as they came fails every later request, so they go out as +{}+.
   #--
   #: (String) -> Hash[String, untyped]
   def parse_tool_arguments(arguments)
@@ -498,12 +496,6 @@ class Riffer::Providers::Base
     parsed.is_a?(Hash) ? parsed : {}
   rescue JSON::ParserError
     {}
-  end
-
-  #--
-  #: (String) -> String
-  def tool_arguments_json(arguments)
-    parse_tool_arguments(arguments).empty? ? "{}" : arguments
   end
 
   #--

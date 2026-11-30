@@ -186,15 +186,9 @@ class Riffer::Providers::Base
   # : (String) -> Hash[Symbol, untyped]?
   def parse_structured_output: (String) -> Hash[Symbol, untyped]?
 
-  # A model can emit arguments that aren't a JSON object. Its call already has an error result, but replaying the
-  # arguments as they came fails every later request, so they go out as +{}+.
   # --
   # : (String) -> Hash[String, untyped]
   def parse_tool_arguments: (String) -> Hash[String, untyped]
-
-  # --
-  # : (String) -> String
-  def tool_arguments_json: (String) -> String
 
   # --
   # : (Array[Riffer::Messages::Base], Riffer::Agent::StructuredOutput?) -> Array[Riffer::Messages::Base]
