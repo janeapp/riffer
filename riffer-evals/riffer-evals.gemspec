@@ -34,9 +34,12 @@ Gem::Specification.new do |spec|
   end
   spec.require_paths = ["lib"]
 
-  # Released in lockstep with riffer, and any riffer minor can break before
-  # 1.0, so this only allows riffer releases in the same minor.
-  spec.add_dependency "riffer", "~> #{Riffer::Evals::VERSION}"
+  # Any riffer minor can break before 1.0, so this only allows riffer
+  # releases in the same minor. It accepts every patch in that minor because
+  # release-please only bumps a package that has commits: an evals-only patch
+  # ships without a matching riffer patch.
+  riffer_minor = Riffer::Evals::VERSION.split(".").first(2).join(".")
+  spec.add_dependency "riffer", "~> #{riffer_minor}.0"
   # 2.6.8 adds Zeitwerk::Loader.for_gem_extension.
   spec.add_dependency "zeitwerk", "~> 2.6", ">= 2.6.8"
 end
