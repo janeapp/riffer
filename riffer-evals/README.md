@@ -12,6 +12,10 @@ gem "riffer-evals"
 
 Without Bundler's auto-require, load it with `require "riffer/evals"`.
 
+## Versioning
+
+riffer-evals is released in lockstep with riffer, and each release shares riffer's version number. It requires a riffer release from the same minor, no older than itself (riffer-evals X.Y.Z needs riffer `~> X.Y.Z`), so upgrade the two gems together.
+
 ## Documentation
 
 The [Evals guide](https://riffer.ai/guides/evals/) covers configuration, evaluators and the runner. The source, issue tracker and contributing guide are at [github.com/janeapp/riffer](https://github.com/janeapp/riffer).
