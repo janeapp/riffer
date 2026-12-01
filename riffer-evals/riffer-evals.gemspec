@@ -34,9 +34,9 @@ Gem::Specification.new do |spec|
   end
   spec.require_paths = ["lib"]
 
-  # Released and tested alongside the riffer in this repo, so it requires at
-  # least that version.
-  spec.add_dependency "riffer", ">= #{Riffer::VERSION}", "< 1.0"
+  # Released in lockstep with riffer, and any riffer minor can break before
+  # 1.0, so this only allows riffer releases in the same minor.
+  spec.add_dependency "riffer", "~> #{Riffer::Evals::VERSION}"
   # 2.6.8 adds Zeitwerk::Loader.for_gem_extension.
   spec.add_dependency "zeitwerk", "~> 2.6", ">= 2.6.8"
 end
