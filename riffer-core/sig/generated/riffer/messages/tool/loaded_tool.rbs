@@ -1,0 +1,37 @@
+# Generated from lib/riffer/messages/tool/loaded_tool.rb with RBS::Inline
+
+class Riffer::Messages::Tool::LoadedTool
+  attr_reader name: String
+
+  attr_reader description: String?
+
+  attr_reader parameters: Hash[Symbol, untyped]
+
+  # --
+  # : (singleton(Riffer::Tool)) -> Riffer::Messages::Tool::LoadedTool
+  def self.from_tool: (singleton(Riffer::Tool)) -> Riffer::Messages::Tool::LoadedTool
+
+  # --
+  # : ((Hash[Symbol, untyped] | Riffer::Messages::Tool::LoadedTool)) -> Riffer::Messages::Tool::LoadedTool
+  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Tool::LoadedTool) -> Riffer::Messages::Tool::LoadedTool
+
+  # --
+  # : (name: String, description: String?, parameters: Hash[Symbol, untyped]) -> void
+  def initialize: (name: String, description: String?, parameters: Hash[Symbol, untyped]) -> void
+
+  # --
+  # : () -> Hash[Symbol, untyped]
+  def to_h: () -> Hash[Symbol, untyped]
+
+  # --
+  # : (untyped) -> bool
+  def ==: (untyped) -> bool
+
+  # --
+  # : (untyped) -> bool
+  def eql?: (untyped) -> bool
+
+  # --
+  # : () -> Integer
+  def hash: () -> Integer
+end

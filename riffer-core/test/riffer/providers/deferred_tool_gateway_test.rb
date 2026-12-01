@@ -25,8 +25,31 @@ describe Riffer::Providers::DeferredToolGateway do
     tool_call(gateway_name, id, arguments)
   end
 
-  def result(id, name, content: "", loaded: [], error: nil)
-    Riffer::Messages::Tool.new(content, tool_call_id: id, name: name, loaded_tools: loaded, error: error)
+  def result(id, name, content: "", loaded: [], error: nil, error_type: nil)
+    Riffer::Messages::Tool.new(
+      content,
+      tool_call_id: id,
+      name: name,
+      loaded_tools: loaded.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) },
+      error: error,
+      error_type: error_type,
+    )
+  end
+
+  def refused(id, name)
+    result(id, name, error: "Tool '#{name}' has not been loaded", error_type: :tool_not_loaded)
+  end
+
+  def calls(*tool_calls)
+    Riffer::Messages::Assistant.new("", tool_calls: tool_calls)
+  end
+
+  def loading(id = "c_1", tools = [list_events, create_event])
+    [calls(tool_call("connect_calendar", id)), result(id, "connect_calendar", loaded: tools)]
+  end
+
+  def wire(messages)
+    gateway.wrap_messages(messages).map(&:to_h)
   end
 
   describe "Tool" do
@@ -63,34 +86,64 @@ describe Riffer::Providers::DeferredToolGateway do
   end
 
   describe ".wrap_messages" do
-    it "re-encodes a call to a deferred tool as a gateway call with the same id" do
+    it "re-encodes a call to a loaded tool as a gateway call with the same id" do
       assistant = Riffer::Messages::Assistant.new(
         "Checking",
         id: "msg_1",
-        tool_calls: [tool_call("calendar/list_events", "c_1", '{"date":"2026-11-06"}'),
-                     tool_call("get_weather", "c_2"),],
+        tool_calls: [tool_call("calendar/list_events", "c_2", '{"date":"2026-11-06"}'),
+                     tool_call("get_weather", "c_3"),],
       )
 
-      wrapped = gateway.wrap_messages([assistant], deferred).first
+      wrapped = gateway.wrap_messages([*loading, assistant]).last
 
       expect(wrapped.id).must_equal "msg_1"
       expect(wrapped.content).must_equal "Checking"
       expect(wrapped.tool_calls).must_equal [
-        gateway_call("c_1", '{"name":"calendar/list_events","arguments":"{\"date\":\"2026-11-06\"}"}'),
-        tool_call("get_weather", "c_2"),
+        gateway_call("c_2", '{"name":"calendar/list_events","arguments":"{\"date\":\"2026-11-06\"}"}'),
+        tool_call("get_weather", "c_3"),
       ]
     end
 
-    it "renames a deferred tool's result to the gateway and keeps its tool_call_id and content" do
-      wrapped = gateway.wrap_messages([result("c_1", "calendar/list_events", content: "3 events")], deferred).first
+    it "renames a gateway call's result to the gateway and keeps its tool_call_id and content" do
+      messages = [*loading, calls(tool_call("calendar/list_events", "c_2")),
+                  result("c_2", "calendar/list_events", content: "3 events"),]
 
-      expect([wrapped.tool_call_id, wrapped.name, wrapped.content]).must_equal ["c_1", gateway_name, "3 events"]
+      wrapped = gateway.wrap_messages(messages).last
+
+      expect([wrapped.tool_call_id, wrapped.name, wrapped.content]).must_equal ["c_2", gateway_name, "3 events"]
+    end
+
+    it "leaves a call made before its tool loaded as it is, with its result" do
+      direct = [calls(tool_call("calendar/list_events", "c_0")), result("c_0", "calendar/list_events")]
+
+      expect(wire([*direct, *loading]).take(2)).must_equal direct.map(&:to_h)
+    end
+
+    it "leaves a call as it is when the only result that loaded its tool was an error" do
+      messages = [
+        calls(tool_call("connect_calendar", "c_1")),
+        result("c_1", "connect_calendar", loaded: [list_events], error: "Calendar is down"),
+        calls(tool_call("calendar/list_events", "c_2")),
+        result("c_2", "calendar/list_events", content: "3 events"),
+      ]
+
+      expect(wire(messages)).must_equal messages.map(&:to_h)
+    end
+
+    it "sends a call refused as not loaded, and its result, through the gateway" do
+      messages = [
+        calls(tool_call("connect_calendar", "c_1"), tool_call("calendar/list_events", "c_2")),
+        refused("c_2", "calendar/list_events"),
+      ]
+
+      sent = gateway.wrap_messages(messages)
+
+      expect(sent.first.tool_calls.map(&:name)).must_equal ["connect_calendar", gateway_name]
+      expect(sent.last.name).must_equal gateway_name
     end
 
     it "appends each loaded tool's name, description and parameters to the result that loaded it" do
-      loading = result("c_1", "connect_calendar", loaded: %w[create_event calendar/list_events])
-
-      wrapped = gateway.wrap_messages([loading], deferred).first
+      wrapped = gateway.wrap_messages(loading).last
 
       expect(wrapped.name).must_equal "connect_calendar"
       expect(wrapped.content).must_equal <<~TEXT.chomp
@@ -100,60 +153,70 @@ describe Riffer::Providers::DeferredToolGateway do
       TEXT
     end
 
-    it "keeps a loading result's own content ahead of the description" do
-      loading = result("c_1", "connect_calendar", content: "Connected.", loaded: ["create_event"])
+    it "replays a load's snapshot after a loaded tool's description and parameters change" do
+      messages = loading
+      before = wire(messages)
+      list_events.description "Lists calendar events, newest first"
+      list_events.params { required :day, :string }
 
-      content = gateway.wrap_messages([loading], deferred).first.content
+      expect(wire(messages)).must_equal before
+    end
+
+    it "keeps a loading result's own content ahead of the description" do
+      loaded = result("c_1", "connect_calendar", content: "Connected.", loaded: [create_event])
+
+      content = gateway.wrap_messages([loaded]).first.content
 
       expect(content).must_match(/\AConnected\.\n\nThese tools are now loaded\./)
     end
 
-    it "describes a body-less tool shell from its stored schema" do
-      descriptor = JSON.parse(Riffer::Agent::Serializer.send(:tool_descriptor, list_events).to_json,
-                              symbolize_names: true,)
-      shell = Riffer::Agent::Serializer::DEFAULT_TOOL_RESOLVER.call(descriptor)
-      loading = result("c_1", "connect_calendar", loaded: ["calendar/list_events"])
+    it "describes nothing for an error result" do
+      messages = [result("c_1", "connect_calendar", loaded: [list_events], error: "Calendar is down")]
 
-      expect(gateway.wrap_messages([loading], [shell]).first.content).
-        must_equal gateway.wrap_messages([loading], [list_events]).first.content
-    end
-
-    it "describes nothing for an error result or a name that isn't deferred" do
-      messages = [
-        result("c_1", "connect_calendar", loaded: ["calendar/list_events"], error: "Calendar is down"),
-        result("c_2", "connect_calendar", loaded: ["archived_tool"]),
-      ]
-
-      expect(gateway.wrap_messages(messages, deferred)).must_equal messages
+      expect(gateway.wrap_messages(messages)).must_equal messages
     end
 
     it "returns the same bytes on every call" do
       messages = [
         Riffer::Messages::User.new("What's on?"),
-        Riffer::Messages::Assistant.new("", tool_calls: [tool_call("connect_calendar", "c_1")]),
-        result("c_1", "connect_calendar", loaded: ["calendar/list_events"]),
-        Riffer::Messages::Assistant.new("", tool_calls: [tool_call("calendar/list_events", "c_2", '{"date":"x"}')]),
+        *loading,
+        calls(tool_call("calendar/list_events", "c_2", '{"date":"x"}')),
         result("c_2", "calendar/list_events", content: "3 events"),
       ]
 
-      expect(gateway.wrap_messages(messages, deferred).map(&:to_h)).
-        must_equal gateway.wrap_messages(messages, deferred).map(&:to_h)
+      expect(wire(messages)).must_equal wire(messages)
     end
 
     it "leaves the messages it is given untouched" do
-      assistant = Riffer::Messages::Assistant.new("", tool_calls: [tool_call("create_event", "c_1")])
-      loading = result("c_2", "connect_calendar", loaded: ["create_event"])
-      before = [assistant, loading].map(&:to_h)
+      messages = [*loading, calls(tool_call("create_event", "c_2"))]
+      before = messages.map(&:to_h)
 
-      gateway.wrap_messages([assistant, loading], deferred)
+      gateway.wrap_messages(messages)
 
-      expect([assistant, loading].map(&:to_h)).must_equal before
+      expect(messages.map(&:to_h)).must_equal before
     end
 
-    it "returns the same messages without a deferred tool to carry" do
-      messages = [Riffer::Messages::Assistant.new("", tool_calls: [tool_call("create_event", "c_1")])]
+    it "returns the messages as they are without a load or a refused call" do
+      messages = [calls(tool_call("create_event", "c_1")), result("c_1", "create_event")]
 
-      expect(gateway.wrap_messages(messages, [])).must_be_same_as messages
+      expect(gateway.wrap_messages(messages)).must_equal messages
+    end
+  end
+
+  describe ".used_in?" do
+    it "is true for a history with a load or a call refused as not loaded" do
+      expect([loading, [refused("c_1", "create_event")]].map { |messages| gateway.used_in?(messages) }).
+        must_equal [true, true]
+    end
+
+    it "is false for a history with neither" do
+      messages = [
+        calls(tool_call("connect_calendar", "c_1")),
+        result("c_1", "connect_calendar", loaded: [list_events], error: "Calendar is down"),
+        result("c_2", "get_weather", content: "Sunny"),
+      ]
+
+      expect(gateway.used_in?(messages)).must_equal false
     end
   end
 
@@ -172,10 +235,10 @@ describe Riffer::Providers::DeferredToolGateway do
     end
 
     it "round-trips a call wrapped by wrap_messages" do
-      original = tool_call("calendar/list_events", "c_1", '{"date":"2026-11-06"}')
-      wrapped = gateway.wrap_messages([Riffer::Messages::Assistant.new("", tool_calls: [original])], deferred)
+      original = tool_call("calendar/list_events", "c_2", '{"date":"2026-11-06"}')
+      wrapped = gateway.wrap_messages([*loading, calls(original)])
 
-      expect(gateway.unwrap_tool_call(wrapped.first.tool_calls.first, deferred)).must_equal original
+      expect(gateway.unwrap_tool_call(wrapped.last.tool_calls.first, deferred)).must_equal original
     end
 
     it "leaves a call to any other tool alone" do

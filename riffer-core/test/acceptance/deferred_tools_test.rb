@@ -74,7 +74,7 @@ describe "Acceptance: deferred tools" do
 
             expect(response.outcome.reason).must_equal :completed
             expect(tool_messages.map(&:name)).must_equal %w[find_tools calendar/list_events]
-            expect(tool_messages.first.loaded_tools).must_equal ["calendar/list_events"]
+            expect(tool_messages.first.loaded_tools.map(&:name)).must_equal ["calendar/list_events"]
             expect(response.content).must_match(/dentist/i)
             expect(tool_arrays.size).must_equal 3
             expect(tool_arrays.uniq.size).must_equal 1

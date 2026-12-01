@@ -13,11 +13,11 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
 
   attr_reader error_type: Symbol?
 
-  attr_reader loaded_tools: Array[String]
+  attr_reader loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]
 
   # --
-  # : (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[String]) -> void
-  def initialize: (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[String]) -> void
+  # : (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]) -> void
+  def initialize: (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]) -> void
 
   # --
   # : () -> bool

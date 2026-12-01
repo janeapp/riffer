@@ -235,7 +235,7 @@ end
 
 ### Deferred tools (experimental)
 
-With an agent's default `:native` [strategy](../AGENTS.md#deferred-tools-strategy-experimental), `build_request_params` receives `options[:deferred_tools]`, every one of the agent's [deferred tools](../AGENTS.md#deferred_tools-experimental) whether loaded or not, next to `options[:tools]`. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from its `loaded_tools`. A provider without native loading calls `reject_native_deferred_tools!(options)` first, which raises `Riffer::ArgumentError` pointing the caller at `strategy: :gateway` when the request carries deferred tools. Either way, keep `:deferred_tools` out of anything you splat into your SDK request.
+With an agent's default `:native` [strategy](../AGENTS.md#deferred-tools-strategy-experimental), `build_request_params` receives `options[:deferred_tools]`, every one of the agent's [deferred tools](../AGENTS.md#deferred_tools-experimental) whether loaded or not, next to `options[:tools]`. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from the names in its `loaded_tools`. A provider without native loading calls `reject_native_deferred_tools!(options)` first, which raises `Riffer::ArgumentError` pointing the caller at `strategy: :gateway` when the request carries deferred tools. Either way, keep `:deferred_tools` out of anything you splat into your SDK request.
 
 ```ruby
 def build_request_params(messages, model, options)
@@ -252,8 +252,8 @@ end
 
 An agent with `strategy: :gateway` works on your provider either way, through the [gateway](../TOOLS.md#the-gateway-strategy), with no code in your provider. It never sees `options[:deferred_tools]`. Instead, `build_request_params` receives:
 
-- `options[:tools]` with `Riffer::Providers::DeferredToolGateway::Tool` on the end, on every request of an agent with deferred tools. It's an ordinary `Riffer::Tool` named `riffer_gateway`, so your tool conversion handles it, strict mode included.
-- Messages where each call to a deferred tool is a call to the gateway, its result is named after the gateway, and a result that loaded tools has their descriptions appended to its content.
+- `options[:tools]` with `Riffer::Providers::DeferredToolGateway::Tool` on the end, on every request of an agent with deferred tools, and on every request whose history has gone through the gateway. It's an ordinary `Riffer::Tool` named `riffer_gateway`, so your tool conversion handles it, strict mode included.
+- Messages where each call to a tool that an earlier result loaded, or that was refused as not loaded, is a call to the gateway, its result is named after the gateway, and a result that loaded tools has their descriptions, as they were when they loaded, appended to its content.
 
 The model's calls to the gateway that you return from `extract_tool_calls`, or stream as `ToolCallDone` events, are turned back into calls to the real tools before they leave the provider, and the `ToolCallDelta` events you stream for them are dropped.
 

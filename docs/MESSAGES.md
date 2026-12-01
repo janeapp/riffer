@@ -316,17 +316,17 @@ msg.error       # => "API rate limit exceeded"
 msg.error_type  # => :execution_error
 ```
 
-A tool result that [loaded deferred tools](TOOLS.md#loading-deferred-tools-experimental) records their names in `loaded_tools` (`[]` otherwise). `to_h` includes the key only when it isn't empty, and `from_hash` reads it back, so the loaded set travels with the history:
+A tool result that [loaded deferred tools](TOOLS.md#loading-deferred-tools-experimental) records each loaded tool in `loaded_tools` (`[]` otherwise) as a `Riffer::Messages::Tool::LoadedTool`: a snapshot of its `name`, `description` and `parameters` (its parameters' JSON Schema) taken when it loaded. The [gateway strategy](TOOLS.md#the-gateway-strategy) describes a load from this snapshot, so a later change to the tool's definition doesn't change what the earlier result says, while new calls run against the current definition; see [History and config](TOOLS.md#history-and-config). `to_h` includes the key only when it isn't empty, and `from_hash` reads it back, so the loaded set and its definitions travel with the history:
 
 ```ruby
 msg = Riffer::Messages::Tool.new(
   "",
   tool_call_id: "call_456",
   name: "connect_calendar",
-  loaded_tools: ["list_events", "create_event"]
+  loaded_tools: [ListEvents, CreateEvent].map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) }
 )
-msg.loaded_tools  # => ["list_events", "create_event"]
-msg.to_h          # => {role: :tool, content: "", tool_call_id: "call_456", name: "connect_calendar", loaded_tools: ["list_events", "create_event"]}
+msg.loaded_tools.map(&:name)  # => ["list_events", "create_event"]
+msg.to_h[:loaded_tools]       # => [{name: "list_events", description: "Lists calendar events", parameters: {type: "object", ...}}, ...]
 ```
 
 ## File Parts

@@ -1371,15 +1371,24 @@ describe Riffer::Providers::OpenRouter do
     it "sends a call to a loaded tool back through the gateway" do
       requests = []
       install_completion(provider, requests)
+      load_call = Riffer::Messages::Assistant::ToolCall.new(call_id: "call_1", name: "connect_calendar",
+                                                            arguments: "{}",)
       messages = [
         Riffer::Messages::User.new("What's on?"),
+        Riffer::Messages::Assistant.new("", tool_calls: [load_call]),
+        Riffer::Messages::Tool.new(
+          "",
+          tool_call_id: "call_1",
+          name: "connect_calendar",
+          loaded_tools: [Riffer::Messages::Tool::LoadedTool.from_tool(list_events)],
+        ),
         Riffer::Messages::Assistant.new("", tool_calls: [list_events_call]),
         Riffer::Messages::Tool.new("3 events", tool_call_id: "call_2", name: "calendar/list_events"),
       ]
 
       generate(provider, messages: messages)
 
-      expect(requests.first[:messages].drop(1)).must_equal [
+      expect(requests.first[:messages].drop(3)).must_equal [
         {
           role: "assistant",
           tool_calls: [

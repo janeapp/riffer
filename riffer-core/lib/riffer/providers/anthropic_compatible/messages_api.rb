@@ -321,7 +321,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   #--
   #: (Riffer::Messages::Tool, Array[String]) -> (String | Array[Hash[Symbol, untyped]])
   def tool_result_content(message, deferred_names)
-    names = message.loaded_tools & deferred_names
+    names = message.loaded_tools.map(&:name) & deferred_names
     return message.content if names.empty?
 
     names.map { |name| { type: "tool_reference", tool_name: encode_tool_name(name) } }

@@ -4488,7 +4488,7 @@ describe Riffer::Agent::Run do
 
     def tool_results(agent)
       agent.session.messages.grep(Riffer::Messages::Tool).map do |m|
-        [m.tool_call_id, m.error_type, m.loaded_tools]
+        [m.tool_call_id, m.error_type, m.loaded_tools.map(&:name)]
       end
     end
 
@@ -4524,6 +4524,16 @@ describe Riffer::Agent::Run do
 
       expect(tool_results(agent)).must_equal [["c_1", nil, ["list_events"]], ["c_2", nil, []]]
       expect(agent.session.messages.grep(Riffer::Messages::Tool).last.content).must_equal "3 events"
+    end
+
+    it "records a snapshot of each loaded tool's definition on the tool message that loaded it, and none otherwise" do
+      agent = deferred_agent(uses: [connect_calendar(list_events)], deferred: [list_events])
+      agent.provider.stub_response("", tool_calls: [call("connect_calendar", "c_1")])
+      agent.provider.stub_response("", tool_calls: [call("list_events", "c_2")])
+      agent.generate("What's on today?")
+
+      expect(agent.session.messages.grep(Riffer::Messages::Tool).map(&:loaded_tools)).
+        must_equal [[Riffer::Messages::Tool::LoadedTool.from_tool(list_events)], []]
     end
 
     it "refuses a call to an unloaded tool, keeping results in call order" do
@@ -4722,12 +4732,12 @@ describe Riffer::Agent::Run do
     end
 
     describe "with the gateway strategy" do
-      def gateway_agent(uses:, deferred:)
-        stub_agent("GatewayAgent") do
+      def gateway_agent(uses:, deferred:, name: "GatewayAgent", **options)
+        stub_agent(name) do
           model "mock/riffer-1"
           uses_tools uses
           deferred_tools deferred, strategy: :gateway
-        end.new
+        end.new(**options)
       end
 
       def gateway_call(name, id)
@@ -4773,6 +4783,46 @@ describe Riffer::Agent::Run do
         expect(sent.last[2][:content]).must_match(/"name":"list_events"/)
         expect(agent.session.messages.grep(Riffer::Messages::Tool).first.content).must_equal ""
         expect(agent.provider.calls.none? { |c| c.key?(:deferred_tools) }).must_equal true
+      end
+
+      it "sends a load's description as it was at load time to an agent restored from JSON after a definition change" do
+        loader = connect_calendar(list_events)
+        original = gateway_agent(uses: [loader], deferred: [list_events])
+        original.provider.stub_response("", tool_calls: [call("connect_calendar", "c_1")])
+        original.provider.stub_response("Done")
+        original.generate("What's on today?")
+        load_text = original.provider.calls.last[:messages][2][:content]
+        persisted = JSON.parse(JSON.generate(original.session.messages.map(&:to_h)), symbolize_names: true)
+        list_events.description "Lists calendar events, newest first"
+
+        session = Riffer::Agent::Session.new(messages: persisted.map { |m| Riffer::Messages::Base.from_hash(m) })
+        restored = original.class.new(session: session)
+        restored.generate("And now?")
+
+        expect(restored.provider.calls.last[:messages][2][:content]).must_equal load_text
+        expect(load_text).must_include '"description":"Lists calendar events"'
+      end
+
+      { "defers nothing" => false, "defers another tool" => true }.each do |label, defers_another|
+        it "replays the history, and a new call is unknown, once the loaded tool isn't deferred (#{label})" do
+          loader = connect_calendar(list_events)
+          original = gateway_agent(uses: [loader], deferred: [list_events])
+          stub_load_and_call(original)
+          original.generate("What's on today?")
+          before = original.provider.calls.last
+          session = Riffer::Agent::Session.new(messages: original.session.messages)
+          deferred = defers_another ? [create_event] : []
+
+          restored = gateway_agent(uses: [loader], deferred: deferred, name: "RedeployedAgent", session: session)
+          restored.provider.stub_response("", tool_calls: [gateway_call("list_events", "c_3")])
+          restored.provider.stub_response("Done")
+          restored.generate("And tomorrow?")
+          sent = restored.provider.calls.first
+
+          expect(sent[:tools]).must_equal before[:tools]
+          expect(sent[:messages].take(before[:messages].size)).must_equal before[:messages]
+          expect(tool_results(restored).last).must_equal ["c_3", :unknown_tool, []]
+        end
       end
 
       it "refuses a gateway call to a tool that hasn't been loaded" do

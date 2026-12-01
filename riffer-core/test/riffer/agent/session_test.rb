@@ -334,6 +334,10 @@ describe Riffer::Agent::Session do
   end
 
   describe "#update with tool_call_id:" do
+    let(:snapshot) do
+      Riffer::Messages::Tool::LoadedTool.new(name: "weather", description: "Gets the weather", parameters: {})
+    end
+
     it "replaces tool result content preserving name and id" do
       result = session.update(tool_call_id: "c_1", content: "rainy")
 
@@ -352,16 +356,16 @@ describe Riffer::Agent::Session do
     end
 
     it "keeps loaded_tools when another attribute changes" do
-      loading = Riffer::Messages::Tool.new("", id: "t_1", tool_call_id: "c_1", name: "find", loaded_tools: ["weather"])
+      loading = Riffer::Messages::Tool.new("", id: "t_1", tool_call_id: "c_1", name: "find", loaded_tools: [snapshot])
       session = Riffer::Agent::Session.new(messages: [user, tool_assistant, loading])
 
-      expect(session.update(tool_call_id: "c_1", content: "").loaded_tools).must_equal ["weather"]
+      expect(session.update(tool_call_id: "c_1", content: "").loaded_tools).must_equal [snapshot]
     end
 
     it "replaces loaded_tools when given" do
-      result = session.update(tool_call_id: "c_1", loaded_tools: ["weather"])
+      result = session.update(tool_call_id: "c_1", loaded_tools: [snapshot])
 
-      expect(result.loaded_tools).must_equal ["weather"]
+      expect(result.loaded_tools).must_equal [snapshot]
     end
 
     it "raises Riffer::ArgumentError on unknown tool_call_id" do

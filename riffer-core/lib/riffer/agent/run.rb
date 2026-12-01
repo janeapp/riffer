@@ -316,7 +316,7 @@ module Riffer::Agent::Run
           name: tool_call.name,
           error: result.error_message,
           error_type: result.error_type,
-          loaded_tools: result.loaded_tools.map(&:name),
+          loaded_tools: result.loaded_tools.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) },
         ),
       )
     end
@@ -328,7 +328,7 @@ module Riffer::Agent::Run
     return [] if deferred_tools.empty?
 
     tool_messages = messages.grep(Riffer::Messages::Tool) #: Array[Riffer::Messages::Tool]
-    names = tool_messages.reject(&:error?).flat_map(&:loaded_tools)
+    names = tool_messages.reject(&:error?).flat_map(&:loaded_tools).map(&:name)
     # By name, since an agent rebuilt with +from_h+ holds body-less shells rather than the original classes.
     deferred_tools.select { |tool| names.include?(tool.name) }
   end
@@ -428,9 +428,11 @@ module Riffer::Agent::Run
     opts[:structured_output] = agent.structured_output if agent.structured_output
     reasoning = agent.config.reasoning
     opts[:riffer_reasoning_level] = reasoning if reasoning
-    unless agent.deferred_tools.empty?
+    strategy = agent.config.deferred_tools_strategy
+    # The gateway strategy goes on even once the agent defers nothing, since the history may have gone through it.
+    unless agent.deferred_tools.empty? && strategy == :native
       opts[:deferred_tools] = agent.deferred_tools
-      opts[:riffer_deferred_tools_strategy] = agent.config.deferred_tools_strategy
+      opts[:riffer_deferred_tools_strategy] = strategy
     end
     # Providers extract :tags for native request metadata; it never reaches an
     # SDK call verbatim.

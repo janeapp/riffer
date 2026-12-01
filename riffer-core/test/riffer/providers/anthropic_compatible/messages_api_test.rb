@@ -101,14 +101,16 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
       end
     end
     let(:send_invoice) { stub_tool("SendInvoice") { description "Send an invoice" } }
+    let(:archived_tool) { stub_tool("ArchivedTool") }
     let(:question) { Riffer::Messages::User.new("What's on my calendar?") }
 
-    def loaded_history(*names)
+    def loaded_history(*tools)
       call = Riffer::Messages::Assistant::ToolCall.new(call_id: "toolu_1", name: "find_tools", arguments: "{}")
+      loaded_tools = tools.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) }
       [
         question,
         Riffer::Messages::Assistant.new("", tool_calls: [call]),
-        Riffer::Messages::Tool.new("", tool_call_id: "toolu_1", name: "find_tools", loaded_tools: names),
+        Riffer::Messages::Tool.new("", tool_call_id: "toolu_1", name: "find_tools", loaded_tools: loaded_tools),
       ]
     end
 
@@ -163,13 +165,13 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
 
     it "sends the same tools after a load" do
       before_load = request([question])
-      after_load = request(loaded_history("calendar/list_events"))
+      after_load = request(loaded_history(list_events))
 
       expect(after_load[:tools]).must_equal before_load[:tools]
     end
 
     it "sends a load as tool_reference blocks under the wire names" do
-      params = request(loaded_history("calendar/list_events", "send_invoice"))
+      params = request(loaded_history(list_events, send_invoice))
 
       expect(params[:messages].last[:content]).must_equal [{
         type: "tool_result",
@@ -182,7 +184,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     end
 
     it "references only tools the request defers" do
-      params = request(loaded_history("calendar/list_events", "archived_tool"), deferred_tools: [list_events])
+      params = request(loaded_history(list_events, archived_tool), deferred_tools: [list_events])
 
       expect(params[:messages].last[:content].first[:content]).must_equal [
         { type: "tool_reference", tool_name: "calendar__list_events" },
@@ -190,7 +192,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     end
 
     it "sends the text content when the load names no deferred tool" do
-      params = request(loaded_history("archived_tool"))
+      params = request(loaded_history(archived_tool))
 
       expect(params[:messages].last[:content].first[:content]).must_equal ""
     end
