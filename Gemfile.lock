@@ -1,7 +1,7 @@
 PATH
   remote: riffer-core
   specs:
-    riffer (0.60.0)
+    riffer (0.60.1)
       base64
       faraday (~> 2.6)
       faraday-net_http (>= 3.0)
