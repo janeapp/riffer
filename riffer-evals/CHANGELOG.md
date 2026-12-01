@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.61.1](https://github.com/janeapp/riffer/compare/riffer-evals/v0.61.0...riffer-evals/v0.61.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **evals:** accept any riffer patch release in the same minor ([#635](https://github.com/janeapp/riffer/issues/635)) ([3c68784](https://github.com/janeapp/riffer/commit/3c687849f0da8c95440519b7a2f602dd18d6335c))
+
 ## [0.61.0](https://github.com/janeapp/riffer/compare/riffer-evals-v0.60.0...riffer-evals/v0.61.0) (2026-12-01)
 
 
