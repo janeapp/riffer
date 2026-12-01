@@ -67,6 +67,16 @@ end
 
 The judge model is the LLM that evaluates agent outputs. You can use any provider configured through [`Riffer.configure`](CONFIGURATION.md). `judge_model` is the default for evaluators that don't set their own. It must be a `provider/model` string or `nil` (the default); anything else raises `Riffer::ArgumentError`.
 
+The judge returns its score through [structured output](AGENTS.md#structured_output), sent through the provider's native structured-output field by default. If your judge model rejects that field, switch to the experimental [prompted strategy](AGENTS.md#structured-output-strategy-experimental):
+
+```ruby
+Riffer::Evals.configure do |config|
+  config.judge_structured_output_strategy = :prompted
+end
+```
+
+`judge_structured_output_strategy` is `:native` by default, and evaluators can override it. An unknown strategy raises `Riffer::ArgumentError` when the judge runs.
+
 ## Example Evaluators
 
 Ready-to-use evaluator implementations are available in [`riffer-evals/examples/evaluators/`](https://github.com/janeapp/riffer/tree/main/riffer-evals/examples/evaluators). Copy them into your project and customize as needed.
@@ -207,6 +217,7 @@ Class methods:
 - `instructions(value)` - Evaluation criteria and scoring rubric (enables default `evaluate`)
 - `higher_is_better(value)` - Whether higher scores are better (default: true)
 - `judge_model(value)` - Override `Riffer::Evals.config.judge_model`
+- `judge_structured_output_strategy(value)` - Override `Riffer::Evals.config.judge_structured_output_strategy` (`:native` or `:prompted`)
 - `identifier(value)` - Override the identifier sent with judge calls (default: the snake_cased class name, or `riffer/judge` for an anonymous class)
 
 Instance methods:

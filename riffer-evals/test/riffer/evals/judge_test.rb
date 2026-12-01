@@ -15,6 +15,12 @@ describe Riffer::Evals::Judge do
 
       expect(judge.identifier).must_equal "riffer/judge"
     end
+
+    it "defaults the structured output strategy to native" do
+      judge = Riffer::Evals::Judge.new(model: JUDGE_MODEL)
+
+      expect(judge.structured_output_strategy).must_equal :native
+    end
   end
 
   describe "#evaluate" do
@@ -75,6 +81,35 @@ describe Riffer::Evals::Judge do
       judge.evaluate(instructions: "Assess.", input: "What is Ruby?", output: "A language.")
 
       expect(providers.last.calls.last[:tags]).must_equal({ "kind" => "judge", "agent" => "accuracy_evaluator" })
+    end
+
+    it "sends the score schema through the native structured output field by default" do
+      providers = stub_judge(judge_response(score: 0.85, reason: "Good response."))
+      judge = Riffer::Evals::Judge.new(model: JUDGE_MODEL)
+
+      judge.evaluate(instructions: "Assess.", input: "What is Ruby?", output: "A language.")
+
+      expect(providers.last.calls.last.key?(:structured_output)).must_equal true
+    end
+
+    it "puts the score schema in the prompt with the prompted strategy" do
+      providers = stub_judge(judge_response(score: 0.85, reason: "Good response."))
+      judge = Riffer::Evals::Judge.new(model: JUDGE_MODEL, structured_output_strategy: :prompted)
+
+      result = judge.evaluate(instructions: "Assess.", input: "What is Ruby?", output: "A language.")
+      call = providers.last.calls.last
+
+      expect(call.key?(:structured_output)).must_equal false
+      expect(call[:messages].last[:content]).must_include "score"
+      expect(result[:score]).must_equal 0.85
+    end
+
+    it "raises Riffer::ArgumentError for an unknown structured output strategy" do
+      judge = Riffer::Evals::Judge.new(model: JUDGE_MODEL, structured_output_strategy: :magic)
+
+      expect do
+        judge.evaluate(instructions: "Assess.", input: "What is Ruby?", output: "A language.")
+      end.must_raise Riffer::ArgumentError
     end
 
     it "raises Riffer::Error when the judge's answer doesn't match the schema" do

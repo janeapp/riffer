@@ -10,12 +10,14 @@ class Riffer::Evals::Judge
 
   attr_reader :model #: String # @dynamic model
   attr_reader :identifier #: String # @dynamic identifier
+  attr_reader :structured_output_strategy #: Symbol # @dynamic structured_output_strategy
 
   #--
-  #: (model: String, ?identifier: String) -> void
-  def initialize(model:, identifier: Riffer::Evals::Evaluator::DEFAULT_IDENTIFIER)
+  #: (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
+  def initialize(model:, identifier: Riffer::Evals::Evaluator::DEFAULT_IDENTIFIER, structured_output_strategy: :native)
     @model = model
     @identifier = identifier
+    @structured_output_strategy = structured_output_strategy
   end
 
   #--
@@ -26,6 +28,7 @@ class Riffer::Evals::Judge
       model: model,
       instructions: build_system_message(instructions),
       structured_output: EVALUATION,
+      structured_output_strategy: structured_output_strategy,
     )
     response = Riffer::Agent.new(config: config).generate(
       build_user_message(input: input, output: output, ground_truth: ground_truth),

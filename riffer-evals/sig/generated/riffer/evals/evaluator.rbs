@@ -7,6 +7,8 @@ class Riffer::Evals::Evaluator
 
   self.@judge_model: String?
 
+  self.@judge_structured_output_strategy: Symbol?
+
   self.@identifier: String?
 
   @judge: Riffer::Evals::Judge?
@@ -24,6 +26,10 @@ class Riffer::Evals::Evaluator
   # --
   # : (?String?) -> String?
   def self.judge_model: (?String?) -> String?
+
+  # --
+  # : (?Symbol?) -> Symbol?
+  def self.judge_structured_output_strategy: (?Symbol?) -> Symbol?
 
   # --
   # : (?String?) -> String

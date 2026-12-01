@@ -5,6 +5,7 @@ class Riffer::Evals::Evaluator
   # @rbs self.@instructions: String?
   # @rbs self.@higher_is_better: bool?
   # @rbs self.@judge_model: String?
+  # @rbs self.@judge_structured_output_strategy: Symbol?
   # @rbs self.@identifier: String?
   # @rbs @judge: Riffer::Evals::Judge?
 
@@ -37,6 +38,14 @@ class Riffer::Evals::Evaluator
       return @judge_model if value.nil?
 
       @judge_model = value.to_s
+    end
+
+    #--
+    #: (?Symbol?) -> Symbol?
+    def judge_structured_output_strategy(value = nil)
+      return @judge_structured_output_strategy if value.nil?
+
+      @judge_structured_output_strategy = value
     end
 
     #--
@@ -113,7 +122,12 @@ class Riffer::Evals::Evaluator
               "No judge model configured. Set judge_model on the evaluator or Riffer::Evals.config.judge_model"
       end
 
-      Riffer::Evals::Judge.new(model: model, identifier: self.class.identifier)
+      Riffer::Evals::Judge.new(
+        model: model,
+        identifier: self.class.identifier,
+        structured_output_strategy: self.class.judge_structured_output_strategy ||
+          Riffer::Evals.config.judge_structured_output_strategy,
+      )
     end
   end
 

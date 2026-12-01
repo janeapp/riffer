@@ -35,7 +35,7 @@ end
 
 Drop `:evals` and `:config_evals` from `config.silenced_deprecations`; nothing reports them any more.
 
-The judge now runs through a `Riffer::Agent` with structured output instead of calling the provider with an `evaluation` tool, so `Riffer::Evals::Judge::EvaluationTool` is gone and `Riffer::Evals::Judge.new` takes `identifier:` in place of `tags:`. Its calls still carry `kind: "judge"` and the evaluator's identifier as `agent`, and now emit the same spans as any agent run (see [Tracing](https://riffer.ai/guides/tracing/)). A judge answer that doesn't match the schema raises `Riffer::Error` as before.
+The judge now runs through a `Riffer::Agent` with structured output instead of calling the provider with an `evaluation` tool, so `Riffer::Evals::Judge::EvaluationTool` is gone and `Riffer::Evals::Judge.new` takes `identifier:` in place of `tags:`. Its calls still carry `kind: "judge"` and the evaluator's identifier as `agent`, and now emit the same spans as any agent run (see [Tracing](https://riffer.ai/guides/tracing/)). A judge answer that doesn't match the schema raises `Riffer::Error` as before. If your judge model rejects native structured output, set `config.judge_structured_output_strategy = :prompted` in `Riffer::Evals.configure`, or `judge_structured_output_strategy :prompted` on an evaluator.
 
 ### MCP client support is removed
 

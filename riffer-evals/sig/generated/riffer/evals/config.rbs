@@ -3,6 +3,8 @@
 class Riffer::Evals::Config
   attr_reader judge_model: String?
 
+  attr_accessor judge_structured_output_strategy: Symbol
+
   # --
   # : () -> void
   def initialize: () -> void

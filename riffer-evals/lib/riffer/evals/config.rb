@@ -3,11 +3,13 @@
 
 class Riffer::Evals::Config
   attr_reader :judge_model #: String? # @dynamic judge_model
+  attr_accessor :judge_structured_output_strategy #: Symbol # @dynamic judge_structured_output_strategy, judge_structured_output_strategy=
 
   #--
   #: () -> void
   def initialize
     @judge_model = nil
+    @judge_structured_output_strategy = :native
   end
 
   #--

@@ -36,6 +36,19 @@ describe Riffer::Evals::Config do
       expect { config.judge_model = :"openai/gpt-4" }.must_raise Riffer::ArgumentError
     end
   end
+
+  describe "#judge_structured_output_strategy" do
+    it "initializes to native" do
+      expect(Riffer::Evals::Config.new.judge_structured_output_strategy).must_equal :native
+    end
+
+    it "accepts the prompted strategy" do
+      config = Riffer::Evals::Config.new
+      config.judge_structured_output_strategy = :prompted
+
+      expect(config.judge_structured_output_strategy).must_equal :prompted
+    end
+  end
 end
 
 describe Riffer::Evals do

@@ -61,6 +61,18 @@ describe Riffer::Evals::Evaluator do
     end
   end
 
+  describe ".judge_structured_output_strategy" do
+    it "returns the set strategy" do
+      klass = evaluator_subclass { judge_structured_output_strategy :prompted }
+
+      expect(klass.judge_structured_output_strategy).must_equal :prompted
+    end
+
+    it "returns nil when not set" do
+      expect(evaluator_class.judge_structured_output_strategy).must_be_nil
+    end
+  end
+
   describe ".identifier" do
     it "derives the identifier from the class name" do
       expect(IdentifierTestEvaluator.identifier).must_equal "identifier_test_evaluator"
@@ -167,6 +179,23 @@ describe Riffer::Evals::Evaluator do
       klass = evaluator_subclass { instructions "Evaluate quality." }
 
       expect(klass.new.send(:judge).model).must_equal JUDGE_MODEL
+    end
+
+    it "falls back to Riffer::Evals.config.judge_structured_output_strategy" do
+      Riffer::Evals.config.judge_structured_output_strategy = :prompted
+      klass = evaluator_subclass { judge_model JUDGE_MODEL }
+
+      expect(klass.new.send(:judge).structured_output_strategy).must_equal :prompted
+    end
+
+    it "prefers the evaluator's strategy over the config's" do
+      Riffer::Evals.config.judge_structured_output_strategy = :native
+      klass = evaluator_subclass do
+        judge_model JUDGE_MODEL
+        judge_structured_output_strategy :prompted
+      end
+
+      expect(klass.new.send(:judge).structured_output_strategy).must_equal :prompted
     end
 
     it "raises Riffer::ArgumentError when no judge model is configured" do
