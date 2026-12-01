@@ -95,10 +95,6 @@ end
 
 reset_riffer_config!
 
-def evaluator_subclass(&)
-  Riffer::Deprecation.allow { Class.new(Riffer::Evals::Evaluator, &) }
-end
-
 def assert_round_trips(object, omitted: [])
   hash = object.to_h
   parameters = object.class.instance_method(:initialize).parameters
@@ -119,4 +115,21 @@ def install_in_memory_tracer_provider
   provider.add_span_processor(OpenTelemetry::SDK::Trace::Export::SimpleSpanProcessor.new(exporter))
   Riffer.config.tracing.backend = Riffer::Tracing::Otel.build(provider: provider)
   exporter
+end
+
+def malformed_tool_call_history
+  calls = [
+    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_1", name: "list_events", arguments: '{"day":'),
+    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_2", name: "list_events", arguments: "[1]"),
+    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_3", name: "list_events", arguments: '{"day":"mon"}'),
+    Riffer::Messages::Assistant::ToolCall.new(call_id: "c_4", name: "list_events", arguments: '{"limit":1e400}'),
+  ]
+  [
+    Riffer::Messages::User.new("What's on?"),
+    Riffer::Messages::Assistant.new("", tool_calls: calls),
+    Riffer::Messages::Tool.new("Invalid JSON in tool arguments", tool_call_id: "c_1", name: "list_events"),
+    Riffer::Messages::Tool.new("Invalid tool arguments", tool_call_id: "c_2", name: "list_events"),
+    Riffer::Messages::Tool.new("3 events", tool_call_id: "c_3", name: "list_events"),
+    Riffer::Messages::Tool.new("No events", tool_call_id: "c_4", name: "list_events"),
+  ]
 end

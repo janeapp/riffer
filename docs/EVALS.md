@@ -1,18 +1,16 @@
 # Evals
 
-> **Deprecated:** evals will move out of riffer into a separate `riffer-evals` gem that keeps the `Riffer::Evals` API. Until then, using `Riffer::Evals` or `config.evals` reports a [deprecation](STABILITY.md#deprecations) warning.
-
-Evals let you measure the quality of agent outputs using LLM-as-judge evaluations.
+Evals let you measure the quality of agent outputs using LLM-as-judge evaluations. They ship in the `riffer-evals` gem, an add-on to riffer that Jane maintains in the same repo (see [Stability → Packages](STABILITY.md#packages)).
 
 ## When to Use Evals
 
 Use evals when you need to measure agent quality objectively — after changing instructions, switching models, or before deploying to production. Evals catch regressions that manual testing misses because LLM outputs are non-deterministic.
 
-> **Tip:** See [`examples/evaluators/`](https://github.com/janeapp/riffer/tree/main/examples/evaluators) for ready-to-use reference implementations you can copy into your project.
+> **Tip:** See [`riffer-evals/examples/evaluators/`](https://github.com/janeapp/riffer/tree/main/riffer-evals/examples/evaluators) for ready-to-use reference implementations you can copy into your project.
 
 ## Overview
 
-Riffer Evals provides a framework for evaluating agent responses against configurable quality evaluators. It uses an LLM-as-judge approach where a separate model evaluates the outputs of your agents.
+`riffer-evals` provides a framework for evaluating agent responses against configurable quality evaluators. It uses an LLM-as-judge approach where a separate model evaluates the outputs of your agents.
 
 Key concepts:
 
@@ -21,11 +19,22 @@ Key concepts:
 - **EvaluatorRunner** - Orchestrates running evaluators across scenarios
 - **Results** - Per-scenario and aggregate evaluation scores
 
+## Installation
+
+Add the gem to your Gemfile alongside riffer:
+
+```ruby
+gem "riffer"
+gem "riffer-evals"
+```
+
+Bundler requires it for you. Without Bundler's auto-require, load it with `require "riffer/evals"`, which also loads riffer.
+
 ## Quick Start
 
 ```ruby
 # 1. Configure the judge model
-Riffer.config.evals.judge_model = "anthropic/claude-opus-4-5-20251101"
+Riffer::Evals.config.judge_model = "anthropic/claude-opus-4-5-20251101"
 
 # 2. Define your agent
 class MyAgent < Riffer::Agent
@@ -51,14 +60,26 @@ result.scores   # => { AnswerRelevancyEvaluator => 0.85 }
 Before using evals, configure the judge model:
 
 ```ruby
-Riffer.config.evals.judge_model = "anthropic/claude-opus-4-5-20251101"
+Riffer::Evals.configure do |config|
+  config.judge_model = "anthropic/claude-opus-4-5-20251101"
+end
 ```
 
-The judge model is the LLM that evaluates agent outputs. You can use any configured provider.
+The judge model is the LLM that evaluates agent outputs. You can use any provider configured through [`Riffer.configure`](CONFIGURATION.md). `judge_model` is the default for evaluators that don't set their own. It must be a `provider/model` string or `nil` (the default); anything else raises `Riffer::ArgumentError`.
+
+The judge returns its score through [structured output](AGENTS.md#structured_output), sent through the provider's native structured-output field by default. If your judge model rejects that field, switch to the experimental [prompted strategy](AGENTS.md#structured-output-strategy-experimental):
+
+```ruby
+Riffer::Evals.configure do |config|
+  config.judge_structured_output_strategy = :prompted
+end
+```
+
+`judge_structured_output_strategy` is `:native` by default, and evaluators can override it. An unknown strategy raises `Riffer::ArgumentError` when the judge runs.
 
 ## Example Evaluators
 
-Ready-to-use evaluator implementations are available in [`examples/evaluators/`](https://github.com/janeapp/riffer/tree/main/examples/evaluators). Copy them into your project and customize as needed.
+Ready-to-use evaluator implementations are available in [`riffer-evals/examples/evaluators/`](https://github.com/janeapp/riffer/tree/main/riffer-evals/examples/evaluators). Copy them into your project and customize as needed.
 
 ### AnswerRelevancy
 
@@ -195,13 +216,14 @@ Class methods:
 
 - `instructions(value)` - Evaluation criteria and scoring rubric (enables default `evaluate`)
 - `higher_is_better(value)` - Whether higher scores are better (default: true)
-- `judge_model(value)` - Override the global judge model
+- `judge_model(value)` - Override `Riffer::Evals.config.judge_model`
+- `judge_structured_output_strategy(value)` - Override `Riffer::Evals.config.judge_structured_output_strategy` (`:native` or `:prompted`)
 - `identifier(value)` - Override the identifier sent with judge calls (default: the snake_cased class name, or `riffer/judge` for an anonymous class)
 
 Instance methods:
 
 - `evaluate(input:, output:, ground_truth:, messages:)` - Override for custom logic; default calls judge with `instructions`
-- `judge` - Returns a Judge instance for LLM-as-judge calls. Its calls carry the [default tags](AGENTS.md#default-tags) `kind: "judge"` and `agent: <identifier>`
+- `judge` - Returns a Judge instance for LLM-as-judge calls. Each call runs a `Riffer::Agent` with [structured output](AGENTS.md#structured_output) and carries the [tags](AGENTS.md#default-tags) `kind: "judge"` and `agent: <identifier>`
 - `result(score:, reason:, metadata:, token_usage:)` - Helper to build Result objects
 
 ### Advanced: Custom Evaluate Override
@@ -262,7 +284,10 @@ end
 # config/initializers/riffer.rb
 Riffer.configure do |config|
   config.anthropic.api_key = ENV["ANTHROPIC_API_KEY"]
-  config.evals.judge_model = "anthropic/claude-opus-4-5-20251101"
+end
+
+Riffer::Evals.configure do |config|
+  config.judge_model = "anthropic/claude-opus-4-5-20251101"
 end
 
 # app/agents/support_agent.rb

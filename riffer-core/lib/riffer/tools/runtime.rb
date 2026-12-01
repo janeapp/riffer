@@ -61,6 +61,10 @@ class Riffer::Tools::Runtime
   def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
     tool_class = tools.find { |tc| tc.name == tool_call.name }
 
+    if tool_class.nil? && context&.deferred_tools&.any? { |tool| tool.name == tool_call.name }
+      return Riffer::Tools::Response.error("Tool '#{tool_call.name}' has not been loaded", type: :tool_not_loaded)
+    end
+
     if tool_class.nil?
       return Riffer::Tools::Response.error(
         "Unknown tool '#{tool_call.name}'",
@@ -72,15 +76,21 @@ class Riffer::Tools::Runtime
     arguments = parse_arguments(tool_call.arguments)
 
     unless arguments.is_a?(Hash)
-      return Riffer::Tools::Response.error(
-        "Invalid JSON in tool arguments: expected an object, got #{arguments.class}",
-        type: :validation_error,
+      return invalid_arguments_error(
+        "Invalid tool arguments: expected an object, got #{arguments.class}",
+        tool_call.arguments,
       )
     end
 
     tool_instance.call_with_validation(context: context, **arguments)
   rescue JSON::ParserError => e
-    Riffer::Tools::Response.error("Invalid JSON in tool arguments: #{e.message}", type: :validation_error)
+    invalid_arguments_error("Invalid JSON in tool arguments: #{e.message}", tool_call.arguments)
+  end
+
+  #--
+  #: (String, String) -> Riffer::Tools::Response
+  def invalid_arguments_error(message, arguments)
+    Riffer::Tools::Response.error("#{message}. Received: #{arguments}", type: :validation_error)
   end
 
   #--

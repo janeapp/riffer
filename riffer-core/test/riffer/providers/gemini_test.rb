@@ -520,6 +520,24 @@ describe Riffer::Providers::Gemini do
     end
   end
 
+  describe "malformed tool arguments in the history" do
+    it "replays arguments that aren't a JSON object as {}" do
+      requests = []
+      client = Object.new
+      client.define_singleton_method(:post) do |_path, body|
+        requests << body
+        { candidates: [{ content: { parts: [{ text: "OK" }] }, finishReason: "STOP" }] }
+      end
+      Riffer.config.gemini.client = client
+
+      Riffer::Providers::Gemini.new.generate_text(messages: malformed_tool_call_history, model: "gemini-3.5-flash-lite")
+
+      args = requests.last[:contents][1][:parts].map { |part| part[:functionCall][:args] }
+
+      expect(args).must_equal [{}, {}, { "day" => "mon" }, {}]
+    end
+  end
+
   describe "web search" do
     let(:provider) { Riffer::Providers::Gemini.new }
     let(:model) { "gemini-3.5-flash-lite" }

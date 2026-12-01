@@ -193,7 +193,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   #--
   #: (String) -> Hash[String, untyped]?
   def parse_input(raw)
-    Riffer::Wire.parse_tool_arguments(raw)
+    return {} if raw.empty?
+
+    JSON.parse(raw)
   rescue JSON::ParserError
     nil
   end

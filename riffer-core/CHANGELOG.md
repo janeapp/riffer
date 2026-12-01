@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.61.1](https://github.com/janeapp/riffer/compare/riffer/v0.61.0...riffer/v0.61.1) (2026-12-01)
+
+
+### Miscellaneous Chores
+
+* **riffer:** Synchronize riffer versions
+
+## [0.61.0](https://github.com/janeapp/riffer/compare/riffer/v0.60.0...riffer/v0.61.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **evals:** `Riffer::Evals`, `Riffer::Config::Evals` and `config.evals` are removed from riffer. Add the `riffer-evals` gem, which keeps the `Riffer::Evals` API, require it (`require "riffer/evals"` without Bundler's auto-require), and move `config.evals.judge_model` to `Riffer::Evals.config.judge_model` (see UPGRADING.md).
+
+### Features
+
+* **evals:** move evals out of core into the riffer-evals gem ([#632](https://github.com/janeapp/riffer/issues/632)) ([79a4adf](https://github.com/janeapp/riffer/commit/79a4adfd26cf32bfc0cf365c19a6f7ba81f5b30f))
+
+
+### Bug Fixes
+
+* **providers:** replay invalid tool names to Bedrock as a placeholder ([#631](https://github.com/janeapp/riffer/issues/631)) ([07675c0](https://github.com/janeapp/riffer/commit/07675c01699a98daa439d98b250e4ca4c625c817)), closes [#629](https://github.com/janeapp/riffer/issues/629)
+* **providers:** replay malformed tool arguments as {} ([#625](https://github.com/janeapp/riffer/issues/625)) ([a92e010](https://github.com/janeapp/riffer/commit/a92e010f0568d4c3c513a861682c9ff326f421b6))
+* **tools:** refuse unloaded deferred tools in dispatch_tool_call ([#623](https://github.com/janeapp/riffer/issues/623)) ([19d03a4](https://github.com/janeapp/riffer/commit/19d03a4aa881c4d7bc98d93314579a0c519fe3cf))
+
+## [0.60.0](https://github.com/janeapp/riffer/compare/riffer/v0.59.1...riffer/v0.60.0) (2026-11-30)
+
+
+### Features
+
+* **agent:** raise InvalidToolsError for tool sets that can't be sent ([#622](https://github.com/janeapp/riffer/issues/622)) ([9e6bd5a](https://github.com/janeapp/riffer/commit/9e6bd5a6fa95218ebd46b4b20f526edd3949f30e))
+* **files:** move file policy to guardrails behind config.future.file_downloads ([#615](https://github.com/janeapp/riffer/issues/615)) ([ae1abd5](https://github.com/janeapp/riffer/commit/ae1abd5ac148c84e1399e8f29a17f1ee16e9cb07))
+
+
+### Bug Fixes
+
+* **providers:** raise APIError for OpenRouter 200 responses carrying an error ([#621](https://github.com/janeapp/riffer/issues/621)) ([805b06b](https://github.com/janeapp/riffer/commit/805b06b32d176c59aae015c84e8df7ff8b4561cd))
+
 ## [0.59.1](https://github.com/janeapp/riffer/compare/riffer/v0.59.0...riffer/v0.59.1) (2026-11-26)
 
 

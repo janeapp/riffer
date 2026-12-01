@@ -102,8 +102,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"If
         you need a tool you don''t have, use find_tools. Be concise."},{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"call_a5434d23e72b41c69a3e3e67","type":"function","function":{"name":"find_tools","arguments":"{\"query\":
-        \"Check calendar events for a date\"}"}}]},{"role":"tool","tool_call_id":"call_a5434d23e72b41c69a3e3e67","content":"These
+        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"call_a5434d23e72b41c69a3e3e67","type":"function","function":{"name":"find_tools","arguments":"{\"query\":\"Check
+        calendar events for a date\"}"}}]},{"role":"tool","tool_call_id":"call_a5434d23e72b41c69a3e3e67","content":"These
         tools are now loaded. They are not in your tool list, so calling one by its
         own name fails. Call each one through the riffer_gateway tool: set name to
         the tool''s name exactly as written below, and set arguments to a string holding
@@ -203,8 +203,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"If
         you need a tool you don''t have, use find_tools. Be concise."},{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"call_a5434d23e72b41c69a3e3e67","type":"function","function":{"name":"find_tools","arguments":"{\"query\":
-        \"Check calendar events for a date\"}"}}]},{"role":"tool","tool_call_id":"call_a5434d23e72b41c69a3e3e67","content":"These
+        on my calendar on 2026-11-06?"},{"role":"assistant","tool_calls":[{"id":"call_a5434d23e72b41c69a3e3e67","type":"function","function":{"name":"find_tools","arguments":"{\"query\":\"Check
+        calendar events for a date\"}"}}]},{"role":"tool","tool_call_id":"call_a5434d23e72b41c69a3e3e67","content":"These
         tools are now loaded. They are not in your tool list, so calling one by its
         own name fails. Call each one through the riffer_gateway tool: set name to
         the tool''s name exactly as written below, and set arguments to a string holding

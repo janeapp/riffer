@@ -85,8 +85,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"user","content":"What
-        is the weather in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-8bc1e5c9dd57f665","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        is the weather in Toronto?"},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-8bc1e5c9dd57f665","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user is asking about the weather in Toronto. I have a get_weather function
         available. Let me call it with Toronto as the city.","format":"unknown"}]},{"role":"tool","tool_call_id":"chatcmpl-tool-8bc1e5c9dd57f665","content":"It
         is 15 degrees Celsius in Toronto."}],"metadata":{"kind":"agent","agent":""},"tools":[{"type":"function","function":{"name":"get_weather","description":"Get

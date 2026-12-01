@@ -30,3 +30,15 @@ target :riffer do
 
   configure_code_diagnostics(D::Ruby.all_error)
 end
+
+target :riffer_evals do
+  signature "riffer-core/sig/generated"
+  signature "riffer-core/sig/manual"
+  signature "riffer-core/sig/_private"
+  signature "riffer-evals/sig/generated"
+  signature "riffer-evals/sig/manual"
+
+  check "riffer-evals/lib"
+
+  configure_code_diagnostics(D::Ruby.all_error)
+end

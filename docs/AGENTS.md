@@ -572,18 +572,18 @@ Keys and values may be `String` or `Symbol`; both are stringified, and entries w
 Tags propagate to **two** places:
 
 1. The provider's native per-request metadata field (see the mapping below).
-2. Observability — stamped as `riffer.tag.<key>` on **every** span the call emits (`invoke_agent`, `chat`, `execute_tool`, `execute_guardrail`). See [Tracing](TRACING.md).
+2. Observability — stamped as `riffer.tag.<key>` on **every** span the call emits (`invoke_agent`, `chat`, `execute_tool`, `execute_guardrail`, `download_files`). See [Tracing](TRACING.md).
 
 ### Default tags
 
 Every call also carries two tags riffer adds itself, so a provider can tell who the call is on behalf of:
 
-| Tag     | Value                                                                   |
-| ------- | ----------------------------------------------------------------------- |
-| `kind`  | `"agent"` (`"judge"` for [evaluator](EVALS.md) judge calls)             |
-| `agent` | The agent's `identifier` (the evaluator's `identifier` for judge calls) |
+| Tag     | Value                    |
+| ------- | ------------------------ |
+| `kind`  | `"agent"`                |
+| `agent` | The agent's `identifier` |
 
-A tag you pass with the same key wins. The default tags count towards the provider limits below.
+A tag you pass with the same key wins, which is how [evals](EVALS.md) judge calls report `kind: "judge"`. The default tags count towards the provider limits below.
 
 ### Reserved key: `user_id`
 
@@ -622,7 +622,7 @@ Apart from the Google Cloud rewrite above, riffer does not validate tag count, k
 | Call APIs or run functions    | Tools             | [Tools](TOOLS.md)                                                 |
 | Return structured JSON        | Structured Output | [structured_output](#structured_output)                           |
 | Validate or filter content    | Guardrails        | [Guardrails](GUARDRAILS.md)                                       |
-| Measure output quality        | Evals             | [Evals](EVALS.md)                                                 |
+| Measure output quality        | Evals (add-on)    | [Evals](EVALS.md)                                                 |
 | Add packaged capabilities     | Skills            | [Skills](SKILLS.md)                                               |
 | Control the tool-use loop     | Agent Loop        | [Agent Loop](AGENT_LOOP.md)                                       |
 | Human-in-the-loop approval    | Interrupts        | [Agent Lifecycle](AGENT_LIFECYCLE.md#interrupting-the-agent-loop) |

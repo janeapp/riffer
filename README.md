@@ -57,13 +57,13 @@ Comprehensive guides live at [riffer.ai](https://riffer.ai):
 - [Messages](https://riffer.ai/guides/messages/) - Message types and formats
 - [Stream Events](https://riffer.ai/guides/stream-events/) - Streaming responses
 - [Configuration](https://riffer.ai/guides/configuration/) - Framework configuration
-- [Evals](https://riffer.ai/guides/evals/) - Evaluating agent quality
 - [Guardrails](https://riffer.ai/guides/guardrails/) - Input/output validation
 - [Skills](https://riffer.ai/guides/skills/) - Packaged agent capabilities
 - [Serialization](https://riffer.ai/guides/serialization/) - Persisting and transferring agent definitions
 - [Tracing](https://riffer.ai/guides/tracing/) - OpenTelemetry span contract and host wiring
 - [Stability](https://riffer.ai/guides/stability/) - What's safe to depend on and how upgrades work
 - [Providers](https://riffer.ai/guides/providers/overview/) - LLM provider adapters
+- [Evals](https://riffer.ai/guides/evals/) - Evaluating agent quality with the `riffer-evals` add-on
 
 The guide sources are in the [docs](docs/) directory.
 

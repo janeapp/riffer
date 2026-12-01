@@ -2,6 +2,7 @@
 
 source "https://rubygems.org"
 gemspec path: "riffer-core"
+gemspec path: "riffer-evals"
 
 gem "async", "~> 2.46"
 gem "aws-sdk-bedrockruntime", "~> 1.85"

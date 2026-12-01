@@ -86,8 +86,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"anthropic/claude-haiku-4.5","messages":[{"role":"user","content":"What
-        is the weather in Toronto?"},{"role":"assistant","tool_calls":[{"id":"toolu_bdrk_01GrwG1EUXsjvr36Ze1wnRvX","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        is the weather in Toronto?"},{"role":"assistant","tool_calls":[{"id":"toolu_bdrk_01GrwG1EUXsjvr36Ze1wnRvX","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user is asking about the weather in Toronto. I have access to a function called
         `get_weather` that takes a city name as a parameter. I have all the required
         information to make this call - the city is \"Toronto\".","signature":"EtcDCpwBCBIQARgCKkDSN05seFaj9yHcIRXfdrXz4RpfSvih0zRyb0GORxfiEWnSSGfM1D/rHL8OoqEVjqGGpoH3SUdFihocXDg0JbMdMhljbGF1ZGUtaGFpa3UtNC01LTIwMjUxMDAxOABCCHRoaW5raW5nWgw1MzY2OTcyNDk3MjhyEC/wduJZ1fSh1n4brRXgF9OIAQGoAci7zNUGsAECEgztuU3iPgaFgVkxu+AaDN/z/9ccikr225ukMSIwiUP0Lg3CH2cRwAccHMNyrXbMoIbQKQkZUwzbsbZv0JTUbmlK7p1NBS/uKRZEr0L1KucBhzNltWfHIKwyn89XQ6JEGZK+JcpTyC9+GpSfuq9e44uHeogh8WKTg1pXefvwLjwVQ+3oL+ahYuqCoq8+rq3q+kJtsZALbP9SSz+lnFJSMSnMUXrDpGTLACmk3nFYc0Zq13DYIQoS2XSl9MA649Cr+4RqTcbnFTHMAt2W7pwuiigiF4Mw/+yULhBq1ghOEopZKdxgP+gI3GPfDBt4X0m5IkGWGZAD8OdvhAmLVssiwN8Cme3shmCpKijNFQYMZQ6h2+Yeg1OIDEV/3RnmZYSRPYN3DF2bd73gdOhQKrza1hwJYjf3YAFoGAE=","format":"anthropic-claude-v1"}]},{"role":"tool","tool_call_id":"toolu_bdrk_01GrwG1EUXsjvr36Ze1wnRvX","content":"15

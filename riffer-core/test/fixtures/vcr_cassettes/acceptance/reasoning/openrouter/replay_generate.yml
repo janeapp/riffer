@@ -86,8 +86,7 @@ http_interactions:
         (approximately 2.8 million people). Note that this is larger than other provincial
         capitals like Quebec City or Edmonton, since some of Canada''s biggest cities
         (like Montreal and Vancouver) are not capitals.\n\nLet me get the current
-        weather there:","tool_calls":[{"id":"call_MjmsQoO2MSr95ZROEciTOFpf","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
+        weather there:","tool_calls":[{"id":"call_MjmsQoO2MSr95ZROEciTOFpf","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Toronto\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
         user wants to know which Canadian provincial capital has the largest population,
         then get the weather there.\n\nThe largest Canadian provincial capital by
         population is Toronto, Ontario (population around 2.8 million). Quebec City

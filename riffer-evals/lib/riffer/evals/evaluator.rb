@@ -5,6 +5,7 @@ class Riffer::Evals::Evaluator
   # @rbs self.@instructions: String?
   # @rbs self.@higher_is_better: bool?
   # @rbs self.@judge_model: String?
+  # @rbs self.@judge_structured_output_strategy: Symbol?
   # @rbs self.@identifier: String?
   # @rbs @judge: Riffer::Evals::Judge?
 
@@ -40,28 +41,36 @@ class Riffer::Evals::Evaluator
     end
 
     #--
+    #: (?Symbol?) -> Symbol?
+    def judge_structured_output_strategy(value = nil)
+      return @judge_structured_output_strategy if value.nil?
+
+      @judge_structured_output_strategy = value
+    end
+
+    #--
     #: (?String?) -> String
     def identifier(value = nil)
       return @identifier = value.to_s if value
 
+      # Not memoized, so an anonymous class that is named later derives its
+      # real identifier.
       @identifier || derived_identifier
     end
 
     private
 
     #--
-    #: (Class) -> void
-    def inherited(subclass)
-      super
-      Riffer::Deprecation.warn(id: :evals, message: Riffer::Evals::DEPRECATION_MESSAGE)
-    end
-
-    #--
     #: () -> String
     def derived_identifier
-      # Anonymous classes derive an empty identifier.
-      derived = Riffer::Helpers::Identifier.for(self)
-      derived.empty? ? DEFAULT_IDENTIFIER : derived
+      class_name = name #: String?
+      return DEFAULT_IDENTIFIER if class_name.nil?
+
+      class_name.
+        gsub("::", "/").
+        gsub(/([A-Z]+)([A-Z][a-z])/, '\1_\2').
+        gsub(/([a-z\d])([A-Z])/, '\1_\2').
+        downcase
     end
   end
 
@@ -107,13 +116,18 @@ class Riffer::Evals::Evaluator
   #: () -> Riffer::Evals::Judge
   def judge
     @judge ||= begin
-      model = Riffer::Deprecation.allow { self.class.judge_model || Riffer.config.evals.judge_model }
+      model = self.class.judge_model || Riffer::Evals.config.judge_model
       unless model
         raise Riffer::ArgumentError,
-              "No judge model configured. Set judge_model on the evaluator or Riffer.config.evals.judge_model"
+              "No judge model configured. Set judge_model on the evaluator or Riffer::Evals.config.judge_model"
       end
 
-      Riffer::Evals::Judge.new(model: model, tags: { "kind" => "judge", "agent" => self.class.identifier })
+      Riffer::Evals::Judge.new(
+        model: model,
+        identifier: self.class.identifier,
+        structured_output_strategy: self.class.judge_structured_output_strategy ||
+          Riffer::Evals.config.judge_structured_output_strategy,
+      )
     end
   end
 

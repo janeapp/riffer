@@ -104,7 +104,7 @@ describe Riffer::Tools::Runtime do
 
       expect(result.error?).must_equal true
       expect(result.error_type).must_equal :validation_error
-      expect(result.content).must_match(/Invalid JSON in tool arguments/)
+      expect(result.content).must_match(/\AInvalid JSON in tool arguments: .+\. Received: \{"city":\z/)
     end
 
     it "returns error response for validation failure on non-object JSON arguments" do
@@ -115,7 +115,7 @@ describe Riffer::Tools::Runtime do
 
       expect(result.error?).must_equal true
       expect(result.error_type).must_equal :validation_error
-      expect(result.content).must_equal "Invalid JSON in tool arguments: expected an object, got Array"
+      expect(result.content).must_equal "Invalid tool arguments: expected an object, got Array. Received: [1,2]"
     end
 
     it "returns unhandled_error response for RuntimeError" do
@@ -186,6 +186,44 @@ describe Riffer::Tools::Runtime do
       expect(results[0][1].content).must_equal "Weather in Toronto: 20 degrees"
       expect(results[1][0]).must_equal tc2
       expect(results[1][1].content).must_equal "Weather in London: 20 degrees"
+    end
+
+    describe "with deferred tools on the context" do
+      let(:context) { Riffer::Agent::Context.new.tap { |ctx| ctx.deferred_tools = [slow_tool_class] } }
+
+      it "refuses a call to a deferred tool not in tools:, keeping results in call order" do
+        tool_calls = [
+          make_tool_call(name: "slow_tool", call_id: "1"),
+          make_tool_call(name: "weather_tool", arguments: '{"city":"Toronto"}', call_id: "2"),
+        ]
+
+        results = Riffer::Tools::Runtime::Inline.new.execute(tool_calls, tools: tools, context: context)
+
+        expect(results.map { |tool_call, result| [tool_call.call_id, result.error_type] }).
+          must_equal [["1", :tool_not_loaded], ["2", nil]]
+        expect(results[0][1].content).must_equal "Tool 'slow_tool' has not been loaded"
+      end
+
+      it "returns unknown_tool for a tool that is neither in tools: nor deferred" do
+        tool_call = make_tool_call(name: "nonexistent")
+
+        result = execute_single(Riffer::Tools::Runtime::Inline.new, tool_call, tools: tools, context: context)
+
+        expect(result.error_type).must_equal :unknown_tool
+      end
+
+      it "returns the refusal through around_tool_call" do
+        seen = []
+        runtime_class = Class.new(Riffer::Tools::Runtime::Inline) do
+          define_method(:around_tool_call) do |tool_call, **, &block|
+            block.call.tap { |result| seen << [tool_call.name, result.error_type] }
+          end
+        end
+
+        runtime_class.new.execute([make_tool_call(name: "slow_tool")], tools: tools, context: context)
+
+        expect(seen).must_equal [["slow_tool", :tool_not_loaded]]
+      end
     end
   end
 
@@ -448,6 +486,21 @@ describe Riffer::Tools::Runtime do
         event = tool_span.events.find { |e| e.name == "exception" }
 
         expect(event.attributes["exception.type"]).must_equal "NoMethodError"
+      end
+    end
+
+    describe "a refused call to an unloaded deferred tool" do
+      before do
+        context = Riffer::Agent::Context.new.tap { |ctx| ctx.deferred_tools = [weather_tool_class] }
+        Riffer::Tools::Runtime::Inline.new.execute([tool_call], tools: [], context: context)
+      end
+
+      it "records error.type tool_not_loaded" do
+        expect(tool_span.attributes["error.type"]).must_equal "tool_not_loaded"
+      end
+
+      it "keeps the span status unset (handled outcome)" do
+        expect(tool_span.status.code).must_equal OpenTelemetry::Trace::Status::UNSET
       end
     end
 

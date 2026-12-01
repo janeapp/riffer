@@ -170,12 +170,12 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"Use
         the tools to answer. Be concise."},{"role":"user","content":"First find the
-        city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-8aa32c9107562bf0","type":"function","function":{"name":"locate_landmark","arguments":"{\"landmark\":
-        \"Eiffel Tower\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
-        user wants me to first find the city the Eiffel Tower is in, then get the
-        weather there. These are dependent calls - I need the result of the first
-        call to determine the city for the weather call. So I must call locate_landmark
-        first, wait for the result, then call get_weather.","format":"unknown"}]},{"role":"tool","tool_call_id":"chatcmpl-tool-8aa32c9107562bf0","content":"The
+        city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-8aa32c9107562bf0","type":"function","function":{"name":"locate_landmark","arguments":"{\"landmark\":\"Eiffel
+        Tower\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The user
+        wants me to first find the city the Eiffel Tower is in, then get the weather
+        there. These are dependent calls - I need the result of the first call to
+        determine the city for the weather call. So I must call locate_landmark first,
+        wait for the result, then call get_weather.","format":"unknown"}]},{"role":"tool","tool_call_id":"chatcmpl-tool-8aa32c9107562bf0","content":"The
         Eiffel Tower is in Paris."}],"metadata":{"kind":"agent","agent":""},"tools":[{"type":"function","function":{"name":"locate_landmark","description":"Find
         the city a landmark is in","parameters":{"type":"object","properties":{"landmark":{"type":"string","description":"The
         landmark name"}},"required":["landmark"],"additionalProperties":false},"strict":true}},{"type":"function","function":{"name":"get_weather","description":"Get
@@ -273,14 +273,13 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"Use
         the tools to answer. Be concise."},{"role":"user","content":"First find the
-        city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-8aa32c9107562bf0","type":"function","function":{"name":"locate_landmark","arguments":"{\"landmark\":
-        \"Eiffel Tower\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The
-        user wants me to first find the city the Eiffel Tower is in, then get the
-        weather there. These are dependent calls - I need the result of the first
-        call to determine the city for the weather call. So I must call locate_landmark
-        first, wait for the result, then call get_weather.","format":"unknown"}]},{"role":"tool","tool_call_id":"chatcmpl-tool-8aa32c9107562bf0","content":"The
-        Eiffel Tower is in Paris."},{"role":"assistant","tool_calls":[{"id":"call_woMHqp7r1wYMEKu1YeXSJCCR","type":"function","function":{"name":"get_weather","arguments":"{\"city\":
-        \"Paris\"}"}}]},{"role":"tool","tool_call_id":"call_woMHqp7r1wYMEKu1YeXSJCCR","content":"It
+        city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","tool_calls":[{"id":"chatcmpl-tool-8aa32c9107562bf0","type":"function","function":{"name":"locate_landmark","arguments":"{\"landmark\":\"Eiffel
+        Tower\"}"}}],"reasoning_details":[{"type":"reasoning.text","text":"The user
+        wants me to first find the city the Eiffel Tower is in, then get the weather
+        there. These are dependent calls - I need the result of the first call to
+        determine the city for the weather call. So I must call locate_landmark first,
+        wait for the result, then call get_weather.","format":"unknown"}]},{"role":"tool","tool_call_id":"chatcmpl-tool-8aa32c9107562bf0","content":"The
+        Eiffel Tower is in Paris."},{"role":"assistant","tool_calls":[{"id":"call_woMHqp7r1wYMEKu1YeXSJCCR","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Paris\"}"}}]},{"role":"tool","tool_call_id":"call_woMHqp7r1wYMEKu1YeXSJCCR","content":"It
         is 22 degrees Celsius in Paris."}],"metadata":{"kind":"agent","agent":""},"tools":[{"type":"function","function":{"name":"locate_landmark","description":"Find
         the city a landmark is in","parameters":{"type":"object","properties":{"landmark":{"type":"string","description":"The
         landmark name"}},"required":["landmark"],"additionalProperties":false},"strict":true}},{"type":"function","function":{"name":"get_weather","description":"Get
