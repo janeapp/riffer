@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.60.1](https://github.com/janeapp/riffer/compare/riffer/v0.60.0...riffer/v0.60.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **providers:** replay invalid tool names to Bedrock as a placeholder ([#631](https://github.com/janeapp/riffer/issues/631)) ([07675c0](https://github.com/janeapp/riffer/commit/07675c01699a98daa439d98b250e4ca4c625c817)), closes [#629](https://github.com/janeapp/riffer/issues/629)
+* **providers:** replay malformed tool arguments as {} ([#625](https://github.com/janeapp/riffer/issues/625)) ([a92e010](https://github.com/janeapp/riffer/commit/a92e010f0568d4c3c513a861682c9ff326f421b6))
+* **tools:** refuse unloaded deferred tools in dispatch_tool_call ([#623](https://github.com/janeapp/riffer/issues/623)) ([19d03a4](https://github.com/janeapp/riffer/commit/19d03a4aa881c4d7bc98d93314579a0c519fe3cf))
+
 ## [0.60.0](https://github.com/janeapp/riffer/compare/riffer/v0.59.1...riffer/v0.60.0) (2026-11-30)
 
 
