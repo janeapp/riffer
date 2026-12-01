@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.60.0</span>
+            <span class="version">v0.61.0</span>
           </div>
         </nav>
       </div>
@@ -98,38 +98,33 @@
                 >
               </li>
               <li>
-                <a href="/guides/evals/" class="active" aria-current="page"
-                  ><span class="num">12</span> Evals</a
-                >
-              </li>
-              <li>
                 <a href="/guides/testing/"
-                  ><span class="num">13</span> Testing</a
+                  ><span class="num">12</span> Testing</a
                 >
               </li>
               <li>
                 <a href="/guides/guardrails/"
-                  ><span class="num">14</span> Guardrails</a
+                  ><span class="num">13</span> Guardrails</a
                 >
               </li>
               <li>
                 <a href="/guides/skills/"
-                  ><span class="num">15</span> Skills</a
+                  ><span class="num">14</span> Skills</a
                 >
               </li>
               <li>
                 <a href="/guides/serialization/"
-                  ><span class="num">16</span> Serialization</a
+                  ><span class="num">15</span> Serialization</a
                 >
               </li>
               <li>
                 <a href="/guides/tracing/"
-                  ><span class="num">17</span> Tracing</a
+                  ><span class="num">16</span> Tracing</a
                 >
               </li>
               <li>
                 <a href="/guides/stability/"
-                  ><span class="num">18</span> Stability</a
+                  ><span class="num">17</span> Stability</a
                 >
               </li>
             </ul>
@@ -189,6 +184,11 @@
             <span class="group-label rose">Add-ons</span>
             <ul>
               <li>
+                <a href="/guides/evals/" class="active" aria-current="page"
+                  ><span class="num">18</span> Evals</a
+                >
+              </li>
+              <li>
                 <a href="/guides/community-gems/"
                   ><span class="num">19</span> Community Gems</a
                 >
@@ -200,13 +200,14 @@
 
       <main>
         <article>
-          <p class="kicker"><span class="chapter">Going further · 12</span></p>
+          <p class="kicker"><span class="chapter">Add-ons · 18</span></p>
           <h1>Evals</h1>
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
             <ul>
               <li><a href="#when-to-use-evals">When to Use Evals</a></li>
               <li><a href="#overview">Overview</a></li>
+              <li><a href="#installation">Installation</a></li>
               <li><a href="#quick-start">Quick Start</a></li>
               <li><a href="#configuration">Configuration</a></li>
               <li><a href="#example-evaluators">Example Evaluators</a></li>
@@ -216,23 +217,19 @@
             </ul>
           </nav>
           
-<blockquote>
-  <p><strong>Deprecated:</strong> evals will move out of riffer into a separate <code>riffer-evals</code> gem that keeps the <code>Riffer::Evals</code> API. Until then, using <code>Riffer::Evals</code> or <code>config.evals</code> reports a <a href="/guides/stability/#deprecations">deprecation</a> warning.</p>
-</blockquote>
-
-<p>Evals let you measure the quality of agent outputs using LLM-as-judge evaluations.</p>
+<p>Evals let you measure the quality of agent outputs using LLM-as-judge evaluations. They ship in the <code>riffer-evals</code> gem, an add-on to riffer that Jane maintains in the same repo (see <a href="/guides/stability/#packages">Stability → Packages</a>).</p>
 
 <h2 id="when-to-use-evals">When to Use Evals</h2>
 
 <p>Use evals when you need to measure agent quality objectively — after changing instructions, switching models, or before deploying to production. Evals catch regressions that manual testing misses because LLM outputs are non-deterministic.</p>
 
 <blockquote>
-  <p><strong>Tip:</strong> See <a href="https://github.com/janeapp/riffer/tree/main/examples/evaluators"><code>examples/evaluators/</code></a> for ready-to-use reference implementations you can copy into your project.</p>
+  <p><strong>Tip:</strong> See <a href="https://github.com/janeapp/riffer/tree/main/riffer-evals/examples/evaluators"><code>riffer-evals/examples/evaluators/</code></a> for ready-to-use reference implementations you can copy into your project.</p>
 </blockquote>
 
 <h2 id="overview">Overview</h2>
 
-<p>Riffer Evals provides a framework for evaluating agent responses against configurable quality evaluators. It uses an LLM-as-judge approach where a separate model evaluates the outputs of your agents.</p>
+<p><code>riffer-evals</code> provides a framework for evaluating agent responses against configurable quality evaluators. It uses an LLM-as-judge approach where a separate model evaluates the outputs of your agents.</p>
 
 <p>Key concepts:</p>
 
@@ -243,10 +240,20 @@
   <li><strong>Results</strong> - Per-scenario and aggregate evaluation scores</li>
 </ul>
 
+<h2 id="installation">Installation</h2>
+
+<p>Add the gem to your Gemfile alongside riffer:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gem</span> <span class="s2">"riffer"</span>
+<span class="n">gem</span> <span class="s2">"riffer-evals"</span>
+</code></pre></div></div>
+
+<p>Bundler requires it for you. Without Bundler’s auto-require, load it with <code>require "riffer/evals"</code>, which also loads riffer.</p>
+
 <h2 id="quick-start">Quick Start</h2>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 1. Configure the judge model</span>
-<span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">evals</span><span class="p">.</span><span class="nf">judge_model</span> <span class="o">=</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
+<span class="no">Riffer</span><span class="o">::</span><span class="no">Evals</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">judge_model</span> <span class="o">=</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
 
 <span class="c1"># 2. Define your agent</span>
 <span class="k">class</span> <span class="nc">MyAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
@@ -271,14 +278,25 @@
 
 <p>Before using evals, configure the judge model:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">evals</span><span class="p">.</span><span class="nf">judge_model</span> <span class="o">=</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Evals</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">judge_model</span> <span class="o">=</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
+<span class="k">end</span>
 </code></pre></div></div>
 
-<p>The judge model is the LLM that evaluates agent outputs. You can use any configured provider.</p>
+<p>The judge model is the LLM that evaluates agent outputs. You can use any provider configured through <a href="/guides/configuration/"><code>Riffer.configure</code></a>. <code>judge_model</code> is the default for evaluators that don’t set their own. It must be a <code>provider/model</code> string or <code>nil</code> (the default); anything else raises <code>Riffer::ArgumentError</code>.</p>
+
+<p>The judge returns its score through <a href="/guides/agents/#structured_output">structured output</a>, sent through the provider’s native structured-output field by default. If your judge model rejects that field, switch to the experimental <a href="/guides/agents/#structured-output-strategy-experimental">prompted strategy</a>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Evals</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">judge_structured_output_strategy</span> <span class="o">=</span> <span class="ss">:prompted</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p><code>judge_structured_output_strategy</code> is <code>:native</code> by default, and evaluators can override it. An unknown strategy raises <code>Riffer::ArgumentError</code> when the judge runs.</p>
 
 <h2 id="example-evaluators">Example Evaluators</h2>
 
-<p>Ready-to-use evaluator implementations are available in <a href="https://github.com/janeapp/riffer/tree/main/examples/evaluators"><code>examples/evaluators/</code></a>. Copy them into your project and customize as needed.</p>
+<p>Ready-to-use evaluator implementations are available in <a href="https://github.com/janeapp/riffer/tree/main/riffer-evals/examples/evaluators"><code>riffer-evals/examples/evaluators/</code></a>. Copy them into your project and customize as needed.</p>
 
 <h3 id="answerrelevancy">AnswerRelevancy</h3>
 
@@ -411,7 +429,8 @@
 <ul>
   <li><code>instructions(value)</code> - Evaluation criteria and scoring rubric (enables default <code>evaluate</code>)</li>
   <li><code>higher_is_better(value)</code> - Whether higher scores are better (default: true)</li>
-  <li><code>judge_model(value)</code> - Override the global judge model</li>
+  <li><code>judge_model(value)</code> - Override <code>Riffer::Evals.config.judge_model</code></li>
+  <li><code>judge_structured_output_strategy(value)</code> - Override <code>Riffer::Evals.config.judge_structured_output_strategy</code> (<code>:native</code> or <code>:prompted</code>)</li>
   <li><code>identifier(value)</code> - Override the identifier sent with judge calls (default: the snake_cased class name, or <code>riffer/judge</code> for an anonymous class)</li>
 </ul>
 
@@ -419,7 +438,7 @@
 
 <ul>
   <li><code>evaluate(input:, output:, ground_truth:, messages:)</code> - Override for custom logic; default calls judge with <code>instructions</code></li>
-  <li><code>judge</code> - Returns a Judge instance for LLM-as-judge calls. Its calls carry the <a href="/guides/agents/#default-tags">default tags</a> <code>kind: "judge"</code> and <code>agent: &lt;identifier&gt;</code></li>
+  <li><code>judge</code> - Returns a Judge instance for LLM-as-judge calls. Each call runs a <code>Riffer::Agent</code> with <a href="/guides/agents/#structured_output">structured output</a> and carries the <a href="/guides/agents/#default-tags">tags</a> <code>kind: "judge"</code> and <code>agent: &lt;identifier&gt;</code></li>
   <li><code>result(score:, reason:, metadata:, token_usage:)</code> - Helper to build Result objects</li>
 </ul>
 
@@ -478,7 +497,10 @@
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># config/initializers/riffer.rb</span>
 <span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">anthropic</span><span class="p">.</span><span class="nf">api_key</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">]</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">evals</span><span class="p">.</span><span class="nf">judge_model</span> <span class="o">=</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
+<span class="k">end</span>
+
+<span class="no">Riffer</span><span class="o">::</span><span class="no">Evals</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">judge_model</span> <span class="o">=</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
 <span class="k">end</span>
 
 <span class="c1"># app/agents/support_agent.rb</span>
@@ -509,17 +531,17 @@
         </article>
 
         <nav class="pager">
-          <a class="doc" href="/guides/catalog/"
+          <a class="doc" href="/guides/providers/custom/"
             ><span class="go">←</span
             ><span
               ><span class="desc">Previous</span
-              ><span class="name">Model Catalog</span></span
+              ><span class="name">Creating Custom Providers</span></span
             ></a
           >
-          <a class="doc next" href="/guides/testing/"
+          <a class="doc next" href="/guides/community-gems/"
             ><span
               ><span class="desc">Next</span
-              ><span class="name">Testing</span></span
+              ><span class="name">Community Gems</span></span
             ><span class="go">→</span></a
           >
         </nav>

@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.60.0</span>
+            <span class="version">v0.61.0</span>
           </div>
         </nav>
       </div>
@@ -98,38 +98,33 @@
                 >
               </li>
               <li>
-                <a href="/guides/evals/"
-                  ><span class="num">12</span> Evals</a
-                >
-              </li>
-              <li>
                 <a href="/guides/testing/"
-                  ><span class="num">13</span> Testing</a
+                  ><span class="num">12</span> Testing</a
                 >
               </li>
               <li>
                 <a href="/guides/guardrails/"
-                  ><span class="num">14</span> Guardrails</a
+                  ><span class="num">13</span> Guardrails</a
                 >
               </li>
               <li>
                 <a href="/guides/skills/"
-                  ><span class="num">15</span> Skills</a
+                  ><span class="num">14</span> Skills</a
                 >
               </li>
               <li>
                 <a href="/guides/serialization/"
-                  ><span class="num">16</span> Serialization</a
+                  ><span class="num">15</span> Serialization</a
                 >
               </li>
               <li>
                 <a href="/guides/tracing/"
-                  ><span class="num">17</span> Tracing</a
+                  ><span class="num">16</span> Tracing</a
                 >
               </li>
               <li>
                 <a href="/guides/stability/"
-                  ><span class="num">18</span> Stability</a
+                  ><span class="num">17</span> Stability</a
                 >
               </li>
             </ul>
@@ -188,6 +183,11 @@
             </ul>
             <span class="group-label rose">Add-ons</span>
             <ul>
+              <li>
+                <a href="/guides/evals/"
+                  ><span class="num">18</span> Evals</a
+                >
+              </li>
               <li>
                 <a href="/guides/community-gems/"
                   ><span class="num">19</span> Community Gems</a
@@ -500,6 +500,9 @@
   <span class="kp">private</span>
 
   <span class="k">def</span> <span class="nf">dispatch_tool_call</span><span class="p">(</span><span class="n">tool_call</span><span class="p">,</span> <span class="n">tools</span><span class="p">:,</span> <span class="n">context</span><span class="p">:,</span> <span class="ss">assistant_message: </span><span class="kp">nil</span><span class="p">)</span>
+    <span class="c1"># The base class refuses a tool that isn't offered (unknown, or a deferred tool not yet loaded)</span>
+    <span class="k">return</span> <span class="k">super</span> <span class="k">unless</span> <span class="n">tools</span><span class="p">.</span><span class="nf">any?</span> <span class="p">{</span> <span class="o">|</span><span class="n">tool</span><span class="o">|</span> <span class="n">tool</span><span class="p">.</span><span class="nf">name</span> <span class="o">==</span> <span class="n">tool_call</span><span class="p">.</span><span class="nf">name</span> <span class="p">}</span>
+
     <span class="c1"># Dispatch tool execution to an external service</span>
     <span class="n">response</span> <span class="o">=</span> <span class="no">HttpClient</span><span class="p">.</span><span class="nf">post</span><span class="p">(</span><span class="s2">"/tools/execute"</span><span class="p">,</span> <span class="p">{</span>
       <span class="ss">name: </span><span class="n">tool_call</span><span class="p">.</span><span class="nf">name</span><span class="p">,</span>
@@ -512,7 +515,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>Anything that escapes <code>dispatch_tool_call</code> propagates out of the run — rescue whatever your transport can raise and return an error response. The base class handles only an unknown tool name and malformed argument JSON.</p>
+<p>Anything that escapes <code>dispatch_tool_call</code> propagates out of the run — rescue whatever your transport can raise and return an error response. The base class handles only an unknown or unloaded tool name and malformed argument JSON.</p>
 
 <h3 id="around-call-hook">Around-Call Hook</h3>
 

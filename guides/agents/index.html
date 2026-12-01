@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.60.0</span>
+            <span class="version">v0.61.0</span>
           </div>
         </nav>
       </div>
@@ -98,38 +98,33 @@
                 >
               </li>
               <li>
-                <a href="/guides/evals/"
-                  ><span class="num">12</span> Evals</a
-                >
-              </li>
-              <li>
                 <a href="/guides/testing/"
-                  ><span class="num">13</span> Testing</a
+                  ><span class="num">12</span> Testing</a
                 >
               </li>
               <li>
                 <a href="/guides/guardrails/"
-                  ><span class="num">14</span> Guardrails</a
+                  ><span class="num">13</span> Guardrails</a
                 >
               </li>
               <li>
                 <a href="/guides/skills/"
-                  ><span class="num">15</span> Skills</a
+                  ><span class="num">14</span> Skills</a
                 >
               </li>
               <li>
                 <a href="/guides/serialization/"
-                  ><span class="num">16</span> Serialization</a
+                  ><span class="num">15</span> Serialization</a
                 >
               </li>
               <li>
                 <a href="/guides/tracing/"
-                  ><span class="num">17</span> Tracing</a
+                  ><span class="num">16</span> Tracing</a
                 >
               </li>
               <li>
                 <a href="/guides/stability/"
-                  ><span class="num">18</span> Stability</a
+                  ><span class="num">17</span> Stability</a
                 >
               </li>
             </ul>
@@ -188,6 +183,11 @@
             </ul>
             <span class="group-label rose">Add-ons</span>
             <ul>
+              <li>
+                <a href="/guides/evals/"
+                  ><span class="num">18</span> Evals</a
+                >
+              </li>
               <li>
                 <a href="/guides/community-gems/"
                   ><span class="num">19</span> Community Gems</a
@@ -801,16 +801,16 @@
   <tbody>
     <tr>
       <td><code>kind</code></td>
-      <td><code>"agent"</code> (<code>"judge"</code> for <a href="/guides/evals/">evaluator</a> judge calls)</td>
+      <td><code>"agent"</code></td>
     </tr>
     <tr>
       <td><code>agent</code></td>
-      <td>The agent’s <code>identifier</code> (the evaluator’s <code>identifier</code> for judge calls)</td>
+      <td>The agent’s <code>identifier</code></td>
     </tr>
   </tbody>
 </table>
 
-<p>A tag you pass with the same key wins. The default tags count towards the provider limits below.</p>
+<p>A tag you pass with the same key wins, which is how <a href="/guides/evals/">evals</a> judge calls report <code>kind: "judge"</code>. The default tags count towards the provider limits below.</p>
 
 <h3 id="reserved-key-user_id">Reserved key: <code>user_id</code></h3>
 
@@ -907,7 +907,7 @@
     </tr>
     <tr>
       <td>Measure output quality</td>
-      <td>Evals</td>
+      <td>Evals (add-on)</td>
       <td><a href="/guides/evals/">Evals</a></td>
     </tr>
     <tr>

@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.60.0</span>
+            <span class="version">v0.61.0</span>
           </div>
         </nav>
       </div>
@@ -98,38 +98,33 @@
                 >
               </li>
               <li>
-                <a href="/guides/evals/"
-                  ><span class="num">12</span> Evals</a
-                >
-              </li>
-              <li>
                 <a href="/guides/testing/"
-                  ><span class="num">13</span> Testing</a
+                  ><span class="num">12</span> Testing</a
                 >
               </li>
               <li>
                 <a href="/guides/guardrails/"
-                  ><span class="num">14</span> Guardrails</a
+                  ><span class="num">13</span> Guardrails</a
                 >
               </li>
               <li>
                 <a href="/guides/skills/"
-                  ><span class="num">15</span> Skills</a
+                  ><span class="num">14</span> Skills</a
                 >
               </li>
               <li>
                 <a href="/guides/serialization/"
-                  ><span class="num">16</span> Serialization</a
+                  ><span class="num">15</span> Serialization</a
                 >
               </li>
               <li>
                 <a href="/guides/tracing/"
-                  ><span class="num">17</span> Tracing</a
+                  ><span class="num">16</span> Tracing</a
                 >
               </li>
               <li>
                 <a href="/guides/stability/"
-                  ><span class="num">18</span> Stability</a
+                  ><span class="num">17</span> Stability</a
                 >
               </li>
             </ul>
@@ -188,6 +183,11 @@
             </ul>
             <span class="group-label rose">Add-ons</span>
             <ul>
+              <li>
+                <a href="/guides/evals/"
+                  ><span class="num">18</span> Evals</a
+                >
+              </li>
               <li>
                 <a href="/guides/community-gems/"
                   ><span class="num">19</span> Community Gems</a
@@ -624,7 +624,7 @@
 
 <h2 id="tags">Tags</h2>
 
-<p>Every agent and judge call passes a <code>:tags</code> option: a flat <code>String =&gt; String</code> hash of the caller’s <a href="/guides/agents/#per-call-tags">per-call tags</a> plus the <a href="/guides/agents/#default-tags">default tags</a>. <code>kind</code> (<code>"agent"</code> or <code>"judge"</code>) and <code>agent</code> (the agent or evaluator identifier) tell you who the call is on behalf of:</p>
+<p>Every agent call passes a <code>:tags</code> option: a flat <code>String =&gt; String</code> hash of the caller’s <a href="/guides/agents/#per-call-tags">per-call tags</a> plus the <a href="/guides/agents/#default-tags">default tags</a>. <code>kind</code> (<code>"agent"</code>, or <code>"judge"</code> for <a href="/guides/evals/">evals</a> judge calls) and <code>agent</code> (the agent or evaluator identifier) tell you who the call is on behalf of:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
   <span class="n">tags</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="ss">:tags</span><span class="p">]</span> <span class="o">||</span> <span class="p">{}</span>
@@ -800,10 +800,10 @@
               ><span class="name">Mock Provider</span></span
             ></a
           >
-          <a class="doc next" href="/guides/community-gems/"
+          <a class="doc next" href="/guides/evals/"
             ><span
               ><span class="desc">Next</span
-              ><span class="name">Community Gems</span></span
+              ><span class="name">Evals</span></span
             ><span class="go">→</span></a
           >
         </nav>

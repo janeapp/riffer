@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.60.0</span>
+            <span class="version">v0.61.0</span>
           </div>
         </nav>
       </div>
@@ -98,38 +98,33 @@
                 >
               </li>
               <li>
-                <a href="/guides/evals/"
-                  ><span class="num">12</span> Evals</a
-                >
-              </li>
-              <li>
                 <a href="/guides/testing/"
-                  ><span class="num">13</span> Testing</a
+                  ><span class="num">12</span> Testing</a
                 >
               </li>
               <li>
                 <a href="/guides/guardrails/"
-                  ><span class="num">14</span> Guardrails</a
+                  ><span class="num">13</span> Guardrails</a
                 >
               </li>
               <li>
                 <a href="/guides/skills/"
-                  ><span class="num">15</span> Skills</a
+                  ><span class="num">14</span> Skills</a
                 >
               </li>
               <li>
                 <a href="/guides/serialization/"
-                  ><span class="num">16</span> Serialization</a
+                  ><span class="num">15</span> Serialization</a
                 >
               </li>
               <li>
                 <a href="/guides/tracing/"
-                  ><span class="num">17</span> Tracing</a
+                  ><span class="num">16</span> Tracing</a
                 >
               </li>
               <li>
                 <a href="/guides/stability/"
-                  ><span class="num">18</span> Stability</a
+                  ><span class="num">17</span> Stability</a
                 >
               </li>
             </ul>
@@ -188,6 +183,11 @@
             </ul>
             <span class="group-label rose">Add-ons</span>
             <ul>
+              <li>
+                <a href="/guides/evals/"
+                  ><span class="num">18</span> Evals</a
+                >
+              </li>
               <li>
                 <a href="/guides/community-gems/"
                   ><span class="num">19</span> Community Gems</a
@@ -383,17 +383,6 @@
   <li>A non-success status raises <code>Riffer::APIError</code> (a <code>Riffer::Error</code>). <code>status</code> holds the HTTP status (<code>nil</code> for an error event inside a stream) and <code>body</code> the raw response text.</li>
   <li>Transport failures are raised as Faraday’s own errors, such as <code>Faraday::TimeoutError</code> and <code>Faraday::ConnectionFailed</code> (both <code>Faraday::Error</code>s).</li>
 </ul>
-
-<h3 id="evals-deprecated">Evals (deprecated)</h3>
-
-<p><code>config.evals</code> is deprecated and will move out of riffer into the <code>riffer-evals</code> gem along with <a href="/guides/evals/">evals</a>. Reading it reports a <a href="#deprecations">deprecation</a>.</p>
-
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">evals</span><span class="p">.</span><span class="nf">judge_model</span> <span class="o">=</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
-<span class="k">end</span>
-</code></pre></div></div>
-
-<p><code>judge_model</code> is the default model evaluators use as the judge when they don’t set their own. It must be a <code>provider/model</code> string or <code>nil</code> (the default); anything else raises <code>Riffer::ArgumentError</code>. See <a href="/guides/evals/">Evals</a>.</p>
 
 <h3 id="tool-runtime">Tool Runtime</h3>
 
@@ -744,7 +733,7 @@
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">deprecations</span> <span class="o">=</span> <span class="ss">:raise</span> <span class="k">if</span> <span class="no">Rails</span><span class="p">.</span><span class="nf">env</span><span class="p">.</span><span class="nf">local?</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[evals config_evals param_class_types]</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[param_class_types files_sha256_check]</span>
 <span class="k">end</span>
 </code></pre></div></div>
 

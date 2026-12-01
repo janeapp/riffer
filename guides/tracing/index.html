@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.60.0</span>
+            <span class="version">v0.61.0</span>
           </div>
         </nav>
       </div>
@@ -98,38 +98,33 @@
                 >
               </li>
               <li>
-                <a href="/guides/evals/"
-                  ><span class="num">12</span> Evals</a
-                >
-              </li>
-              <li>
                 <a href="/guides/testing/"
-                  ><span class="num">13</span> Testing</a
+                  ><span class="num">12</span> Testing</a
                 >
               </li>
               <li>
                 <a href="/guides/guardrails/"
-                  ><span class="num">14</span> Guardrails</a
+                  ><span class="num">13</span> Guardrails</a
                 >
               </li>
               <li>
                 <a href="/guides/skills/"
-                  ><span class="num">15</span> Skills</a
+                  ><span class="num">14</span> Skills</a
                 >
               </li>
               <li>
                 <a href="/guides/serialization/"
-                  ><span class="num">16</span> Serialization</a
+                  ><span class="num">15</span> Serialization</a
                 >
               </li>
               <li>
                 <a href="/guides/tracing/" class="active" aria-current="page"
-                  ><span class="num">17</span> Tracing</a
+                  ><span class="num">16</span> Tracing</a
                 >
               </li>
               <li>
                 <a href="/guides/stability/"
-                  ><span class="num">18</span> Stability</a
+                  ><span class="num">17</span> Stability</a
                 >
               </li>
             </ul>
@@ -189,6 +184,11 @@
             <span class="group-label rose">Add-ons</span>
             <ul>
               <li>
+                <a href="/guides/evals/"
+                  ><span class="num">18</span> Evals</a
+                >
+              </li>
+              <li>
                 <a href="/guides/community-gems/"
                   ><span class="num">19</span> Community Gems</a
                 >
@@ -200,7 +200,7 @@
 
       <main>
         <article>
-          <p class="kicker"><span class="chapter">Going further · 17</span></p>
+          <p class="kicker"><span class="chapter">Going further · 16</span></p>
           <h1>Tracing</h1>
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
@@ -565,7 +565,7 @@
 
 <h2 id="execute_tool-tool--the-tool-call-span"><code>execute_tool {tool}</code> — the tool call span</h2>
 
-<p><code>INTERNAL</code>. One per tool call dispatched by the runtime. The span name suffix is the tool’s name (e.g. <code>execute_tool get_weather</code>).</p>
+<p><code>INTERNAL</code>. One per tool call the runtime handles, including one it refuses because its <a href="/guides/tools/#loading-deferred-tools-experimental">deferred tool</a> hasn’t been loaded. The span name suffix is the tool’s name (e.g. <code>execute_tool get_weather</code>).</p>
 
 <table>
   <thead>
@@ -612,7 +612,7 @@
 <p>A tool failure comes in three shapes, distinguished by span status:</p>
 
 <ul>
-  <li><strong>Handled error</strong> — the tool call produced a deliberate error response, from the tool itself or from the runtime (an unknown tool, malformed arguments). <code>error.type</code> carries the category and the <strong>span status stays unset</strong> (the run continues). The framework’s categories are <code>unknown_tool</code>, <code>validation_error</code>, <code>timeout_error</code>, and <code>execution_error</code>; a custom tool may set its own via <code>Riffer::Tools::Response.error(type:)</code>.</li>
+  <li><strong>Handled error</strong> — the tool call produced a deliberate error response, from the tool itself or from the runtime (an unknown tool, an unloaded deferred tool, malformed arguments). <code>error.type</code> carries the category and the <strong>span status stays unset</strong> (the run continues). The framework’s categories are <code>unknown_tool</code>, <code>tool_not_loaded</code>, <code>validation_error</code>, <code>timeout_error</code>, and <code>execution_error</code>; a custom tool may set its own via <code>Riffer::Tools::Response.error(type:)</code>.</li>
   <li><strong>Unhandled error</strong> — the tool raised an unanticipated <code>StandardError</code>. <code>error.type</code> is <code>unhandled_error</code>, the <strong>span status is <code>ERROR</code></strong>, and the exception is recorded on the span. The run continues — the LLM receives the error response.</li>
   <li><strong>Host code raising</strong> around the tool call (an <code>around_tool_call</code> hook, a tracing callback) propagates out of the run. <code>error.type</code> is the exception class name and the span status is <code>ERROR</code>.</li>
 </ul>

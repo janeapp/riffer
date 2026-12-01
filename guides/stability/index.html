@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.60.0</span>
+            <span class="version">v0.61.0</span>
           </div>
         </nav>
       </div>
@@ -98,38 +98,33 @@
                 >
               </li>
               <li>
-                <a href="/guides/evals/"
-                  ><span class="num">12</span> Evals</a
-                >
-              </li>
-              <li>
                 <a href="/guides/testing/"
-                  ><span class="num">13</span> Testing</a
+                  ><span class="num">12</span> Testing</a
                 >
               </li>
               <li>
                 <a href="/guides/guardrails/"
-                  ><span class="num">14</span> Guardrails</a
+                  ><span class="num">13</span> Guardrails</a
                 >
               </li>
               <li>
                 <a href="/guides/skills/"
-                  ><span class="num">15</span> Skills</a
+                  ><span class="num">14</span> Skills</a
                 >
               </li>
               <li>
                 <a href="/guides/serialization/"
-                  ><span class="num">16</span> Serialization</a
+                  ><span class="num">15</span> Serialization</a
                 >
               </li>
               <li>
                 <a href="/guides/tracing/"
-                  ><span class="num">17</span> Tracing</a
+                  ><span class="num">16</span> Tracing</a
                 >
               </li>
               <li>
                 <a href="/guides/stability/" class="active" aria-current="page"
-                  ><span class="num">18</span> Stability</a
+                  ><span class="num">17</span> Stability</a
                 >
               </li>
             </ul>
@@ -189,6 +184,11 @@
             <span class="group-label rose">Add-ons</span>
             <ul>
               <li>
+                <a href="/guides/evals/"
+                  ><span class="num">18</span> Evals</a
+                >
+              </li>
+              <li>
                 <a href="/guides/community-gems/"
                   ><span class="num">19</span> Community Gems</a
                 >
@@ -200,7 +200,7 @@
 
       <main>
         <article>
-          <p class="kicker"><span class="chapter">Going further · 18</span></p>
+          <p class="kicker"><span class="chapter">Going further · 17</span></p>
           <h1>Stability</h1>
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
@@ -249,7 +249,7 @@
 
 <h2 id="packages">Packages</h2>
 
-<p>Jane maintains every gem in this repo, releases them all through the same pipeline, and covers each one with the policies on this page. Each gem has its own version and is released separately.</p>
+<p>Jane maintains every gem in this repo, releases them all through the same pipeline, and covers each one with the policies on this page. Until 1.0, every gem shares riffer’s version and is released with it, and each one requires riffer from the same minor: <code>riffer-evals</code> 0.61.x needs <code>riffer</code> 0.61.x. After 1.0, each gem will get its own version.</p>
 
 <table>
   <thead>
@@ -263,6 +263,11 @@
     <tr>
       <td><code>riffer</code></td>
       <td>The core framework in these guides</td>
+      <td><code>@janeapp/jane-ai</code></td>
+    </tr>
+    <tr>
+      <td><code>riffer-evals</code></td>
+      <td><a href="/guides/evals/">Evals</a> for riffer agents</td>
       <td><code>@janeapp/jane-ai</code></td>
     </tr>
   </tbody>
