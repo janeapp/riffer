@@ -31,11 +31,11 @@ def judge_response(score:, reason:, token_usage: nil)
   { content: JSON.generate({ score: score, reason: reason }), token_usage: token_usage }
 end
 
-# Each judge call builds its own agent and so its own provider, so every
-# provider instance replays the same responses.
 def stub_judge(*responses)
   providers = []
   provider_class = Class.new(Riffer::Providers::Mock) do
+    # Each judge call builds its own agent and so its own provider, so every
+    # provider instance replays the same responses.
     define_method(:initialize) do
       super(responses: responses)
       providers << self
