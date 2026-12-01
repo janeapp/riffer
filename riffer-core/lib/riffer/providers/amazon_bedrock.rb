@@ -482,13 +482,27 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
       content << {
         tool_use: {
           tool_use_id: tc.call_id,
-          name: encode_tool_name(tc.name),
+          name: replayable_tool_name(tc.name),
           input: parse_tool_arguments(tc.arguments),
         },
       }
     end
 
     { role: "assistant", content: content }
+  end
+
+  VALID_TOOL_NAME = /\A[a-zA-Z0-9_-]{1,64}\z/ #: Regexp
+  INVALID_TOOL_NAME_PLACEHOLDER = "invalid_tool_name" #: String
+  private_constant :VALID_TOOL_NAME, :INVALID_TOOL_NAME_PLACEHOLDER
+
+  # Bedrock validates toolUse names in replayed history, so a name the model made up
+  # would fail every later request. The toolResult pairs by id, so the placeholder loses nothing.
+  # Stripping characters instead could produce a real tool's name.
+  #--
+  #: (String) -> String
+  def replayable_tool_name(name)
+    encoded = encode_tool_name(name)
+    VALID_TOOL_NAME.match?(encoded) ? encoded : INVALID_TOOL_NAME_PLACEHOLDER
   end
 
   #--
