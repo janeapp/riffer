@@ -14,7 +14,7 @@ Without Bundler's auto-require, load it with `require "riffer/evals"`.
 
 ## Versioning
 
-riffer-evals is released in lockstep with riffer, and each release shares riffer's version number. It requires a riffer release from the same minor, no older than itself (riffer-evals 0.61.1 needs riffer `~> 0.61.1`), so upgrade the two gems together.
+riffer-evals is released in lockstep with riffer, and each release shares riffer's version number. It requires a riffer release from the same minor, no older than itself (riffer-evals X.Y.Z needs riffer `~> X.Y.Z`), so upgrade the two gems together.
 
 ## Documentation
 
