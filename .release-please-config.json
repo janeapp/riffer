@@ -1,6 +1,7 @@
 {
   "release-type": "ruby",
   "bump-minor-pre-major": true,
+  "bootstrap-sha": "7555a4b656a83606a464cdd35ea136573213d4cb",
   "packages": {
     "riffer-core": {
       "release-type": "ruby",
