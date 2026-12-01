@@ -1,12 +1,28 @@
 {
   "release-type": "ruby",
   "bump-minor-pre-major": true,
+  "bootstrap-sha": "7555a4b656a83606a464cdd35ea136573213d4cb",
   "packages": {
     "riffer-core": {
       "release-type": "ruby",
       "package-name": "riffer",
+      "component": "riffer",
       "version-file": "lib/riffer/version.rb",
       "bump-minor-pre-major": true
+    },
+    "riffer-evals": {
+      "release-type": "ruby",
+      "package-name": "riffer-evals",
+      "component": "riffer-evals",
+      "version-file": "lib/riffer/evals/version.rb",
+      "bump-minor-pre-major": true
     }
-  }
+  },
+  "plugins": [
+    {
+      "type": "linked-versions",
+      "groupName": "riffer",
+      "components": ["riffer", "riffer-evals"]
+    }
+  ]
 }

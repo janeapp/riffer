@@ -12,3 +12,7 @@ gems:
   - name: cgi
   - name: date
   - name: ipaddr
+  # riffer-evals depends on riffer, which would load riffer's signatures a
+  # second time; the Steepfile reads them from riffer-core/sig instead.
+  - name: riffer
+    ignore: true

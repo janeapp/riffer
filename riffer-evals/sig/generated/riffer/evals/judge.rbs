@@ -1,0 +1,29 @@
+# Generated from lib/riffer/evals/judge.rb with RBS::Inline
+
+class Riffer::Evals::Judge
+  EVALUATION: Riffer::Params
+
+  attr_reader model: String
+
+  attr_reader identifier: String
+
+  attr_reader structured_output_strategy: Symbol
+
+  # --
+  # : (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
+  def initialize: (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
+
+  # --
+  # : (instructions: String, input: String, output: String, ?ground_truth: String?) -> Hash[Symbol, untyped]
+  def evaluate: (instructions: String, input: String, output: String, ?ground_truth: String?) -> Hash[Symbol, untyped]
+
+  private
+
+  # --
+  # : (String) -> String
+  def build_system_message: (String) -> String
+
+  # --
+  # : (input: String, output: String, ?ground_truth: String?) -> String
+  def build_user_message: (input: String, output: String, ?ground_truth: String?) -> String
+end

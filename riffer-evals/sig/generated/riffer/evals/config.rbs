@@ -1,0 +1,21 @@
+# Generated from lib/riffer/evals/config.rb with RBS::Inline
+
+class Riffer::Evals::Config
+  attr_reader judge_model: String?
+
+  attr_accessor judge_structured_output_strategy: Symbol
+
+  # --
+  # : () -> void
+  def initialize: () -> void
+
+  # --
+  # : (untyped) -> void
+  def judge_model=: (untyped) -> void
+
+  private
+
+  # --
+  # : (untyped) -> String
+  def validate_model_id: (untyped) -> String
+end

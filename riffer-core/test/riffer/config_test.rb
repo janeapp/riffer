@@ -8,11 +8,11 @@ describe Riffer::Config do
     it "initializes every section" do
       config = Riffer::Config.new
       sections = %i[
-        amazon_bedrock anthropic azure_openai gemini google_cloud openai openrouter evals skills tracing files
+        amazon_bedrock anthropic azure_openai gemini google_cloud openai openrouter skills tracing files
         future
       ]
 
-      classes = allow_deprecations { sections.map { |section| config.public_send(section).class } }
+      classes = sections.map { |section| config.public_send(section).class }
 
       expect(classes).must_equal [
         Riffer::Config::AmazonBedrock,
@@ -22,31 +22,11 @@ describe Riffer::Config do
         Riffer::Config::GoogleCloud,
         Riffer::Config::OpenAI,
         Riffer::Config::OpenRouter,
-        Riffer::Config::Evals,
         Riffer::Config::Skills,
         Riffer::Config::Tracing,
         Riffer::Config::Files,
         Riffer::Config::Future,
       ]
-    end
-  end
-
-  describe "evals" do
-    after { reset_riffer_config! }
-
-    it "raises the config_evals deprecation in :raise mode" do
-      error = expect { Riffer::Config.new.evals }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include "config.evals is deprecated"
-    end
-
-    it "reports the caller of evals as the location" do
-      events = []
-      Riffer.config.deprecations = ->(event) { events << event }
-      line = __LINE__ + 1
-      Riffer.config.evals
-
-      expect(events.map { |event| [event.id, event.location] }).must_equal [[:config_evals, "#{__FILE__}:#{line}"]]
     end
   end
 
@@ -160,20 +140,20 @@ describe Riffer::Config do
 
     it "stores a frozen copy of the ids" do
       config = Riffer::Config.new
-      ids = [:evals]
+      ids = [:param_class_types]
       config.silenced_deprecations = ids
-      ids << :config_evals
+      ids << :file_error_constants
 
-      expect(config.silenced_deprecations).must_equal [:evals]
+      expect(config.silenced_deprecations).must_equal [:param_class_types]
       expect(config.silenced_deprecations).must_be :frozen?
     end
 
     it "raises for anything but an Array of Symbols" do
       config = Riffer::Config.new
 
-      error = expect { config.silenced_deprecations = :evals }.must_raise Riffer::ArgumentError
+      error = expect { config.silenced_deprecations = :param_class_types }.must_raise Riffer::ArgumentError
       expect(error.message).must_include "silenced_deprecations must be an Array of Symbols"
-      expect { config.silenced_deprecations = [:evals, "config_evals"] }.must_raise Riffer::ArgumentError
+      expect { config.silenced_deprecations = [:param_class_types, "file_error_constants"] }.must_raise Riffer::ArgumentError
       expect { config.silenced_deprecations = nil }.must_raise Riffer::ArgumentError
     end
   end

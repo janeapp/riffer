@@ -1,0 +1,5 @@
+# Generated from lib/riffer/evals/version.rb with RBS::Inline
+
+module Riffer::Evals
+  VERSION: String
+end

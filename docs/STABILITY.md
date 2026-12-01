@@ -33,11 +33,12 @@ See [Serialization → Versioning](SERIALIZATION.md#versioning) for how agent da
 
 ## Packages
 
-Jane maintains every gem in this repo, releases them all through the same pipeline, and covers each one with the policies on this page. Each gem has its own version and is released separately.
+Jane maintains every gem in this repo, releases them all through the same pipeline, and covers each one with the policies on this page. Until 1.0, every gem shares riffer's version and is released with it, and each one requires riffer from the same minor: `riffer-evals` 0.61.x needs `riffer` 0.61.x. After 1.0, each gem will get its own version.
 
-| Gem      | What it covers                     | Owner              |
-| -------- | ---------------------------------- | ------------------ |
-| `riffer` | The core framework in these guides | `@janeapp/jane-ai` |
+| Gem            | What it covers                      | Owner              |
+| -------------- | ----------------------------------- | ------------------ |
+| `riffer`       | The core framework in these guides  | `@janeapp/jane-ai` |
+| `riffer-evals` | [Evals](EVALS.md) for riffer agents | `@janeapp/jane-ai` |
 
 ### Adding a gem
 

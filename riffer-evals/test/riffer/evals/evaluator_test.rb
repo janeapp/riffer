@@ -2,35 +2,9 @@
 
 require "test_helper"
 
-IdentifierTestEvaluator = evaluator_subclass { judge_model "mock/eval-model" }
+IdentifierTestEvaluator = evaluator_subclass { judge_model JUDGE_MODEL }
 
 describe Riffer::Evals::Evaluator do
-  describe "deprecation" do
-    after { reset_riffer_config! }
-
-    it "raises the evals deprecation when subclassed in :raise mode" do
-      error = expect { Class.new(Riffer::Evals::Evaluator) }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include "Riffer::Evals is deprecated"
-    end
-
-    it "reports the subclassing line as the location" do
-      events = []
-      Riffer.config.deprecations = ->(event) { events << event }
-      line = __LINE__ + 1
-      Class.new(Riffer::Evals::Evaluator)
-
-      expect(events.map { |event| [event.id, event.location] }).must_equal [[:evals, "#{__FILE__}:#{line}"]]
-    end
-
-    it "falls back to Riffer.config.evals.judge_model without reporting config_evals" do
-      allow_deprecations { Riffer.config.evals.judge_model = "mock/eval-model" }
-      klass = evaluator_subclass { instructions "Evaluate quality." }
-
-      expect(klass.new.send(:judge).model).must_equal "mock/eval-model"
-    end
-  end
-
   let(:evaluator_class) do
     evaluator_subclass do
       instructions "Test evaluation instructions"
@@ -87,6 +61,18 @@ describe Riffer::Evals::Evaluator do
     end
   end
 
+  describe ".judge_structured_output_strategy" do
+    it "returns the set strategy" do
+      klass = evaluator_subclass { judge_structured_output_strategy :prompted }
+
+      expect(klass.judge_structured_output_strategy).must_equal :prompted
+    end
+
+    it "returns nil when not set" do
+      expect(evaluator_class.judge_structured_output_strategy).must_be_nil
+    end
+  end
+
   describe ".identifier" do
     it "derives the identifier from the class name" do
       expect(IdentifierTestEvaluator.identifier).must_equal "identifier_test_evaluator"
@@ -117,13 +103,11 @@ describe Riffer::Evals::Evaluator do
     it "calls judge with instructions when instructions are set" do
       klass = evaluator_subclass do
         instructions "Evaluate quality."
-        judge_model "mock/eval-model"
+        judge_model JUDGE_MODEL
       end
 
+      stub_judge(judge_response(score: 0.8, reason: "Good"))
       evaluator = klass.new
-      judge = evaluator.send(:judge)
-      provider = judge.send(:provider_instance)
-      provider.stub_response("", tool_calls: [{ name: "evaluation", arguments: { score: 0.8, reason: "Good" } }])
 
       result = evaluator.evaluate(input: "test input", output: "test output")
 
@@ -134,13 +118,11 @@ describe Riffer::Evals::Evaluator do
     it "formats array input as labeled messages" do
       klass = evaluator_subclass do
         instructions "Evaluate quality."
-        judge_model "mock/eval-model"
+        judge_model JUDGE_MODEL
       end
 
+      providers = stub_judge(judge_response(score: 0.8, reason: "Good"))
       evaluator = klass.new
-      judge = evaluator.send(:judge)
-      provider = judge.send(:provider_instance)
-      provider.stub_response("", tool_calls: [{ name: "evaluation", arguments: { score: 0.8, reason: "Good" } }])
 
       messages = [
         { role: "user", content: "What is Ruby?" },
@@ -148,21 +130,21 @@ describe Riffer::Evals::Evaluator do
         { role: "user", content: "Tell me more." },
       ]
 
-      result = evaluator.evaluate(input: messages, output: "test output")
+      evaluator.evaluate(input: messages, output: "test output")
+      prompt = providers.last.calls.last[:messages].last[:content]
 
-      expect(result.score).must_equal 0.8
+      expect(prompt).must_include "user: What is Ruby?\n\n" \
+                                  "assistant: Ruby is a programming language.\n\nuser: Tell me more."
     end
 
     it "passes ground_truth to judge" do
       klass = evaluator_subclass do
         instructions "Compare to ground truth."
-        judge_model "mock/eval-model"
+        judge_model JUDGE_MODEL
       end
 
+      stub_judge(judge_response(score: 0.95, reason: "Matches"))
       evaluator = klass.new
-      judge = evaluator.send(:judge)
-      provider = judge.send(:provider_instance)
-      provider.stub_response("", tool_calls: [{ name: "evaluation", arguments: { score: 0.95, reason: "Matches" } }])
 
       result = evaluator.evaluate(input: "question", output: "answer", ground_truth: "expected")
 
@@ -172,17 +154,12 @@ describe Riffer::Evals::Evaluator do
     it "captures the judge's token usage on the result" do
       klass = evaluator_subclass do
         instructions "Evaluate quality."
-        judge_model "mock/eval-model"
+        judge_model JUDGE_MODEL
       end
 
+      usage = Riffer::Providers::TokenUsage.new(input_tokens: 30, output_tokens: 12)
+      stub_judge(judge_response(score: 0.8, reason: "Good", token_usage: usage))
       evaluator = klass.new
-      judge = evaluator.send(:judge)
-      provider = judge.send(:provider_instance)
-      provider.stub_response(
-        "",
-        tool_calls: [{ name: "evaluation", arguments: { score: 0.8, reason: "Good" } }],
-        token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 30, output_tokens: 12),
-      )
 
       result = evaluator.evaluate(input: "test input", output: "test output")
 
@@ -191,10 +168,40 @@ describe Riffer::Evals::Evaluator do
   end
 
   describe "#judge (protected)" do
-    it "tags judge calls with the judge kind and the evaluator identifier" do
+    it "judges as the evaluator's identifier" do
       judge = IdentifierTestEvaluator.new.send(:judge)
 
-      expect(judge.tags).must_equal({ "kind" => "judge", "agent" => "identifier_test_evaluator" })
+      expect(judge.identifier).must_equal "identifier_test_evaluator"
+    end
+
+    it "falls back to Riffer::Evals.config.judge_model" do
+      Riffer::Evals.config.judge_model = JUDGE_MODEL
+      klass = evaluator_subclass { instructions "Evaluate quality." }
+
+      expect(klass.new.send(:judge).model).must_equal JUDGE_MODEL
+    end
+
+    it "falls back to Riffer::Evals.config.judge_structured_output_strategy" do
+      Riffer::Evals.config.judge_structured_output_strategy = :prompted
+      klass = evaluator_subclass { judge_model JUDGE_MODEL }
+
+      expect(klass.new.send(:judge).structured_output_strategy).must_equal :prompted
+    end
+
+    it "prefers the evaluator's strategy over the config's" do
+      Riffer::Evals.config.judge_structured_output_strategy = :native
+      klass = evaluator_subclass do
+        judge_model JUDGE_MODEL
+        judge_structured_output_strategy :prompted
+      end
+
+      expect(klass.new.send(:judge).structured_output_strategy).must_equal :prompted
+    end
+
+    it "raises Riffer::ArgumentError when no judge model is configured" do
+      klass = evaluator_subclass { instructions "Evaluate quality." }
+
+      expect { klass.new.send(:judge) }.must_raise Riffer::ArgumentError
     end
   end
 

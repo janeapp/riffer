@@ -95,10 +95,6 @@ end
 
 reset_riffer_config!
 
-def evaluator_subclass(&)
-  Riffer::Deprecation.allow { Class.new(Riffer::Evals::Evaluator, &) }
-end
-
 def assert_round_trips(object, omitted: [])
   hash = object.to_h
   parameters = object.class.instance_method(:initialize).parameters
