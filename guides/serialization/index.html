@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.61.1</span>
+            <span class="version">v0.62.0</span>
           </div>
         </nav>
       </div>
@@ -280,7 +280,7 @@
 
 <p><code>deferred_tools_strategy</code> carries the <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a> the agent was configured with, so a <code>:gateway</code> agent rebuilds as <code>:gateway</code>. A hash without the key decodes as <code>:native</code>.</p>
 
-<p>Which deferred tools are loaded isn’t part of the hash: riffer works it out from the <code>loaded_tools</code> on the conversation’s <a href="/guides/messages/#tool">tool messages</a>. Pass the restored history as <code>session:</code> and the loaded tools stay loaded. Riffer matches loads by tool name, so this works with body-less shells too.</p>
+<p>Which deferred tools are loaded isn’t part of the hash: riffer works it out from the <code>loaded_tools</code> on the conversation’s <a href="/guides/messages/#tool">tool messages</a>. Pass the restored history as <code>session:</code> and the loaded tools stay loaded. Riffer matches loads by tool name, so this works with body-less shells too. With the gateway strategy, each load is described from the definitions its <code>loaded_tools</code> snapshotted, so a tool whose description or parameters changed since it loaded, or that the agent no longer defers, still reads as it did then in that result.</p>
 
 <h2 id="reconstructing-tools">Reconstructing tools</h2>
 

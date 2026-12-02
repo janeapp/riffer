@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.61.1</span>
+            <span class="version">v0.62.0</span>
           </div>
         </nav>
       </div>
@@ -422,7 +422,7 @@
 
 <p>A deferred tool is left out of the request’s <code>tools</code>. When a tool <a href="/guides/tools/#loading-deferred-tools-experimental">loads it</a>, its full definition is sent in an <code>additional_tools</code> input item placed right after that tool’s <code>function_call_output</code>, and the model can call it from its next turn. <code>tools</code> stays the same for the whole conversation and earlier input items never change, so loading a tool keeps the prompt cache. The loading tool’s own output is empty.</p>
 
-<p>Riffer rebuilds the <code>additional_tools</code> items from the <code>loaded_tools</code> on the conversation’s <a href="/guides/messages/#tool">tool messages</a> on every request, so a restored session, or one started on another provider, loads the same tools. A tool loaded again is sent again, after each result that loaded it: without fresh definitions, a model that reloads a tool it already has can keep calling the loading tool instead of the loaded one.</p>
+<p>Riffer rebuilds the <code>additional_tools</code> items from the tool names in the <code>loaded_tools</code> on the conversation’s <a href="/guides/messages/#tool">tool messages</a> on every request, so a restored session, or one started on another provider, loads the same tools. A tool loaded again is sent again, after each result that loaded it: without fresh definitions, a model that reloads a tool it already has can keep calling the loading tool instead of the loaded one.</p>
 
 <p>OpenAI returns a call to a loaded tool with a <code>namespace</code> field, and rejects a later request that replays the call without it. That namespace is always the tool’s own name as sent to OpenAI, so riffer adds it back to every replayed call to a deferred tool and never stores it. Tools, the session, callbacks and traces see an ordinary tool call.</p>
 

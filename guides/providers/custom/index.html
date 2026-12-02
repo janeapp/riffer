@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.61.1</span>
+            <span class="version">v0.62.0</span>
           </div>
         </nav>
       </div>
@@ -456,7 +456,7 @@
 
 <h3 id="deferred-tools-experimental">Deferred tools (experimental)</h3>
 
-<p>With an agent’s default <code>:native</code> <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a>, <code>build_request_params</code> receives <code>options[:deferred_tools]</code>, every one of the agent’s <a href="/guides/agents/#deferred_tools-experimental">deferred tools</a> whether loaded or not, next to <code>options[:tools]</code>. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from its <code>loaded_tools</code>. A provider without native loading calls <code>reject_native_deferred_tools!(options)</code> first, which raises <code>Riffer::ArgumentError</code> pointing the caller at <code>strategy: :gateway</code> when the request carries deferred tools. Either way, keep <code>:deferred_tools</code> out of anything you splat into your SDK request.</p>
+<p>With an agent’s default <code>:native</code> <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a>, <code>build_request_params</code> receives <code>options[:deferred_tools]</code>, every one of the agent’s <a href="/guides/agents/#deferred_tools-experimental">deferred tools</a> whether loaded or not, next to <code>options[:tools]</code>. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from the names in its <code>loaded_tools</code>. A provider without native loading calls <code>reject_native_deferred_tools!(options)</code> first, which raises <code>Riffer::ArgumentError</code> pointing the caller at <code>strategy: :gateway</code> when the request carries deferred tools. Either way, keep <code>:deferred_tools</code> out of anything you splat into your SDK request.</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
   <span class="n">reject_native_deferred_tools!</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
@@ -473,8 +473,8 @@
 <p>An agent with <code>strategy: :gateway</code> works on your provider either way, through the <a href="/guides/tools/#the-gateway-strategy">gateway</a>, with no code in your provider. It never sees <code>options[:deferred_tools]</code>. Instead, <code>build_request_params</code> receives:</p>
 
 <ul>
-  <li><code>options[:tools]</code> with <code>Riffer::Providers::DeferredToolGateway::Tool</code> on the end, on every request of an agent with deferred tools. It’s an ordinary <code>Riffer::Tool</code> named <code>riffer_gateway</code>, so your tool conversion handles it, strict mode included.</li>
-  <li>Messages where each call to a deferred tool is a call to the gateway, its result is named after the gateway, and a result that loaded tools has their descriptions appended to its content.</li>
+  <li><code>options[:tools]</code> with <code>Riffer::Providers::DeferredToolGateway::Tool</code> on the end, on every request of an agent with deferred tools, and on every request whose history has gone through the gateway. It’s an ordinary <code>Riffer::Tool</code> named <code>riffer_gateway</code>, so your tool conversion handles it, strict mode included.</li>
+  <li>Messages where each call to a tool that an earlier result loaded, or that was refused as not loaded, is a call to the gateway, its result is named after the gateway, and a result that loaded tools has their descriptions, as they were when they loaded, appended to its content.</li>
 </ul>
 
 <p>The model’s calls to the gateway that you return from <code>extract_tool_calls</code>, or stream as <code>ToolCallDone</code> events, are turned back into calls to the real tools before they leave the provider, and the <code>ToolCallDelta</code> events you stream for them are dropped.</p>
