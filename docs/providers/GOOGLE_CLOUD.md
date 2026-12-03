@@ -309,7 +309,7 @@ response = provider.generate_text(
 )
 ```
 
-A `FilePart.from_url` source works too: riffer downloads and base64-encodes it before sending, subject to the `allow_downloads` policy in [File Downloads](../CONFIGURATION.md#file-downloads).
+A `FilePart.from_url` source works too in an agent run: the agent downloads it and riffer base64-encodes it before sending, subject to the `allow_downloads` policy in [File Downloads](../CONFIGURATION.md#file-downloads). A direct `generate_text` or `stream_text` call needs `data:` or `bytes:`.
 
 ### Tags
 
@@ -358,7 +358,7 @@ Claude models on Agent Platform behave as they do on the Anthropic provider:
 - **Tags:** only the reserved `user_id` tag is sent, as `metadata.user_id`.
 - **Incomplete streams:** a stream that ends without a `message_stop` event raises `Riffer::IncompleteStreamError`.
 
-`anthropic_vertex` never reads `config.anthropic` or `ANTHROPIC_API_KEY`. Files are sent inline: images and PDFs as base64, text files as plain-text documents (see [Anthropic message format](ANTHROPIC.md#message-format)). Agent Platform rejects URL sources, so riffer downloads a `FilePart.from_url` source and sends it inline, subject to the `allow_downloads` policy in [File Downloads](../CONFIGURATION.md#file-downloads).
+`anthropic_vertex` never reads `config.anthropic` or `ANTHROPIC_API_KEY`. Files are sent inline: images and PDFs as base64, text files as plain-text documents (see [Anthropic message format](ANTHROPIC.md#message-format)). Agent Platform rejects URL sources, so in an agent run the agent downloads a `FilePart.from_url` source and riffer sends it inline, subject to the `allow_downloads` policy in [File Downloads](../CONFIGURATION.md#file-downloads). A direct `generate_text` or `stream_text` call needs `data:` or `bytes:`.
 
 Web search and structured output are partner-model features that an organization policy can turn off. If a request fails with a `constraints/vertexai.allowedPartnerModelFeatures` violation, an organization policy administrator must allow `publishers/anthropic/models/MODEL:web_search` or `:structured_outputs` (or `publishers/anthropic` for every feature); see [Control access to Model Garden models](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/control-model-access).
 

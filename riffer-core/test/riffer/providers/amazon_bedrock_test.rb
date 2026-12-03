@@ -1314,7 +1314,7 @@ describe Riffer::Providers::AmazonBedrock do
     end
 
     describe "with unsupported URL source" do
-      it "raises FileDownloadsDisabledError for non-S3 URLs when downloads are disabled" do
+      it "raises FileDataMissingError for a non-S3 URL with no data" do
         provider = Riffer::Providers::AmazonBedrock.new
         file = Riffer::Messages::User::FilePart.from_url("https://example.com/image.png")
 
@@ -1322,7 +1322,7 @@ describe Riffer::Providers::AmazonBedrock do
           provider.generate_text(prompt: "Describe this", model: "us.anthropic.claude-haiku-4-5-20251001-v1:0",
                                  files: [file],)
         end.
-          must_raise Riffer::FileDownloadsDisabledError
+          must_raise Riffer::FileDataMissingError
       end
     end
   end

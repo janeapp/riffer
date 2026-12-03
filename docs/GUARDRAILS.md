@@ -113,7 +113,7 @@ end
 
 ### process_downloaded_files
 
-Override to process the messages after the agent downloads their files, before the first LLM call. It runs in the `:after_files_download` phase, which needs `config.future.file_downloads` (see [File Downloads](CONFIGURATION.md#file-downloads)):
+Override to process the messages after the agent downloads their files, before the first LLM call. It runs in the `:after_files_download` phase (see [File Downloads](CONFIGURATION.md#file-downloads)):
 
 ```ruby
 def process_downloaded_files(messages, context:)
@@ -191,7 +191,7 @@ Extra keyword arguments after `with:` are forwarded to the guardrail's `initiali
 - `:before` - Runs before the LLM call on input messages
 - `:after` - Runs after the LLM call on the response
 - `:around` - Runs on both before and after
-- `:after_files_download` - Runs once per run, after the agent downloads files and before the first LLM call. Needs `config.future.file_downloads`; registering it without the flag raises `Riffer::ArgumentError`, so turn the flag on before your agent classes load. `:around` doesn't include it.
+- `:after_files_download` - Runs once per run, after the agent downloads files and before the first LLM call. `:around` doesn't include it.
 
 ### Multiple Guardrails
 
@@ -392,7 +392,7 @@ end
 
 ## Files
 
-With `config.future.file_downloads`, riffer checks nothing about files itself, and file policy goes in guardrails (see [File Downloads](CONFIGURATION.md#file-downloads)). Both phases see every file in the messages:
+Riffer checks nothing about files itself, and file policy goes in guardrails (see [File Downloads](CONFIGURATION.md#file-downloads)). Both phases see every file in the messages:
 
 - **`:before`** runs before anything is downloaded. URL policy goes here: host allowlists, file counts, requiring `sha256`, hashing inline bytes, or presigning URLs with `transform`. A host allowlist only checks the first URL, and redirects can lead elsewhere.
 - **`:after_files_download`** runs with the downloaded bytes on the files. Content policy goes here: checking `sha256`, checking content against `media_type`, malware scans.

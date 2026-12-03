@@ -3,14 +3,6 @@
 class Riffer::Config::Files
   attr_reader allow_downloads: bool
 
-  attr_reader max_bytes: Integer
-
-  attr_reader timeout: Integer
-
-  attr_reader max_per_message: Integer?
-
-  attr_reader runner: Riffer::Runner
-
   attr_reader downloader: untyped
 
   # --
@@ -23,27 +15,5 @@ class Riffer::Config::Files
 
   # --
   # : (untyped) -> void
-  def max_bytes=: (untyped) -> void
-
-  # --
-  # : (untyped) -> void
-  def timeout=: (untyped) -> void
-
-  # --
-  # : (untyped) -> void
-  def max_per_message=: (untyped) -> void
-
-  # --
-  # : (untyped) -> void
-  def runner=: (untyped) -> void
-
-  # --
-  # : (untyped) -> void
   def downloader=: (untyped) -> void
-
-  private
-
-  # --
-  # : (Symbol, String) -> void
-  def deprecate_setting: (Symbol, String) -> void
 end

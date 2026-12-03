@@ -37,7 +37,7 @@ class Riffer::Providers::Base
     @current_model = model
     messages = normalize_messages(prompt: prompt, system: system, messages: messages, files: files)
     validate_normalized_messages!(messages)
-    resolve_files!(messages)
+    validate_files!(messages)
     messages = with_structured_output_prompt(merge_consecutive_messages(messages), options[:structured_output])
     options = apply_reasoning(model, options)
     gateway_tools = gateway_deferred_tools(options)
@@ -75,7 +75,7 @@ class Riffer::Providers::Base
     @current_model = model
     messages = normalize_messages(prompt: prompt, system: system, messages: messages, files: files)
     validate_normalized_messages!(messages)
-    resolve_files!(messages)
+    validate_files!(messages)
     messages = with_structured_output_prompt(merge_consecutive_messages(messages), options[:structured_output])
     options = apply_reasoning(model, options)
     gateway_tools = gateway_deferred_tools(options)
@@ -105,16 +105,11 @@ class Riffer::Providers::Base
 
   private
 
-  # Under config.future.file_downloads the agent downloads before calling the
-  # provider, so a file still missing its data here is the caller's to supply.
+  # The agent downloads before calling the provider, so a file still missing
+  # its data here is the caller's to supply.
   #--
   #: (Array[Riffer::Messages::Base]) -> void
-  def resolve_files!(messages)
-    unless Riffer.config.future.enabled?(:file_downloads)
-      Riffer::Files::Resolver.new(provider: self).resolve!(messages)
-      return
-    end
-
+  def validate_files!(messages)
     user_messages = messages.grep(Riffer::Messages::User) #: Array[Riffer::Messages::User]
     user_messages.flat_map(&:files).each do |file|
       delivery = file_delivery(file)
