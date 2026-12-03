@@ -369,7 +369,7 @@ file.sha256  # => "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b
 
 `sha256:` accepts a 64-character hex digest (case-insensitive; normalized to lowercase). Raises `Riffer::ArgumentError` on any other format.
 
-With `config.future.file_downloads`, `sha256` is metadata only: riffer carries it and never checks it. Check it in a custom downloader or an `:after_files_download` guardrail; see [File Downloads](CONFIGURATION.md#sha256). Without the flag, riffer still verifies it, which is deprecated.
+`sha256` is metadata only: riffer carries it and never checks it. Check it in a custom downloader or an `:after_files_download` guardrail; see [File Downloads](CONFIGURATION.md#sha256).
 
 `bytes:` takes the raw file content as a String and keeps that String as given, without copying it, so don't change it afterwards. It can't be combined with `data:` (raises `Riffer::ArgumentError`). Providers that send raw bytes, such as Amazon Bedrock, use it directly; providers that need base64 encode it for you.
 

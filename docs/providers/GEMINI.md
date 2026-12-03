@@ -222,7 +222,7 @@ response = provider.generate_text(
 )
 ```
 
-A `FilePart.from_url` source works too — riffer downloads and base64-encodes it before sending, subject to the `allow_downloads` policy in [File Downloads](../CONFIGURATION.md#file-downloads).
+A `FilePart.from_url` source works too in an agent run — the agent downloads it and riffer base64-encodes it before sending, subject to the `allow_downloads` policy in [File Downloads](../CONFIGURATION.md#file-downloads). A direct `generate_text` or `stream_text` call needs `data:` or `bytes:`.
 
 ## Limitations
 

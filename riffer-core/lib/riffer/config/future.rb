@@ -3,7 +3,7 @@
 
 class Riffer::Config::Future
   FLAGS = {
-    file_downloads: { default: false },
+    file_downloads: { default: true },
   }.freeze #: Hash[Symbol, { default: bool }]
 
   # @rbs @flags: Hash[Symbol, { default: bool }]

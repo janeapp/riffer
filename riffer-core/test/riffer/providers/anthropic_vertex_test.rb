@@ -226,40 +226,28 @@ describe Riffer::Providers::AnthropicVertex do
       expect(body[:messages].first[:content].last).must_equal({ type: "image", source: source })
     end
 
-    it "downloads a URL file and sends it inline as base64" do
-      Riffer.config.files.allow_downloads = true
-      Riffer.config.files.downloader = ->(_url, **) { "png-bytes" }
+    it "sends a downloaded URL file inline as base64" do
       file = Riffer::Messages::User::FilePart.from_url("https://example.com/red.png")
+      file.cache_data_bytes("png-bytes")
       transport.response = message_body
-      allow_deprecations do
-        provider.generate_text(messages: [Riffer::Messages::User.new("Describe this", files: [file])], model: model)
-      end
+      provider.generate_text(messages: [Riffer::Messages::User.new("Describe this", files: [file])], model: model)
       body = transport.requests.first.last
 
       source = { type: "base64", media_type: "image/png", data: Base64.strict_encode64("png-bytes") }
 
       expect(body[:messages].first[:content].last).must_equal({ type: "image", source: source })
-    ensure
-      Riffer.config.files.allow_downloads = false
-      Riffer.config.files.downloader = Riffer::Files::Downloader.new
     end
 
-    it "downloads a URL text file and sends it as a text document" do
-      Riffer.config.files.allow_downloads = true
-      Riffer.config.files.downloader = ->(_url, **) { "a,b\n1,2\n".b }
+    it "sends a downloaded URL text file as a text document" do
       file = Riffer::Messages::User::FilePart.from_url("https://example.com/data.csv")
+      file.cache_data_bytes("a,b\n1,2\n".b)
       transport.response = message_body
-      allow_deprecations do
-        provider.generate_text(messages: [Riffer::Messages::User.new("Read this", files: [file])], model: model)
-      end
+      provider.generate_text(messages: [Riffer::Messages::User.new("Read this", files: [file])], model: model)
       body = transport.requests.first.last
 
       source = { type: "text", media_type: "text/plain", data: "a,b\n1,2\n" }
 
       expect(body[:messages].first[:content].last).must_equal({ type: "document", source: source })
-    ensure
-      Riffer.config.files.allow_downloads = false
-      Riffer.config.files.downloader = Riffer::Files::Downloader.new
     end
 
     it "streams from streamRawPredict and emits finish reason then usage after the text" do
