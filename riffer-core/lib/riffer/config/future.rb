@@ -2,9 +2,9 @@
 # rbs_inline: enabled
 
 class Riffer::Config::Future
-  FLAGS = {
-    file_downloads: { default: true },
-  }.freeze #: Hash[Symbol, { default: bool }]
+  # steep:ignore:start
+  FLAGS = {}.freeze #: Hash[Symbol, { default: bool }]
+  # steep:ignore:end
 
   # @rbs @flags: Hash[Symbol, { default: bool }]
   # @rbs @enabled: Hash[Symbol, bool]
