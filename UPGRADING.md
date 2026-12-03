@@ -12,7 +12,7 @@ If you had the flag on, the agent behaves the same. Either way, remove `config.f
 
 The old path is gone, for everyone:
 
-| Removed                                                         | Instead                                                                                                                                                                                 |
+| Old                                                             | Instead                                                                                                                                                                                 |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `config.files.max_bytes`, `config.files.timeout`                | Set your own limits in a [custom downloader](https://riffer.ai/guides/configuration/#custom-downloaders). The default downloader has no size cap and uses Net::HTTP's default timeouts. |
 | `config.files.max_per_message`, `Riffer::TooManyFilesError`     | Count files in a [`:before` guardrail](https://riffer.ai/guides/guardrails/#files).                                                                                                     |
@@ -21,7 +21,7 @@ The old path is gone, for everyone:
 | Riffer verifying `sha256:`, `Riffer::FileChecksumMismatchError` | Check it in a custom downloader or an [`:after_files_download` guardrail](https://riffer.ai/guides/guardrails/#files).                                                                  |
 | `Riffer::FileTooLargeError`                                     | Raise your own error from a custom downloader.                                                                                                                                          |
 
-Setting a removed `config.files` option raises `NoMethodError`, and referencing a removed error constant raises `NameError`.
+The `config.files` options and error constants in the table still exist for this release, and still report their deprecations: riffer ignores the options and never raises the errors. A later release removes them. The old downloader contract and riffer's `sha256:` check are gone now: a downloader on the old contract is called with an Array of `FilePart`s and fails.
 
 A downloader before:
 
@@ -42,7 +42,7 @@ Other changes:
 - A `sha256:` no longer makes riffer download a file the provider takes as a URL.
 - Registering an `:after_files_download` guardrail no longer depends on any flag.
 
-Drop `:files_max_bytes`, `:files_timeout`, `:files_max_per_message`, `:files_runner`, `:files_downloader_contract`, `:files_sha256_check` and `:file_error_constants` from `config.silenced_deprecations`; nothing reports them any more.
+Drop `:files_downloader_contract` and `:files_sha256_check` from `config.silenced_deprecations`; nothing reports them any more.
 
 ## 0.61.0
 
