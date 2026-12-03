@@ -183,4 +183,190 @@ http_interactions:
           "metadata": {}
         }
   recorded_at: Thu, 26 Nov 2026 00:38:16 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"input":[{"role":"user","content":[{"type":"input_text","text":"What
+        is the locker code in these notes?"},{"type":"input_file","file_data":"data:text/plain;base64,TWVldGluZyBub3RlcwoKVGhlIGxvY2tlciBjb2RlIGZvciB0aGUgc3RvcmFnZSByb29tIGlzIFpFQlJBLTc3MzEuCkJyaW5nIHlvdXIgYmFkZ2Ugb24gVGh1cnNkYXkuCg==","filename":"file.txt"}]}],"model":"gpt-6-luna","metadata":{"kind":"agent","agent":""}}'
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - application/json
+      User-Agent:
+      - OpenAI::Client/Ruby 0.97.0
+      X-Stainless-Arch:
+      - arm64
+      X-Stainless-Lang:
+      - ruby
+      X-Stainless-Os:
+      - MacOS
+      X-Stainless-Package-Version:
+      - 0.97.0
+      X-Stainless-Runtime:
+      - ruby
+      X-Stainless-Runtime-Version:
+      - 4.0.10
+      Content-Type:
+      - application/json
+      X-Stainless-Retry-Count:
+      - '0'
+      X-Stainless-Timeout:
+      - '600.0'
+      Content-Length:
+      - '384'
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 03 Dec 2026 22:32:03 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cf-Ray:
+      - a64606635a346e7d-SEA
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      Access-Control-Expose-Headers:
+      - CF-Ray
+      - CF-Ray
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
+      Openai-Processing-Ms:
+      - '1522'
+      Openai-Version:
+      - '2020-10-01'
+      X-Request-Id:
+      - req_7b2278da2d3d4a0da9c9958caec5409f
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: ASCII-8BIT
+      string: |-
+        {
+          "id": "resp_0e671f5628579d05016b11ede27bc087d09d337e9d3b599991",
+          "object": "response",
+          "created_at": 1796337122,
+          "status": "completed",
+          "access_programs": null,
+          "background": false,
+          "billing": {
+            "payer": "developer"
+          },
+          "completed_at": 1796337123,
+          "error": null,
+          "frequency_penalty": 0.0,
+          "image": {
+            "context_compression": "disabled"
+          },
+          "incomplete_details": null,
+          "input_transformations": [],
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-6-luna",
+          "moderation": null,
+          "output": [
+            {
+              "id": "rs_0e671f5628579d05016b11ede34d6887d0a7f3fbc5b882b56b",
+              "type": "reasoning",
+              "content": [],
+              "encrypted_content": "gAAAAABrEe3jrtdUq6PtuenfD3Q5Mq0n0TZv3ekzu1nn7uxdYJzjq0Ut3kmq5L35MxCSiI25QNJRSPbizh0ErMAxVLJxrydO1JM4Odi4aSysUWZLI2elxFY3XNSkkIcqQ5VnlUcJLzvg1s5jftg_gjlElEdbS6hQWkSQur-OeEuXS7yPbJwFe7GPMyn4FuCA3hYw_ox42ByN7N4AMbIlFl4kqM_Wgzj-jXON5C-HGvRzgDrFoJRKOFNV_xOhfk5U3CsX-fswlLIouoEvzcSYueErJZVRfR8KVw_oVr59bH2rvLVOLgJuLA68L78FPdzf5AioMBjFen-YNzkROvk8ip0Y0bEPZfwu17wN_h5uIcQh8JPvAKikxPFYpEBl7IKMaK_xSRsujklcZuYAU3yFuRTzwzwee1mkSL4QS3B6PJLvcwihkY7Br1nq2qLozwdYPapCpPbQoBwuMA8JwPnRv0Ly9oSSxqkhhD4BhW4f3gsYmmOTaJgQ7F3JHc--KkX0hI5iCfNA3aR00ylxi54ZoE4WOQe566m2TN74_vwXTS1sm--riFsJqm6811p0SAruuTv0Upm1hsOn-ulNdYMhTYXSoobHcLgVAyma1ktevi45Gm0uxmpFL-M-RnfNrb8HrktAkp9GRo33t_78_09JnntkWOFADta1HaP599mOoxV6tyhBXD-9KAvXVcmfkoKGfceevUOAovholgbX9hc6IsotrIKVjOHwDG9DvQA8LCNroxz07VTSA9N0Nu7gJvo5d5TX6mHd8DrozPwg-P8EB4Ik4pPo4qrvIi-6GB5eR-hl97Muk68Yr6jmvY4SwrxAzHEm6ep_IiMutllHw_j5zTvHuWcziZ3lNX3S5tJi6XUrkLoAGG5UcZs2DRma-AodH2wMPY9l01Xf8pjEtHN4KgS0hHNhHSfOtsPfm897oYvDi5N1YSwrrmlrinYkOnpGmtKR4wSyDfvn66WKASwk0EvIOVItrJr0-EONjpfhIFTRwynw_vEXVQllfFc36Q8OiY1MaikfKTb9BG9deslSqu3abRfJ01ehNy1lXQVAP8FKZl8snLEznHx6mxgwzPXxpQ2LESlJhds0tYEbr3h316DkRgAutZjs3oQ0HjAAUtK6XkHp3PaBFvoGIA35AJfIZWwrKeMkz68kp6CTOxlfToQdWkMfE0P6SsDY4IqctCUQv64M-O3p1X3Nj1k1LbgxCsPFZ_EXldmuS3UKy8qQErDNf5JDQzGOwX7wwytH5N4MFhEYFFZU7mzacCwjpZdhwzYIaezMxQqsVYRuDDJ7-NEJt9FQdJ6lG-KXzx1hqjV5H4AXaqX2H1CC2fCHwWw9ybUQV1rzMODNvTXNAY0I4PU5138MJRFVj6laTVp8KJ1mRvRWjB0SYHDA2Px1vHOVeW4Z6sqc1OahF3vKSnKz4QR_SBLkociBAtBtqDuWPY9WdHYMo7JuW5-FUu7nz41QJUCP4IxM9fn7U_L6LPxpG4cON1Il_xC8HaKGqmUAXk0MnOC9vVfeQW8CsIsmomyy6I6mZrprQdKX7rmk7W9g3andvgd6I0C_k5fihxS2EZmh6JNEaG7PHLRUC7oC-CoVC9bO9cGVE4NzdX9-MizcNyVFbbaSEvU6vZbf8EDpWQ86q_OfB6ijgZAZj3XB3VFfCwZG-8FCrbOeXGPJpNSXPiFEdG7kZqncV5wdpYckBWqncWSq2ckO3JsVP0280nhzziFx2kLDXPMVIyq2HcsBh0f68zsn27RK4ueWNrhZXJ3V7yhjsQJYe3HC5Md7GdwWcmFeUDSFiACX6z0kVxv-0rraYYvHgbMbi3CKfDU6QZVJ46JblXlSm1t5O7f59Q9qucI73DBlssPIHrtR8ktN7bQCMIWH8zzYEiorJH1ibA7_fmzvEwyCoGZKUk_UADzS6b7xKpvYVCcQIeRylvOM6VjYCkFTxMfYnOOiRkGECtHk31RbNXJI76KIcktH7Z_4tnu7GQzgjwp0uUAUQnb6jc47t9_L2iWWQghJynpGeBeDfVNDd-SvzbpvUP5vXu-AwmH05O0O8ZvRj5OsfJNav_WWb2hQjZzKQB5-wPAkUL3cGNeg75mXNvSajZuZ7BfKboupQ8VVvnQpYf6UV00p9_DruWbeSFedSm37J9W6sxDhMEVHOJkc5CEQ5c5PHi-pY98ZL5xzdumxkwhRR3wZwN9CnOQGwfLYttPaKZB-dtvF2OibvdUT57LV34E3mdwNpJibh4VA0NHIJ50ua4iq6xbfQ7cjeAxmkzPPYcDROHANN7H7sHnMtYNL7nHspyZs3JkYBSRehb3AxzUGxOTw59KwJ-thnjg_QosbM0zUX02Y9zxBxOfDg1WrCZCvEpTgTitBfJ8wA_4t8Tmq5qvW8mC0WU8xr5hql-5GJkmmVo0g-iX-QsJqxQOmRGuPRzhGICeLi7t-hNwn-EG1JjEMTJFvoW1XjpZYNSB7AMwFlN-GDkasVgXTHpzWbnx7ZqVK9s0kJBp4HYsNiBOATHrXKAJ8CGzlqcwlxPKfCmhR-ny1VMJTY3RuQommf2fSAQg1gpu42xLWmnu8DbJ4Ui5lgU8LVlZgUbKx-uLEJyeitiTUJoJrqeUuhGeEuar6n_iFb9twIPLo486AtMM3xdfoN-TuHvtsal9S6vl6TPsm6vpVvYkMzAd3m0WIEg3zeds-htmZktgRwTXAR1mpG11Xhx0hTx4quo9PiQOM7aMEtv7O_vu1NtiSD6YXLPaFwbsqv9JB2v7OwG1Qd_NsnC12hGwxMYze5N3nl1glIx_2kRNyGkLvYOjOtvGsZblaG5ykMQIjTceL045CaL-N_68DBrNF_ws1cz41uekFQLe4guaCtdwDRgEyohmDdYetb2WGpSDPJgeEybbRYT-hQSteYHmObaBl4H04T6t3vkf5Dwq6fOj2d0SV8irOeQjJ6BHFIlBhA1M13uXH_SjIjpJueXTwBNJmF0SAotoWjS9ghBFaV8pHbLUHkgcuBNU7UjsvLDAk8w1zrexB",
+              "summary": []
+            },
+            {
+              "id": "msg_0e671f5628579d05016b11ede39f2887d09b49e9be8d576510",
+              "type": "message",
+              "status": "completed",
+              "content": [
+                {
+                  "type": "output_text",
+                  "annotations": [],
+                  "logprobs": [],
+                  "text": "The locker code is **ZEBRA-7731**."
+                }
+              ],
+              "phase": "final_answer",
+              "role": "assistant"
+            }
+          ],
+          "parallel_tool_calls": true,
+          "presence_penalty": 0.0,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "prompt_cache_retention": "24h",
+          "reasoning": {
+            "context": "all_turns",
+            "effort": "medium",
+            "mode": "standard",
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": false,
+          "temperature": 1.0,
+          "text": {
+            "format": {
+              "type": "text"
+            },
+            "verbosity": "medium"
+          },
+          "tool_choice": "auto",
+          "tool_usage": {
+            "image_gen": {
+              "input_tokens": 0,
+              "input_tokens_details": {
+                "image_tokens": 0,
+                "text_tokens": 0
+              },
+              "output_tokens": 0,
+              "output_tokens_details": {
+                "image_tokens": 0,
+                "text_tokens": 0
+              },
+              "total_tokens": 0
+            },
+            "web_search": {
+              "num_requests": 0
+            }
+          },
+          "tools": [],
+          "top_logprobs": 0,
+          "top_p": 0.98,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 43,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 62,
+            "output_tokens_details": {
+              "reasoning_tokens": 43
+            },
+            "total_tokens": 105
+          },
+          "user": null,
+          "metadata": {
+            "kind": "agent",
+            "agent": ""
+          }
+        }
+  recorded_at: Thu, 03 Dec 2026 22:32:04 GMT
 recorded_with: VCR 6.4.0
