@@ -46,4 +46,45 @@ http_interactions:
         locker code for the storage room is **ZEBRA-7731**, according to the meeting
         notes."}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":110,"outputTokens":33,"serverToolUsage":{},"totalTokens":143}}'
   recorded_at: Thu, 26 Nov 2026 00:41:10 GMT
+- request:
+    method: post
+    uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
+    body:
+      encoding: UTF-8
+      string: '{"messages":[{"role":"user","content":[{"text":"What is the locker
+        code in these notes?"},{"document":{"format":"txt","name":"document","source":{"bytes":"TWVldGluZyBub3RlcwoKVGhlIGxvY2tlciBjb2RlIGZvciB0aGUgc3RvcmFnZSByb29tIGlzIFpFQlJBLTc3MzEuCkJyaW5nIHlvdXIgYmFkZ2Ugb24gVGh1cnNkYXkuCg=="}}}]}],"system":[],"requestMetadata":{"kind":"agent","agent":""}}'
+    headers:
+      Accept-Encoding:
+      - ''
+      Amz-Sdk-Invocation-Id:
+      - 1c608acb-5e0a-45c5-8a92-df0b9e87de4d
+      Content-Type:
+      - application/json
+      User-Agent:
+      - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
+      Content-Length:
+      - '353'
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 03 Dec 2026 22:31:51 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '369'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - c8b9f755-0744-4968-9454-47465aa0ecff
+    body:
+      encoding: UTF-8
+      string: '{"metrics":{"latencyMs":832},"output":{"message":{"content":[{"text":"The
+        locker code for the storage room is **ZEBRA-7731**."}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":110,"outputTokens":24,"serverToolUsage":{},"totalTokens":134}}'
+  recorded_at: Thu, 03 Dec 2026 22:31:51 GMT
 recorded_with: VCR 6.4.0
