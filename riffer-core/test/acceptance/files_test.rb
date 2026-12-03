@@ -129,7 +129,7 @@ describe "Acceptance: files" do
 
           it "reads an image (#{mode})" do
             file = Riffer::Messages::User::FilePart.from_url(
-              "https://raw.githubusercontent.com/janeapp/riffer/main/test/acceptance/fixtures/red_square.png",
+              "https://raw.githubusercontent.com/janeapp/riffer/main/riffer-core/test/acceptance/fixtures/red_square.png",
             )
             response = acceptance_cassette("#{cassette_prefix}/image_url_#{mode}") do
               run_agent(agent, mode, "What color is this square? One word.", files: [file])

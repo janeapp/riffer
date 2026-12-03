@@ -6,19 +6,19 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"messages":[{"role":"user","content":[{"image":{"format":"png","source":{"bytes":"iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"}}},{"text":"What
-        color is this square? One word."}]}],"system":[]}'
+        color is this square? One word."}]}],"system":[],"requestMetadata":{"kind":"agent","agent":""}}'
     headers:
       Accept-Encoding:
       - ''
       Amz-Sdk-Invocation-Id:
-      - bfcd6bd0-547e-439b-a0e4-7f68e86ff433
+      - b8cf997a-b326-47e5-891f-eb88293e2e98
       Content-Type:
       - application/json
       User-Agent:
       - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
         lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
       Content-Length:
-      - '375'
+      - '421'
       Accept:
       - "*/*"
   response:
@@ -27,7 +27,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Fri, 04 Dec 2026 15:16:29 GMT
+      - Mon, 07 Dec 2026 21:24:26 GMT
       Content-Type:
       - application/json
       Content-Length:
@@ -35,13 +35,13 @@ http_interactions:
       Connection:
       - keep-alive
       X-Amzn-Requestid:
-      - ed0d9845-a92b-4c65-b06d-0b924c697c25
+      - f21c8180-c656-4233-9f52-4f00c861630b
       Server-Timing:
-      - cfReqDur;dur=1047.976
+      - cfReqDur;dur=962.676
       Cf-Team:
-      - 32e339e931000399d46e1b9400000001
+      - 32f3fddd0b00039a2de5ee7400000001
     body:
       encoding: UTF-8
-      string: '{"metrics":{"latencyMs":859},"output":{"message":{"content":[{"text":"Red"}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":29,"outputTokens":4,"serverToolUsage":{},"totalTokens":33}}'
-  recorded_at: Fri, 04 Dec 2026 15:16:29 GMT
+      string: '{"metrics":{"latencyMs":757},"output":{"message":{"content":[{"text":"Red"}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":29,"outputTokens":4,"serverToolUsage":{},"totalTokens":33}}'
+  recorded_at: Mon, 07 Dec 2026 21:24:26 GMT
 recorded_with: VCR 6.4.0

@@ -174,5 +174,97 @@ http_interactions:
         data: [DONE]
 
   recorded_at: Wed, 11 Nov 2026 00:17:47 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"user","content":[{"type":"text","text":"What
+        color is this square? One word."},{"type":"image_url","image_url":{"url":"https://raw.githubusercontent.com/janeapp/riffer/main/riffer-core/test/acceptance/fixtures/red_square.png"}}]}],"metadata":{"kind":"agent","agent":""},"stream_options":{"include_usage":true},"stream":true}'
+    headers:
+      Accept-Encoding:
+      - identity
+      Accept:
+      - text/event-stream
+      User-Agent:
+      - OpenAI::Client/Ruby 0.97.0
+      X-Stainless-Arch:
+      - arm64
+      X-Stainless-Lang:
+      - ruby
+      X-Stainless-Os:
+      - MacOS
+      X-Stainless-Package-Version:
+      - 0.97.0
+      X-Stainless-Runtime:
+      - ruby
+      X-Stainless-Runtime-Version:
+      - 4.0.10
+      Content-Type:
+      - application/json
+      X-Stainless-Retry-Count:
+      - '0'
+      X-Stainless-Timeout:
+      - '600.0'
+      Content-Length:
+      - '375'
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 03 Dec 2026 22:32:33 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Allow-Origin:
+      - "*"
+      Cache-Control:
+      - no-cache
+      X-Generation-Id:
+      - gen-1796337152-QWDyIwDhixpuRT3YM0xQ
+      Access-Control-Expose-Headers:
+      - WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray
+      X-Openrouter-Release:
+      - api;508d6df7-29f8-4d3f-b9ff-7f915243da72
+      Permissions-Policy:
+      - payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com"
+        "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+      Referrer-Policy:
+      - no-referrer, strict-origin-when-cross-origin
+      X-Content-Type-Options:
+      - nosniff
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a64607255f5d5334-SEA
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: UTF-8
+      string: |+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"The user has","reasoning_details":[{"type":"reasoning.text","text":"The user has","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" sent an image of a colored square and asks what","reasoning_details":[{"type":"reasoning.text","text":" sent an image of a colored square and asks what","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" color it is, with the answer in one word. Looking at the image","reasoning_details":[{"type":"reasoning.text","text":" color it is, with the answer in one word. Looking at the image","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":", it appears to be a bright red square. The","reasoning_details":[{"type":"reasoning.text","text":", it appears to be a bright red square. The","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" answer should be one word: \"Red\".","reasoning_details":[{"type":"reasoning.text","text":" answer should be one word: \"Red\".","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","choices":[{"index":0,"delta":{"content":"Red","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":null},"finish_reason":"stop","native_finish_reason":"stop"}]}
+
+        data: {"id":"gen-1796337152-QWDyIwDhixpuRT3YM0xQ","object":"chat.completion.chunk","created":1796337152,"model":"z-ai/glm-5.3-flash","provider":"Together","system_fingerprint":"default","service_tier":null,"choices":[{"index":0,"delta":{"content":"","role":"assistant"},"finish_reason":"stop","native_finish_reason":"stop"}],"usage":{"prompt_tokens":39,"completion_tokens":51,"total_tokens":90,"cost":0.0000391875,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0.0000391875,"upstream_inference_prompt_cost":0.0000073125,"upstream_inference_completions_cost":0.000031875},"completion_tokens_details":{"reasoning_tokens":47,"image_tokens":0,"audio_tokens":0}}}
+
+        data: [DONE]
+
+  recorded_at: Thu, 03 Dec 2026 22:32:33 GMT
 recorded_with: VCR 6.4.0
 ...

@@ -178,4 +178,190 @@ http_interactions:
           "metadata": {}
         }
   recorded_at: Wed, 04 Nov 2026 17:29:21 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"input":[{"role":"user","content":[{"type":"input_text","text":"What
+        color is this square? One word."},{"type":"input_image","image_url":"https://raw.githubusercontent.com/janeapp/riffer/main/riffer-core/test/acceptance/fixtures/red_square.png"}]}],"model":"gpt-6-luna","metadata":{"kind":"agent","agent":""}}'
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - application/json
+      User-Agent:
+      - OpenAI::Client/Ruby 0.97.0
+      X-Stainless-Arch:
+      - arm64
+      X-Stainless-Lang:
+      - ruby
+      X-Stainless-Os:
+      - MacOS
+      X-Stainless-Package-Version:
+      - 0.97.0
+      X-Stainless-Runtime:
+      - ruby
+      X-Stainless-Runtime-Version:
+      - 4.0.10
+      Content-Type:
+      - application/json
+      X-Stainless-Retry-Count:
+      - '0'
+      X-Stainless-Timeout:
+      - '600.0'
+      Content-Length:
+      - '310'
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 03 Dec 2026 22:32:35 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cf-Ray:
+      - a646072cea89252d-SEA
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      Access-Control-Expose-Headers:
+      - CF-Ray
+      - CF-Ray
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
+      Openai-Processing-Ms:
+      - '1195'
+      Openai-Version:
+      - '2020-10-01'
+      X-Request-Id:
+      - req_45494ad2da0444f69994ed2291b4690d
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: ASCII-8BIT
+      string: |-
+        {
+          "access_programs": null,
+          "background": false,
+          "billing": {
+            "payer": "developer"
+          },
+          "completed_at": 1796337155,
+          "created_at": 1796337154,
+          "error": null,
+          "frequency_penalty": 0.0,
+          "id": "resp_0a225c909b23f391016b11ee0228ec87d0a10da9c5b76c5170",
+          "image": {
+            "context_compression": "disabled"
+          },
+          "incomplete_details": null,
+          "input_transformations": [],
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-6-luna",
+          "moderation": null,
+          "object": "response",
+          "output": [
+            {
+              "content": [],
+              "encrypted_content": "gAAAAABrEe4D86IMOe7nwAcjM4kQJQH0MGPO4qplQwDoxLs_cA6b_mK8m0cswc_MEGYq0F8t_PrgAshuMnJEGLpIpT_HGTnRw7phIIs6CbSFsThxQWNWDxIGSwU7BHXj9_PaDP64w5rP3Pk7wZ3kx7BRxI-WnstvIStXymwwAQUUspNvIh0OTmPqg-40Q2BWH8rC4GEpOrophx75Ud7xg7o7MF6jwMF5-VIqz0PGW0_gdwRiDcXgLlgNXxX3jp46J3ylUVmITphMPmIO_Uhx-xHxi4WEpfwYUF8X-aD-rRgCiYAmKOrBsB4BYaNCl8wnVQjBUumiTEE4IBvtMBjFyTfeI3RMCpDBI1a-QeW6hxw9FhquyFtbcYr_iAf4Arvr4-U667CRSvyN6R5-KSKXoD88g__bNKozOamYi8CwQon-8EMRqNmL3ynI9jfcZO0iFyusjD3PDi0FSNd6TtMYlbhRlLtns_5vqEx21jS83AL7WbDHr8iTMTaDtwI-Vd1djOb0wgJaCgfvBy7-h9s8W3DHS16K8OGmgiQHLRAxUSJd1uLPF_YsUpTg2pjZnfvm5bhkPaZ7Squb46cIMCqht7bWfDq1BZOG6lviqhHnwXOOlkQjyipBYlujWGx8jZatobI4jcvJ1TTyCx7o6IW0zlox3UU4xyXrFYp4hVe6NydYVsXh9cBlOJ3CA_fKaICKWWDr2NC-VGeW4fuu2l0LaN2HCHV95q-ZPN1wseoifhbuvWnfoooSRY8X9F4uCklnv3K29hrt3I3ssu4RaxF8Y0Y7ql_ANJLDPGe-57VYcfV-qg_rfkVymaoCrDIuIKbUIHJKmx348OEJ2RH7L2cVSYTLDIf5bNrx2_d54Y1Un1WbJ_hdGtUQRRG6DqU-DVvu2kjoTHm04AawvNJpPeYFEpCER9PwsmoJQ7FqESKDsI9r-KPnN4jfsLiY5AM9Im0qhLD8Bt_M4VUMqoFahjovj4TaRpPclY1gkSKkf0PDGrwzXkPHrrXl4IGt8He93jyqH-7HM0q2yiVUxNkZ9pg7YyYOZzO-rSzsOO7zDMEsfJM_bFarpolEK2yJQaMXjobM04MLjsvK966vnKHePnflfHVZMa1adIJzmc2JzXfdJZgQkC9uJFb0c656rXR1Hn6IsTRxtBHsz2WrnnBLIwiqo2ZHPRTEqvtq8fHm1cwu_hMSSu_41vsb2rV_JuRvxqi3cxa-Fvh0JaBi7QRAbjEY5lOEC_KXCdg2Q6ZEFexYAQUd913G4E-hn5tBlVdZ4NiuSr73n7UAi6IvxBXs9AgZ1dG2UkegV6Hsqo9_K5LA90Q2n2-6oNHlSCVEiTv-n9YXqOWyj9Py6Y38WZrY89cL0z_uH5ga_GO0qXsPOlkWboEDMLUVAPVVf9yMnK88oWUu8kbys-SJkYbsRmvEO03wdCtOQiHL6uqUoCrtiBjJRFkEe7MxuCzi6jAKg5lHRpCygAyG0Yp_1Dl4Oz_BcUgSVF3dSsHMYhumXn4p2DgvnJzbYmcKoqkRuoUz6iy2vevAeoBOWTTtzqXyGBV3BvUNtRiU4ZzccorzRzM634JCUcagmqOtx5l30cqF1SdH8QmROdtXef3ErQFk8HoZ1TI18yT2fxrrDTLp7PZlhUrt95SiwxacyCywPjGLlcvKOaAO-wWkqAC355RkeIceVko20pWT5AQZPBJMKS42hSRxwhs88LzjfynT2cyuA437-PI9PlwI9K5RCDwZUIsAwLtuW0g1Ox6UNwQQFvD41KFMN2sOs_LWlALC9VB6QvklHPTOouo7jQVbwR1_rhue5OqF1AvJqDONaopf6L7EH7YaMAZelitNtvXW48qiQgqN5tRxI2LaY6Sx1RS5KgczP39M8O1TbdUVRVUMkDmb5JhC5x7IG4VmbBXCTMWZtosOgjKvlPasTxbjgt1up8lv340sdu0mWlnU4gXCf1VtcUgOE7zqodUGzohfy2aote7QTXqO4rOhxx0KYlaY8Cn3LuhJL4a7aMXZGy2VT8z-pmFxmzkr7GLdLbCDnkUzK_IyZFiRYlS8sPgiXe6KzAWWEGFdGAg1_ADTmgqLTgjCqDSQKDtt-b-roRCn6R0VgbvWk2Xr-_7NEdepBt9kmYBjyJk68JCwQy2xkCHMs4JLRLAubD06nezlZeJKbDcgP9hEyzVaZjD1JnqHpbTzHtCVdaoixI7wRwn7l90fM7HG38RWRqkkPcybLtdsbe7D3pVpEemVvSaSpsMOvzUg9TB4WdiQr1kELgnavXsaS2hxcDTxeC1RJoIa3FAzWxCWUyoP8Ns05fjJGnMk8deQWtiOjz6sdMhG_lozNjx0vTf0zMf02JPWCkYBaWIHOJ3IOgVy_Zj1hpuxEzF7OfdTnx9ZelnHDWVvGlu-RvLlbwm86cgpBZUuKfiNp5gwtvoIAzsKL9-FBg0HEvU5SLe8ofKjf1znzGlsVIj_6P2gsjeYYKj09IjFAJ3E8HYSEO778TR3utVML0QawFsOuUAyOp5dsjCh1iC2U6-sZ_I7GQ==",
+              "id": "rs_0a225c909b23f391016b11ee0338e887d0bbebca81883a971f",
+              "summary": [],
+              "type": "reasoning"
+            },
+            {
+              "content": [
+                {
+                  "annotations": [],
+                  "logprobs": [],
+                  "text": "Red",
+                  "type": "output_text"
+                }
+              ],
+              "id": "msg_0a225c909b23f391016b11ee03414087d0a42ade91ee12a175",
+              "phase": "final_answer",
+              "role": "assistant",
+              "status": "completed",
+              "type": "message"
+            }
+          ],
+          "parallel_tool_calls": true,
+          "presence_penalty": 0.0,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "prompt_cache_retention": "24h",
+          "reasoning": {
+            "context": "all_turns",
+            "effort": "medium",
+            "mode": "standard",
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "status": "completed",
+          "store": false,
+          "temperature": 1.0,
+          "text": {
+            "format": {
+              "type": "text"
+            },
+            "verbosity": "medium"
+          },
+          "tool_choice": "auto",
+          "tool_usage": {
+            "image_gen": {
+              "input_tokens": 0,
+              "input_tokens_details": {
+                "image_tokens": 0,
+                "text_tokens": 0
+              },
+              "output_tokens": 0,
+              "output_tokens_details": {
+                "image_tokens": 0,
+                "text_tokens": 0
+              },
+              "total_tokens": 0
+            },
+            "web_search": {
+              "num_requests": 0
+            }
+          },
+          "tools": [],
+          "top_logprobs": 0,
+          "top_p": 0.98,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 20,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 16,
+            "output_tokens_details": {
+              "reasoning_tokens": 9
+            },
+            "total_tokens": 36
+          },
+          "user": null,
+          "metadata": {
+            "agent": "",
+            "kind": "agent"
+          }
+        }
+  recorded_at: Thu, 03 Dec 2026 22:32:35 GMT
 recorded_with: VCR 6.4.0

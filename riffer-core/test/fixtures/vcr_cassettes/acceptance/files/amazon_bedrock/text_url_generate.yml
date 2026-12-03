@@ -6,19 +6,19 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"messages":[{"role":"user","content":[{"document":{"format":"txt","name":"document","source":{"bytes":"TWVldGluZyBub3RlcwoKVGhlIGxvY2tlciBjb2RlIGZvciB0aGUgc3RvcmFnZSByb29tIGlzIFpFQlJBLTc3MzEuCkJyaW5nIHlvdXIgYmFkZ2Ugb24gVGh1cnNkYXkuCg=="}}},{"text":"What
-        is the locker code in these notes?"}]}],"system":[]}'
+        is the locker code in these notes?"}]}],"system":[],"requestMetadata":{"kind":"agent","agent":""}}'
     headers:
       Accept-Encoding:
       - ''
       Amz-Sdk-Invocation-Id:
-      - 75193b26-d8fc-49ce-be2b-032e0fb2ec94
+      - 1c3be15c-7cb1-4bbb-be91-a014af06c76f
       Content-Type:
       - application/json
       User-Agent:
       - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
         lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
       Content-Length:
-      - '307'
+      - '353'
       Accept:
       - "*/*"
   response:
@@ -27,23 +27,22 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Fri, 04 Dec 2026 15:16:27 GMT
+      - Mon, 07 Dec 2026 21:24:25 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '401'
+      - '1356'
       Connection:
       - keep-alive
       X-Amzn-Requestid:
-      - efb0024b-f6a7-4053-b8b5-47b04661cd8c
+      - 5190522a-417c-4514-881e-53503a2d121c
       Server-Timing:
-      - cfReqDur;dur=1123.122
+      - cfReqDur;dur=1490.193
       Cf-Team:
-      - 32e339e49f000399d46e10e400000001
+      - 32f3fdd6f300039a2de5e52400000001
     body:
       encoding: UTF-8
-      string: '{"metrics":{"latencyMs":955},"output":{"message":{"content":[{"text":"The
-        locker code for the storage room is **ZEBRA-7731**, according to the meeting
-        notes."}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":110,"outputTokens":33,"serverToolUsage":{},"totalTokens":143}}'
-  recorded_at: Fri, 04 Dec 2026 15:16:28 GMT
+      string: '{"metrics":{"latencyMs":1309},"output":{"message":{"content":[{"reasoningContent":{"reasoningText":{"signature":"CAQSqQUKEggUEAEYAjgBQgh0aGlua2luZxIMHvbsjbA6WQCxMAs6GgyP+Ru26B+HogItxd8iMPtVFTnPsRRymLz1dVaSr8kB+9ky3EK581JSmfuv1EmMeG/P2m9I3vkm1uiRKzZ4uSrEBFhGTUN10RBBpu9EGjrPraiMxMK3zROMHAzqFz33zc7hsUHPWeFfxOZvW6WZnVmQgWw6T5usDPs9Rb4fS6ZwTwdSyIBmWcRNIUTc00Z9L6ZeU0B2cNa5EXmKcgl4EtsNWkFsCChyWs7r1N9UXF+Lui1v5EFpu/UunR06xHSApdPjqX645U1ZhxkH2IR/ja535iiN6jkNL7zmDtjy0VGjwfnu0KbEFZoLu/3BJ/8SefH96GhOPgGNbHahCb8cUcn9PVkxkJGbT+t8k+xhryYrcXV66bvjIlHkbAwz33R5IQa4g1nNJ9XDptSpgaOyjVgY2jYcX1trgN1fi0+8JpWohfhGCQcV4CX6y/FdB+v0uSQ4+Y5YkGK8GZNgd3qE4msLSRLLhr1CSqARJNzIxoloRGsXZy3Af8RmaEoh2DhzSAJmejb1I/pXMwfnm4uOa31MAV3E9zqjTE5cJb/ratrK9tQY6GfEIiZkxn6IVKPdeh9mc8iUjEPfAv+fj7CsFnD141nwWFJMLUVZXwfRFrZfuZ5zxg6E4gYOW+mqS35GpOGn9zOKd8oc1X124BB6tEJ4/1rz4ZWaQ5gGhgLt8AMeGtv0ZKLaxJkDiCgQyXT75iIXLw0SeuP7miFMe1lbYXWJ88wEswgmzH11ZCMBsubeLmjYirX3uumdZzdjDljSxdpIEWa38itm7897wXIZOymAJ7HtSA8vbWKQsYbPDOfYlNBrVC6JS3qNWzWi92eMP9iT7BGKscv+RBSS/u+Yy8XQkVe/YYoYAQ==","text":""}}},{"text":"The
+        locker code for the storage room is **ZEBRA-7731**."}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":110,"outputTokens":90,"serverToolUsage":{},"totalTokens":200}}'
+  recorded_at: Mon, 07 Dec 2026 21:24:25 GMT
 recorded_with: VCR 6.4.0
