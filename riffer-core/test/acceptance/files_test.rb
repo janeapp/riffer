@@ -112,41 +112,40 @@ describe "Acceptance: files" do
           expect(message.content).must_include "INV-4821"
         end
 
-        # Providers that download the file get the fixture from the stubbed
+        # Providers that need the file's bytes get the fixture from the stubbed
         # downloader; Anthropic and OpenAI fetch the URL themselves, so it must be real.
         describe "from a URL" do
+          let(:agent) { Class.new(Riffer::Agent) { model acceptance_model_id(provider_name) }.new }
+
           before do
             Riffer.config.files.allow_downloads = true
-            Riffer.config.files.downloader = ->(_url, **) { acceptance_file("red_square.png") }
-            Riffer.config.silenced_deprecations = %i[files_downloader_contract]
+            Riffer.config.files.downloader = ->(files) { files.map { acceptance_file("red_square.png") } }
           end
 
           after do
             Riffer.config.files.allow_downloads = false
             Riffer.config.files.downloader = Riffer::Files::Downloader.new
-            Riffer.config.silenced_deprecations = []
           end
 
           it "reads an image (#{mode})" do
             file = Riffer::Messages::User::FilePart.from_url(
-              "https://raw.githubusercontent.com/janeapp/riffer/main/test/acceptance/fixtures/red_square.png",
+              "https://raw.githubusercontent.com/janeapp/riffer/main/riffer-core/test/acceptance/fixtures/red_square.png",
             )
-            message = acceptance_cassette("#{cassette_prefix}/image_url_#{mode}") do
-              call_provider(provider, mode, prompt: "What color is this square? One word.", model: model, files: [file])
+            response = acceptance_cassette("#{cassette_prefix}/image_url_#{mode}") do
+              run_agent(agent, mode, "What color is this square? One word.", files: [file])
             end
 
-            expect(message.content).must_match(/red/i)
+            expect(response.content).must_match(/red/i)
           end
 
           it "reads a text file (#{mode})" do
-            Riffer.config.files.downloader = ->(_url, **) { acceptance_file("notes.txt") }
+            Riffer.config.files.downloader = ->(files) { files.map { acceptance_file("notes.txt") } }
             file = Riffer::Messages::User::FilePart.from_url("https://example.com/notes.txt")
-            message = acceptance_cassette("#{cassette_prefix}/text_url_#{mode}") do
-              call_provider(provider, mode, prompt: "What is the locker code in these notes?", model: model,
-                                            files: [file],)
+            response = acceptance_cassette("#{cassette_prefix}/text_url_#{mode}") do
+              run_agent(agent, mode, "What is the locker code in these notes?", files: [file])
             end
 
-            expect(message.content).must_include "ZEBRA-7731"
+            expect(response.content).must_include "ZEBRA-7731"
           end
         end
 

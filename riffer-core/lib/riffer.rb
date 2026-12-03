@@ -92,8 +92,7 @@ module Riffer
 
     Riffer::Deprecation.warn(
       id: :file_error_constants,
-      message: "Riffer::#{name} is deprecated and will be removed; riffer stops raising it under " \
-               "config.future.file_downloads.",
+      message: "Riffer::#{name} is deprecated and will be removed; riffer no longer raises it.",
     )
     DEPRECATED_FILE_ERRORS.fetch(name)
   end
