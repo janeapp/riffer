@@ -227,6 +227,8 @@ Providers never download. A direct `generate_text` or `stream_text` call runs no
 
 A file that riffer can't send raises a `Riffer::FileError` subclass: `Riffer::FileUnsupportedError`, `Riffer::FileDownloadsDisabledError`, `Riffer::FileDownloadError`, `Riffer::FileDataMissingError` or `Riffer::FileEncodingError`.
 
+`max_bytes`, `timeout`, `runner` and `max_per_message` are deprecated and have no effect; setting one reports a [deprecation](#deprecations) (`files_max_bytes`, `files_timeout`, `files_runner`, `files_max_per_message`). `Riffer::TooManyFilesError`, `Riffer::FileTooLargeError` and `Riffer::FileChecksumMismatchError` are deprecated too: riffer never raises them, and referencing one reports the `file_error_constants` deprecation.
+
 #### The default downloader
 
 `Riffer::Files::Downloader` fetches each file over http or https with Faraday's default adapter (`net_http` unless your app changes it), one file at a time, on a new connection each time. It:

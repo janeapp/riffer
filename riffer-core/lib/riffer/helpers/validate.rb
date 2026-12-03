@@ -15,6 +15,22 @@ module Riffer::Helpers::Validate
   end
 
   #--
+  #: (untyped, attribute: String) -> Integer
+  def positive_integer(value, attribute:)
+    return value if value.is_a?(Integer) && value.positive?
+
+    raise Riffer::ArgumentError, "#{attribute} must be a positive integer"
+  end
+
+  #--
+  #: (untyped, attribute: String) -> Riffer::Runner
+  def runner(value, attribute:)
+    return value if value.is_a?(Riffer::Runner)
+
+    raise Riffer::ArgumentError, "#{attribute} must be a Riffer::Runner instance"
+  end
+
+  #--
   #: (untyped, attribute: String) -> String
   def model_id(value, attribute:)
     segments = value.to_s.split("/", 2)

@@ -8,6 +8,14 @@ module Riffer::Helpers::Validate
   def optional_string: (untyped, attribute: String) -> String?
 
   # --
+  # : (untyped, attribute: String) -> Integer
+  def positive_integer: (untyped, attribute: String) -> Integer
+
+  # --
+  # : (untyped, attribute: String) -> Riffer::Runner
+  def runner: (untyped, attribute: String) -> Riffer::Runner
+
+  # --
   # : (untyped, attribute: String) -> String
   def model_id: (untyped, attribute: String) -> String
 end

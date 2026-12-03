@@ -46,7 +46,16 @@ module Riffer
   class FileDownloadsDisabledError < FileError
   end
 
+  class TooManyFilesError < FileError
+  end
+
   class FileDownloadError < FileError
+  end
+
+  class FileTooLargeError < FileError
+  end
+
+  class FileChecksumMismatchError < FileError
   end
 
   class FileEncodingError < FileError
@@ -60,6 +69,15 @@ module Riffer
 
   class DeprecationError < Error
   end
+
+  # Taken off Riffer so that referencing one goes through const_missing, which
+  # reports the deprecation. Ruby's deprecate_constant only warns when
+  # Warning[:deprecated] is on. Removing the constant keeps the class's name.
+  DEPRECATED_FILE_ERRORS: Hash[Symbol, singleton(Riffer::FileError)]
+
+  # --
+  # : (Symbol) -> untyped
+  def self.const_missing: (Symbol) -> untyped
 
   # --
   # : () -> Riffer::Config
