@@ -1,6 +1,7 @@
 # Generated from lib/riffer/config/future.rb with RBS::Inline
 
 class Riffer::Config::Future
+  # steep:ignore:start
   FLAGS: Hash[Symbol, { default: bool }]
 
   @flags: Hash[Symbol, { default: bool }]

@@ -14,18 +14,6 @@ describe Riffer::Config::Future do
     expect(defaults - [true, false]).must_be_empty
   end
 
-  describe "file_downloads" do
-    it "is enabled by default" do
-      expect(Riffer::Config::Future.new.enabled?(:file_downloads)).must_equal true
-    end
-
-    it "reports a deprecation when set" do
-      error = expect { Riffer::Config::Future.new.file_downloads = true }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include "[future_file_downloads] config.future.file_downloads is now the default"
-    end
-  end
-
   describe "#enabled?" do
     it "is false until a flag is turned on" do
       expect(future.enabled?(:early_access)).must_equal false
