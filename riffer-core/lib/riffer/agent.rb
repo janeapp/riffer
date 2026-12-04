@@ -112,15 +112,15 @@ class Riffer::Agent
   end
 
   #--
-  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
-  def self.generate(prompt = nil, files: nil, context: nil, tags: {})
-    new(context: context).generate(prompt, files: files, tags: tags)
+  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[(String | Symbol), untyped], ?conversation_id: String?) -> Riffer::Agent::Response
+  def self.generate(prompt = nil, files: nil, context: nil, tags: {}, conversation_id: nil)
+    new(context: context).generate(prompt, files: files, tags: tags, conversation_id: conversation_id)
   end
 
   #--
-  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[(String | Symbol), untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
-  def self.stream(prompt = nil, files: nil, context: nil, tags: {})
-    new(context: context).stream(prompt, files: files, tags: tags)
+  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[(String | Symbol), untyped], ?conversation_id: String?) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  def self.stream(prompt = nil, files: nil, context: nil, tags: {}, conversation_id: nil)
+    new(context: context).stream(prompt, files: files, tags: tags, conversation_id: conversation_id)
   end
 
   #--
@@ -224,20 +224,20 @@ class Riffer::Agent
   end
 
   #--
-  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
-  def generate(prompt = nil, files: nil, tags: {})
-    Riffer::Agent::Run.generate(agent: self, prompt: prompt, files: files, tags: tags)
+  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped], ?conversation_id: String?) -> Riffer::Agent::Response
+  def generate(prompt = nil, files: nil, tags: {}, conversation_id: nil)
+    Riffer::Agent::Run.generate(agent: self, prompt: prompt, files: files, tags: tags, conversation_id: conversation_id)
   end
 
   #--
-  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
-  def stream(prompt = nil, files: nil, tags: {})
+  #: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped], ?conversation_id: String?) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  def stream(prompt = nil, files: nil, tags: {}, conversation_id: nil)
     if @structured_output
       raise Riffer::ArgumentError,
             "Structured output is not supported with streaming. Use #generate instead."
     end
 
-    Riffer::Agent::Run.stream(agent: self, prompt: prompt, files: files, tags: tags)
+    Riffer::Agent::Run.stream(agent: self, prompt: prompt, files: files, tags: tags, conversation_id: conversation_id)
   end
 
   #--

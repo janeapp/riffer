@@ -160,6 +160,59 @@ describe Riffer::Tracing do
     end
   end
 
+  describe "#with_gen_ai_attributes" do
+    let(:gen_ai_span) { { "gen_ai.operation.name" => "chat" } }
+
+    it "returns the block's value" do
+      result = Riffer::Tracing.with_gen_ai_attributes("gen_ai.conversation.id" => "conv_1") { :value }
+
+      expect(result).must_equal :value
+    end
+
+    it "stamps the attributes on GenAI spans opened inside the block" do
+      skip "opentelemetry is not bundled" unless OTEL_SDK_AVAILABLE
+      exporter = install_in_memory_tracer_provider
+      Riffer::Tracing.with_gen_ai_attributes("gen_ai.conversation.id" => "conv_1") do
+        Riffer::Tracing.in_span("chat", attributes: gen_ai_span) {}
+      end
+
+      expect(exporter.finished_spans.first.attributes["gen_ai.conversation.id"]).must_equal "conv_1"
+    end
+
+    it "leaves spans without a GenAI operation alone" do
+      skip "opentelemetry is not bundled" unless OTEL_SDK_AVAILABLE
+      exporter = install_in_memory_tracer_provider
+      Riffer::Tracing.with_gen_ai_attributes("gen_ai.conversation.id" => "conv_1") do
+        Riffer::Tracing.in_span("execute_guardrail", attributes: { "riffer.guardrail.name" => "filter" }) {}
+      end
+
+      expect(exporter.finished_spans.first.attributes).wont_include "gen_ai.conversation.id"
+    end
+
+    it "lets a span's own attributes win" do
+      skip "opentelemetry is not bundled" unless OTEL_SDK_AVAILABLE
+      exporter = install_in_memory_tracer_provider
+      Riffer::Tracing.with_gen_ai_attributes("gen_ai.conversation.id" => "conv_1") do
+        Riffer::Tracing.in_span("chat", attributes: gen_ai_span.merge("gen_ai.conversation.id" => "conv_2")) {}
+      end
+
+      expect(exporter.finished_spans.first.attributes["gen_ai.conversation.id"]).must_equal "conv_2"
+    end
+
+    it "restores the outer attributes when the block raises" do
+      skip "opentelemetry is not bundled" unless OTEL_SDK_AVAILABLE
+      exporter = install_in_memory_tracer_provider
+      begin
+        Riffer::Tracing.with_gen_ai_attributes("gen_ai.conversation.id" => "conv_1") { raise "boom" }
+      rescue RuntimeError
+        nil
+      end
+      Riffer::Tracing.in_span("chat", attributes: gen_ai_span) {}
+
+      expect(exporter.finished_spans.first.attributes).wont_include "gen_ai.conversation.id"
+    end
+  end
+
   describe "#record_usage" do
     it "stamps the gen_ai.usage attributes onto the span" do
       skip "opentelemetry is not bundled" unless OTEL_SDK_AVAILABLE

@@ -162,6 +162,13 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
   end
 
   #--
+  #: (untyped) -> String?
+  def extract_response_model(response)
+    typed_response = response #: OpenAI::Models::Chat::ChatCompletion
+    typed_response.model
+  end
+
+  #--
   #: (untyped, ?native: untyped) -> Riffer::Providers::FinishReason?
   def build_finish_reason(finish_reason, native: nil)
     return nil unless finish_reason
@@ -257,6 +264,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
       tool_calls: {},
       finish_reason: nil,
       native_finish_reason: nil,
+      model: nil,
     } #: Hash[Symbol, untyped]
 
     # stream_raw, not stream: stream aggregates chunks into higher-level
@@ -282,6 +290,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
       yielder << Riffer::StreamEvents::ReasoningDone.new(part) if part
     end
     yield_finish_reason(yielder, build_finish_reason(state[:finish_reason], native: state[:native_finish_reason]))
+    yield_response_model(yielder, state[:model])
   end
 
   #--
@@ -299,6 +308,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
 
     state[:finish_reason] = choice.finish_reason if choice&.finish_reason
     state[:native_finish_reason] = native_finish_reason(choice) || state[:native_finish_reason]
+    state[:model] = typed_chunk.model || state[:model]
 
     emit_tool_call_done_events(state: state, yielder: yielder) if choice && finish_reason_is_tool_calls?(choice)
 

@@ -1,0 +1,14 @@
+# Generated from lib/riffer/stream_events/response_model_done.rb with RBS::Inline
+
+# The model the provider reports serving the response, which can differ from the requested one (an alias or a router).
+class Riffer::StreamEvents::ResponseModelDone < Riffer::StreamEvents::Base
+  attr_reader model: String
+
+  # --
+  # : (model: String, ?role: Symbol) -> void
+  def initialize: (model: String, ?role: Symbol) -> void
+
+  # --
+  # : () -> Hash[Symbol, untyped]
+  def to_h: () -> Hash[Symbol, untyped]
+end

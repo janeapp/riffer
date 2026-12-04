@@ -4384,6 +4384,105 @@ describe Riffer::Agent::Run do
       end
     end
   end
+
+  describe "conversation_id" do
+    before do
+      skip "opentelemetry is not bundled" unless OTEL_SDK_AVAILABLE
+      Riffer.config.tracing.enabled = true
+      @exporter = install_in_memory_tracer_provider
+    end
+
+    after do
+      Riffer.config.tracing.enabled = true
+      Riffer.config.tracing.backend = nil
+    end
+
+    let(:tool_class) do
+      stub_tool("RunConversationTool") do
+        description "Traced tool"
+
+        def call(context:)
+          text("done")
+        end
+      end
+    end
+
+    let(:agent_class_with_tools) do
+      tool = tool_class
+      stub_agent do
+        identifier "conversation-agent"
+        model "mock/riffer-1"
+        uses_tools [tool]
+      end
+    end
+
+    def conversation_ids
+      @exporter.finished_spans.map { |span| [span.name, span.attributes["gen_ai.conversation.id"]] }.uniq.sort
+    end
+
+    def generate_with_tool_call(**)
+      agent = agent_class_with_tools.new
+      agent.provider.stub_response("", tool_calls: [{ name: "run_conversation_tool", arguments: "{}" }])
+      agent.provider.stub_response("Done!")
+      agent.generate("Call the tool", **)
+    end
+
+    it "stamps the conversation id on every invoke_agent, chat and execute_tool span" do
+      generate_with_tool_call(conversation_id: "conv_1")
+
+      expect(conversation_ids).must_equal(
+        [
+          ["chat riffer-1", "conv_1"],
+          ["execute_tool run_conversation_tool", "conv_1"],
+          ["invoke_agent conversation-agent", "conv_1"],
+        ],
+      )
+    end
+
+    it "stamps the conversation id on spans emitted while streaming" do
+      agent = agent_class_with_tools.new
+      agent.provider.stub_response("", tool_calls: [{ name: "run_conversation_tool", arguments: "{}" }])
+      agent.provider.stub_response("Done!")
+      agent.stream("Call the tool", conversation_id: "conv_1").each { |_| }
+
+      expect(conversation_ids.map(&:last).uniq).must_equal ["conv_1"]
+    end
+
+    it "stamps the conversation id through the class-level generate" do
+      agent_class_with_tools.generate("Hello", conversation_id: "conv_1")
+
+      expect(conversation_ids.map(&:last).uniq).must_equal ["conv_1"]
+    end
+
+    it "stamps the conversation id on tool spans run on worker threads" do
+      agent_class_with_tools.tool_runtime Riffer::Tools::Runtime::Threaded.new
+      generate_with_tool_call(conversation_id: "conv_1")
+
+      expect(conversation_ids.map(&:last).uniq).must_equal ["conv_1"]
+    end
+
+    it "stamps the conversation id on tool spans run on fibers" do
+      agent_class_with_tools.tool_runtime Riffer::Tools::Runtime::Fibers.new
+      generate_with_tool_call(conversation_id: "conv_1")
+
+      expect(conversation_ids.map(&:last).uniq).must_equal ["conv_1"]
+    end
+
+    it "omits the conversation id when none is given" do
+      generate_with_tool_call
+
+      expect(conversation_ids.filter_map(&:last)).must_be_empty
+    end
+
+    it "drops the conversation id once the run ends" do
+      generate_with_tool_call(conversation_id: "conv_1")
+      Riffer::Tracing.in_span("after the run", attributes: { "gen_ai.operation.name" => "chat" }) {}
+      after_run = @exporter.finished_spans.find { |span| span.name == "after the run" }
+
+      expect(after_run.attributes).wont_include "gen_ai.conversation.id"
+    end
+  end
+
   describe "reasoning" do
     let(:part) { { type: :text, text: "Let me think", format: "mock-v1" } }
 

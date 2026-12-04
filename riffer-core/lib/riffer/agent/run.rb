@@ -7,31 +7,43 @@ module Riffer::Agent::Run
   extend self
 
   #--
-  #: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
-  def generate(agent:, prompt: nil, files: nil, tags: {})
+  #: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped], ?conversation_id: String?) -> Riffer::Agent::Response
+  def generate(agent:, prompt: nil, files: nil, tags: {}, conversation_id: nil)
     append_user_message(agent, prompt, files: files)
-    run_loop(agent, tags: tags)
+    run_loop(agent, tags: tags, conversation_id: conversation_id)
   end
 
   #--
-  #: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
-  def stream(agent:, prompt: nil, files: nil, tags: {})
+  #: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped], ?conversation_id: String?) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  def stream(agent:, prompt: nil, files: nil, tags: {}, conversation_id: nil)
     append_user_message(agent, prompt, files: files)
     # The enumerator body runs in its own fiber, where the fiber-local OTEL
     # context is empty — capture here so the run span parents to the caller's
     # trace.
     trace_context = Riffer::Tracing.current_context
     Enumerator.new do |stream_yielder|
-      Riffer::Tracing.with_context(trace_context) { run_loop(agent, tags: tags, stream_yielder: stream_yielder) }
+      Riffer::Tracing.with_context(trace_context) do
+        run_loop(agent, tags: tags, conversation_id: conversation_id, stream_yielder: stream_yielder)
+      end
     end
   end
 
   private
 
   #--
-  #: (Riffer::Agent, ?tags: Hash[(String | Symbol), untyped]?, ?stream_yielder: Enumerator::Yielder?) -> Riffer::Agent::Response
-  def run_loop(agent, tags: {}, stream_yielder: nil)
+  #: (Riffer::Agent, ?tags: Hash[(String | Symbol), untyped]?, ?conversation_id: String?, ?stream_yielder: Enumerator::Yielder?) -> Riffer::Agent::Response
+  def run_loop(agent, tags: {}, conversation_id: nil, stream_yielder: nil)
     tags = default_tags(agent).merge(normalize_tags(tags))
+    gen_ai_attributes = { "gen_ai.conversation.id" => conversation_id }.compact
+
+    Riffer::Tracing.with_gen_ai_attributes(gen_ai_attributes) do
+      run_span(agent, tags, stream_yielder)
+    end
+  end
+
+  #--
+  #: (Riffer::Agent, Hash[String, String], Enumerator::Yielder?) -> Riffer::Agent::Response
+  def run_span(agent, tags, stream_yielder)
     Riffer::Tracing.in_span(
       "invoke_agent #{agent.identifier}",
       attributes: run_span_attributes(agent, tags),

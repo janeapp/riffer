@@ -7,9 +7,17 @@ module Riffer::Tracing
   # lives here as the documented contract version.
   SCHEMA_URL: String
 
+  GEN_AI_ATTRIBUTES_KEY: Symbol
+
   # --
   # : [R] (String, ?attributes: Hash[String, untyped]?, ?kind: Symbol) { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
   def in_span: [R] (String, ?attributes: Hash[String, untyped]?, ?kind: Symbol) { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
+
+  # Fiber storage is inherited by the threads and fibers a run spawns, so tool
+  # runners pick these up without the run passing them along.
+  # --
+  # : [R] (Hash[String, untyped]) { () -> R } -> R
+  def with_gen_ai_attributes: [R] (Hash[String, untyped]) { () -> R } -> R
 
   # For re-attachment across fiber or thread boundaries.
   # --
@@ -26,6 +34,15 @@ module Riffer::Tracing
   def record_usage: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Riffer::Providers::TokenUsage?) -> void
 
   private
+
+  # Guardrail and download spans have no GenAI operation and stay in riffer's own namespace.
+  # --
+  # : (Hash[String, untyped]?) -> Hash[String, untyped]?
+  def merge_gen_ai_attributes: (Hash[String, untyped]?) -> Hash[String, untyped]?
+
+  # --
+  # : () -> Hash[String, untyped]
+  def gen_ai_attributes: () -> Hash[String, untyped]
 
   # --
   # : () -> untyped

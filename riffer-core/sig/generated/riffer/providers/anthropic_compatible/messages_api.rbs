@@ -83,6 +83,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
 
   # --
+  # : (Hash[Symbol, untyped]) -> String?
+  def extract_response_model: (Hash[Symbol, untyped]) -> String?
+
+  # --
   # : (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
   def content_blocks: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
 

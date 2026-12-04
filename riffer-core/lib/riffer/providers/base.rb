@@ -55,6 +55,7 @@ class Riffer::Providers::Base
 
       Riffer::Tracing.record_usage(span, token_usage)
       record_finish_reason(span, finish_reason&.reason, finish_reason&.raw)
+      record_response_model(span, extract_response_model(response))
       capture_output(span, content: content, tool_calls: tool_calls, finish_reason: finish_reason&.reason)
 
       Riffer::Messages::Assistant.new(
@@ -323,6 +324,13 @@ class Riffer::Providers::Base
     nil
   end
 
+  #--
+  #: (untyped) -> String?
+  def extract_response_model(_response)
+    # Optional hook: nil when the provider's response doesn't name the model, never the requested one.
+    nil
+  end
+
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   #--
   #: (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
@@ -421,10 +429,17 @@ class Riffer::Providers::Base
   end
 
   #--
+  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), String?) -> void
+  def record_response_model(span, model)
+    span.set_attribute("gen_ai.response.model", model) if model
+  end
+
+  #--
   #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tracing::StreamRecorder) -> void
   def record_stream_outcome(span, recorder)
     Riffer::Tracing.record_usage(span, recorder.token_usage)
     record_finish_reason(span, recorder.finish_reason, recorder.raw_finish_reason)
+    record_response_model(span, recorder.response_model)
     time_to_first_chunk = recorder.time_to_first_chunk
     span.set_attribute("gen_ai.response.time_to_first_chunk", time_to_first_chunk) if time_to_first_chunk
     capture_output(
@@ -483,6 +498,12 @@ class Riffer::Providers::Base
       finish_reason: finish_reason.reason,
       raw_finish_reason: finish_reason.raw,
     )
+  end
+
+  #--
+  #: (Riffer::Providers::_EventSink, String?) -> void
+  def yield_response_model(yielder, model)
+    yielder << Riffer::StreamEvents::ResponseModelDone.new(model: model) if model
   end
 
   #--

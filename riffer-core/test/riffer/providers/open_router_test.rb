@@ -17,7 +17,7 @@ describe Riffer::Providers::OpenRouter do
   # for non-reasoning chunks.
   let(:delta_struct) { Struct.new(:content, :reasoning_details, :tool_calls) }
   let(:choice_struct) { Struct.new(:delta, :finish_reason) }
-  let(:chunk_struct) { Struct.new(:choices, :usage) }
+  let(:chunk_struct) { Struct.new(:choices, :usage, :model) }
 
   def install_chunks(provider, chunks)
     stream_double = Object.new

@@ -292,6 +292,19 @@ event.to_h               # => {role: :assistant, finish_reason: :length, raw_fin
 
 The agent loop stamps this value onto the accumulated assistant message's `finish_reason`.
 
+### ResponseModelDone
+
+Emitted once near the end of the stream with the model the provider reports serving the response, when it reports one (Amazon Bedrock never does):
+
+```ruby
+event = Riffer::StreamEvents::ResponseModelDone.new(model: "claude-haiku-5-5-20261001")
+event.role   # => :assistant
+event.model  # => "claude-haiku-5-5-20261001"
+event.to_h   # => {role: :assistant, model: "claude-haiku-5-5-20261001"}
+```
+
+Tracing stamps this value on the `chat` span as `gen_ai.response.model`.
+
 ## Incomplete Streams
 
 If a provider's stream ends before its terminal event, the enumerator raises `Riffer::IncompleteStreamError` (a `Riffer::Error` subclass) instead of finishing normally, so a truncated or empty response is never returned as a complete message. Events already yielded before the raise were delivered as usual, but nothing from the failed step is added to the session: there is no partial assistant message to resume from, and messages from earlier completed steps (tool calls and their results) are untouched.

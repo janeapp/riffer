@@ -130,6 +130,10 @@ class Riffer::Providers::Base
   # : (untyped) -> Riffer::Providers::FinishReason?
   def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
 
+  # --
+  # : (untyped) -> String?
+  def extract_response_model: (untyped) -> String?
+
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   # --
   # : (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
@@ -167,6 +171,10 @@ class Riffer::Providers::Base
   def record_finish_reason: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Symbol?, String?) -> void
 
   # --
+  # : ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), String?) -> void
+  def record_response_model: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, String?) -> void
+
+  # --
   # : ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tracing::StreamRecorder) -> void
   def record_stream_outcome: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Riffer::Tracing::StreamRecorder) -> void
 
@@ -189,6 +197,10 @@ class Riffer::Providers::Base
   # --
   # : (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
   def yield_finish_reason: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
+
+  # --
+  # : (Riffer::Providers::_EventSink, String?) -> void
+  def yield_response_model: (Riffer::Providers::_EventSink, String?) -> void
 
   # --
   # : (String) -> Hash[Symbol, untyped]?

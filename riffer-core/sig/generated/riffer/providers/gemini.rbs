@@ -103,6 +103,10 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
 
   # --
+  # : (Hash[Symbol, untyped]) -> String?
+  def extract_response_model: (Hash[Symbol, untyped]) -> String?
+
+  # --
   # : (String?, tool_calls: bool) -> Riffer::Providers::FinishReason?
   def build_finish_reason: (String?, tool_calls: bool) -> Riffer::Providers::FinishReason?
 

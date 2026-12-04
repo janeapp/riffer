@@ -37,4 +37,20 @@ describe Riffer::Tracing::StreamRecorder do
       expect(recorder.time_to_first_chunk).must_be_nil
     end
   end
+
+  describe "#response_model" do
+    it "records the model a ResponseModelDone reports" do
+      recorder = Riffer::Tracing::StreamRecorder.new([])
+      recorder << Riffer::StreamEvents::ResponseModelDone.new(model: "riffer-1-2026-12-01")
+
+      expect(recorder.response_model).must_equal "riffer-1-2026-12-01"
+    end
+
+    it "is nil when the stream reports no model" do
+      recorder = Riffer::Tracing::StreamRecorder.new([])
+      recorder << Riffer::StreamEvents::TextDone.new("Hi")
+
+      expect(recorder.response_model).must_be_nil
+    end
+  end
 end

@@ -99,6 +99,14 @@ The contract promise is: **when present**, a key carries the documented meaning 
 
 Any tags passed to `#generate` / `#stream` via `tags:` are stamped on **all five** span types as `riffer.tag.<key>` (string), so the per-span tables below omit them. They appear on every span the tagged call emits and are absent otherwise. Example: `tags: {team: "growth"}` adds `riffer.tag.team` → `"growth"` to the `invoke_agent`, `chat`, `execute_tool`, `execute_guardrail`, and `download_files` spans. The [default tags](AGENTS.md#default-tags) are always present, e.g. `riffer.tag.kind` → `"agent"` and `riffer.tag.agent` → the agent identifier. See [Per-Call Tags](AGENTS.md#per-call-tags) for the full surface and the per-provider request-metadata mapping.
 
+### Conversation id
+
+Pass `conversation_id:` to `#generate` / `#stream` to group a call's spans with the other runs of the same conversation. Riffer stamps it as `gen_ai.conversation.id` on the `invoke_agent`, `chat` and `execute_tool` spans of that call, including the ones the tool runtime opens on worker threads or fibers. Guardrail and file download spans don't get it. It isn't sent to the provider, and without it the attribute is absent.
+
+```ruby
+agent.generate("What's next on my list?", conversation_id: session.id)
+```
+
 ## `invoke_agent {agent}` — the run span
 
 `INTERNAL`. One per call to `Agent#generate` or `Agent#stream`. The span name suffix is the agent's identifier (e.g. `invoke_agent weather-agent`).
@@ -109,6 +117,7 @@ Any tags passed to `#generate` / `#stream` via `tags:` are stamped on **all five
 | `gen_ai.agent.name`                        | string | Always — the agent's identifier                                             |
 | `gen_ai.provider.name`                     | string | Always — see [provider names](#provider-names)                              |
 | `gen_ai.request.model`                     | string | Always — the agent's configured model                                       |
+| `gen_ai.conversation.id`                   | string | When the caller passed `conversation_id:`                                   |
 | `riffer.steps`                             | int    | Always — number of LLM calls in the run                                     |
 | `gen_ai.usage.input_tokens`                | int    | When the run made an LLM call that reported usage                           |
 | `gen_ai.usage.output_tokens`               | int    | When the run made an LLM call that reported usage                           |
@@ -136,6 +145,7 @@ Usage on this span is the run total, aggregated across every step. See [Token us
 | `gen_ai.operation.name`                    | string   | Always (`"chat"`)                                                             |
 | `gen_ai.provider.name`                     | string   | Always — see [provider names](#provider-names)                                |
 | `gen_ai.request.model`                     | string   | When a model is set                                                           |
+| `gen_ai.conversation.id`                   | string   | When the caller passed `conversation_id:`                                     |
 | `gen_ai.request.temperature`               | float    | When the caller set it                                                        |
 | `gen_ai.request.max_tokens`                | int      | When the caller set `max_tokens` or `max_output_tokens`                       |
 | `gen_ai.request.top_p`                     | float    | When the caller set it                                                        |
@@ -151,6 +161,7 @@ Usage on this span is the run total, aggregated across every step. See [Token us
 | `gen_ai.usage.cache_creation.input_tokens` | int      | When the provider reported cache writes                                       |
 | `riffer.cost`                              | float    | When the call's model was priced                                              |
 | `gen_ai.response.finish_reasons`           | string[] | When the provider reported a finish reason                                    |
+| `gen_ai.response.model`                    | string   | When the provider reports it (see below)                                      |
 | `riffer.finish_reason.raw`                 | string   | When the raw value differs from the normalized one                            |
 | `gen_ai.response.time_to_first_chunk`      | float    | Streaming only — seconds from request issuance to the first stream event      |
 | `gen_ai.input.messages`                    | string   | When `capture_messages` is on (JSON; see [capture](#message-content-capture)) |
@@ -159,6 +170,8 @@ Usage on this span is the run total, aggregated across every step. See [Token us
 | `error.type`                               | string   | On an unhandled exception                                                     |
 
 `gen_ai.response.finish_reasons` is an array of exactly one normalized value, from the fixed vocabulary `stop`, `length`, `tool_calls`, `content_filter`, `context_window`, `malformed_output`, `error`, `other`. When the provider's raw wire value carries more nuance than the normalized one, the raw string is preserved on `riffer.finish_reason.raw`.
+
+`gen_ai.response.model` is the model the provider's response names, which can be more specific than `gen_ai.request.model` (a dated snapshot for an alias, or the model an OpenRouter route picked). Anthropic, Anthropic on Vertex, OpenAI, Azure OpenAI and OpenRouter report it as `model`, and Gemini and Gemini on Google Cloud as `modelVersion`. Amazon Bedrock's Converse API never names the model, so Bedrock spans don't carry the attribute. Riffer leaves it unset rather than copying the request model.
 
 ## `execute_tool {tool}` — the tool call span
 
@@ -169,6 +182,7 @@ Usage on this span is the run total, aggregated across every step. See [Token us
 | `gen_ai.operation.name`      | string | Always (`"execute_tool"`)                                               |
 | `gen_ai.tool.name`           | string | Always                                                                  |
 | `gen_ai.tool.call.id`        | string | Always — the originating tool-call id                                   |
+| `gen_ai.conversation.id`     | string | When the caller passed `conversation_id:`                               |
 | `error.type`                 | string | On a tool error (see below)                                             |
 | `gen_ai.tool.call.arguments` | string | When `capture_messages` is on (see [capture](#message-content-capture)) |
 | `gen_ai.tool.call.result`    | string | When `capture_messages` is on                                           |

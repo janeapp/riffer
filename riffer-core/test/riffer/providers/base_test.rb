@@ -50,6 +50,19 @@ class RawFinishReasonProvider < Riffer::Providers::Mock
   end
 end
 
+class ResponseModelProvider < Riffer::Providers::Mock
+  private
+
+  def extract_response_model(_response)
+    "riffer-1-2026-12-01"
+  end
+
+  def execute_stream(params, yielder)
+    super
+    yield_response_model(yielder, "riffer-1-2026-12-01")
+  end
+end
+
 describe Riffer::Providers::Base do
   let(:provider) { Riffer::Providers::Base.new }
 
@@ -805,6 +818,18 @@ describe Riffer::Providers::Base do
       expect(chat_span.attributes["gen_ai.response.finish_reasons"]).must_equal ["tool_calls"]
     end
 
+    it "records the model the response reports" do
+      ResponseModelProvider.new.generate_text(prompt: "Hello", model: "riffer-1")
+
+      expect(chat_span.attributes["gen_ai.response.model"]).must_equal "riffer-1-2026-12-01"
+    end
+
+    it "omits the response model when the provider reports none" do
+      provider.generate_text(prompt: "Hello", model: "riffer-1")
+
+      expect(chat_span.attributes).wont_include "gen_ai.response.model"
+    end
+
     it "omits the raw finish reason when the provider reports none" do
       provider.generate_text(prompt: "Hello", model: "riffer-1")
 
@@ -918,6 +943,18 @@ describe Riffer::Providers::Base do
       provider.stream_text(prompt: "Hello", model: "riffer-1").each { |_| }
 
       expect(chat_span.attributes["gen_ai.response.finish_reasons"]).must_equal ["stop"]
+    end
+
+    it "records the response model from the stream" do
+      ResponseModelProvider.new.stream_text(prompt: "Hello", model: "riffer-1").each { |_| }
+
+      expect(chat_span.attributes["gen_ai.response.model"]).must_equal "riffer-1-2026-12-01"
+    end
+
+    it "omits the response model when the stream reports none" do
+      provider.stream_text(prompt: "Hello", model: "riffer-1").each { |_| }
+
+      expect(chat_span.attributes).wont_include "gen_ai.response.model"
     end
 
     it "stamps the time to first chunk on the streamed span" do

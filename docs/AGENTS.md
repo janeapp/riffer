@@ -574,6 +574,14 @@ Tags propagate to **two** places:
 1. The provider's native per-request metadata field (see the mapping below).
 2. Observability — stamped as `riffer.tag.<key>` on **every** span the call emits (`invoke_agent`, `chat`, `execute_tool`, `execute_guardrail`, `download_files`). See [Tracing](TRACING.md).
 
+### Conversation id
+
+`#generate` and `#stream` (and the class-level `Agent.generate` / `Agent.stream`) also accept `conversation_id:`, a string that ties the call to the conversation it belongs to. Riffer stamps it on the call's spans as `gen_ai.conversation.id` (see [Tracing](TRACING.md#conversation-id)) and doesn't send it to the provider.
+
+```ruby
+agent.generate("What's next on my list?", conversation_id: session.id)
+```
+
 ### Default tags
 
 Every call also carries two tags riffer adds itself, so a provider can tell who the call is on behalf of:

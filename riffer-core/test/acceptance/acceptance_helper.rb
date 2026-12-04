@@ -28,9 +28,12 @@ HTTP_ERROR_CONTRACT = { class: Riffer::APIError, status: :status.to_proc, detail
 # through as-is, so their names are the provider's own. wire_tags is what
 # ACCEPTANCE_TAGS adds to the request body, and error_contract the error class
 # a failed request raises and how to read its HTTP status and text.
+# response_model is the model id the recorded responses report, or nil when the
+# provider's responses don't name one.
 ACCEPTANCE_PROVIDERS = {
   gemini: {
     model: "gemini-3.5-flash-lite",
+    response_model: "gemini-3.5-flash-lite",
     reasoning_levels: %i[low medium high],
     token_limit_options: { maxOutputTokens: 20 },
     invalid_options: { temperature: 5 },
@@ -49,6 +52,7 @@ ACCEPTANCE_PROVIDERS = {
   },
   google_cloud: {
     model: "gemini-3.5-flash-lite",
+    response_model: "gemini-3.5-flash-lite",
     reasoning_levels: %i[low medium high],
     token_limit_options: { maxOutputTokens: 20 },
     invalid_options: { temperature: 5 },
@@ -76,6 +80,8 @@ ACCEPTANCE_PROVIDERS = {
   },
   amazon_bedrock: {
     model: "us.anthropic.claude-haiku-5-5",
+    # Converse responses never name the model that served them.
+    response_model: nil,
     reasoning_levels: %i[low medium high max],
     token_limit_options: { inference_config: { max_tokens: 20 } },
     invalid_options: { inference_config: { temperature: 5 } },
@@ -107,6 +113,7 @@ ACCEPTANCE_PROVIDERS = {
   },
   anthropic: {
     model: "claude-haiku-5-5",
+    response_model: "claude-haiku-5-5",
     reasoning_levels: %i[low medium high max],
     token_limit_options: { max_tokens: 20 },
     invalid_options: { temperature: 5 },
@@ -124,6 +131,7 @@ ACCEPTANCE_PROVIDERS = {
   },
   anthropic_vertex: {
     model: "claude-haiku-5-5",
+    response_model: "claude-haiku-5-5",
     reasoning_levels: %i[low medium high max],
     token_limit_options: { max_tokens: 20 },
     invalid_options: { temperature: 5 },
@@ -151,6 +159,7 @@ ACCEPTANCE_PROVIDERS = {
   },
   openai: {
     model: "gpt-6-luna",
+    response_model: "gpt-6-luna",
     reasoning_levels: %i[low medium high xhigh max],
     token_limit_options: { max_output_tokens: 20 },
     invalid_options: { temperature: 5 },
@@ -168,6 +177,7 @@ ACCEPTANCE_PROVIDERS = {
   },
   openrouter: {
     model: "z-ai/glm-5.3-flash",
+    response_model: "z-ai/glm-5.3-flash",
     # The efforts OpenRouter lists for GLM 5.3 Flash.
     reasoning_levels: %i[low high max],
     token_limit_options: { max_tokens: 20 },

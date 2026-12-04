@@ -308,6 +308,9 @@ Riffer::StreamEvents::FinishReasonDone.new(
   finish_reason: :stop,
   raw_finish_reason: "done"
 )
+
+# Response model (emit at end of stream, when the provider reports one)
+Riffer::StreamEvents::ResponseModelDone.new(model: "acme-large-2026-11-01")
 ```
 
 ## Token Usage Semantics
@@ -339,6 +342,18 @@ yielder << Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop, raw_
 ```
 
 Also have `execute_stream` raise `Riffer::IncompleteStreamError` when the stream ends without the provider's terminal event, rather than returning normally. Otherwise a connection that drops mid-response looks identical to a finished one, and the agent loop accepts a truncated message as complete.
+
+## Response Model
+
+`extract_response_model` is the optional hook for the model id the response names, which tracing stamps as `gen_ai.response.model`. Return `nil` when the response doesn't name one, rather than the requested model:
+
+```ruby
+def extract_response_model(response)
+  response.model
+end
+```
+
+For streaming, call `yield_response_model(yielder, model)` near the end of `execute_stream`. It emits a `ResponseModelDone` event, and does nothing for a `nil` model.
 
 ## Reasoning
 
