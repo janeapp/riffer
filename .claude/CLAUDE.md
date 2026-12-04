@@ -16,17 +16,17 @@ Ruby gem framework for building AI-powered agents with LLM provider adapters.
 
 All wrappers `exec bundle exec …` under the hood.
 
-| Command         | Description                                |
-| --------------- | ------------------------------------------ |
-| `bin/rake`      | Default task: test + rubocop + steep:check |
-| `bin/test`      | Run tests                                  |
-| `bin/lint`      | Check code style (pass `-a` to auto-fix)   |
-| `bin/typecheck` | Run Steep type checker                     |
-| `bin/rbs`       | Generate RBS type signatures               |
-| `bin/rbs-watch` | Watch and regenerate RBS files             |
-| `bin/docs`      | Build the docs site + API reference        |
-| `bin/build`     | Build the gem package                      |
-| `bin/console`   | Interactive console                        |
-| `bin/setup`     | Install dependencies                       |
+| Command         | Description                                  |
+| --------------- | -------------------------------------------- |
+| `bin/rake`      | Default task: test + rubocop + steep:check   |
+| `bin/test`      | Run tests                                    |
+| `bin/lint`      | Check code style (pass `-a` to auto-fix)     |
+| `bin/typecheck` | Run Steep type checker                       |
+| `bin/rbs`       | Generate RBS type signatures                 |
+| `bin/rbs-watch` | Watch and regenerate RBS files               |
+| `bin/docs`      | Build the docs site + API reference          |
+| `bin/build`     | Build the gem package                        |
+| `bin/console`   | Interactive console                          |
+| `bin/setup`     | Install dependencies                         |
 
 `bin/rake <task>` is the escape hatch for any rake task without a named wrapper.
