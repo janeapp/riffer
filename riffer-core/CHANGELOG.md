@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.62.1](https://github.com/janeapp/riffer/compare/riffer/v0.62.0...riffer/v0.62.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **providers:** send Bedrock user files before the text so prompt caching works ([#642](https://github.com/janeapp/riffer/issues/642)) ([5a6b192](https://github.com/janeapp/riffer/commit/5a6b192b868c41b0675ee24cbdd82c1af200af27))
+
 ## [0.62.0](https://github.com/janeapp/riffer/compare/riffer/v0.61.1...riffer/v0.62.0) (2026-12-01)
 
 
