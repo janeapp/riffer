@@ -454,8 +454,10 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
       when Riffer::Messages::System
         system_prompts << { text: message.content }
       when Riffer::Messages::User
-        content = [{ text: message.content }]
-        message.files.each { |file| content << convert_file_part_to_bedrock_format(file, document_names) }
+        # Files go before the text: Converse rejects a cachePoint straight
+        # after a file block, and apply_cache_point appends one to this message.
+        content = message.files.map { |file| convert_file_part_to_bedrock_format(file, document_names) }
+        content << { text: message.content }
         conversation_messages << { role: "user", content: content }
       when Riffer::Messages::Assistant
         conversation_messages << convert_assistant_to_bedrock_format(message)

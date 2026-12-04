@@ -5,22 +5,18 @@ http_interactions:
     uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
     body:
       encoding: UTF-8
-      string: '{"messages":[{"role":"user","content":[{"text":"What color is this
-        square? One word."},{"image":{"format":"png","source":{"bytes":"iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"}}}]}],"system":[]}'
+      string: '{"messages":[{"role":"user","content":[{"image":{"format":"png","source":{"bytes":"iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"}}},{"text":"What
+        color is this square? One word."}]}],"system":[]}'
     headers:
       Accept-Encoding:
       - ''
       Amz-Sdk-Invocation-Id:
-      - 2b96e9ba-e32e-4c8f-b299-13248855e21d
+      - bfcd6bd0-547e-439b-a0e4-7f68e86ff433
       Content-Type:
       - application/json
-      X-Amz-Date:
-      - 20261028T175044Z
-      X-Amz-Content-Sha256:
-      - 90aa8c14bd98753907797cdbe8ce81ca64dd076cc01d440c1ea46c3e79ac8c24
       User-Agent:
       - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
-        lang/ruby#4.0.9 md/4.0.9 m/Z,b,D,g
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
       Content-Length:
       - '375'
       Accept:
@@ -31,17 +27,21 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Wed, 28 Oct 2026 17:50:45 GMT
+      - Fri, 04 Dec 2026 15:16:29 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '315'
+      - '314'
       Connection:
       - keep-alive
       X-Amzn-Requestid:
-      - 620a0a70-0984-44a6-a871-321cc3862b69
+      - ed0d9845-a92b-4c65-b06d-0b924c697c25
+      Server-Timing:
+      - cfReqDur;dur=1047.976
+      Cf-Team:
+      - 32e339e931000399d46e1b9400000001
     body:
       encoding: UTF-8
-      string: '{"metrics":{"latencyMs":1219},"output":{"message":{"content":[{"text":"Red"}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":29,"outputTokens":4,"serverToolUsage":{},"totalTokens":33}}'
-  recorded_at: Wed, 28 Oct 2026 17:50:45 GMT
+      string: '{"metrics":{"latencyMs":859},"output":{"message":{"content":[{"text":"Red"}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":29,"outputTokens":4,"serverToolUsage":{},"totalTokens":33}}'
+  recorded_at: Fri, 04 Dec 2026 15:16:29 GMT
 recorded_with: VCR 6.4.0

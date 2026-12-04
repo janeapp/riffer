@@ -5,22 +5,18 @@ http_interactions:
     uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
     body:
       encoding: UTF-8
-      string: '{"messages":[{"role":"user","content":[{"text":"What is the price of
-        the blue widget?"},{"document":{"format":"csv","name":"widgets","source":{"bytes":"c2t1LG5hbWUscHJpY2UKVy0xMDAscmVkIHdpZGdldCw0LjUwClctMjAwLGJsdWUgd2lkZ2V0LDE3LjI1ClctMzAwLGdyZWVuIHdpZGdldCw5LjAwCg=="}}}]}],"system":[]}'
+      string: '{"messages":[{"role":"user","content":[{"document":{"format":"csv","name":"widgets","source":{"bytes":"c2t1LG5hbWUscHJpY2UKVy0xMDAscmVkIHdpZGdldCw0LjUwClctMjAwLGJsdWUgd2lkZ2V0LDE3LjI1ClctMzAwLGdyZWVuIHdpZGdldCw5LjAwCg=="}}},{"text":"What
+        is the price of the blue widget?"}]}],"system":[]}'
     headers:
       Accept-Encoding:
       - ''
       Amz-Sdk-Invocation-Id:
-      - 35130b07-899c-4116-9ebf-97b4873f22f1
+      - abd07931-ae47-42f9-b8e8-f7d6799644c5
       Content-Type:
       - application/json
-      X-Amz-Date:
-      - 20261126T004104Z
-      X-Amz-Content-Sha256:
-      - 40a54b5258f12f4434f1ff7d523f6f5e7ebea435854771054016a3e793634f1a
       User-Agent:
       - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
-        lang/ruby#4.0.10 md/4.0.10 m/Z,b,D,g
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
       Content-Length:
       - '288'
       Accept:
@@ -31,7 +27,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 26 Nov 2026 00:41:05 GMT
+      - Fri, 04 Dec 2026 15:16:46 GMT
       Content-Type:
       - application/json
       Content-Length:
@@ -39,10 +35,14 @@ http_interactions:
       Connection:
       - keep-alive
       X-Amzn-Requestid:
-      - 6adefe17-c6ba-4433-b15c-b3f74e10e360
+      - 521b4b2c-863e-4052-9a9d-a5299b9fe42e
+      Server-Timing:
+      - cfReqDur;dur=1173.349
+      Cf-Team:
+      - 32e33a2bf6000399d46ea89400000001
     body:
       encoding: UTF-8
-      string: '{"metrics":{"latencyMs":688},"output":{"message":{"content":[{"text":"The
+      string: '{"metrics":{"latencyMs":982},"output":{"message":{"content":[{"text":"The
         blue widget costs **17.25** (SKU W-200)."}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":115,"outputTokens":22,"serverToolUsage":{},"totalTokens":137}}'
-  recorded_at: Thu, 26 Nov 2026 00:41:05 GMT
+  recorded_at: Fri, 04 Dec 2026 15:16:46 GMT
 recorded_with: VCR 6.4.0
