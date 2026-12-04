@@ -216,6 +216,8 @@ response = provider.generate_text(
 )
 ```
 
+A user message's files are sent before its text, because Converse rejects a `cachePoint` placed straight after a file block.
+
 Converse requires every document to have a name, unique across the request, made only of letters, digits, single spaces, hyphens, parentheses and square brackets, and at most 200 characters long. Riffer builds it from the file's `filename`: the extension is dropped, other characters become hyphens, the name is cut to 200 characters, a document without a filename is named `document`, and a repeated name gets a counter (`invoice`, `invoice (2)`). The model can see the name.
 
 Any other URL scheme (e.g. `https://`) isn't something Bedrock accepts as a reference, so riffer downloads the file itself and sends the raw bytes — see [File Downloads](../CONFIGURATION.md#file-downloads) for the `allow_downloads` policy this requires. With `config.future.file_downloads`, the agent downloads it, and a direct `generate_text` or `stream_text` call raises `Riffer::FileDataMissingError` unless the file has `data:` or `bytes:`.

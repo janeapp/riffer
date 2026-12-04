@@ -1082,16 +1082,20 @@ describe Riffer::Providers::AmazonBedrock do
       expect(params[:messages].last[:content]).must_equal [{ text: "Hello" }, cache_point]
     end
 
-    it "places the moving cachePoint after the file parts of the last user message" do
+    it "places the moving cachePoint after the text that follows the file parts of the last user message" do
       image_base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-      file = Riffer::Messages::User::FilePart.new(data: image_base64, media_type: "image/png")
-      messages = [Riffer::Messages::System.new("Be concise"), Riffer::Messages::User.new("Describe", files: [file])]
+      image = Riffer::Messages::User::FilePart.new(data: image_base64, media_type: "image/png")
+      document = Riffer::Messages::User::FilePart.new(data: Base64.strict_encode64("%PDF"),
+                                                      media_type: "application/pdf",)
+      messages = [
+        Riffer::Messages::System.new("Be concise"),
+        Riffer::Messages::User.new("Describe", files: [image, document]),
+      ]
 
       params = provider.send(:build_request_params, messages, model, { cache_control: { type: "ephemeral" } })
       content = params[:messages].last[:content]
 
-      expect(content.length).must_equal 3
-      expect(content[1].key?(:image)).must_equal true
+      expect(content.map(&:keys)).must_equal [[:image], [:document], [:text], [:cache_point]]
       expect(content.last).must_equal cache_point
     end
 
@@ -1211,7 +1215,7 @@ describe Riffer::Providers::AmazonBedrock do
         file = Riffer::Messages::User::FilePart.new(bytes: raw, media_type: "image/png")
 
         provider.generate_text(prompt: "Describe", model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", files: [file])
-        block = client.api_requests.last[:params][:messages].last[:content].last
+        block = client.api_requests.last[:params][:messages].last[:content].first
 
         expect(block).must_equal({ image: { format: "png", source: { bytes: raw } } })
         expect(file.instance_variable_get(:@encoded_bytes)).must_be_nil
@@ -1223,7 +1227,7 @@ describe Riffer::Providers::AmazonBedrock do
                                                     media_type: "image/png",)
 
         provider.generate_text(prompt: "Describe", model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", files: [file])
-        block = client.api_requests.last[:params][:messages].last[:content].last
+        block = client.api_requests.last[:params][:messages].last[:content].first
 
         expect(block).must_equal({ image: { format: "png", source: { bytes: "png-bytes" } } })
       end
@@ -1238,7 +1242,7 @@ describe Riffer::Providers::AmazonBedrock do
 
         provider.generate_text(prompt: "Describe", model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", files: [file])
 
-        expect(client.api_requests.last[:params][:messages].last[:content].last).must_equal(
+        expect(client.api_requests.last[:params][:messages].last[:content].first).must_equal(
           { image: { format: "png", source: { s3_location: { uri: "s3://riffer-test-bucket/image.png" } } } },
         )
       end
@@ -1253,7 +1257,7 @@ describe Riffer::Providers::AmazonBedrock do
 
         provider.generate_text(prompt: "Read", model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", files: [file])
 
-        expect(client.api_requests.last[:params][:messages].last[:content].last).must_equal(
+        expect(client.api_requests.last[:params][:messages].last[:content].first).must_equal(
           {
             document: {
               format: "pdf",
