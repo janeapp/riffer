@@ -3,6 +3,10 @@
 require "acceptance/acceptance_helper"
 
 describe "Acceptance: usage" do
+  cache_file_providers = acceptance_providers(
+    except: { openrouter: "The upstream pinned for caching rejects file content parts" },
+  )
+
   acceptance_providers.each do |provider_name|
     describe provider_name do
       before do
@@ -50,6 +54,25 @@ describe "Acceptance: usage" do
           prompt = "Who opens on day 3? Name one."
           messages = acceptance_cassette("#{cassette_prefix}/cache_#{mode}") do
             Array.new(2) { call_provider(provider, mode, system: system, prompt: prompt, model: model, **caching) }
+          end
+
+          # Caching is best-effort: a warm cache can hit on the first call.
+          cached = messages.max_by { |message| message.token_usage.cache_read_tokens.to_i }.token_usage
+
+          expect(cached.cache_read_tokens.to_i).must_be :>, 0
+          expect(cached.cost).must_be_within_delta expected_cost(cached), 1e-12
+        end
+
+        next unless cache_file_providers.include?(provider_name)
+
+        # With no system prompt, the cache can only hit if the cached prefix
+        # covers the file on the user message.
+        it "reports cached input tokens on a repeated prompt with a file (#{mode})" do
+          rules = (1..400).map { |n| "Rule #{n}: staff member #{n} opens the clinic on day #{n % 7}." }.join("\n")
+          handbook = Riffer::Messages::User::FilePart.new(bytes: rules, media_type: "text/plain")
+          prompt = "This file is the clinic handbook. Who opens on day 3? Name one."
+          messages = acceptance_cassette("#{cassette_prefix}/cache_file_#{mode}") do
+            Array.new(2) { call_provider(provider, mode, prompt: prompt, files: [handbook], model: model, **caching) }
           end
 
           # Caching is best-effort: a warm cache can hit on the first call.
