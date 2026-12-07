@@ -66,6 +66,19 @@ When streaming, each part is emitted as a `ReasoningDelta` (only when it carries
 
 An agent's [`reasoning`](../AGENTS.md#reasoning) level needs no catalog entry on the mock provider: it maps every level to no params, so `calls` show only your `model_options` unless a [catalog](../CATALOG.md) entry under `mock/...` maps the level.
 
+## Stubbing the Response Model
+
+Pass `model:` to stub the id the provider reports for the [model that answered](../MESSAGES.md#response-model). Without it, the message carries the requested model:
+
+```ruby
+provider.stub_response("Hi", model: "riffer-1-2026-03-17")
+
+response = agent.generate("Hi")
+response.model  # => "riffer-1-2026-03-17"
+```
+
+When streaming, it arrives on the `ModelDone` event.
+
 ## Queueing Multiple Responses
 
 Responses are consumed in order:

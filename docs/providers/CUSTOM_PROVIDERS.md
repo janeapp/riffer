@@ -311,6 +311,9 @@ Riffer::StreamEvents::FinishReasonDone.new(
 
 # Provider metadata (optional; or call yield_provider_metadata, see Provider Metadata below)
 Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => "us-east-1"})
+
+# Response model (emit at end of stream)
+Riffer::StreamEvents::ModelDone.new(model: "my-model-2026-03-17")
 ```
 
 ## Token Usage Semantics
@@ -381,6 +384,18 @@ def build_request_params(messages, model, options)
   # ...
 end
 ```
+
+## Response Model
+
+`extract_model` is the optional hook for the id your provider reports for the [model that answered](../MESSAGES.md#response-model). Read it from the response rather than from instance state:
+
+```ruby
+def extract_model(response)
+  response.model
+end
+```
+
+The base class defaults to `nil`, and the requested model stands in for one the provider doesn't report. For streaming, emit a `ModelDone` event near the end of `execute_stream`; when a stream emits none, the base class emits one with the requested model.
 
 ## Reasoning
 

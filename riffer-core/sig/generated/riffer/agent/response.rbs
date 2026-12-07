@@ -19,6 +19,8 @@ class Riffer::Agent::Response
 
   attr_reader messages: Array[Riffer::Messages::Base]
 
+  attr_reader model: String?
+
   # --
   # : (
   #     String,
@@ -29,9 +31,10 @@ class Riffer::Agent::Response
   #     ?structured_output: Hash[Symbol, untyped]?,
   #     ?messages: Array[Riffer::Messages::Base],
   #     ?token_usage: Riffer::Providers::TokenUsage?,
-  #     ?steps: Integer
+  #     ?steps: Integer,
+  #     ?model: String?
   #   ) -> void
-  def initialize: (String, outcome: Riffer::Agent::Outcome, ?tripwire: Riffer::Guardrails::Tripwire?, ?modifications: Array[Riffer::Guardrails::Modification], ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart], ?structured_output: Hash[Symbol, untyped]?, ?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?, ?steps: Integer) -> void
+  def initialize: (String, outcome: Riffer::Agent::Outcome, ?tripwire: Riffer::Guardrails::Tripwire?, ?modifications: Array[Riffer::Guardrails::Modification], ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart], ?structured_output: Hash[Symbol, untyped]?, ?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?, ?steps: Integer, ?model: String?) -> void
 
   # --
   # : () -> bool

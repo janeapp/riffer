@@ -2,7 +2,7 @@
 # rbs_inline: enabled
 
 class Riffer::Tracing::StreamRecorder # :nodoc: all
-  # @rbs @yielder: Enumerator::Yielder
+  # @rbs @yielder: Riffer::Providers::_EventSink
   # @rbs @clock: ^() -> Float
   # @rbs @started_at: Float
 
@@ -10,11 +10,12 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
   attr_reader :time_to_first_chunk #: Float? # @dynamic time_to_first_chunk
   attr_reader :finish_reason #: Symbol? # @dynamic finish_reason
   attr_reader :raw_finish_reason #: String? # @dynamic raw_finish_reason
+  attr_reader :model #: String? # @dynamic model
   attr_reader :content #: String? # @dynamic content
   attr_reader :tool_calls #: Array[Riffer::Messages::Assistant::ToolCall] # @dynamic tool_calls
 
   #--
-  #: (Enumerator::Yielder, ?clock: ^() -> Float) -> void
+  #: (Riffer::Providers::_EventSink, ?clock: ^() -> Float) -> void
   def initialize(yielder, clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) })
     @yielder = yielder
     @clock = clock
@@ -50,6 +51,8 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
     when Riffer::StreamEvents::FinishReasonDone
       @finish_reason = event.finish_reason
       @raw_finish_reason = event.raw_finish_reason
+    when Riffer::StreamEvents::ModelDone
+      @model = event.model
     end
   end
 end

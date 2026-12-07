@@ -305,6 +305,19 @@ event.to_h               # => {role: :assistant, provider_metadata: {"upstream" 
 
 The agent loop puts this value on the accumulated assistant message's `provider_metadata`. If a stream emits more than one, their hashes are merged and a later event wins on a shared key.
 
+### ModelDone
+
+Emitted once near the end of the stream with the id the provider reported for the model that answered (no ordering guarantee relative to `TokenUsageDone` or `FinishReasonDone`). When the provider reports none, it carries the requested model id; it is only absent when the provider reports none and `stream_text` was called without `model:`:
+
+```ruby
+event = Riffer::StreamEvents::ModelDone.new(model: "gpt-5.4-mini-2026-03-17")
+event.role   # => :assistant
+event.model  # => "gpt-5.4-mini-2026-03-17"
+event.to_h   # => {role: :assistant, model: "gpt-5.4-mini-2026-03-17"}
+```
+
+The agent loop stamps this value onto the accumulated assistant message's `model` (see [Messages — Response Model](MESSAGES.md#response-model)).
+
 ## Incomplete Streams
 
 If a provider's stream ends before its terminal event, the enumerator raises `Riffer::IncompleteStreamError` (a `Riffer::Error` subclass) instead of finishing normally, so a truncated or empty response is never returned as a complete message. Events already yielded before the raise were delivered as usual, but nothing from the failed step is added to the session: there is no partial assistant message to resume from, and messages from earlier completed steps (tool calls and their results) are untouched.

@@ -29,6 +29,27 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     expect([result.content, result.finish_reason]).must_equal ["Hello", :stop]
   end
 
+  it "reports the model on the message" do
+    stub_request(:post, "https://llm.example.test/models/claude-x:rawPredict").
+      to_return(status: 200, body: '{"model":"claude-x-20260101","content":[{"type":"text","text":"Hello"}]}')
+
+    expect(provider.generate_text(prompt: "Hi", model: "claude-x").model).must_equal "claude-x-20260101"
+  end
+
+  it "streams the model from message_start" do
+    events = [
+      { type: "message_start", message: { model: "claude-x-20260101", content: [], usage: { input_tokens: 3 } } },
+      { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 2 } },
+      { type: "message_stop" },
+    ]
+    stub_request(:post, "https://llm.example.test/models/claude-x:streamRawPredict").
+      to_return(status: 200, body: events.map { |event| "event: #{event[:type]}\ndata: #{event.to_json}\n\n" }.join)
+
+    stream_events = provider.stream_text(prompt: "Hi", model: "claude-x").to_a
+
+    expect(stream_events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).must_equal ["claude-x-20260101"]
+  end
+
   it "sends the subclass's path and body when streaming" do
     events = [
       { type: "message_start", message: { content: [], usage: { input_tokens: 3, output_tokens: 1 } } },
@@ -53,8 +74,10 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
       Riffer::StreamEvents::TextDone,
       Riffer::StreamEvents::FinishReasonDone,
       Riffer::StreamEvents::TokenUsageDone,
+      Riffer::StreamEvents::ModelDone,
     ]
-    expect(stream_events.last.token_usage.to_h).must_equal({ input_tokens: 3, output_tokens: 2 })
+    expect(stream_events[3].token_usage.to_h).must_equal({ input_tokens: 3, output_tokens: 2 })
+    expect(stream_events.last.model).must_equal "claude-x"
   end
 
   it "finishes with :length when max_tokens cuts a streamed tool call off" do

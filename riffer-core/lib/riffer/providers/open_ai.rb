@@ -155,6 +155,13 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
   end
 
   #--
+  #: (untyped) -> String?
+  def extract_model(response)
+    typed_response = response #: OpenAI::Models::Responses::Response
+    typed_response.model.to_s
+  end
+
+  #--
   #: (untyped) -> Riffer::Providers::FinishReason?
   def build_finish_reason(response)
     typed_response = response #: OpenAI::Models::Responses::Response
@@ -360,6 +367,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
     return unless response
 
     yield_finish_reason(yielder, build_finish_reason(response))
+    yield_model(yielder, extract_model(response))
 
     usage = response.usage
     return unless usage

@@ -136,6 +136,10 @@ class Riffer::Providers::Base
   # : (untyped, Hash[Symbol, untyped]) -> Hash[String, String]
   def extract_provider_metadata: (untyped, Hash[Symbol, untyped]) -> Hash[String, String]
 
+  # --
+  # : (untyped) -> String?
+  def extract_model: (untyped) -> String?
+
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   # --
   # : (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
@@ -173,8 +177,12 @@ class Riffer::Providers::Base
   def record_finish_reason: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Symbol?, String?) -> void
 
   # --
-  # : ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tracing::StreamRecorder) -> void
-  def record_stream_outcome: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Riffer::Tracing::StreamRecorder) -> void
+  # : ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), String?) -> void
+  def record_response_model: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, String?) -> void
+
+  # --
+  # : ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tracing::StreamRecorder, String?) -> void
+  def record_stream_outcome: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Riffer::Tracing::StreamRecorder, String?) -> void
 
   # --
   # : ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Array[Riffer::Messages::Base]) -> void
@@ -201,6 +209,10 @@ class Riffer::Providers::Base
   # --
   # : (Riffer::Providers::_EventSink, Hash[String, String]) -> void
   def yield_provider_metadata: (Riffer::Providers::_EventSink, Hash[String, String]) -> void
+
+  # --
+  # : (Riffer::Providers::_EventSink, String?) -> void
+  def yield_model: (Riffer::Providers::_EventSink, String?) -> void
 
   # --
   # : (String) -> Hash[Symbol, untyped]?

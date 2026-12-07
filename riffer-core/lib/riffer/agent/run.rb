@@ -151,6 +151,7 @@ module Riffer::Agent::Run
     accumulated_finish_reason = nil #: Symbol?
     accumulated_finish_reason_raw = nil #: String?
     accumulated_provider_metadata = {} #: Hash[String, String]
+    accumulated_model = nil #: String?
 
     call_llm_stream(agent, tags).each do |event|
       stream_yielder << event
@@ -178,6 +179,8 @@ module Riffer::Agent::Run
         accumulated_finish_reason_raw = event.raw_finish_reason
       when Riffer::StreamEvents::ProviderMetadataDone
         accumulated_provider_metadata = accumulated_provider_metadata.merge(event.provider_metadata)
+      when Riffer::StreamEvents::ModelDone
+        accumulated_model = event.model
       end
     end
 
@@ -187,6 +190,7 @@ module Riffer::Agent::Run
       finish_reason: accumulated_finish_reason,
       finish_reason_raw: accumulated_finish_reason_raw,
       provider_metadata: accumulated_provider_metadata,
+      model: accumulated_model,
     )
   end
 
@@ -246,6 +250,7 @@ module Riffer::Agent::Run
       modifications: all_modifications,
       reasoning: message&.reasoning || [],
       structured_output: result&.object,
+      model: message&.model,
       **extra,
     )
   end
@@ -460,7 +465,8 @@ module Riffer::Agent::Run
   #    ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart],
   #    ?structured_output: Hash[Symbol, untyped]?,
   #    ?token_usage: Riffer::Providers::TokenUsage?,
-  #    ?steps: Integer
+  #    ?steps: Integer,
+  #    ?model: String?
   #  ) -> Riffer::Agent::Response
   def build_response(
     agent,
@@ -471,7 +477,8 @@ module Riffer::Agent::Run
     reasoning: [],
     structured_output: nil,
     token_usage: nil,
-    steps: 0
+    steps: 0,
+    model: nil
   )
     messages = agent.session.messages
     Riffer::Agent::Response.new(
@@ -484,6 +491,7 @@ module Riffer::Agent::Run
       messages: messages.frozen? ? messages : messages.dup.freeze,
       token_usage: token_usage,
       steps: steps,
+      model: model,
     )
   end
 

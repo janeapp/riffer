@@ -286,6 +286,7 @@ def assistant_from_stream(events)
     token_usage: events.grep(Riffer::StreamEvents::TokenUsageDone).last&.token_usage,
     finish_reason: finish&.finish_reason,
     finish_reason_raw: finish&.raw_finish_reason,
+    model: events.grep(Riffer::StreamEvents::ModelDone).last&.model,
   )
 end
 

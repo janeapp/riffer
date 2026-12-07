@@ -104,7 +104,7 @@ describe Riffer::Providers::AnthropicVertex do
     before { Riffer.config.google_cloud.client = transport }
 
     def message_start(**usage)
-      { type: "message_start", message: { id: "msg_1", role: "assistant", content: [], usage: usage } }
+      { type: "message_start", message: { id: "msg_1", role: "assistant", model: model, content: [], usage: usage } }
     end
 
     def sse(*events)
@@ -268,7 +268,7 @@ describe Riffer::Providers::AnthropicVertex do
       expect(path).must_equal "publishers/anthropic/models/claude-haiku-5-5:streamRawPredict"
       expect(request.keys).must_equal %i[anthropic_version messages max_tokens stream]
       expect(events.map { |e| e.class.name.split("::").last }).
-        must_equal %w[TextDelta TextDelta TextDone FinishReasonDone TokenUsageDone]
+        must_equal %w[TextDelta TextDelta TextDone FinishReasonDone ModelDone TokenUsageDone]
       expect(events.last.token_usage.to_h).must_equal({ input_tokens: 10, output_tokens: 3 })
     end
 

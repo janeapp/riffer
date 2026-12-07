@@ -152,6 +152,7 @@ Usage on this span is the run total, aggregated across every step. See [Token us
 | `riffer.cost`                              | float    | When the call's model was priced                                              |
 | `gen_ai.response.finish_reasons`           | string[] | When the provider reported a finish reason                                    |
 | `riffer.finish_reason.raw`                 | string   | When the raw value differs from the normalized one                            |
+| `gen_ai.response.model`                    | string   | When a model was requested or reported — the reported one, else the requested |
 | `gen_ai.response.time_to_first_chunk`      | float    | Streaming only — seconds from request issuance to the first stream event      |
 | `gen_ai.input.messages`                    | string   | When `capture_messages` is on (JSON; see [capture](#message-content-capture)) |
 | `gen_ai.system_instructions`               | string   | When `capture_messages` is on and a system prompt exists                      |
@@ -159,6 +160,8 @@ Usage on this span is the run total, aggregated across every step. See [Token us
 | `error.type`                               | string   | On an unhandled exception                                                     |
 
 `gen_ai.response.finish_reasons` is an array of exactly one normalized value, from the fixed vocabulary `stop`, `length`, `tool_calls`, `content_filter`, `context_window`, `malformed_output`, `error`, `other`. When the provider's raw wire value carries more nuance than the normalized one, the raw string is preserved on `riffer.finish_reason.raw`.
+
+`gen_ai.response.model` is the id the provider reported for the model that answered, such as the dated snapshot behind an alias or the model a router picked; when the provider reports none it is the requested model, as on the message (see [Messages — Response Model](MESSAGES.md#response-model)).
 
 ## `execute_tool {tool}` — the tool call span
 
@@ -225,6 +228,7 @@ invoke_agent weather-agent          INTERNAL
 │    riffer.guardrail.action = pass
 ├─ chat gpt-4                       CLIENT
 │    gen_ai.request.model            = gpt-4
+│    gen_ai.response.model           = gpt-4-0613
 │    gen_ai.response.finish_reasons  = ["tool_calls"]
 │    gen_ai.usage.input_tokens       = 612
 │    gen_ai.usage.output_tokens      = 48
@@ -238,6 +242,7 @@ invoke_agent weather-agent          INTERNAL
 │    gen_ai.tool.call.id  = tc_42
 ├─ chat gpt-4                       CLIENT
 │    gen_ai.request.model            = gpt-4
+│    gen_ai.response.model           = gpt-4-0613
 │    gen_ai.response.finish_reasons  = ["stop"]
 │    gen_ai.usage.input_tokens       = 628
 │    gen_ai.usage.output_tokens      = 38

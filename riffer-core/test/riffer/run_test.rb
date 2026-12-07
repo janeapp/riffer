@@ -61,6 +61,21 @@ describe Riffer::Agent::Run do
       expect(response).must_be_instance_of Riffer::Agent::Response
     end
 
+    it "reports the model of the run's last assistant message" do
+      agent = agent_class.new
+      agent.provider.stub_response("Hi", model: "riffer-1-2026-03-17")
+      response = Riffer::Agent::Run.generate(agent: agent, prompt: "hi")
+
+      expect(response.model).must_equal "riffer-1-2026-03-17"
+      expect(agent.session.messages.last.model).must_equal "riffer-1-2026-03-17"
+    end
+
+    it "reports the requested model when the provider reports none" do
+      agent = agent_class.new
+
+      expect(Riffer::Agent::Run.generate(agent: agent, prompt: "hi").model).must_equal "riffer-1"
+    end
+
     it "raises when files: is given without a prompt" do
       agent = agent_class.new
       err = expect do
@@ -95,6 +110,21 @@ describe Riffer::Agent::Run do
       Riffer::Agent::Run.stream(agent: agent, prompt: "hi").each { |_| }
 
       expect(agent.session.messages.last.finish_reason).must_equal :stop
+    end
+
+    it "stamps the streamed model on the accumulated assistant message and the response" do
+      agent = agent_class.new
+      agent.provider.stub_response("Hi", model: "riffer-1-2026-03-17")
+      response = Riffer::Agent::Run.stream(agent: agent, prompt: "hi").each { |_| }
+
+      expect([response.model, agent.session.messages.last.model]).must_equal ["riffer-1-2026-03-17"] * 2
+    end
+
+    it "stamps the requested model on the accumulated assistant message when the stream reports none" do
+      agent = agent_class.new
+      Riffer::Agent::Run.stream(agent: agent, prompt: "hi").each { |_| }
+
+      expect(agent.session.messages.last.model).must_equal "riffer-1"
     end
 
     it "raises when structured_output is configured" do

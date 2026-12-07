@@ -28,6 +28,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
       finish_reason: msg[:finish_reason]&.to_sym,
       finish_reason_raw: msg[:finish_reason_raw],
       provider_metadata: (msg[:provider_metadata] || {}).to_h { |key, value| [key.to_s, value] },
+      model: msg[:model],
     )
   end
 
@@ -64,10 +65,13 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   # Set by the provider adapter and opaque to riffer: never sent to a model API.
   attr_reader :provider_metadata #: Hash[String, String] # @dynamic provider_metadata
 
+  # The id the provider reported for the model that answered, or the requested one when it reports none.
+  attr_reader :model #: String? # @dynamic model
+
   # Without +parts:+, the parts are built in a fixed order: reasoning, then the content as one
   # text part, then tool calls.
   #--
-  #: (?String?, ?id: String?, ?parts: Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]?, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart], ?token_usage: Riffer::Providers::TokenUsage?, ?structured_output: Hash[Symbol, untyped]?, ?finish_reason: Symbol?, ?finish_reason_raw: String?, ?provider_metadata: Hash[String, String]) -> void
+  #: (?String?, ?id: String?, ?parts: Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]?, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart], ?token_usage: Riffer::Providers::TokenUsage?, ?structured_output: Hash[Symbol, untyped]?, ?finish_reason: Symbol?, ?finish_reason_raw: String?, ?provider_metadata: Hash[String, String], ?model: String?) -> void
   def initialize(
     content = nil,
     id: nil,
@@ -78,7 +82,8 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     structured_output: nil,
     finish_reason: nil,
     finish_reason_raw: nil,
-    provider_metadata: {}
+    provider_metadata: {},
+    model: nil
   )
     if finish_reason && !Riffer::Providers::FinishReason::VALUES.include?(finish_reason)
       values = Riffer::Providers::FinishReason::VALUES.inspect
@@ -102,6 +107,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     @finish_reason = finish_reason
     @finish_reason_raw = finish_reason_raw
     @provider_metadata = provider_metadata.to_h { |key, value| [key, value.dup.freeze] }.freeze
+    @model = model
   end
 
   #--
@@ -164,6 +170,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     hash[:finish_reason] = finish_reason if finish_reason
     hash[:finish_reason_raw] = finish_reason_raw if finish_reason_raw
     hash[:provider_metadata] = provider_metadata unless provider_metadata.empty?
+    hash[:model] = model if model
     hash
   end
 

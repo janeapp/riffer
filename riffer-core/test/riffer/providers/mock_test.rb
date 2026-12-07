@@ -76,6 +76,12 @@ describe Riffer::Providers::Mock do
         expect(result.tool_calls.first.arguments).must_equal '{"city":"Toronto"}'
       end
 
+      it "reports the model from the response hash" do
+        provider = Riffer::Providers::Mock.new(responses: [{ content: "First", model: "riffer-1-2026-03-17" }])
+
+        expect(provider.generate_text(prompt: "x", model: "riffer-1").model).must_equal "riffer-1-2026-03-17"
+      end
+
       it "generates a default call_id when omitted" do
         provider = Riffer::Providers::Mock.new(
           responses: [

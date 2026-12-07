@@ -79,6 +79,7 @@ describe Riffer::Messages::Assistant do
         finish_reason: :tool_calls,
         finish_reason_raw: "tool_use",
         provider_metadata: { "upstream" => "us-east-1" },
+        model: "claude-haiku-4-5-20251001",
       )
 
       assert_round_trips message, omitted: %i[tool_calls reasoning]

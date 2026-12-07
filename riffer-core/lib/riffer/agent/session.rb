@@ -228,6 +228,7 @@ class Riffer::Agent::Session
       finish_reason: attrs.fetch(:finish_reason, old.finish_reason),
       finish_reason_raw: attrs.fetch(:finish_reason_raw, old.finish_reason_raw),
       provider_metadata: attrs.fetch(:provider_metadata, old.provider_metadata),
+      model: attrs.fetch(:model, old.model),
     } #: Hash[Symbol, untyped]
     field_edit = attrs.key?(:content) || attrs.key?(:tool_calls) || attrs.key?(:reasoning)
 

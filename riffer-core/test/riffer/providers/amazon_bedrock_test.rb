@@ -287,6 +287,23 @@ describe Riffer::Providers::AmazonBedrock do
     end
   end
 
+  describe "response model" do
+    let(:model) { "us.anthropic.claude-haiku-4-5-20251001-v1:0" }
+
+    it "reports the requested model, which Converse doesn't echo" do
+      stub_converse
+
+      expect(Riffer::Providers::AmazonBedrock.new.generate_text(prompt: "Hi", model: model).model).must_equal model
+    end
+
+    it "streams the requested model" do
+      stub_stream_events([Aws::BedrockRuntime::Types::MessageStopEvent.new(stop_reason: "end_turn")])
+      events = Riffer::Providers::AmazonBedrock.new.stream_text(prompt: "Hi", model: model).to_a
+
+      expect(events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).must_equal [model]
+    end
+  end
+
   describe "#extract_content" do
     let(:provider) { Riffer::Providers::AmazonBedrock.new }
 

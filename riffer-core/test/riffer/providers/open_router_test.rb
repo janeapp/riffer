@@ -17,7 +17,7 @@ describe Riffer::Providers::OpenRouter do
   # for non-reasoning chunks.
   let(:delta_struct) { Struct.new(:content, :reasoning_details, :tool_calls) }
   let(:choice_struct) { Struct.new(:delta, :finish_reason) }
-  let(:chunk_struct) { Struct.new(:choices, :usage) }
+  let(:chunk_struct) { Struct.new(:choices, :usage, :model) }
 
   def install_chunks(provider, chunks)
     stream_double = Object.new
@@ -89,6 +89,12 @@ describe Riffer::Providers::OpenRouter do
 
     it "returns nil without a finish reason" do
       expect(provider.send(:build_finish_reason, nil)).must_be_nil
+    end
+
+    it "reads the model OpenRouter routed to from the response" do
+      response = Struct.new(:model).new("anthropic/claude-4.5-haiku-20251001")
+
+      expect(provider.send(:extract_model, response)).must_equal "anthropic/claude-4.5-haiku-20251001"
     end
 
     it "extracts the finish reason when generating" do
@@ -725,6 +731,18 @@ describe Riffer::Providers::OpenRouter do
         end
       end
 
+      it "reports the model OpenRouter routed to" do
+        VCR.use_cassette("Riffer_Providers_OpenRouter/tool_calling/_generate_text/returns_tool_calls") do
+          result = Riffer::Providers::OpenRouter.new.generate_text(
+            prompt: "What is the weather in Toronto?",
+            model: "anthropic/claude-haiku-4.5",
+            tools: [weather_tool],
+          )
+
+          expect(result.model).must_equal "anthropic/claude-4.5-haiku-20251001"
+        end
+      end
+
       it "parses tool call arguments correctly" do
         VCR.use_cassette("Riffer_Providers_OpenRouter/tool_calling/_generate_text/returns_tool_calls") do
           provider = Riffer::Providers::OpenRouter.new
@@ -802,6 +820,19 @@ describe Riffer::Providers::OpenRouter do
           args = JSON.parse(tool_done.arguments)
 
           expect(args["city"]).must_equal "Toronto"
+        end
+      end
+
+      it "yields the model OpenRouter routed to" do
+        VCR.use_cassette("Riffer_Providers_OpenRouter/tool_calling/_stream_text/yields_tool_call_done") do
+          events = Riffer::Providers::OpenRouter.new.stream_text(
+            prompt: "What is the weather in Toronto?",
+            model: "anthropic/claude-haiku-4.5",
+            tools: [weather_tool],
+          ).to_a
+
+          expect(events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).
+            must_equal ["anthropic/claude-4.5-haiku-20251001"]
         end
       end
     end

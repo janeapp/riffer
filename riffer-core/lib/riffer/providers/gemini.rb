@@ -247,6 +247,12 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   #--
+  #: (Hash[Symbol, untyped]) -> String?
+  def extract_model(response)
+    response[:modelVersion]
+  end
+
+  #--
   #: (String?, tool_calls: bool) -> Riffer::Providers::FinishReason?
   def build_finish_reason(raw_reason, tool_calls:)
     return nil unless raw_reason
@@ -280,6 +286,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     full_text = +""
     raw_finish_reason = nil #: String?
     usage = nil #: Hash[Symbol, untyped]?
+    model_version = nil #: String?
     saw_function_call = false
     decoder = Riffer::Wire::SSE.new
 
@@ -321,6 +328,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
       # Every chunk repeats the running totals; the last one holds the final count.
       usage = parsed[:usageMetadata] || usage
+      model_version = extract_model(parsed) || model_version
     end
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"
@@ -329,6 +337,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     yielder << Riffer::StreamEvents::TextDone.new(full_text) unless full_text.empty?
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage)) if usage
     yield_finish_reason(yielder, build_finish_reason(raw_finish_reason, tool_calls: saw_function_call))
+    yield_model(yielder, model_version)
   end
 
   #--

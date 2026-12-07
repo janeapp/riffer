@@ -52,6 +52,7 @@ msg.token_usage    # => nil or Riffer::Providers::TokenUsage
 msg.finish_reason      # => nil or a normalized Symbol (see below)
 msg.finish_reason_raw  # => nil or the provider's raw wire value (e.g. "max_tokens")
 msg.provider_metadata  # => {} or what the provider adapter recorded (see below)
+msg.model              # => nil or the model id the provider reported (see below)
 
 # Response with tool calls
 msg = Riffer::Messages::Assistant.new("", tool_calls: [
@@ -127,6 +128,27 @@ msg.to_h               # => {role: :assistant, parts: [...], provider_metadata: 
 ```
 
 It is never sent to a model API. `to_h` writes it when it isn't empty and `from_hash` reads it back (symbol keys from `JSON.parse(str, symbolize_names: true)` become strings again), so it survives with saved history and your code can read it from earlier turns. `Session#update` keeps it unless you pass `provider_metadata:`, and `+` merges both messages' metadata, with the right-hand message winning on a shared key. For a custom adapter, see [Custom Providers — Provider Metadata](providers/CUSTOM_PROVIDERS.md#provider-metadata).
+
+#### Response Model
+
+`model` is the id the provider reported for the model that answered, which can differ from the one you asked for: the dated snapshot behind an alias, or the model a router picked. It is the bare provider id, without the `provider/` prefix.
+
+```ruby
+response = agent.generate("Hi")   # model "openai/gpt-5.4-mini"
+response.model                    # => "gpt-5.4-mini-2026-03-17"
+agent.session.messages.last.model # same value, saved with the message
+```
+
+| Provider                        | Where the id comes from                                                                                    |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `openai`, `azure_openai`        | `model` on the response                                                                                    |
+| `openrouter`                    | `model` on the response or chunk (the model OpenRouter routed to)                                          |
+| `anthropic`, `anthropic_vertex` | `model` on the message (`message_start` when streaming)                                                    |
+| `gemini`, `google_cloud`        | `modelVersion`                                                                                             |
+| `amazon_bedrock`                | Converse doesn't return one, so it is the requested id                                                     |
+| `mock`                          | `stub_response(..., model:)` (see [Mock Provider](providers/MOCK_PROVIDER.md#stubbing-the-response-model)) |
+
+When a provider doesn't report an id, `model` is the requested model id, so every assistant message an agent produces has one. `to_h` saves it and `from_hash` reads it; releases that predate it ignore the key when loading, so saved history stays compatible. When streaming, the id arrives on the `ModelDone` event (see [Stream Events](STREAM_EVENTS.md)).
 
 #### Structured Output on Messages
 
@@ -294,7 +316,8 @@ def redact(message, text)
     token_usage: message.token_usage,
     finish_reason: message.finish_reason,
     finish_reason_raw: message.finish_reason_raw,
-    provider_metadata: message.provider_metadata
+    provider_metadata: message.provider_metadata,
+    model: message.model
   )
 end
 ```
