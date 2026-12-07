@@ -40,6 +40,12 @@ class Riffer::Messages::User::FilePart
   # : ((Hash[Symbol, untyped] | Riffer::Messages::User::FilePart)) -> Riffer::Messages::User::FilePart
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::User::FilePart) -> Riffer::Messages::User::FilePart
 
+  # The file #to_h writes for a +bytes:+ file without a URL, which +new+
+  # rejects: it has no content until #with_bytes re-attaches it.
+  # --
+  # : (media_type: String, filename: String?, sha256: String?) -> Riffer::Messages::User::FilePart
+  def self.without_content: (media_type: String, filename: String?, sha256: String?) -> Riffer::Messages::User::FilePart
+
   # --
   # : (String) -> String
   def self.detect_media_type: (String) -> String
@@ -56,6 +62,15 @@ class Riffer::Messages::User::FilePart
 
   # : () -> bool
   def inline_data?: () -> bool
+
+  # False only for a file loaded from a #to_h hash that left its +bytes:+ out;
+  # providers refuse to send it until #with_bytes re-attaches them.
+  # --
+  # : () -> bool
+  def content?: () -> bool
+
+  # : (String) -> Riffer::Messages::User::FilePart
+  def with_bytes: (String) -> Riffer::Messages::User::FilePart
 
   # +delivery+ is a Riffer::Providers::Base#file_delivery result.
   # --
@@ -94,4 +109,10 @@ class Riffer::Messages::User::FilePart
   # --
   # : () -> Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
+
+  private
+
+  # --
+  # : (media_type: String, filename: String?, sha256: String?) -> void
+  def assign_metadata: (media_type: String, filename: String?, sha256: String?) -> void
 end

@@ -42,20 +42,10 @@ class Riffer::Messages::User::FilePart
   def initialize(media_type:, data: nil, bytes: nil, filename: nil, url: nil, sha256: nil)
     raise Riffer::ArgumentError, "Either data, bytes or url must be provided" if data.nil? && bytes.nil? && url.nil?
     raise Riffer::ArgumentError, "bytes cannot be combined with data" if data && bytes
-    unless SUPPORTED_MEDIA_TYPES.include?(media_type)
-      raise Riffer::ArgumentError,
-            "Unsupported media type: #{media_type}"
-    end
-    unless sha256.nil? || (sha256.is_a?(String) && sha256.match?(SHA256_PATTERN))
-      raise Riffer::ArgumentError,
-            "Invalid sha256: #{sha256}"
-    end
 
-    @sha256 = sha256&.downcase
+    assign_metadata(media_type: media_type, filename: filename, sha256: sha256)
     @data = data
     @bytes = bytes
-    @media_type = media_type
-    @filename = filename
     @url_string = url
   end
 
@@ -82,10 +72,21 @@ class Riffer::Messages::User::FilePart
           sha256: sha256,)
     elsif (data || bytes) && media_type
       new(data: data, bytes: bytes, media_type: media_type, filename: filename, sha256: sha256)
+    elsif media_type
+      without_content(media_type: media_type, filename: filename, sha256: sha256)
     else
-      raise Riffer::ArgumentError, "File hash must include :url, or :data or :bytes with :media_type"
+      raise Riffer::ArgumentError, "File hash must include :url or :media_type"
     end
   end
+
+  # The file #to_h writes for a +bytes:+ file without a URL, which +new+
+  # rejects: it has no content until #with_bytes re-attaches it.
+  #--
+  #: (media_type: String, filename: String?, sha256: String?) -> Riffer::Messages::User::FilePart
+  def self.without_content(media_type:, filename:, sha256:)
+    allocate.tap { |part| part.send(:assign_metadata, media_type: media_type, filename: filename, sha256: sha256) }
+  end
+  private_class_method :without_content
 
   #--
   #: (String) -> String
@@ -129,6 +130,19 @@ class Riffer::Messages::User::FilePart
   #: () -> bool
   def inline_data?
     !!(@data || @bytes)
+  end
+
+  # False only for a file loaded from a #to_h hash that left its +bytes:+ out;
+  # providers refuse to send it until #with_bytes re-attaches them.
+  #--
+  #: () -> bool
+  def content?
+    inline_data? || url?
+  end
+
+  #: (String) -> Riffer::Messages::User::FilePart
+  def with_bytes(bytes)
+    self.class.new(media_type: media_type, bytes: bytes, filename: filename, url: url, sha256: sha256)
   end
 
   # +delivery+ is a Riffer::Providers::Base#file_delivery result.
@@ -197,5 +211,24 @@ class Riffer::Messages::User::FilePart
     hash[:filename] = filename if filename
     hash[:sha256] = sha256 if sha256
     hash
+  end
+
+  private
+
+  #--
+  #: (media_type: String, filename: String?, sha256: String?) -> void
+  def assign_metadata(media_type:, filename:, sha256:)
+    unless SUPPORTED_MEDIA_TYPES.include?(media_type)
+      raise Riffer::ArgumentError,
+            "Unsupported media type: #{media_type}"
+    end
+    unless sha256.nil? || (sha256.is_a?(String) && sha256.match?(SHA256_PATTERN))
+      raise Riffer::ArgumentError,
+            "Invalid sha256: #{sha256}"
+    end
+
+    @media_type = media_type
+    @filename = filename
+    @sha256 = sha256&.downcase
   end
 end

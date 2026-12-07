@@ -412,7 +412,35 @@ file.sha256  # => "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b
 
 A file can carry a `url:` alongside `data:` or `bytes:`. The inline content always wins: it's what riffer sends to the provider, and the URL is never downloaded.
 
-`to_h` leaves out file content that didn't come from `data:`: downloaded content and `bytes:` content are never included. A `bytes:` file with a `url:` serializes to its URL, so `from_hash` rebuilds it as a URL file. A `bytes:` file without one serializes to its metadata only (`media_type`, `filename`, `sha256`), and `from_hash` raises `Riffer::ArgumentError` on that hash; attach the bytes again when you restore the message.
+### Saving and Loading Files
+
+`to_h` leaves out file content that didn't come from `data:`: downloaded content and `bytes:` content are never included. What a saved file keeps depends on how it was built:
+
+| Built with          | `to_h` keeps                               | `from_hash` loads                           |
+| ------------------- | ------------------------------------------ | ------------------------------------------- |
+| `url:`              | `url`, `media_type`, `filename`, `sha256`  | A URL file, ready to send                   |
+| `data:`             | `data`, `media_type`, `filename`, `sha256` | A base64 file, ready to send                |
+| `bytes:` and `url:` | `url`, `media_type`, `filename`, `sha256`  | A URL file, ready to send                   |
+| `bytes:`            | `media_type`, `filename`, `sha256`         | A file without content, which can't be sent |
+
+A file without content keeps its `media_type`, `filename` and `sha256`, and `file.content?` is false. Your app supplies the bytes on load: find the file from its `filename` or `sha256` in your own storage and swap in `file.with_bytes(raw)`, a copy that keeps the metadata and holds the raw bytes. A provider given a file without content raises `Riffer::FileDataMissingError` before it sends the request.
+
+```ruby
+file = Riffer::Messages::User::FilePart.new(bytes: pdf, media_type: "application/pdf", filename: "report.pdf")
+saved = Riffer::Messages::User.new("Summarise this", files: [file]).to_h
+# => {role: :user, content: "Summarise this", files: [{media_type: "application/pdf", filename: "report.pdf"}]}
+
+loaded = Riffer::Messages::Base.from_hash(saved)
+loaded.files.first.content?  # => false
+
+restored = Riffer::Messages::User.new(
+  loaded.content,
+  id: loaded.id,
+  files: loaded.files.map { |f| f.content? ? f : f.with_bytes(MyStore.read(f.filename)) }
+)
+```
+
+A hash with neither `url` nor `media_type` raises `Riffer::ArgumentError`.
 
 ### Hash Shorthand
 
@@ -441,6 +469,7 @@ file.image?     # true for image/* media types
 file.document?  # true for non-image media types
 file.text?      # true for text/* media types
 file.url?       # true when source was a URL
+file.content?   # false for a saved bytes: file loaded without its content
 ```
 
 `file.extension` returns the first extension registered for the media type, such as `".jpg"` for `image/jpeg`.

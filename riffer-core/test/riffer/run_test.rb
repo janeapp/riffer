@@ -2415,6 +2415,13 @@ describe Riffer::Agent::Run do
       expect(download_batches).must_be_empty
     end
 
+    it "raises Riffer::FileDataMissingError for a file loaded without its content, without downloading it" do
+      loaded = Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "a.pdf" })
+
+      expect { build_agent.generate("Read these", files: [loaded, pdf]) }.must_raise Riffer::FileDataMissingError
+      expect(download_batches).must_equal [[pdf]]
+    end
+
     it "raises Riffer::FileDownloadsDisabledError when allow_downloads is false and a file needs bytes" do
       Riffer.config.files.allow_downloads = false
 
