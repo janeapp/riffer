@@ -181,7 +181,7 @@ agent.stream('Hello').each do |event|
 end
 ```
 
-**Partial tool execution** — tool calls are executed one at a time. When an interrupt fires during tool execution, only the completed tool results remain in the message history. For example, if an assistant message requests two tool calls and the callback interrupts after the first tool result, only that first result will be in the message history.
+**Interrupting during tool execution** — the tool runtime runs every tool call in an assistant message as one batch, then adds each result to the message history. An interrupt from an `on_message` callback on a tool result takes effect only once the whole batch is recorded: every result is added and fires `on_message`, so a tool that already ran is never left pending and never runs again on resume. If several results interrupt, the first one's reason is used. Callbacks registered after the one that interrupts don't run for that result, so register an interrupting callback after any callback that persists messages. For example, if an assistant message requests two tool calls and the callback interrupts on the first tool result, both results are in the message history and resuming goes straight to the next LLM call. To stop before any tool in the batch runs, interrupt on the assistant message instead; its tool calls stay pending until you resume.
 
 ### Resuming an Interrupted Loop
 
