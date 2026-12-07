@@ -7,7 +7,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"input":[{"role":"user","content":"Book an online visit on 2026-11-03
         for Ada Lovelace (ada@example.com): a 30-minute checkup, then a 15-minute
-        vaccination. Any room is fine."}],"model":"gpt-6-luna","tools":[{"type":"function","name":"book_visit","description":"Book
+        vaccination. Any room is fine. Remind her by email 24 hours before, then by
+        text to 555-0100 1 hour before."}],"model":"gpt-6-luna","tools":[{"type":"function","name":"book_visit","description":"Book
         a clinic visit","parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The
         patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email
         address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How
@@ -15,7 +16,13 @@ http_interactions:
         date","format":"date"},"services":{"type":"array","description":"Services
         to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service
         name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room
-        number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false},"strict":true}]}'
+        number, or a kind of room"},"reminders":{"type":"array","description":"Reminders
+        to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours
+        before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone
+        number to text"},"hours_before":{"type":"integer","description":"Hours before
+        the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false},"strict":true}]}'
     headers:
       Accept-Encoding:
       - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
@@ -34,7 +41,7 @@ http_interactions:
       X-Stainless-Runtime:
       - ruby
       X-Stainless-Runtime-Version:
-      - 4.0.9
+      - 4.0.10
       Content-Type:
       - application/json
       X-Stainless-Retry-Count:
@@ -42,14 +49,14 @@ http_interactions:
       X-Stainless-Timeout:
       - '600.0'
       Content-Length:
-      - '1319'
+      - '2098'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Wed, 04 Nov 2026 17:28:45 GMT
+      - Mon, 07 Dec 2026 16:19:24 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
@@ -57,7 +64,7 @@ http_interactions:
       Connection:
       - keep-alive
       Cf-Ray:
-      - a5555638cb659a5a-SEA
+      - a664da05483558e5-YVR
       Cf-Cache-Status:
       - DYNAMIC
       Server:
@@ -69,55 +76,55 @@ http_interactions:
       Access-Control-Expose-Headers:
       - CF-Ray
       - CF-Ray
-      - X-Request-ID, Server-Timing-Total
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
       Openai-Processing-Ms:
-      - '2078'
+      - '1225'
       Openai-Version:
       - '2020-10-01'
       X-Request-Id:
-      - req_ddc3616c48384b029e50d2a8e783170c
+      - req_8ad6fbc2642f4ee8bd00b989e42657be
       Alt-Svc:
       - h3=":443"; ma=86400
     body:
       encoding: ASCII-8BIT
       string: |-
         {
-          "id": "resp_052b07f9dc2bf9aa016aeb6b4bbc5087d0b979aebc0693bdf6",
-          "object": "response",
-          "created_at": 1793813323,
-          "status": "completed",
           "access_programs": null,
           "background": false,
           "billing": {
             "payer": "developer"
           },
-          "completed_at": 1793813325,
+          "completed_at": 1796660364,
+          "created_at": 1796660363,
           "error": null,
           "frequency_penalty": 0.0,
+          "id": "resp_054d0ecafe53bc09006b16dc8b2dc487d0bc00c84d1ed0eecc",
           "image": {
             "context_compression": "disabled"
           },
           "incomplete_details": null,
+          "input_transformations": [],
           "instructions": null,
           "max_output_tokens": null,
           "max_tool_calls": null,
           "model": "gpt-6-luna",
           "moderation": null,
+          "object": "response",
           "output": [
             {
-              "id": "rs_052b07f9dc2bf9aa016aeb6b4cc58c87d0a81932b7eed8c1ab",
-              "type": "reasoning",
               "content": [],
-              "encrypted_content": "gAAAAABq62tNIpS1rdjZeZIljlApAT0i1p0yNwuig5b8MIYjDdQIr-8-stV-C5ASpJYbYNbbQWMO3xrYnkeA4zgGtNJysPD5oknLYK1SANq73S8DcaqF0w2zkY5ni_HWoDR1Gdg2gsp4QMVPUaRB6M57Z6z4oauhMYq85ESTEyKFpq8jusNOMyucDs0_gjVHF_zKlb11nvn9KlPmMlMo0FjW2SfZ8ZHgBx5PlqVFdR_kQzQ1pXnwQxEWE5VzWzflFbgfnS8DOd0JN2qwa0OwZnXw8j4hwR9kYe_Vsr7Z0Jfz6a6yJbC2Ftcc5AL7rwzNfVEK9PjD7vv1cuz4P7NFFGaQomKEnkli8PPpZdiCQyVt4TMVyL61vNxrD_DU20nBSWCxn5_ZbLQVB9vgk0UB28lH4yv1YoR5Yz4QOWuH10ls92MpbH9oTBVM6zuNNji62TayTXB06ISF_TKk9kDiiokPAorgBodKfuX1rP_dbW97wYxpqRm7YnifhG9ubruLndFqyluoQ-PH-iKC4o8pJGAFDi_BTqNUNVCojzbU9FWdyS8xSHtWzJhd0BJ5OdOgB0m1Ot6gxZEzkaJwAy_2GZPzSR6PIShH5JxbBa42vBybqaxK4fd0cBYr2PTzjy1z0oGEPw5kgb_BHP_s-u9tdMkv-mHyIkdgrHAhwF-rzN2vKM2NvRgdK7J0z_hvQL6xbcP2-yjG4uzYgeyG494CSWdHQZLDA79MCqA_LHq7McMPSwmnTCiKpjn5K2zCeafUDVUl9lvx9XTiPsZ28-gpQ3h4TETbTRiKeQnQvo2wNmOtcTMfK71yj3IwL0kCGevHyR9HouSxoczwx1s-Hoe45CH3ojlTnKXeF3m2yE8RQB4kiJdRA3echj5BLXKfp_Ir0Sml78b743M-NTIEQu_1PDpwoib0KtqFp-2RLSf3rYZe29JhI14_ySMNcHvXsuaftkSm8Z4DOTtZ8nq1dyabeZVBTrUIA5fnPhqrmfMOyYSSGa0jBWdWFPAQjzxO37JlAKXqxLzvkd1-rs4AqI3sSzcgfqhLeJmgKOcWF8QbsuluoON61Rzsjy6s7PreD5ARF5hPJXTAvtPS-dqTgTMF0ShamFqe6r0SHplWsSXab2rzEph8-JfLRsucHTOHZQzX0t7Dr4KAkiW783_YP71ngprIgAsBlkD3HBStdo00NTyzitR_Tr7lZ4rt_pSrb36kkfwhhFrRjd0MjzXRnxW11ynaUUL6N3jTdxYhv7vKJiuNkNOyrDNKHHKQMSSSWNC-i1SiamxP07F22CA84jHpjgK2HBbgdxyvTONp02T4RWve14R5B5rBeFI5WfagiXrR1Fb-VNOgqxSf1LugBGT83VN5anOA12Bf3WNJbTu_YsI32xm4X1wv47Us256x_MXC-7KV2gvXm13dw66-rEF6LnV_8eucjIesXM9ORKXBPMgCQ1Ry9O7D5BCxUigKoJHeh-d0few8BRmowb0Miexno4FrUNH5CTfqxhl2XX87ODubkM6NTD_P3gnZ5IiCfp5t15z1UaZwvWLsOXKkX0URdwkMdH0kpNGq8nUnwIZ_qM6SYpvujO1xpZ0zZNHTBJJ1_MXYeyVff_wNoqaOO6Z2HdiwLn5bMlWDogKbOUE6XTT4rzOh9-ETrW_bnBn36NhZ1mgR8shWUNRB",
-              "summary": []
+              "encrypted_content": "gAAAAABrFtyLXjCXVtLgb56sCzGYPgEFMiv09CQSZNRhfnE6O-rLVsNKFjzBv5hitwei60c1iYs-7TE5T76HEqcLC7C3MzBOTuPj7u-OnnN5rMK6JqcS4Q4-D7acqMkS0fzyNLaZFuEOQp6VWrGzP-dYl6RcO_obiwebvj5Y113aow0nDQiSHS-xOq5leAX8127iByvVzz9jAUJUNGjCw2amXBbW5FjWgvvchGLS_0nQUTzxVURYhI6REZTIhDuz_WpfLvo9PUaA_CGIFDKsf7T0UNL_t7er6Ie0mTUct5ocPwRVRLCf3PyJDPadq-EVPgFigcjUko_SBQMYy8T16vElbb0S7Dlok8if3WviZJdE10T3-R6-CPrdzPbbwRSHK8u11Hdp0vbSVaKPR9hZ625D8TZjusPtgkslAKKLhjbevib6t-RpuSMfmGzJM65-2GPeixvz1K3gvmODFP8hRnOyCfeQKBr3A0zz4izZ9DxGlAj7byAH2P3YtkGVg4ljecok_TQRqB5MNeStoG35irvm-qnhZEnyqmEBoyqStchUNtKH7jtu9XvUKeQE9AAUeZvburJYV33jI1t9M2bv844WSDGLcSOKqxk7K_2dWYP1Z8MlGc1cVre01Glb-1fvsh-bVVwzpiUTx5RL_Z_NJu13jyHyKU0KgBeCDL_Ej_vj7bDXihWdVYx9SoIwpV_XJpQEAzNoTtempUbzqtf9-8xY2QLRSfDE1m9GBCNJJj8UvQz2B0NZda7yTrg7yYBsAoSAw_surOlRnEtonzSUPultA-wklJ1-wVMk9s0hzOt9dGnIo3IyckyV0Wf23ZKjZPI2Fg3pjcfZPqtUhvXPYPxdaPFLFw0N4kjaH043nyUbGgLHyZXzabkh06OzO9yzPiVyMs0a1yzFbSkirhF83LLN9Zuv0ueumLVceeAi-36I3dcPF9V90nVm6vyMSQtGiLda2m1SagiDP6_8o7C8EO4p4eeLjqA0xv5pVUrEF_LLN0DIvcIi6RDfch5mXU77-7fZBBq09208a4NFFlTHtEMCwS-0VQ6f9K9JPUE40zLrQbH-MbmiRV0QteTkFQfDhRV5uGfPiWOLFIoQo0sUPAf3vyFbeil760eYh6XlDXP-rjFlJ6RQIeY6RkACbJWQXeS7-GTfKAgkAMQTcoAv76ZDAHxwzJyzIwhowjWRVwAbKkLdpFI4CM-EKEcKrYXCSVRjrlXuWOai6Xb1VFoc8pchK48wRV-JrFg79Np5WBQkMWNrj1uFu8lWKQMUIUiFepNbALVQ361g63PesC-kJFJo7oZLLayUsOC0fFhy9DRZ1Iu07XFhxpKMvGM7ObtGQMy6PgiuDMGgUJq6liAWdh3N59r7mpYqIx1xRVWUP3_MlJLUzOfpYb--hkiVSNjxHGGRUwsZpmHKUCfWC3SgYBN2Frcqfj3vVWXLHIFv6mK_yLJ-00NdMC8QKgRAB5CBtvvWDpC4i0WbuO4LbARxonL_ox6eVz3OBZJ5XOu4NJsTtDsyYVH9tops3aP1qbsF0ldNOMrj717l1E9TwLYLFM65EpKwv5zjbpJWQhmweGVFaGtm24_ilbLHkPAmaIzT38lj65cR7pxvFWOCqVCHfATrLQcXoXV5sHFmZaFxo2FtvebeLpm8gD-9F8BY4Io38KfWWJleKc1I3r2LD3TwtiDEjxG_bIt9Sw--_v_mrPHguGj71CmYVNhQyQo6gAsn4i82hisI-3WkluObl-BfLS6ez2uuDsd8uomib7vCvYdquSlnT-b-VOhghUM8jMambkhqNvg8MmkVsWxMmfIpZx4Avnv8Y78oX1n2vdd-fyMqI5s-oNXnQ6iMZwFiBdcQxIoG0KV9ZuCvkbuhCI_capCPrQMbPJIr2VkPA4-KW6tfCMOJZ5eqPAKGNbt5_N-2M4ZCvlIxqCaLjAF_sY8cr6ET2G7AWdbXRI5AixQLY6OF3mhEsPM0NtqhfurMF2WX_m7mdHNQz-wSdk_n95lNbwkbfJVWPe0IRdYfj0BPjy6SRZHhBMFgklIM6BkYht5JaGOZjW6Xt2CMRGxciVDrGZfY5M2aZSoEMvFx_ghFFKkiY7VMho0haHDTHhIK0TdPEAkNq1HF2ZPr34b2JeMUCGWfN8YBsIAupZrZyhEhK2zQGIoDpAg7oaOFSdal7B67BS6g6chzTWUH7bAf452S7mvLPTKDrkBCRADmRvmdcg72EnVSHFg7tIomkV277YFeThRWdYQ0mYPHNSCoIu5NQLo5QpUoyXkf-qtvou6K0dLFYRrBSoQn9AA78UOuk2XPXI1QWTdzgUxlpzUbWS6_upSULFENfivtFqDLvVQT0U81CdbEbvDwYNiVt38Y3iJSu_9xquGYAp4gj40O6pNONqf5YG413T3Ow-M0_MvhWIGOQ65DfOp7bKKSH3tC7v7hc2SM_bmrpPz559tLcWHzo6p2Uw-IDTsTWQFUf8JxWWy7Fo7IJ7NFtt2x7KLlBoQSb3EWXDiVNq5R4KUvjNejiPXkyOcpkZC6Bw==",
+              "id": "rs_054d0ecafe53bc09006b16dc8b83a887d0817a63ca06eb1550",
+              "summary": [],
+              "type": "reasoning"
             },
             {
-              "id": "fc_052b07f9dc2bf9aa016aeb6b4d309487d0a5d8953044be18bc",
-              "type": "function_call",
+              "arguments": "{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\",\"reminders\":[{\"channel\":\"email\",\"hours_before\":24},{\"channel\":\"sms\",\"phone\":\"555-0100\",\"hours_before\":1}]}",
+              "call_id": "call_b0e9dab2df9b412da84cc6d906b9ad15",
+              "id": "fc_054d0ecafe53bc09006b16dc8b971887d0840ad455b042f19d",
+              "name": "book_visit",
               "status": "completed",
-              "arguments": "{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\"}",
-              "call_id": "call_AUugys6JEIqTe4ld7uSaCeCn",
-              "name": "book_visit"
+              "type": "function_call"
             }
           ],
           "parallel_tool_calls": true,
@@ -133,7 +140,8 @@ http_interactions:
           },
           "safety_identifier": null,
           "service_tier": "default",
-          "store": false,
+          "status": "completed",
+          "store": true,
           "temperature": 1.0,
           "text": {
             "format": {
@@ -162,70 +170,89 @@ http_interactions:
           },
           "tools": [
             {
-              "type": "function",
               "description": "Book a clinic visit",
               "name": "book_visit",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "properties": {
                   "patient": {
-                    "type": "object",
+                    "additionalProperties": false,
                     "description": "The patient",
                     "properties": {
-                      "name": {
-                        "type": "string",
-                        "description": "Full name"
-                      },
                       "email": {
+                        "description": "Email address, if given",
+                        "format": "email",
                         "type": [
                           "string",
                           "null"
-                        ],
-                        "description": "Email address, if given",
-                        "format": "email"
+                        ]
+                      },
+                      "name": {
+                        "description": "Full name",
+                        "type": "string"
                       }
                     },
                     "required": [
                       "name",
                       "email"
                     ],
-                    "additionalProperties": false
+                    "type": "object"
                   },
-                  "visit_type": {
-                    "type": "string",
-                    "description": "How the visit happens",
-                    "enum": [
-                      "in_person",
-                      "online"
-                    ]
-                  },
-                  "visit_on": {
-                    "type": "string",
-                    "description": "Visit date",
-                    "format": "date"
-                  },
-                  "services": {
-                    "type": "array",
-                    "description": "Services to book, in the order given",
+                  "reminders": {
+                    "description": "Reminders to send, in the order given",
                     "items": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "description": "Service name"
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "channel": {
+                              "description": "How the reminder is sent",
+                              "enum": [
+                                "email"
+                              ],
+                              "type": "string"
+                            },
+                            "hours_before": {
+                              "description": "Hours before the visit",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "channel",
+                            "hours_before"
+                          ],
+                          "type": "object"
                         },
-                        "minutes": {
-                          "type": "integer",
-                          "description": "Length in minutes"
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "channel": {
+                              "description": "How the reminder is sent",
+                              "enum": [
+                                "sms"
+                              ],
+                              "type": "string"
+                            },
+                            "hours_before": {
+                              "description": "Hours before the visit",
+                              "type": "integer"
+                            },
+                            "phone": {
+                              "description": "Phone number to text",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "channel",
+                            "phone",
+                            "hours_before"
+                          ],
+                          "type": "object"
                         }
-                      },
-                      "required": [
-                        "name",
-                        "minutes"
-                      ],
-                      "additionalProperties": false
-                    }
+                      ]
+                    },
+                    "type": "array"
                   },
                   "room": {
                     "anyOf": [
@@ -233,15 +260,50 @@ http_interactions:
                         "type": "integer"
                       },
                       {
-                        "type": "string",
                         "enum": [
                           "any",
                           "accessible",
                           "quiet"
-                        ]
+                        ],
+                        "type": "string"
                       }
                     ],
                     "description": "Room number, or a kind of room"
+                  },
+                  "services": {
+                    "description": "Services to book, in the order given",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "minutes": {
+                          "description": "Length in minutes",
+                          "type": "integer"
+                        },
+                        "name": {
+                          "description": "Service name",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "minutes"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "visit_on": {
+                    "description": "Visit date",
+                    "format": "date",
+                    "type": "string"
+                  },
+                  "visit_type": {
+                    "description": "How the visit happens",
+                    "enum": [
+                      "in_person",
+                      "online"
+                    ],
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -249,30 +311,36 @@ http_interactions:
                   "visit_type",
                   "visit_on",
                   "services",
-                  "room"
+                  "room",
+                  "reminders"
                 ],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             }
           ],
           "top_logprobs": 0,
           "top_p": 0.98,
           "truncation": "disabled",
           "usage": {
-            "input_tokens": 200,
+            "input_tokens": 299,
             "input_tokens_details": {
               "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
               "cached_tokens": 0
             },
-            "output_tokens": 94,
+            "output_tokens": 113,
             "output_tokens_details": {
-              "reasoning_tokens": 21
+              "reasoning_tokens": 10
             },
-            "total_tokens": 294
+            "total_tokens": 412
           },
           "user": null,
           "metadata": {}
         }
-  recorded_at: Wed, 04 Nov 2026 17:28:45 GMT
+  recorded_at: Mon, 07 Dec 2026 16:19:24 GMT
 recorded_with: VCR 6.4.0

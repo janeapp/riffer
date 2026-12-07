@@ -1,0 +1,53 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
+    body:
+      encoding: UTF-8
+      string: '{"messages":[{"role":"user","content":[{"text":"The drawing has a circle
+        with a 2 cm radius, then a rectangle 3 cm wide and 4 cm tall."}]}],"system":[],"outputConfig":{"textFormat":{"type":"json_schema","structure":{"jsonSchema":{"schema":"{\"type\":\"object\",\"properties\":{\"shapes\":{\"type\":\"array\",\"description\":\"The
+        shapes, in the order given\",\"items\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"circle\"]},\"radius\":{\"type\":\"number\",\"description\":\"Radius
+        in centimetres\"}},\"required\":[\"kind\",\"radius\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"rectangle\"]},\"width\":{\"type\":\"number\",\"description\":\"Width
+        in centimetres\"},\"height\":{\"type\":\"number\",\"description\":\"Height
+        in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}","name":"response"}}}}}'
+    headers:
+      Accept-Encoding:
+      - ''
+      Amz-Sdk-Invocation-Id:
+      - 683fd77a-347e-43c3-bc63-8ff2f6e5d86f
+      Content-Type:
+      - application/json
+      User-Agent:
+      - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
+      Content-Length:
+      - '1094'
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 07 Dec 2026 16:34:32 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '414'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - 5e0f7f41-2d93-42c9-8f16-33a9c68efd91
+      Server-Timing:
+      - cfReqDur;dur=1354.092
+      Cf-Team:
+      - 32f2f4722100039a10e0aeb400000001
+    body:
+      encoding: UTF-8
+      string: '{"metrics":{"latencyMs":1225},"output":{"message":{"content":[{"text":"{\"shapes\":[{\"kind\":\"circle\",\"radius\":2},{\"kind\":\"rectangle\",\"width\":3,\"height\":4}]}"}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":587,"outputTokens":45,"serverToolUsage":{},"totalTokens":632}}'
+  recorded_at: Mon, 07 Dec 2026 16:34:32 GMT
+recorded_with: VCR 6.4.0

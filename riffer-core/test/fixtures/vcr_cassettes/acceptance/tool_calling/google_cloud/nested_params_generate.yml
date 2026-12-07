@@ -7,7 +7,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"contents":[{"role":"user","parts":[{"text":"Book an online visit
         on 2026-11-03 for Ada Lovelace (ada@example.com): a 30-minute checkup, then
-        a 15-minute vaccination. Any room is fine."}]}],"tools":[{"functionDeclarations":[{"name":"book_visit","description":"Book
+        a 15-minute vaccination. Any room is fine. Remind her by email 24 hours before,
+        then by text to 555-0100 1 hour before."}]}],"tools":[{"functionDeclarations":[{"name":"book_visit","description":"Book
         a clinic visit","parametersJsonSchema":{"type":"object","properties":{"patient":{"type":"object","description":"The
         patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":"string","description":"Email
         address, if given","format":"email"}},"required":["name"],"additionalProperties":false},"visit_type":{"type":"string","description":"How
@@ -15,12 +16,16 @@ http_interactions:
         date","format":"date"},"services":{"type":"array","description":"Services
         to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service
         name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room
-        number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false}}]}]}'
+        number, or a kind of room"},"reminders":{"type":"array","description":"Reminders
+        to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours
+        before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone
+        number to text"},"hours_before":{"type":"integer","description":"Hours before
+        the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false}}]}]}'
     headers:
       User-Agent:
       - Faraday v2.14.4
-      Authorization:
-      - Bearer <GOOGLE_CLOUD_ACCESS_TOKEN>
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -32,6 +37,8 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      X-Goog-Request-Id:
+      - aN8Wa7DCG5KFpucPopK22AQ
       Content-Type:
       - application/json; charset=UTF-8
       Vary:
@@ -39,7 +46,7 @@ http_interactions:
       - Referer
       - X-Origin
       Date:
-      - Wed, 28 Oct 2026 17:50:11 GMT
+      - Mon, 07 Dec 2026 16:31:37 GMT
       Server:
       - scaffolding on HTTPServer2
       X-Xss-Protection:
@@ -65,27 +72,38 @@ http_interactions:
                     "functionCall": {
                       "name": "book_visit",
                       "args": {
-                        "visit_type": "online",
-                        "patient": {
-                          "name": "Ada Lovelace",
-                          "email": "ada@example.com"
-                        },
                         "room": "any",
+                        "reminders": [
+                          {
+                            "channel": "email",
+                            "hours_before": 24
+                          },
+                          {
+                            "hours_before": 1,
+                            "phone": "555-0100",
+                            "channel": "sms"
+                          }
+                        ],
+                        "visit_type": "online",
                         "services": [
                           {
-                            "name": "checkup",
-                            "minutes": 30
+                            "minutes": 30,
+                            "name": "checkup"
                           },
                           {
                             "name": "vaccination",
                             "minutes": 15
                           }
                         ],
-                        "visit_on": "2026-11-03"
+                        "visit_on": "2026-11-03",
+                        "patient": {
+                          "email": "ada@example.com",
+                          "name": "Ada Lovelace"
+                        }
                       },
-                      "id": "call_612351"
+                      "id": "call_2067001710287888564"
                     },
-                    "thoughtSignature": "AY89a18iAexAFVmW6Be965dPWE5ZfRZjn6YOhHHUf/Js76dV1suVBx878ISQHJhfFkRguweNPZApx7ssW44HgKuAcaIRglmRCq72jUajRytlcDc2li+7kt+QnJQ="
+                    "thoughtSignature": "AY89a1+wx9LbujgMyCDalmdx66C0zv1ZTJ3wEJhklMjhLQZI3NrVjau0cW9eoxLHXosPFO1WXa029cZaFVQBIcjtGGzKO2mwQkcDrdhEzIKbnyKBQ/oLop3J/5nbVD6Ii6PbT6sj24myzZNVXJ2n5WIN/qihs3mu0JJp2KiSId21YTB4eUTp1CKLPOcq"
                   }
                 ]
               },
@@ -93,26 +111,26 @@ http_interactions:
             }
           ],
           "usageMetadata": {
-            "promptTokenCount": 183,
-            "candidatesTokenCount": 88,
-            "totalTokenCount": 271,
+            "promptTokenCount": 302,
+            "candidatesTokenCount": 130,
+            "totalTokenCount": 432,
             "trafficType": "ON_DEMAND",
             "promptTokensDetails": [
               {
                 "modality": "TEXT",
-                "tokenCount": 183
+                "tokenCount": 302
               }
             ],
             "candidatesTokensDetails": [
               {
                 "modality": "TEXT",
-                "tokenCount": 88
+                "tokenCount": 130
               }
             ]
           },
           "modelVersion": "gemini-3.5-flash-lite",
-          "createTime": "2026-10-28T17:50:11.044037Z",
-          "responseId": "0zXiaoXYAuCapucPhbCKmAI"
+          "createTime": "2026-12-07T16:31:36.450864Z",
+          "responseId": "aN8Wa7DCG5KFpucPopK22AQ"
         }
-  recorded_at: Wed, 28 Oct 2026 17:50:11 GMT
+  recorded_at: Mon, 07 Dec 2026 16:31:37 GMT
 recorded_with: VCR 6.4.0

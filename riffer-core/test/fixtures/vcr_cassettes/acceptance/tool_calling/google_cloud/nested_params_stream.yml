@@ -7,7 +7,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"contents":[{"role":"user","parts":[{"text":"Book an online visit
         on 2026-11-03 for Ada Lovelace (ada@example.com): a 30-minute checkup, then
-        a 15-minute vaccination. Any room is fine."}]}],"tools":[{"functionDeclarations":[{"name":"book_visit","description":"Book
+        a 15-minute vaccination. Any room is fine. Remind her by email 24 hours before,
+        then by text to 555-0100 1 hour before."}]}],"tools":[{"functionDeclarations":[{"name":"book_visit","description":"Book
         a clinic visit","parametersJsonSchema":{"type":"object","properties":{"patient":{"type":"object","description":"The
         patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":"string","description":"Email
         address, if given","format":"email"}},"required":["name"],"additionalProperties":false},"visit_type":{"type":"string","description":"How
@@ -15,12 +16,16 @@ http_interactions:
         date","format":"date"},"services":{"type":"array","description":"Services
         to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service
         name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room
-        number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false}}]}]}'
+        number, or a kind of room"},"reminders":{"type":"array","description":"Reminders
+        to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours
+        before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone
+        number to text"},"hours_before":{"type":"integer","description":"Hours before
+        the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false}}]}]}'
     headers:
       User-Agent:
       - Faraday v2.14.4
-      Authorization:
-      - Bearer <GOOGLE_CLOUD_ACCESS_TOKEN>
       Content-Type:
       - application/json
       Accept:
@@ -43,7 +48,7 @@ http_interactions:
       Transfer-Encoding:
       - chunked
       Date:
-      - Wed, 28 Oct 2026 17:50:12 GMT
+      - Mon, 07 Dec 2026 16:31:38 GMT
       Server:
       - scaffolding on HTTPServer2
       X-Xss-Protection:
@@ -57,19 +62,20 @@ http_interactions:
     body:
       encoding: UTF-8
       string: "data: {\"candidates\": [{\"content\": {\"role\": \"model\",\"parts\":
-        [{\"functionCall\": {\"name\": \"book_visit\",\"args\": {\"room\": \"any\",\"visit_on\":
-        \"2026-11-03\",\"visit_type\": \"online\",\"services\": [{\"minutes\": 30,\"name\":
-        \"checkup\"},{\"minutes\": 15,\"name\": \"vaccination\"}],\"patient\": {\"name\":
-        \"Ada Lovelace\",\"email\": \"ada@example.com\"}},\"id\": \"call_2028062\"},\"thoughtSignature\":
-        \"AY89a1+zaXGXfT1pmX1+WlVG7vm5HqYg7lwRNyoJVMGjkFCbDd1FSJgH78QHi37jkyJAlr3joycPSYeonT4FxDEsQXNP56/uBbhayH/khA+yFuf5Cs7JxMMR5g8=\"}]}}],\"usageMetadata\":
+        [{\"functionCall\": {\"name\": \"book_visit\",\"args\": {\"reminders\": [{\"channel\":
+        \"email\",\"hours_before\": 24},{\"hours_before\": 1,\"phone\": \"555-0100\",\"channel\":
+        \"sms\"}],\"visit_on\": \"2026-11-03\",\"patient\": {\"name\": \"Ada Lovelace\",\"email\":
+        \"ada@example.com\"},\"services\": [{\"minutes\": 30,\"name\": \"checkup\"},{\"name\":
+        \"vaccination\",\"minutes\": 15}],\"visit_type\": \"online\",\"room\": \"any\"},\"id\":
+        \"call_16071921818111936113\"},\"thoughtSignature\": \"AY89a1/ur3CxGQI1hvY5ziCcidFkaktGy5fsr4MkyrUkYNpOA1CPgwCHG1bO5aDucxGvzzvVEJ+NflhWUZqgyZHD5PrGEnRjGvdKT+R3aAh4lnxiL83RhXtqoSK14J1g5eZ52my+u4KbsDi5u/h8UxWf9yHo7H+xZR6Zg7sf5o4cA/RN3/I+paBsBEeS\"}]}}],\"usageMetadata\":
         {\"trafficType\": \"ON_DEMAND\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"createTime\":
-        \"2026-10-28T17:50:11.940918Z\",\"responseId\": \"0zXiava2OcuEpucPnqiR8Ag\"}\r\n\r\ndata:
+        \"2026-12-07T16:31:37.453971Z\",\"responseId\": \"ad8Wa9PaG5-CpucP5sS92A8\"}\r\n\r\ndata:
         {\"candidates\": [{\"content\": {\"role\": \"model\",\"parts\": [{\"text\":
         \"\"}]},\"finishReason\": \"STOP\"}],\"usageMetadata\": {\"promptTokenCount\":
-        183,\"candidatesTokenCount\": 88,\"totalTokenCount\": 271,\"trafficType\":
+        302,\"candidatesTokenCount\": 130,\"totalTokenCount\": 432,\"trafficType\":
         \"ON_DEMAND\",\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
-        183}],\"candidatesTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
-        88}]},\"modelVersion\": \"gemini-3.5-flash-lite\",\"createTime\": \"2026-10-28T17:50:11.940918Z\",\"responseId\":
-        \"0zXiava2OcuEpucPnqiR8Ag\"}\r\n\r\n"
-  recorded_at: Wed, 28 Oct 2026 17:50:12 GMT
+        302}],\"candidatesTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
+        130}]},\"modelVersion\": \"gemini-3.5-flash-lite\",\"createTime\": \"2026-12-07T16:31:37.453971Z\",\"responseId\":
+        \"ad8Wa9PaG5-CpucP5sS92A8\"}\r\n\r\n"
+  recorded_at: Mon, 07 Dec 2026 16:31:38 GMT
 recorded_with: VCR 6.4.0
