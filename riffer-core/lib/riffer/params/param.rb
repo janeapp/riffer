@@ -8,6 +8,8 @@ class Riffer::Params::Param
 
   TYPES = [*PRIMITIVE_TYPES, :array, :object, :any_of].freeze #: Array[Symbol]
 
+  ITEM_TYPES = [*PRIMITIVE_TYPES, :any_of].freeze #: Array[Symbol]
+
   CLASS_TYPES = {
     String => :string,
     Integer => :integer,
@@ -84,12 +86,25 @@ class Riffer::Params::Param
   end
 
   #--
+  #: (Array[Riffer::Params | Riffer::Params::Param], untyped) -> bool
+  def self.matches_variant_type?(variants, value)
+    variants.any? { |variant| variant.is_a?(Riffer::Params) ? value.is_a?(Hash) : variant.valid_type?(value) }
+  end
+
+  #--
+  #: (Array[Riffer::Params | Riffer::Params::Param]) -> String
+  def self.variant_type_name(variants)
+    variants.map { |variant| variant.is_a?(Riffer::Params) ? "object" : variant.type_name }.uniq.join(" or ")
+  end
+
+  #--
   #: (Symbol, Hash[Symbol, untyped], required: bool) -> Riffer::Params::Param
   def self.from_json_schema(name, schema, required:)
     variants = resolve_variants(name, schema[:anyOf]) if schema.key?(:anyOf)
     type = variants ? :any_of : json_type(schema[:type])
+    variants = resolve_item_variants(name, schema) if type == :array
     nested = resolve_nested_params(type, schema)
-    item_type, dimensions, items = resolve_typed_items(schema) if type == :array && !nested
+    item_type, dimensions, items = resolve_typed_items(schema) if type == :array && !nested && !variants
 
     new(
       name: name,
@@ -124,6 +139,14 @@ class Riffer::Params::Param
     variants
   end
   private_class_method :resolve_variants
+
+  #--
+  #: (Symbol, Hash[Symbol, untyped]) -> Array[Riffer::Params | Riffer::Params::Param]?
+  def self.resolve_item_variants(name, schema)
+    items = schema[:items]
+    resolve_variants(name, items[:anyOf]) if items.is_a?(Hash) && items.key?(:anyOf)
+  end
+  private_class_method :resolve_item_variants
 
   #--
   #: (Symbol, Hash[Symbol, untyped]) -> Riffer::Params?
@@ -207,7 +230,7 @@ class Riffer::Params::Param
     return true if value.nil? && !required
 
     if type == :any_of
-      Array(variants).any? { |variant| variant.is_a?(Riffer::Params) ? value.is_a?(Hash) : variant.valid_type?(value) }
+      self.class.matches_variant_type?(Array(variants), value)
     else
       self.class.value_of_type?(type, value)
     end
@@ -216,10 +239,7 @@ class Riffer::Params::Param
   #--
   #: () -> String
   def type_name
-    if type == :any_of
-      names = Array(variants).map { |variant| variant.is_a?(Riffer::Params) ? "object" : variant.type_name }
-      return names.uniq.join(" or ")
-    end
+    return self.class.variant_type_name(Array(variants)) if type == :any_of
 
     type.name
   end
@@ -264,6 +284,8 @@ class Riffer::Params::Param
 
     if self.type == :array && nested_params
       schema[:items] = nested_params.to_json_schema(strict: strict)
+    elsif self.type == :array && variants
+      schema[:items] = { anyOf: variants.map { |variant| variant.to_json_schema(strict: strict) } }
     elsif self.type == :array && item_type
       items = { type: item_type.name, enum: enum, format: format }.compact #: Hash[Symbol, untyped]
       (dimensions - 1).times { items = { type: "array", items: items } }
@@ -324,7 +346,7 @@ class Riffer::Params::Param
     if type == :object && nested_params.nil?
       raise Riffer::ArgumentError,
             "#{name}: an :object param requires a block defining its properties under strict schemas"
-    elsif type == :array && nested_params.nil? && item_type.nil?
+    elsif type == :array && nested_params.nil? && item_type.nil? && variants.nil?
       raise Riffer::ArgumentError,
             "#{name}: an :array param requires a block or of: defining its items under strict schemas"
     end

@@ -104,6 +104,19 @@ describe Riffer::Agent::StructuredOutput do
 
       expect(JSON.parse(example)).must_equal("quantity" => "<integer> | some | many")
     end
+
+    it "shows the first variant of an array of AnyOf items in the example" do
+      params = Riffer::Params.new
+      params.required(:contacts, :array, of: :any_of) do
+        variant { required :email, :string }
+        variant { required :phone, :integer }
+      end
+      so = Riffer::Agent::StructuredOutput.new(params, strategy: :prompted)
+
+      example = so.prompt_instructions[/^Example of the shape \(placeholder values\):\n(.+)$/, 1]
+
+      expect(JSON.parse(example)).must_equal("contacts" => [{ "email" => "<string>" }])
+    end
   end
 
   describe "#initialize" do

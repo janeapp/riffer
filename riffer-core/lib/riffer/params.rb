@@ -30,6 +30,7 @@ class Riffer::Params
 
   #--
   #: (Symbol, :any_of | singleton(Riffer::Params::AnyOf), ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #: (Symbol, :array, of: :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
   #: (Symbol, Symbol | Module, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?of: (Symbol | Module | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
   def required(name, type, description: nil, enum: nil, format: nil, of: nil, &)
     add_param(name, type, required: true, description: description, enum: enum, format: format, of: of, &)
@@ -37,6 +38,7 @@ class Riffer::Params
 
   #--
   #: (Symbol, :any_of | singleton(Riffer::Params::AnyOf), ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #: (Symbol, :array, of: :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
   #: (Symbol, Symbol | Module, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?of: (Symbol | Module | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
   def optional(name, type, description: nil, enum: nil, format: nil, default: nil, of: nil, &)
     add_param(name, type,
@@ -114,9 +116,17 @@ class Riffer::Params
   def add_param(name, type, required:, description:, enum:, format:, of:, default: nil, &)
     type = Riffer::Params::Param.resolve_type!(type, "type", Riffer::Params::Param::TYPES)
     of_type, dimensions = unwrap_of(of)
-    item_type = Riffer::Params::Param.resolve_type!(of_type, "of:", Riffer::Params::Param::PRIMITIVE_TYPES) if of_type
-    nested = build_nested(type, item_type, enum, &) unless type == :any_of
-    variants = build_variants(name, of, enum, &) if type == :any_of
+    of_types = dimensions == 1 ? Riffer::Params::Param::ITEM_TYPES : Riffer::Params::Param::PRIMITIVE_TYPES
+    of_type = Riffer::Params::Param.resolve_type!(of_type, "of:", of_types) if of_type
+    raise Riffer::ArgumentError, "of: cannot be used with :any_of" if type == :any_of && of_type
+    raise Riffer::ArgumentError, "of: can only be used with :array, got #{type.inspect}" if of_type && type != :array
+
+    if type == :any_of || of_type == :any_of
+      variants = build_variants(name, enum, &)
+    else
+      item_type = of_type
+      nested = build_nested(type, item_type, enum, &)
+    end
     @parameters << Riffer::Params::Param.new(
       name: name,
       type: type,
@@ -148,12 +158,7 @@ class Riffer::Params
     raise Riffer::ArgumentError, "enum: cannot be used with :object" if enum && type == :object
     raise Riffer::ArgumentError, "enum: with :array requires of:" if enum && type == :array && !of
 
-    if of
-      raise Riffer::ArgumentError, "of: can only be used with :array, got #{type.inspect}" unless type == :array
-
-      return nil
-    end
-
+    return nil if of
     return unless block
     unless %i[object array].include?(type)
       raise Riffer::ArgumentError, "block can only be used with :object or :array, got #{type.inspect}"
@@ -165,9 +170,8 @@ class Riffer::Params
   end
 
   #--
-  #: (Symbol, (Symbol | Module | Array[untyped])?, Array[untyped]?) ?{ (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> Array[Riffer::Params | Riffer::Params::Param]
-  def build_variants(name, of, enum, &block)
-    raise Riffer::ArgumentError, "of: cannot be used with :any_of" if of
+  #: (Symbol, Array[untyped]?) ?{ (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> Array[Riffer::Params | Riffer::Params::Param]
+  def build_variants(name, enum, &block)
     raise Riffer::ArgumentError, "enum: cannot be used with :any_of" if enum
     raise Riffer::ArgumentError, ":any_of requires a block defining its variants" unless block
 
@@ -200,6 +204,8 @@ class Riffer::Params
       validate_nested_hash(param, value, errors)
     elsif param.type == :array && param.nested_params
       validate_nested_array_of_objects(param, value, errors)
+    elsif param.type == :array && param.variants
+      validate_array_of_variants(param, value, errors)
     elsif param.type == :array && param.item_type
       validate_typed_array(param, value, errors)
     else
@@ -222,8 +228,8 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, untyped, Array[String]) -> untyped
-  def validate_any_of(param, value, errors)
+  #: (Riffer::Params::Param, untyped, Array[String], ?String) -> untyped
+  def validate_any_of(param, value, errors, path = param.name.to_s)
     variants = param.variants
     return value unless variants
 
@@ -255,8 +261,25 @@ class Riffer::Params
       variant_errors << "variant #{number} (#{e.message.gsub('; ', ', ')})"
     end
 
-    errors << "#{param.name} must match one of the variants: #{variant_errors.join(', ')}"
+    errors << "#{path} must match one of the variants: #{variant_errors.join(', ')}"
     value
+  end
+
+  #--
+  #: (Riffer::Params::Param, Array[untyped], Array[String]) -> Array[untyped]
+  def validate_array_of_variants(param, value, errors)
+    variants = param.variants
+    return value unless variants
+
+    value.map.with_index do |item, i|
+      item_path = "#{param.name}[#{i}]"
+      unless Riffer::Params::Param.matches_variant_type?(variants, item)
+        errors << "#{item_path} must be a #{Riffer::Params::Param.variant_type_name(variants)}"
+        next item
+      end
+
+      validate_any_of(param, item, errors, item_path)
+    end
   end
 
   # Validation drops keys a Params doesn't declare, at any depth, so they are

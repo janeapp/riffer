@@ -304,7 +304,7 @@ structured_output do
 end
 ```
 
-`of:` takes a primitive type: `:string`, `:integer`, `:number` or `:boolean`.
+`of:` takes a primitive type: `:string`, `:integer`, `:number` or `:boolean`. For items that are one of several shapes, use `of: :any_of` (see [Arrays of Either/Or Shapes](#arrays-of-eitheror-shapes)).
 
 Add `enum:` to limit each item to a list of values:
 
@@ -419,11 +419,33 @@ end
 
 Each primitive variant is sent as its own `anyOf` branch. A value whose type matches no variant fails validation: `quantity must be a integer or string`. A value of the right type that fails every variant gets each variant's problems: `due must match one of the variants: variant 1 (must be a valid date), variant 2 (must be one of: none)`.
 
+#### Arrays of Either/Or Shapes
+
+Use `:array` with `of: :any_of` and a block of `variant`s when each item must be one of several shapes:
+
+```ruby
+structured_output do
+  required :shapes, :array, of: :any_of, description: "Shapes to draw" do
+    variant do
+      required :kind, :string, enum: ["circle"]
+      required :radius, :number
+    end
+    variant do
+      required :kind, :string, enum: ["rectangle"]
+      required :width, :number
+      required :height, :number
+    end
+  end
+end
+```
+
+The schema sends the items as `anyOf`, with one branch per variant, so the model answers with `[{ "kind": "circle", "radius": 2 }]`. Variants work the same way as on an `:any_of` field, including primitive ones, and each item is validated against them on its own. Errors include the item's index. An empty object at index 1 fails with `shapes[1] must match one of the variants: variant 1 (kind is required, radius is required), variant 2 (kind is required, width is required, height is required)`, and an item whose type matches no variant fails with `shapes[1] must be a object`.
+
 #### Limitations
 
-Anthropic and Bedrock reject a structured output schema with more than 16 union-type fields. Every `:any_of` field counts, and so does every optional field, since strict mode sends it as nullable.
+Anthropic and Bedrock reject a structured output schema with more than 16 union-type fields. Every `:any_of` field and every `:array` with `of: :any_of` counts, and so does every optional field, since strict mode sends it as nullable.
 
-An `:object` param requires a block, and an `:array` param requires a block or `of:`. Using both `of:` and a block raises `Riffer::ArgumentError`. Using `of:` with a non-primitive type (e.g. `of: :object` or `of: [:object]`), or with more than one type (`of: [:integer, :string]`), also raises `Riffer::ArgumentError`. An `:any_of` param requires a block with at least two `variant`s, and can't be used with `of:` or `enum:`. A `variant` takes either a primitive type, with optional `description:`, `enum:` or `format:`, or a block. Anything else raises `Riffer::ArgumentError`, and so does an `:integer` variant after a `:number` variant without `enum:`, since that `:number` variant accepts every number and the first match wins. Using `enum:` on an `:object`, or on an `:array` without `of:`, also raises `Riffer::ArgumentError`. So does `format:` with an unsupported format, on a type other than `:string` or an `:array` whose innermost type is `:string`, or together with `enum:`.
+An `:object` param requires a block, and an `:array` param requires a block or `of:`. Using both a primitive `of:` and a block raises `Riffer::ArgumentError`. Using `of:` with a non-primitive type other than `:any_of` (e.g. `of: :object` or `of: [:object]`), with `:any_of` inside brackets (`of: [:any_of]`), or with more than one type (`of: [:integer, :string]`), also raises `Riffer::ArgumentError`. An `:any_of` param and an `:array` with `of: :any_of` each require a block with at least two `variant`s, and can't be used with `enum:` or `format:`. An `:any_of` param can't be used with `of:`. A `variant` takes either a primitive type, with optional `description:`, `enum:` or `format:`, or a block. Anything else raises `Riffer::ArgumentError`, and so does an `:integer` variant after a `:number` variant without `enum:`, since that `:number` variant accepts every number and the first match wins. Using `enum:` on an `:object`, or on an `:array` without `of:`, also raises `Riffer::ArgumentError`. So does `format:` with an unsupported format, on a type other than `:string` or an `:array` whose innermost type is `:string`, or together with `enum:`.
 
 Structured output is not compatible with streaming — calling `stream` on an agent with structured output configured raises `Riffer::ArgumentError`.
 
