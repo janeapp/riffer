@@ -2,7 +2,7 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
-## 0.63.0
+## 0.64.0
 
 ### File downloads always go through the agent
 
