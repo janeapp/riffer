@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.63.0</span>
+            <span class="version">v0.64.0</span>
           </div>
         </nav>
       </div>
@@ -215,6 +215,7 @@
               <li><a href="#stream-events">Stream Events</a></li>
               <li><a href="#token-usage-semantics">Token Usage Semantics</a></li>
               <li><a href="#finish-reasons">Finish Reasons</a></li>
+              <li><a href="#provider-metadata">Provider Metadata</a></li>
               <li><a href="#reasoning">Reasoning</a></li>
               <li><a href="#ordered-parts">Ordered Parts</a></li>
               <li><a href="#reasoning-level">Reasoning Level</a></li>
@@ -529,6 +530,9 @@
   <span class="ss">finish_reason: :stop</span><span class="p">,</span>
   <span class="ss">raw_finish_reason: </span><span class="s2">"done"</span>
 <span class="p">)</span>
+
+<span class="c1"># Provider metadata (optional; or call yield_provider_metadata, see Provider Metadata below)</span>
+<span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ProviderMetadataDone</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">provider_metadata: </span><span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="s2">"us-east-1"</span><span class="p">})</span>
 </code></pre></div></div>
 
 <h2 id="token-usage-semantics">Token Usage Semantics</h2>
@@ -558,6 +562,42 @@
 </code></pre></div></div>
 
 <p>Also have <code>execute_stream</code> raise <code>Riffer::IncompleteStreamError</code> when the stream ends without the provider’s terminal event, rather than returning normally. Otherwise a connection that drops mid-response looks identical to a finished one, and the agent loop accepts a truncated message as complete.</p>
+
+<h2 id="provider-metadata">Provider Metadata</h2>
+
+<p><code>extract_provider_metadata</code> is the optional hook for <a href="/guides/messages/#provider-metadata">provider metadata</a>: string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. It receives the response and the request params <code>build_request_params</code> returned, so the value can come from either. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns <code>{}</code>.</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_provider_metadata</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+  <span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="n">response</span><span class="p">.</span><span class="nf">headers</span><span class="p">[</span><span class="s2">"x-upstream"</span><span class="p">]}.</span><span class="nf">compact</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>A stream has no single response to read it from, so riffer doesn’t call the hook when streaming. Call <code>yield_provider_metadata</code> from <code>execute_stream</code> instead. It emits a <code>ProviderMetadataDone</code> event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.</p>
+
+<p>For example, a subclass of a built-in adapter that picks the upstream from the request can report it on both paths, letting the parent do the rest. <code>upstream_for</code> stands for your own code:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ProxiedAnthropic</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Anthropic</span>
+  <span class="kp">private</span>
+
+  <span class="k">def</span> <span class="nf">extract_provider_metadata</span><span class="p">(</span><span class="n">_response</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+    <span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="n">upstream_for</span><span class="p">(</span><span class="n">params</span><span class="p">)}</span>
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="nf">execute_stream</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">yielder</span><span class="p">)</span>
+    <span class="k">super</span>
+    <span class="n">yield_provider_metadata</span><span class="p">(</span><span class="n">yielder</span><span class="p">,</span> <span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="n">upstream_for</span><span class="p">(</span><span class="n">params</span><span class="p">)})</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>The value comes back with the history, so an adapter can keep a session on the same upstream by reading it in <code>build_request_params</code>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
+  <span class="n">last</span> <span class="o">=</span> <span class="n">messages</span><span class="p">.</span><span class="nf">grep</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="p">).</span><span class="nf">last</span>
+  <span class="n">upstream</span> <span class="o">=</span> <span class="n">last</span><span class="p">.</span><span class="nf">provider_metadata</span><span class="p">[</span><span class="s2">"upstream"</span><span class="p">]</span> <span class="k">if</span> <span class="n">last</span>
+  <span class="c1"># ...</span>
+<span class="k">end</span>
+</code></pre></div></div>
 
 <h2 id="reasoning">Reasoning</h2>
 

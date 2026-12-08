@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.63.0</span>
+            <span class="version">v0.64.0</span>
           </div>
         </nav>
       </div>
@@ -288,11 +288,11 @@
 
 <h2 id="spans">Spans</h2>
 
-<p>Riffer emits five span types. A single agent run produces one <code>invoke_agent</code> span wrapping one <code>chat</code> span per model call, one <code>execute_tool</code> span per tool call, one <code>execute_guardrail</code> span per guardrail execution, and, with <code>config.future.file_downloads</code>, one <code>download_files</code> span when the agent downloads files, interleaved in execution order:</p>
+<p>Riffer emits five span types. A single agent run produces one <code>invoke_agent</code> span wrapping one <code>chat</code> span per model call, one <code>execute_tool</code> span per tool call, one <code>execute_guardrail</code> span per guardrail execution, and one <code>download_files</code> span when the agent downloads files, interleaved in execution order:</p>
 
 <pre><code>invoke_agent {agent}             INTERNAL
 ├─ execute_guardrail {name}      INTERNAL   (one per before-phase guardrail)
-├─ download_files                INTERNAL   (with config.future.file_downloads, when a file needs downloading)
+├─ download_files                INTERNAL   (when a file needs downloading)
 ├─ execute_guardrail {name}      INTERNAL   (one per after_files_download-phase guardrail)
 ├─ chat {model}                  CLIENT     (one per LLM call)
 ├─ execute_tool {tool}           INTERNAL   (one per tool call)
@@ -666,7 +666,7 @@
 
 <h2 id="download_files--the-file-download-span"><code>download_files</code> — the file download span</h2>
 
-<p><code>INTERNAL</code>. With <code>config.future.file_downloads</code>, one per agent run that downloads files, around the call to <code>config.files.downloader</code>. A run where no file needs downloading has no <code>download_files</code> span. See <a href="/guides/configuration/#file-downloads">File Downloads</a>.</p>
+<p><code>INTERNAL</code>. One per agent run that downloads files, around the call to <code>config.files.downloader</code>. A run where no file needs downloading has no <code>download_files</code> span. See <a href="/guides/configuration/#file-downloads">File Downloads</a>.</p>
 
 <table>
   <thead>

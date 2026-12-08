@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.63.0</span>
+            <span class="version">v0.64.0</span>
           </div>
         </nav>
       </div>
@@ -488,6 +488,18 @@
 </code></pre></div></div>
 
 <p>The agent loop stamps this value onto the accumulated assistant message’s <code>finish_reason</code>.</p>
+
+<h3 id="providermetadatadone">ProviderMetadataDone</h3>
+
+<p>Emitted by a provider adapter that records <a href="/guides/messages/#provider-metadata">provider metadata</a>, usually through <code>yield_provider_metadata</code> (see <a href="/guides/providers/custom/#provider-metadata">Custom Providers — Provider Metadata</a>). There is no ordering guarantee relative to the other done events, and the built-in providers don’t emit it:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">event</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ProviderMetadataDone</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">provider_metadata: </span><span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="s2">"us-east-1"</span><span class="p">})</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">role</span>               <span class="c1"># =&gt; :assistant</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">provider_metadata</span>  <span class="c1"># =&gt; {"upstream" =&gt; "us-east-1"}</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">to_h</span>               <span class="c1"># =&gt; {role: :assistant, provider_metadata: {"upstream" =&gt; "us-east-1"}}</span>
+</code></pre></div></div>
+
+<p>The agent loop puts this value on the accumulated assistant message’s <code>provider_metadata</code>. If a stream emits more than one, their hashes are merged and a later event wins on a shared key.</p>
 
 <h2 id="incomplete-streams">Incomplete Streams</h2>
 

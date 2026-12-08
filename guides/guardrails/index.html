@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.63.0</span>
+            <span class="version">v0.64.0</span>
           </div>
         </nav>
       </div>
@@ -333,7 +333,7 @@
 
 <h3 id="process_downloaded_files">process_downloaded_files</h3>
 
-<p>Override to process the messages after the agent downloads their files, before the first LLM call. It runs in the <code>:after_files_download</code> phase, which needs <code>config.future.file_downloads</code> (see <a href="/guides/configuration/#file-downloads">File Downloads</a>):</p>
+<p>Override to process the messages after the agent downloads their files, before the first LLM call. It runs in the <code>:after_files_download</code> phase (see <a href="/guides/configuration/#file-downloads">File Downloads</a>):</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">process_downloaded_files</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">context</span><span class="p">:)</span>
   <span class="c1"># messages - Array of Riffer::Messages::Base, with downloaded bytes on their files</span>
@@ -407,7 +407,7 @@
   <li><code>:before</code> - Runs before the LLM call on input messages</li>
   <li><code>:after</code> - Runs after the LLM call on the response</li>
   <li><code>:around</code> - Runs on both before and after</li>
-  <li><code>:after_files_download</code> - Runs once per run, after the agent downloads files and before the first LLM call. Needs <code>config.future.file_downloads</code>; registering it without the flag raises <code>Riffer::ArgumentError</code>, so turn the flag on before your agent classes load. <code>:around</code> doesn’t include it.</li>
+  <li><code>:after_files_download</code> - Runs once per run, after the agent downloads files and before the first LLM call. <code>:around</code> doesn’t include it.</li>
 </ul>
 
 <h3 id="multiple-guardrails">Multiple Guardrails</h3>
@@ -600,7 +600,7 @@
 
 <h2 id="files">Files</h2>
 
-<p>With <code>config.future.file_downloads</code>, riffer checks nothing about files itself, and file policy goes in guardrails (see <a href="/guides/configuration/#file-downloads">File Downloads</a>). Both phases see every file in the messages:</p>
+<p>Riffer checks nothing about files itself, and file policy goes in guardrails (see <a href="/guides/configuration/#file-downloads">File Downloads</a>). Both phases see every file in the messages:</p>
 
 <ul>
   <li><strong><code>:before</code></strong> runs before anything is downloaded. URL policy goes here: host allowlists, file counts, requiring <code>sha256</code>, hashing inline bytes, or presigning URLs with <code>transform</code>. A host allowlist only checks the first URL, and redirects can lead elsewhere.</li>

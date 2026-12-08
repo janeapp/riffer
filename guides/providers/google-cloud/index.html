@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.63.0</span>
+            <span class="version">v0.64.0</span>
           </div>
         </nav>
       </div>
@@ -616,7 +616,7 @@
 <span class="p">)</span>
 </code></pre></div></div>
 
-<p>A <code>FilePart.from_url</code> source works too: riffer downloads and base64-encodes it before sending, subject to the <code>allow_downloads</code> policy in <a href="/guides/configuration/#file-downloads">File Downloads</a>.</p>
+<p>A <code>FilePart.from_url</code> source works too in an agent run: the agent downloads it and riffer base64-encodes it before sending, subject to the <code>allow_downloads</code> policy in <a href="/guides/configuration/#file-downloads">File Downloads</a>. A direct <code>generate_text</code> or <code>stream_text</code> call needs <code>data:</code> or <code>bytes:</code>.</p>
 
 <h3 id="tags">Tags</h3>
 
@@ -664,7 +664,7 @@
   <li><strong>Incomplete streams:</strong> a stream that ends without a <code>message_stop</code> event raises <code>Riffer::IncompleteStreamError</code>.</li>
 </ul>
 
-<p><code>anthropic_vertex</code> never reads <code>config.anthropic</code> or <code>ANTHROPIC_API_KEY</code>. Files are sent inline: images and PDFs as base64, text files as plain-text documents (see <a href="/guides/providers/anthropic/#message-format">Anthropic message format</a>). Agent Platform rejects URL sources, so riffer downloads a <code>FilePart.from_url</code> source and sends it inline, subject to the <code>allow_downloads</code> policy in <a href="/guides/configuration/#file-downloads">File Downloads</a>.</p>
+<p><code>anthropic_vertex</code> never reads <code>config.anthropic</code> or <code>ANTHROPIC_API_KEY</code>. Files are sent inline: images and PDFs as base64, text files as plain-text documents (see <a href="/guides/providers/anthropic/#message-format">Anthropic message format</a>). Agent Platform rejects URL sources, so in an agent run the agent downloads a <code>FilePart.from_url</code> source and riffer sends it inline, subject to the <code>allow_downloads</code> policy in <a href="/guides/configuration/#file-downloads">File Downloads</a>. A direct <code>generate_text</code> or <code>stream_text</code> call needs <code>data:</code> or <code>bytes:</code>.</p>
 
 <p>Web search and structured output are partner-model features that an organization policy can turn off. If a request fails with a <code>constraints/vertexai.allowedPartnerModelFeatures</code> violation, an organization policy administrator must allow <code>publishers/anthropic/models/MODEL:web_search</code> or <code>:structured_outputs</code> (or <code>publishers/anthropic</code> for every feature); see <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/control-model-access">Control access to Model Garden models</a>.</p>
 
