@@ -329,15 +329,18 @@ module Riffer::Agent::Run
 
     # Every call in the batch has already run, so an on_message interrupt waits until all their results are recorded:
     # a result left out would look pending and run its tool again on resume.
-    recorded = Object.new
-    outcomes = tool_messages.map do |message|
-      catch(:riffer_interrupt) do
-        agent.session.add(message)
-        recorded
-      end
+    interrupts = tool_messages.filter_map { |message| interruption { agent.session.add(message) } }
+    throw :riffer_interrupt, interrupts.first.fetch(:reason) unless interrupts.empty?
+  end
+
+  #--
+  #: () { () -> void } -> {reason: untyped}?
+  def interruption
+    reason = catch(:riffer_interrupt) do
+      yield
+      return nil
     end
-    interrupt_reasons = outcomes.reject { |outcome| outcome.equal?(recorded) }
-    throw :riffer_interrupt, interrupt_reasons.first unless interrupt_reasons.empty?
+    { reason: reason }
   end
 
   #--
