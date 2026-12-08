@@ -2,6 +2,18 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.65.0
+
+### Deprecated file settings and errors are removed
+
+These were deprecated in 0.60.0, and riffer has ignored them since 0.64.0. See the [0.64.0 notes](#0640) for what to use instead.
+
+- `config.future.file_downloads` is gone: setting it raises `NoMethodError`.
+- `config.files.max_bytes`, `timeout`, `max_per_message` and `runner` are gone: setting or reading one raises `NoMethodError`.
+- `Riffer::TooManyFilesError`, `Riffer::FileTooLargeError` and `Riffer::FileChecksumMismatchError` are gone: referencing one raises `NameError`.
+
+Drop `:future_file_downloads`, `:files_max_bytes`, `:files_timeout`, `:files_max_per_message`, `:files_runner` and `:file_error_constants` from `config.silenced_deprecations`; nothing reports them any more.
+
 ## 0.64.0
 
 ### File downloads always go through the agent
