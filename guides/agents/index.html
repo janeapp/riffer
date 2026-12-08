@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.62.1</span>
+            <span class="version">v0.63.0</span>
           </div>
         </nav>
       </div>
@@ -526,7 +526,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p><code>of:</code> takes a primitive type: <code>:string</code>, <code>:integer</code>, <code>:number</code> or <code>:boolean</code>.</p>
+<p><code>of:</code> takes a primitive type: <code>:string</code>, <code>:integer</code>, <code>:number</code> or <code>:boolean</code>. For items that are one of several shapes, use <code>of: :any_of</code> (see <a href="#arrays-of-eitheror-shapes">Arrays of Either/Or Shapes</a>).</p>
 
 <p>Add <code>enum:</code> to limit each item to a list of values:</p>
 
@@ -634,11 +634,32 @@
 
 <p>Each primitive variant is sent as its own <code>anyOf</code> branch. A value whose type matches no variant fails validation: <code>quantity must be a integer or string</code>. A value of the right type that fails every variant gets each variant’s problems: <code>due must match one of the variants: variant 1 (must be a valid date), variant 2 (must be one of: none)</code>.</p>
 
+<h4 id="arrays-of-eitheror-shapes">Arrays of Either/Or Shapes</h4>
+
+<p>Use <code>:array</code> with <code>of: :any_of</code> and a block of <code>variant</code>s when each item must be one of several shapes:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">structured_output</span> <span class="k">do</span>
+  <span class="n">required</span> <span class="ss">:shapes</span><span class="p">,</span> <span class="ss">:array</span><span class="p">,</span> <span class="ss">of: :any_of</span><span class="p">,</span> <span class="ss">description: </span><span class="s2">"Shapes to draw"</span> <span class="k">do</span>
+    <span class="n">variant</span> <span class="k">do</span>
+      <span class="n">required</span> <span class="ss">:kind</span><span class="p">,</span> <span class="ss">:string</span><span class="p">,</span> <span class="ss">enum: </span><span class="p">[</span><span class="s2">"circle"</span><span class="p">]</span>
+      <span class="n">required</span> <span class="ss">:radius</span><span class="p">,</span> <span class="ss">:number</span>
+    <span class="k">end</span>
+    <span class="n">variant</span> <span class="k">do</span>
+      <span class="n">required</span> <span class="ss">:kind</span><span class="p">,</span> <span class="ss">:string</span><span class="p">,</span> <span class="ss">enum: </span><span class="p">[</span><span class="s2">"rectangle"</span><span class="p">]</span>
+      <span class="n">required</span> <span class="ss">:width</span><span class="p">,</span> <span class="ss">:number</span>
+      <span class="n">required</span> <span class="ss">:height</span><span class="p">,</span> <span class="ss">:number</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>The schema sends the items as <code>anyOf</code>, with one branch per variant, so the model answers with <code>[{ "kind": "circle", "radius": 2 }]</code>. Variants work the same way as on an <code>:any_of</code> field, including primitive ones, and each item is validated against them on its own. Errors include the item’s index. An empty object at index 1 fails with <code>shapes[1] must match one of the variants: variant 1 (kind is required, radius is required), variant 2 (kind is required, width is required, height is required)</code>, and an item whose type matches no variant fails with <code>shapes[1] must be a object</code>.</p>
+
 <h4 id="limitations">Limitations</h4>
 
-<p>Anthropic and Bedrock reject a structured output schema with more than 16 union-type fields. Every <code>:any_of</code> field counts, and so does every optional field, since strict mode sends it as nullable.</p>
+<p>Anthropic and Bedrock reject a structured output schema with more than 16 union-type fields. Every <code>:any_of</code> field and every <code>:array</code> with <code>of: :any_of</code> counts, and so does every optional field, since strict mode sends it as nullable.</p>
 
-<p>An <code>:object</code> param requires a block, and an <code>:array</code> param requires a block or <code>of:</code>. Using both <code>of:</code> and a block raises <code>Riffer::ArgumentError</code>. Using <code>of:</code> with a non-primitive type (e.g. <code>of: :object</code> or <code>of: [:object]</code>), or with more than one type (<code>of: [:integer, :string]</code>), also raises <code>Riffer::ArgumentError</code>. An <code>:any_of</code> param requires a block with at least two <code>variant</code>s, and can’t be used with <code>of:</code> or <code>enum:</code>. A <code>variant</code> takes either a primitive type, with optional <code>description:</code>, <code>enum:</code> or <code>format:</code>, or a block. Anything else raises <code>Riffer::ArgumentError</code>, and so does an <code>:integer</code> variant after a <code>:number</code> variant without <code>enum:</code>, since that <code>:number</code> variant accepts every number and the first match wins. Using <code>enum:</code> on an <code>:object</code>, or on an <code>:array</code> without <code>of:</code>, also raises <code>Riffer::ArgumentError</code>. So does <code>format:</code> with an unsupported format, on a type other than <code>:string</code> or an <code>:array</code> whose innermost type is <code>:string</code>, or together with <code>enum:</code>.</p>
+<p>An <code>:object</code> param requires a block, and an <code>:array</code> param requires a block or <code>of:</code>. Using both a primitive <code>of:</code> and a block raises <code>Riffer::ArgumentError</code>. Using <code>of:</code> with a non-primitive type other than <code>:any_of</code> (e.g. <code>of: :object</code> or <code>of: [:object]</code>), with <code>:any_of</code> inside brackets (<code>of: [:any_of]</code>), or with more than one type (<code>of: [:integer, :string]</code>), also raises <code>Riffer::ArgumentError</code>. An <code>:any_of</code> param and an <code>:array</code> with <code>of: :any_of</code> each require a block with at least two <code>variant</code>s, and can’t be used with <code>enum:</code> or <code>format:</code>. An <code>:any_of</code> param can’t be used with <code>of:</code>. A <code>variant</code> takes either a primitive type, with optional <code>description:</code>, <code>enum:</code> or <code>format:</code>, or a block. Anything else raises <code>Riffer::ArgumentError</code>, and so does an <code>:integer</code> variant after a <code>:number</code> variant without <code>enum:</code>, since that <code>:number</code> variant accepts every number and the first match wins. Using <code>enum:</code> on an <code>:object</code>, or on an <code>:array</code> without <code>of:</code>, also raises <code>Riffer::ArgumentError</code>. So does <code>format:</code> with an unsupported format, on a type other than <code>:string</code> or an <code>:array</code> whose innermost type is <code>:string</code>, or together with <code>enum:</code>.</p>
 
 <p>Structured output is not compatible with streaming — calling <code>stream</code> on an agent with structured output configured raises <code>Riffer::ArgumentError</code>.</p>
 
