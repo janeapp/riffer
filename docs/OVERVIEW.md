@@ -39,7 +39,7 @@ See [Tools](TOOLS.md) for details.
 
 ### Structured Output
 
-Agents can return structured JSON responses that conform to a schema. The response is automatically parsed and validated. Schemas support nested objects (`:object`), typed arrays (`:array, of:`), arrays of arrays (`:array, of: [:integer]`), arrays of objects (`:array` with block), and either/or shapes (`:any_of`):
+Agents can return structured JSON responses that conform to a schema. The response is automatically parsed and validated. Schemas support nested objects (`:object`), typed arrays (`:array, of:`), arrays of arrays (`:array, of: [:integer]`), arrays of objects (`:array` with block), either/or shapes (`:any_of`), and arrays of either/or shapes (`:array, of: :any_of`):
 
 ```ruby
 class SentimentAgent < Riffer::Agent

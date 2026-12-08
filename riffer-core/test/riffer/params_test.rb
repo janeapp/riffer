@@ -1550,6 +1550,224 @@ describe Riffer::Params do
     end
   end
 
+  describe "Array of AnyOf" do
+    let(:params) do
+      params = Riffer::Params.new
+      params.required(:shapes, :array, of: :any_of, description: "Shapes to draw") do
+        variant do
+          required :kind, :string, enum: ["circle"]
+          required :radius, :number
+        end
+        variant do
+          required :kind, :string, enum: ["rectangle"]
+          required :width, :number
+          optional :height, :number, default: 1.0
+        end
+      end
+      params
+    end
+
+    it "builds one Params per variant on the array" do
+      param = params.parameters.first
+
+      expect(param.type).must_equal :array
+      expect(param.item_type).must_be_nil
+      expect(param.variants.map { |variant| variant.parameters.map(&:name) }).must_equal [
+        %i[kind radius], %i[kind width height],
+      ]
+    end
+
+    it "raises ArgumentError without a block" do
+      error = expect { Riffer::Params.new.required(:shapes, :array, of: :any_of) }.must_raise(Riffer::ArgumentError)
+      expect(error.message).must_equal ":any_of requires a block defining its variants"
+    end
+
+    it "raises ArgumentError with fewer than two variants" do
+      error = expect do
+        Riffer::Params.new.required(:shapes, :array, of: :any_of) do
+          variant { required :kind, :string }
+        end
+      end.must_raise(Riffer::ArgumentError)
+      expect(error.message).must_equal ":any_of requires at least two variants"
+    end
+
+    it "raises ArgumentError with of: :any_of on a non-Array type" do
+      error = expect do
+        Riffer::Params.new.required(:shape, :object, of: :any_of) do
+          variant :string
+          variant :integer
+        end
+      end.must_raise(Riffer::ArgumentError)
+      expect(error.message).must_equal "of: can only be used with :array, got :object"
+    end
+
+    it "raises ArgumentError with of: :any_of on an AnyOf" do
+      error = expect do
+        Riffer::Params.new.required(:shape, :any_of, of: :any_of) do
+          variant :string
+          variant :integer
+        end
+      end.must_raise(Riffer::ArgumentError)
+      expect(error.message).must_equal "of: cannot be used with :any_of"
+    end
+
+    it "raises ArgumentError with an AnyOf nested in an array of arrays" do
+      error = expect do
+        Riffer::Params.new.required(:grid, :array, of: [:any_of]) do
+          variant :string
+          variant :integer
+        end
+      end.must_raise(Riffer::ArgumentError)
+      expect(error.message).must_equal "of: must be one of :string, :integer, :number, :boolean, got :any_of"
+    end
+
+    it "raises ArgumentError with enum: or format:" do
+      error = expect do
+        Riffer::Params.new.required(:shapes, :array, of: :any_of, enum: %w[a b]) do
+          variant :string
+          variant :integer
+        end
+      end.must_raise(Riffer::ArgumentError)
+      expect(error.message).must_equal "enum: cannot be used with :any_of"
+
+      error = expect do
+        Riffer::Params.new.required(:shapes, :array, of: :any_of, format: "date") do
+          variant :string
+          variant :integer
+        end
+      end.must_raise(Riffer::ArgumentError)
+      expect(error.message).must_equal(
+        "shapes: format: requires :string or an :array whose innermost type is :string",
+      )
+    end
+
+    it "renders the variants as the items' anyOf" do
+      expect(params.to_json_schema[:properties]["shapes"]).must_equal(
+        type: "array",
+        description: "Shapes to draw",
+        items: {
+          anyOf: [
+            {
+              type: "object",
+              properties: {
+                "kind" => { type: "string", enum: ["circle"] }, "radius" => { type: "number" },
+              },
+              required: %w[kind radius],
+              additionalProperties: false,
+            },
+            {
+              type: "object",
+              properties: {
+                "kind" => { type: "string", enum: ["rectangle"] },
+                "width" => { type: "number" },
+                "height" => { type: "number", default: 1.0 },
+              },
+              required: %w[kind width],
+              additionalProperties: false,
+            },
+          ],
+        },
+      )
+    end
+
+    it "renders each variant as a strict schema with no null item branch when optional in strict mode" do
+      params = Riffer::Params.new
+      params.optional(:shapes, :array, of: :any_of) do
+        variant { optional :radius, :number }
+        variant :string
+      end
+      shapes = params.to_json_schema(strict: true)[:properties]["shapes"]
+
+      expect(shapes[:type]).must_equal %w[array null]
+      expect(shapes[:items][:anyOf].length).must_equal 2
+      expect(shapes[:items][:anyOf].first[:properties]["radius"][:type]).must_equal %w[number null]
+      expect(shapes[:items][:anyOf].last).must_equal(type: "string")
+    end
+
+    it "accepts items matching any variant, with each variant's coerced values and defaults" do
+      result = params.validate({ shapes: [{ kind: "circle", radius: 2 }, { kind: "rectangle", width: 3 }] })
+
+      expect(result).must_equal(
+        shapes: [{ kind: "circle", radius: 2.0 }, { kind: "rectangle", width: 3.0, height: 1.0 }],
+      )
+    end
+
+    it "rejects an item matching no variant with its index and each variant's problems" do
+      error = expect do
+        params.validate({ shapes: [{ kind: "circle", radius: 2 }, { kind: "circle", width: 3 }] })
+      end.must_raise(Riffer::ValidationError)
+      expect(error.message).must_equal(
+        "shapes[1] must match one of the variants: " \
+        "variant 1 (radius is required), variant 2 (kind must be one of: rectangle)",
+      )
+    end
+
+    it "rejects an item whose type matches no variant with its index" do
+      error = expect { params.validate({ shapes: [{ kind: "circle", radius: 2 }, "circle"] }) }.
+        must_raise(Riffer::ValidationError)
+      expect(error.message).must_equal "shapes[1] must be a object"
+    end
+
+    it "validates primitive variants on each item" do
+      params = Riffer::Params.new
+      params.required(:quantities, :array, of: :any_of) do
+        variant :integer
+        variant :string, enum: %w[some many]
+      end
+
+      expect(params.validate({ quantities: [1, "some"] })).must_equal(quantities: [1, "some"])
+
+      error = expect { params.validate({ quantities: [1.5, "few"] }) }.must_raise(Riffer::ValidationError)
+      expect(error.message).must_equal(
+        "quantities[0] must be a integer or string; " \
+        "quantities[1] must match one of the variants: " \
+        "variant 1 (must be a integer), variant 2 (must be one of: some, many)",
+      )
+    end
+
+    it "prefixes errors with the path of an enclosing object" do
+      outer = Riffer::Params.new
+      outer.required(:drawing, :object) do
+        required :shapes, :array, of: :any_of do
+          variant { required :radius, :number }
+          variant { required :width, :number }
+        end
+      end
+
+      error = expect { outer.validate({ drawing: { shapes: [{}] } }) }.must_raise(Riffer::ValidationError)
+      expect(error.message).must_equal(
+        "drawing.shapes[0] must match one of the variants: " \
+        "variant 1 (radius is required), variant 2 (width is required)",
+      )
+    end
+
+    it "reads items with anyOf back as the array's variants" do
+      rebuilt = Riffer::Params.from_json_schema(params.to_json_schema(strict: false))
+      param = rebuilt.parameters.first
+
+      expect(param.type).must_equal :array
+      expect(param.item_type).must_be_nil
+      expect(param.nested_params).must_be_nil
+      expect(param.variants.map { |variant| variant.parameters.map(&:name) }).must_equal [
+        %i[kind radius], %i[kind width height],
+      ]
+    end
+
+    it "round-trips losslessly with to_json_schema(strict: false)" do
+      params.optional(:quantities, :array, of: :any_of) do
+        variant :integer
+        variant :string, format: "date"
+      end
+      schema = params.to_json_schema(strict: false)
+      wire = JSON.parse(JSON.generate(schema), symbolize_names: true)
+
+      rebuilt = Riffer::Params.from_json_schema(wire)
+
+      expect(rebuilt.to_json_schema(strict: false)).must_equal schema
+      expect(rebuilt.to_json_schema(strict: true)).must_equal params.to_json_schema(strict: true)
+    end
+  end
+
   describe "Array of enum values" do
     let(:params) do
       params = Riffer::Params.new

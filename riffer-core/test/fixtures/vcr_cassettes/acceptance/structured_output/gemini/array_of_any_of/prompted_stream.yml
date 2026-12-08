@@ -1,0 +1,84 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse
+    body:
+      encoding: UTF-8
+      string: '{"contents":[{"role":"user","parts":[{"text":"The drawing has a circle
+        with a 2 cm radius, then a rectangle 3 cm wide and 4 cm tall.\n\nWhen you
+        give your final answer, respond with only a JSON object that conforms to the
+        following JSON Schema, with no other text before or after it:\n\n{\"type\":\"object\",\"properties\":{\"shapes\":{\"type\":\"array\",\"description\":\"The
+        shapes, in the order given\",\"items\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"circle\"]},\"radius\":{\"type\":\"number\",\"description\":\"Radius
+        in centimetres\"}},\"required\":[\"kind\",\"radius\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"rectangle\"]},\"width\":{\"type\":\"number\",\"description\":\"Width
+        in centimetres\"},\"height\":{\"type\":\"number\",\"description\":\"Height
+        in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}\n\nExample
+        of the shape (placeholder values):\n{\"shapes\":[{\"kind\":\"circle\",\"radius\":\"<number>\"}]}\n\nOnly
+        call tools when the request needs them. If you can answer directly, reply
+        with the JSON object right away."}]}]}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      X-Goog-Api-Key:
+      - "<GEMINI_API_KEY>"
+      Content-Type:
+      - application/json
+      Accept:
+      - text/event-stream
+      Accept-Encoding:
+      - identity
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - text/event-stream
+      Content-Disposition:
+      - attachment
+      Vary:
+      - Origin
+      - Referer
+      - X-Origin
+      Transfer-Encoding:
+      - chunked
+      Date:
+      - Mon, 07 Dec 2026 16:19:43 GMT
+      Server:
+      - scaffolding on HTTPServer2
+      X-Xss-Protection:
+      - '0'
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Server-Timing:
+      - gfet4t7; dur=439
+      Alt-Svc:
+      - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+    body:
+      encoding: UTF-8
+      string: "data: {\"candidates\": [{\"content\": {\"parts\": [{\"text\": \"```json\"}],\"role\":
+        \"model\"},\"index\": 0}],\"usageMetadata\": {\"promptTokenCount\": 257,\"candidatesTokenCount\":
+        2,\"totalTokenCount\": 259,\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
+        257}],\"serviceTier\": \"standard\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"responseId\":
+        \"n9wWa52sBLvPjdoPzryukA4\"}\r\n\r\ndata: {\"candidates\": [{\"content\":
+        {\"parts\": [{\"text\": \"\\n{\\\"shapes\\\":[{\\\"kind\\\":\\\"circle\\\",\\\"radius\\\":2},{\\\"kind\\\":\\\"rectangle\\\",\\\"width\\\":\"}],\"role\":
+        \"model\"},\"index\": 0}],\"usageMetadata\": {\"promptTokenCount\": 257,\"candidatesTokenCount\":
+        20,\"totalTokenCount\": 277,\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
+        257}],\"serviceTier\": \"standard\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"responseId\":
+        \"n9wWa52sBLvPjdoPzryukA4\"}\r\n\r\ndata: {\"candidates\": [{\"content\":
+        {\"parts\": [{\"text\": \"3,\\\"height\\\":4}]}\\n```\"}],\"role\": \"model\"},\"index\":
+        0}],\"usageMetadata\": {\"promptTokenCount\": 257,\"candidatesTokenCount\":
+        28,\"totalTokenCount\": 285,\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
+        257}],\"serviceTier\": \"standard\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"responseId\":
+        \"n9wWa52sBLvPjdoPzryukA4\"}\r\n\r\ndata: {\"candidates\": [{\"content\":
+        {\"parts\": [{\"text\": \"\",\"thoughtSignature\": \"EqMBCqABAVjVB3uQqPl9hltEdh4S4Aj233e3vF/berHXZlrdBQslx9FxMTcfjoTM2YGp8xAP2HRkU5aaLiZoLoWtaz9ZbYnhq4L9BeYenR3S0lNnuMP6FkoLV6+W0L0UbS5spgtriRQHe+GVYi5r2aFAMKICSZ6PuDAhKlTymrSGCs40W1gBAsZlQ5dDhkLVcinl4ADNrBxk7taAhDEsMmbqCuC+pg==\"}],\"role\":
+        \"model\"},\"finishReason\": \"STOP\",\"index\": 0}],\"usageMetadata\": {\"promptTokenCount\":
+        257,\"candidatesTokenCount\": 28,\"totalTokenCount\": 285,\"promptTokensDetails\":
+        [{\"modality\": \"TEXT\",\"tokenCount\": 257}],\"serviceTier\": \"standard\"},\"modelVersion\":
+        \"gemini-3.5-flash-lite\",\"responseId\": \"n9wWa52sBLvPjdoPzryukA4\"}\r\n\r\n"
+  recorded_at: Mon, 07 Dec 2026 16:19:43 GMT
+recorded_with: VCR 6.4.0

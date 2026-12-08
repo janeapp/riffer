@@ -5,6 +5,8 @@ class Riffer::Params::Param
 
   TYPES: Array[Symbol]
 
+  ITEM_TYPES: Array[Symbol]
+
   CLASS_TYPES: Hash[Module, Symbol]
 
   JSON_TYPE_MAPPINGS: Hash[String, Symbol]
@@ -44,12 +46,24 @@ class Riffer::Params::Param
   def self.value_of_type?: (Symbol, untyped) -> bool
 
   # --
+  # : (Array[Riffer::Params | Riffer::Params::Param], untyped) -> bool
+  def self.matches_variant_type?: (Array[Riffer::Params | Riffer::Params::Param], untyped) -> bool
+
+  # --
+  # : (Array[Riffer::Params | Riffer::Params::Param]) -> String
+  def self.variant_type_name: (Array[Riffer::Params | Riffer::Params::Param]) -> String
+
+  # --
   # : (Symbol, Hash[Symbol, untyped], required: bool) -> Riffer::Params::Param
   def self.from_json_schema: (Symbol, Hash[Symbol, untyped], required: bool) -> Riffer::Params::Param
 
   # --
   # : (Symbol, Array[Hash[Symbol, untyped]]) -> Array[Riffer::Params | Riffer::Params::Param]
   def self.resolve_variants: (Symbol, Array[Hash[Symbol, untyped]]) -> Array[Riffer::Params | Riffer::Params::Param]
+
+  # --
+  # : (Symbol, Hash[Symbol, untyped]) -> Array[Riffer::Params | Riffer::Params::Param]?
+  def self.resolve_item_variants: (Symbol, Hash[Symbol, untyped]) -> Array[Riffer::Params | Riffer::Params::Param]?
 
   # --
   # : (Symbol, Hash[Symbol, untyped]) -> Riffer::Params?

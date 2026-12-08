@@ -7,6 +7,9 @@ describe "Acceptance: structured output" do
   native_none_variant_providers = acceptance_providers(
     except: { openrouter: "GLM 5.3 Flash answers null, which strict mode allows, rather than the none variant" },
   )
+  native_any_of_array_providers = acceptance_providers(
+    except: { openrouter: "GLM 5.3 Flash sometimes repeats the first variant or drops items" },
+  )
   native_tool_providers = acceptance_providers(
     except: { openrouter: "GLM's upstreams apply response_format to tool turns, so the tool is skipped or looped" },
   )
@@ -266,6 +269,38 @@ describe "Acceptance: structured output" do
               expect(object[:quantity]).must_be_kind_of String
               expect(object[:due]).must_equal "none"
             end
+          end
+        end
+      end
+
+      describe "an array of any_of" do
+        let(:params) do
+          Riffer::Params.new.tap do |params|
+            params.required(:shapes, :array, of: :any_of, description: "The shapes, in the order given") do
+              variant do
+                required :kind, :string, enum: ["circle"], description: "The kind of shape"
+                required :radius, :number, description: "Radius in centimetres"
+              end
+              variant do
+                required :kind, :string, enum: ["rectangle"], description: "The kind of shape"
+                required :width, :number, description: "Width in centimetres"
+                required :height, :number, description: "Height in centimetres"
+              end
+            end
+          end
+        end
+        let(:prompt) { "The drawing has a circle with a 2 cm radius, then a rectangle 3 cm wide and 4 cm tall." }
+
+        array_strategies = native_any_of_array_providers.include?(provider_name) ? strategies : strategies - [:native]
+
+        array_strategies.product(ACCEPTANCE_MODES).each do |strategy, mode|
+          it "returns each item as its variant (#{strategy}, #{mode})" do
+            object = structured_result("array_of_any_of", strategy, mode)
+
+            expect(object[:shapes]).must_equal [
+              { kind: "circle", radius: 2.0 },
+              { kind: "rectangle", width: 3.0, height: 4.0 },
+            ]
           end
         end
       end

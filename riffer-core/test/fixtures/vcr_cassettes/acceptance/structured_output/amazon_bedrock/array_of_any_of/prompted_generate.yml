@@ -1,0 +1,58 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
+    body:
+      encoding: UTF-8
+      string: '{"messages":[{"role":"user","content":[{"text":"The drawing has a circle
+        with a 2 cm radius, then a rectangle 3 cm wide and 4 cm tall.\n\nWhen you
+        give your final answer, respond with only a JSON object that conforms to the
+        following JSON Schema, with no other text before or after it:\n\n{\"type\":\"object\",\"properties\":{\"shapes\":{\"type\":\"array\",\"description\":\"The
+        shapes, in the order given\",\"items\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"circle\"]},\"radius\":{\"type\":\"number\",\"description\":\"Radius
+        in centimetres\"}},\"required\":[\"kind\",\"radius\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"rectangle\"]},\"width\":{\"type\":\"number\",\"description\":\"Width
+        in centimetres\"},\"height\":{\"type\":\"number\",\"description\":\"Height
+        in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}\n\nExample
+        of the shape (placeholder values):\n{\"shapes\":[{\"kind\":\"circle\",\"radius\":\"<number>\"}]}\n\nOnly
+        call tools when the request needs them. If you can answer directly, reply
+        with the JSON object right away."}]}],"system":[]}'
+    headers:
+      Accept-Encoding:
+      - ''
+      Amz-Sdk-Invocation-Id:
+      - 06f5212f-b995-4cba-aebd-1bbc4887b3ef
+      Content-Type:
+      - application/json
+      User-Agent:
+      - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
+      Content-Length:
+      - '1360'
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 07 Dec 2026 16:34:34 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '413'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - 9c64af9b-fa32-4083-a533-50a8bafb219b
+      Server-Timing:
+      - cfReqDur;dur=861.719
+      Cf-Team:
+      - 32f2f47b1a00039a10e0e30400000001
+    body:
+      encoding: UTF-8
+      string: '{"metrics":{"latencyMs":732},"output":{"message":{"content":[{"text":"{\"shapes\":[{\"kind\":\"circle\",\"radius\":2},{\"kind\":\"rectangle\",\"width\":3,\"height\":4}]}"}],"role":"assistant"}},"stopReason":"end_turn","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":430,"outputTokens":45,"serverToolUsage":{},"totalTokens":475}}'
+  recorded_at: Mon, 07 Dec 2026 16:34:34 GMT
+recorded_with: VCR 6.4.0

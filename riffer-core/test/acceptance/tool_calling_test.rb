@@ -42,6 +42,17 @@ describe "Acceptance: tool calling" do
               variant :integer
               variant :string, enum: %w[any accessible quiet]
             end
+            required :reminders, :array, of: :any_of, description: "Reminders to send, in the order given" do
+              variant do
+                required :channel, :string, enum: ["email"], description: "How the reminder is sent"
+                required :hours_before, :integer, description: "Hours before the visit"
+              end
+              variant do
+                required :channel, :string, enum: ["sms"], description: "How the reminder is sent"
+                required :phone, :string, description: "Phone number to text"
+                required :hours_before, :integer, description: "Hours before the visit"
+              end
+            end
           end
         end
       end
@@ -93,7 +104,8 @@ describe "Acceptance: tool calling" do
 
         it "calls a tool with nested, enum, format and any_of params (#{mode})" do
           prompt = "Book an online visit on 2026-11-03 for Ada Lovelace (ada@example.com): " \
-                   "a 30-minute checkup, then a 15-minute vaccination. Any room is fine."
+                   "a 30-minute checkup, then a 15-minute vaccination. Any room is fine. " \
+                   "Remind her by email 24 hours before, then by text to 555-0100 1 hour before."
           message = acceptance_cassette("#{cassette_prefix}/nested_params_#{mode}") do
             call_provider(provider, mode, prompt: prompt, model: model, tools: [booking_tool])
           end
@@ -106,6 +118,10 @@ describe "Acceptance: tool calling" do
           expect(arguments[:visit_on]).must_equal "2026-11-03"
           expect(arguments[:services].map { |service| service[:minutes] }).must_equal [30, 15]
           expect(arguments[:room]).must_equal "any"
+          expect(arguments[:reminders]).must_equal [
+            { channel: "email", hours_before: 24 },
+            { channel: "sms", phone: "555-0100", hours_before: 1 },
+          ]
         end
 
         it "calls tools in parallel (#{mode})" do

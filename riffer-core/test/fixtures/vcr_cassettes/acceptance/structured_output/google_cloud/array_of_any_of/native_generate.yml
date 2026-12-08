@@ -1,0 +1,92 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/google/models/gemini-3.5-flash-lite:generateContent
+    body:
+      encoding: UTF-8
+      string: '{"contents":[{"role":"user","parts":[{"text":"The drawing has a circle
+        with a 2 cm radius, then a rectangle 3 cm wide and 4 cm tall."}]}],"generationConfig":{"responseFormat":[{"text":{"mimeType":"APPLICATION_JSON","schema":{"type":"object","properties":{"shapes":{"type":"array","description":"The
+        shapes, in the order given","items":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","description":"The
+        kind of shape","enum":["circle"]},"radius":{"type":"number","description":"Radius
+        in centimetres"}},"required":["kind","radius"],"additionalProperties":false},{"type":"object","properties":{"kind":{"type":"string","description":"The
+        kind of shape","enum":["rectangle"]},"width":{"type":"number","description":"Width
+        in centimetres"},"height":{"type":"number","description":"Height in centimetres"}},"required":["kind","width","height"],"additionalProperties":false}]}}},"required":["shapes"],"additionalProperties":false}}}]}}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      X-Goog-Request-Id:
+      - Xd8Wa_HSO5-CpucP5sS92A8
+      Content-Type:
+      - application/json; charset=UTF-8
+      Vary:
+      - Origin
+      - Referer
+      - X-Origin
+      Date:
+      - Mon, 07 Dec 2026 16:31:26 GMT
+      Server:
+      - scaffolding on HTTPServer2
+      X-Xss-Protection:
+      - '0'
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Alt-Svc:
+      - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+      Transfer-Encoding:
+      - chunked
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "text": "{\"shapes\": [{\"kind\": \"circle\", \"radius\": 2}, {\"kind\": \"rectangle\", \"width\": 3, \"height\": 4}]}",
+                    "thoughtSignature": "AY89a1/KFUaOjKEUqUIPkmLrt2UrYZKi0MsNMQeN85HlgwUJp2V934zZ2ek5AFXiXd5ur8IG3K/Vka/PCHvXYiYiPh2uuZP2i3PP99+qn/ePZQmccG6YchSUt1Q/vq3WJm+4n06j623LGgs/OBk9q50ZcdZGpmHQVS+P1xcN0NNob9087GxMb8H8p1o="
+                  }
+                ]
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 343,
+            "candidatesTokenCount": 33,
+            "totalTokenCount": 376,
+            "trafficType": "ON_DEMAND",
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 343
+              }
+            ],
+            "candidatesTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 33
+              }
+            ]
+          },
+          "modelVersion": "gemini-3.5-flash-lite",
+          "createTime": "2026-12-07T16:31:25.977265Z",
+          "responseId": "Xd8Wa_HSO5-CpucP5sS92A8"
+        }
+  recorded_at: Mon, 07 Dec 2026 16:31:26 GMT
+recorded_with: VCR 6.4.0

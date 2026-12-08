@@ -1,0 +1,96 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent
+    body:
+      encoding: UTF-8
+      string: '{"contents":[{"role":"user","parts":[{"text":"The drawing has a circle
+        with a 2 cm radius, then a rectangle 3 cm wide and 4 cm tall.\n\nWhen you
+        give your final answer, respond with only a JSON object that conforms to the
+        following JSON Schema, with no other text before or after it:\n\n{\"type\":\"object\",\"properties\":{\"shapes\":{\"type\":\"array\",\"description\":\"The
+        shapes, in the order given\",\"items\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"circle\"]},\"radius\":{\"type\":\"number\",\"description\":\"Radius
+        in centimetres\"}},\"required\":[\"kind\",\"radius\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"rectangle\"]},\"width\":{\"type\":\"number\",\"description\":\"Width
+        in centimetres\"},\"height\":{\"type\":\"number\",\"description\":\"Height
+        in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}\n\nExample
+        of the shape (placeholder values):\n{\"shapes\":[{\"kind\":\"circle\",\"radius\":\"<number>\"}]}\n\nOnly
+        call tools when the request needs them. If you can answer directly, reply
+        with the JSON object right away."}]}]}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      X-Goog-Api-Key:
+      - "<GEMINI_API_KEY>"
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      X-Gemini-Service-Tier:
+      - standard
+      Content-Type:
+      - application/json; charset=UTF-8
+      Vary:
+      - Origin
+      - Referer
+      - X-Origin
+      Date:
+      - Mon, 07 Dec 2026 16:19:44 GMT
+      Server:
+      - scaffolding on HTTPServer2
+      X-Xss-Protection:
+      - '0'
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Server-Timing:
+      - gfet4t7; dur=583
+      Alt-Svc:
+      - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+      Transfer-Encoding:
+      - chunked
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "text": "```json\n{\n  \"shapes\": [\n    {\n      \"kind\": \"circle\",\n      \"radius\": 2\n    },\n    {\n      \"kind\": \"rectangle\",\n      \"width\": 3,\n      \"height\": 4\n    }\n  ]\n}\n```",
+                    "thoughtSignature": "EqQBCqEBAVjVB3ulaPGTsahgewgOHxT9C6jAEMCSZkXbZBIRhGILpcoUALxvcJwZy46EIxL1wQlz3mInDg0UkBB5aN7Bq+w6klwkVMdQ1k1q8d0CPhgSVzcbk585zz5bJY6EPnEE7E12nXSCbeqyHuE5Oml92caajlcM1Wk8lsnIrEB1r2NgxH3SpS8uybtyjMHAf2XegbM1XCUGEFSvmNMyV7FFqFM="
+                  }
+                ],
+                "role": "model"
+              },
+              "finishReason": "STOP",
+              "index": 0
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 257,
+            "candidatesTokenCount": 67,
+            "totalTokenCount": 324,
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 257
+              }
+            ],
+            "serviceTier": "standard"
+          },
+          "modelVersion": "gemini-3.5-flash-lite",
+          "responseId": "n9wWa9uTKf3QjdoP39WRsQ4"
+        }
+  recorded_at: Mon, 07 Dec 2026 16:19:44 GMT
+recorded_with: VCR 6.4.0

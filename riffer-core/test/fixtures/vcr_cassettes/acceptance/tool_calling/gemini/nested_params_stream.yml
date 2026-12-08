@@ -7,7 +7,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"contents":[{"role":"user","parts":[{"text":"Book an online visit
         on 2026-11-03 for Ada Lovelace (ada@example.com): a 30-minute checkup, then
-        a 15-minute vaccination. Any room is fine."}]}],"tools":[{"functionDeclarations":[{"name":"book_visit","description":"Book
+        a 15-minute vaccination. Any room is fine. Remind her by email 24 hours before,
+        then by text to 555-0100 1 hour before."}]}],"tools":[{"functionDeclarations":[{"name":"book_visit","description":"Book
         a clinic visit","parametersJsonSchema":{"type":"object","properties":{"patient":{"type":"object","description":"The
         patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":"string","description":"Email
         address, if given","format":"email"}},"required":["name"],"additionalProperties":false},"visit_type":{"type":"string","description":"How
@@ -15,7 +16,13 @@ http_interactions:
         date","format":"date"},"services":{"type":"array","description":"Services
         to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service
         name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room
-        number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false}}]}]}'
+        number, or a kind of room"},"reminders":{"type":"array","description":"Reminders
+        to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours
+        before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone
+        number to text"},"hours_before":{"type":"integer","description":"Hours before
+        the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false}}]}]}'
     headers:
       User-Agent:
       - Faraday v2.14.4
@@ -43,7 +50,7 @@ http_interactions:
       Transfer-Encoding:
       - chunked
       Date:
-      - Wed, 28 Oct 2026 17:49:25 GMT
+      - Mon, 07 Dec 2026 16:19:20 GMT
       Server:
       - scaffolding on HTTPServer2
       X-Xss-Protection:
@@ -53,25 +60,26 @@ http_interactions:
       X-Content-Type-Options:
       - nosniff
       Server-Timing:
-      - gfet4t7; dur=1176
+      - gfet4t7; dur=913
       Alt-Svc:
       - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
     body:
       encoding: UTF-8
       string: "data: {\"candidates\": [{\"content\": {\"parts\": [{\"functionCall\":
-        {\"name\": \"book_visit\",\"args\": {\"visit_type\": \"online\",\"room\":
-        \"any\",\"services\": [{\"minutes\": 30,\"name\": \"checkup\"},{\"name\":
-        \"vaccination\",\"minutes\": 15}],\"visit_on\": \"2026-11-03\",\"patient\":
-        {\"email\": \"ada@example.com\",\"name\": \"Ada Lovelace\"}},\"id\": \"call_2031049\"},\"thoughtSignature\":
-        \"EmAKXgFpFH0TVl6T8vT+37KAKZiFH33TPaTnqAZMAGuO2RU8sdh5lkKSznI2r2nIxv6x7uq0YNUB2Ypk9P0zLA6l22/pzkXePjBjBsPKZoyzVyZN/QjeFYIckN3+DhTtnDA=\"}],\"role\":
-        \"model\"},\"index\": 0}],\"usageMetadata\": {\"promptTokenCount\": 349,\"candidatesTokenCount\":
-        88,\"totalTokenCount\": 437,\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
-        349}],\"serviceTier\": \"standard\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"responseId\":
-        \"pDXiavPLL_CM_PUPu5TiyQ8\"}\r\n\r\ndata: {\"candidates\": [{\"content\":
+        {\"name\": \"book_visit\",\"args\": {\"patient\": {\"email\": \"ada@example.com\",\"name\":
+        \"Ada Lovelace\"},\"services\": [{\"minutes\": 30,\"name\": \"checkup\"},{\"name\":
+        \"vaccination\",\"minutes\": 15}],\"reminders\": [{\"hours_before\": 24,\"channel\":
+        \"email\"},{\"phone\": \"555-0100\",\"hours_before\": 1,\"channel\": \"sms\"}],\"visit_on\":
+        \"2026-11-03\",\"visit_type\": \"online\",\"room\": \"any\"},\"id\": \"call_15810532784622589100\"},\"thoughtSignature\":
+        \"EqQBCqEBAVjVB3s8z1TNFyD1zzBSzy+IUG8x7jXPpcTv/bjltEk3QXdnf6anUznXWekmXNc2QGXNYy85e+tJFv6wByJAYXA/mivVpFPP7Cr7aZoctYr53kWKqmbnktQg3CILxejZjsy4iSvRPdTxn7HzZrnVRXHlioiSVeP1DiZaxgnI2i7w7HChIeaoYqnuGKj8IrkHu+Sr0ovmZOS7hAUpEdaMEjc=\"}],\"role\":
+        \"model\"},\"index\": 0}],\"usageMetadata\": {\"promptTokenCount\": 571,\"candidatesTokenCount\":
+        130,\"totalTokenCount\": 701,\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
+        571}],\"serviceTier\": \"standard\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"responseId\":
+        \"h9wWa-ygIMm8m9cPwffP4AE\"}\r\n\r\ndata: {\"candidates\": [{\"content\":
         {\"parts\": [{\"text\": \"\"}],\"role\": \"model\"},\"finishReason\": \"STOP\",\"index\":
-        0}],\"usageMetadata\": {\"promptTokenCount\": 349,\"candidatesTokenCount\":
-        88,\"totalTokenCount\": 437,\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
-        349}],\"serviceTier\": \"standard\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"responseId\":
-        \"pDXiavPLL_CM_PUPu5TiyQ8\"}\r\n\r\n"
-  recorded_at: Wed, 28 Oct 2026 17:49:25 GMT
+        0}],\"usageMetadata\": {\"promptTokenCount\": 571,\"candidatesTokenCount\":
+        130,\"totalTokenCount\": 701,\"promptTokensDetails\": [{\"modality\": \"TEXT\",\"tokenCount\":
+        571}],\"serviceTier\": \"standard\"},\"modelVersion\": \"gemini-3.5-flash-lite\",\"responseId\":
+        \"h9wWa-ygIMm8m9cPwffP4AE\"}\r\n\r\n"
+  recorded_at: Mon, 07 Dec 2026 16:19:20 GMT
 recorded_with: VCR 6.4.0

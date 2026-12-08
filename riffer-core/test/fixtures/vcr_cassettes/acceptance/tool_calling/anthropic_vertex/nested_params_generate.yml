@@ -7,7 +7,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Book
         an online visit on 2026-11-03 for Ada Lovelace (ada@example.com): a 30-minute
-        checkup, then a 15-minute vaccination. Any room is fine."}],"max_tokens":4096,"tools":[{"name":"book_visit","description":"Book
+        checkup, then a 15-minute vaccination. Any room is fine. Remind her by email
+        24 hours before, then by text to 555-0100 1 hour before."}],"max_tokens":4096,"tools":[{"name":"book_visit","description":"Book
         a clinic visit","input_schema":{"type":"object","properties":{"patient":{"type":"object","description":"The
         patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email
         address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How
@@ -15,7 +16,13 @@ http_interactions:
         date","format":"date"},"services":{"type":"array","description":"Services
         to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service
         name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room
-        number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false}}]}'
+        number, or a kind of room"},"reminders":{"type":"array","description":"Reminders
+        to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours
+        before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone
+        number to text"},"hours_before":{"type":"integer","description":"Hours before
+        the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
       - Faraday v2.14.4
@@ -30,26 +37,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Date:
-      - Fri, 13 Nov 2026 22:47:06 GMT
-      Stream-Reported-Http-Code:
-      - '200'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
       Content-Type:
       - application/json
-      Internal-Context-Length:
-      - '100000'
-      Internal-Output-Tokens:
-      - '206'
-      Internal-Weighted-Total-Tokens:
-      - '1823'
+      Internal-Input-Tokens:
+      - '1105'
       Pinnacle-Error-Category:
       - no_error
+      Internal-Context-Length:
+      - '100000'
       Request-Id:
-      - req_vrtx_011Ch1juyJyjWNSTye8Zvxb5
-      Internal-Input-Tokens:
-      - '793'
+      - req_vrtx_011ChnggeJwEBHRrRy5zuiWM
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Internal-Output-Tokens:
+      - '278'
+      Internal-Weighted-Total-Tokens:
+      - '2495'
+      Date:
+      - Mon, 07 Dec 2026 16:31:29 GMT
+      Stream-Reported-Http-Code:
+      - '200'
       Vary:
       - Origin
       - Referer
@@ -68,7 +75,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1juyKipoCbea5cC6oVY","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01JvK8BW4ntuKXKZpig5bFGa","name":"book_visit","input":{"patient":{"name":"Ada
-        Lovelace","email":"ada@example.com"},"visit_type":"online","visit_on":"2026-11-03","services":[{"name":"checkup","minutes":30},{"name":"vaccination","minutes":15}],"room":"any"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":793,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":206,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:47:06 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011ChnggeLvh5uHpVncgFP7v","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01GqQ52VBrEH4HF68cSq3zbh","name":"book_visit","input":{"patient":{"name":"Ada
+        Lovelace","email":"ada@example.com"},"visit_type":"online","visit_on":"2026-11-03","services":[{"name":"Checkup","minutes":30},{"name":"Vaccination","minutes":15}],"room":"any","reminders":[{"channel":"email","hours_before":24},{"channel":"sms","phone":"555-0100","hours_before":1}]}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":1105,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":278,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 07 Dec 2026 16:31:29 GMT
 recorded_with: VCR 6.4.0

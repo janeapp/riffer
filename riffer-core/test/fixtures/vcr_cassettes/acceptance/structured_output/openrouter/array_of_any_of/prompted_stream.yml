@@ -1,0 +1,152 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"user","content":"The
+        drawing has a circle with a 2 cm radius, then a rectangle 3 cm wide and 4
+        cm tall.\n\nWhen you give your final answer, respond with only a JSON object
+        that conforms to the following JSON Schema, with no other text before or after
+        it:\n\n{\"type\":\"object\",\"properties\":{\"shapes\":{\"type\":\"array\",\"description\":\"The
+        shapes, in the order given\",\"items\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"circle\"]},\"radius\":{\"type\":\"number\",\"description\":\"Radius
+        in centimetres\"}},\"required\":[\"kind\",\"radius\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"description\":\"The
+        kind of shape\",\"enum\":[\"rectangle\"]},\"width\":{\"type\":\"number\",\"description\":\"Width
+        in centimetres\"},\"height\":{\"type\":\"number\",\"description\":\"Height
+        in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}\n\nExample
+        of the shape (placeholder values):\n{\"shapes\":[{\"kind\":\"circle\",\"radius\":\"<number>\"}]}\n\nOnly
+        call tools when the request needs them. If you can answer directly, reply
+        with the JSON object right away."}],"stream_options":{"include_usage":true},"stream":true}'
+    headers:
+      Accept-Encoding:
+      - identity
+      Accept:
+      - text/event-stream
+      User-Agent:
+      - OpenAI::Client/Ruby 0.97.0
+      X-Stainless-Arch:
+      - arm64
+      X-Stainless-Lang:
+      - ruby
+      X-Stainless-Os:
+      - MacOS
+      X-Stainless-Package-Version:
+      - 0.97.0
+      X-Stainless-Runtime:
+      - ruby
+      X-Stainless-Runtime-Version:
+      - 4.0.10
+      Content-Type:
+      - application/json
+      X-Stainless-Retry-Count:
+      - '0'
+      X-Stainless-Timeout:
+      - '600.0'
+      Content-Length:
+      - '1420'
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 07 Dec 2026 17:29:16 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Allow-Origin:
+      - "*"
+      Cache-Control:
+      - no-cache
+      X-Generation-Id:
+      - gen-1796664556-4Xf0zN3h8Lrypy2kMIv6
+      Access-Control-Expose-Headers:
+      - WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray
+      X-Openrouter-Release:
+      - api;0d31568c-b8f2-45d0-86dc-d896e6195548
+      Permissions-Policy:
+      - payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com"
+        "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+      Referrer-Policy:
+      - no-referrer, strict-origin-when-cross-origin
+      X-Content-Type-Options:
+      - nosniff
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a6654063c91058e5-YVR
+      Alt-Svc:
+      - h3=":443"; ma=86400
+      Server-Timing:
+      - cfReqDur;dur=403.306
+      Cf-Team:
+      - 32f326925e00039a1059530400000001
+    body:
+      encoding: UTF-8
+      string: |+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"The user describes","reasoning_details":[{"type":"reasoning.text","text":"The user describes","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" a drawing","reasoning_details":[{"type":"reasoning.text","text":" a drawing","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" with a circle of","reasoning_details":[{"type":"reasoning.text","text":" with a circle of","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" radius 2 cm","reasoning_details":[{"type":"reasoning.text","text":" radius 2 cm","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":", then a rectangle","reasoning_details":[{"type":"reasoning.text","text":", then a rectangle","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" ","reasoning_details":[{"type":"reasoning.text","text":" ","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"3 cm wide and","reasoning_details":[{"type":"reasoning.text","text":"3 cm wide and","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" 4 cm tall","reasoning_details":[{"type":"reasoning.text","text":" 4 cm tall","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":". I need to","reasoning_details":[{"type":"reasoning.text","text":". I need to","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" respond with only a","reasoning_details":[{"type":"reasoning.text","text":" respond with only a","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" JSON object conform","reasoning_details":[{"type":"reasoning.text","text":" JSON object conform","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"ing to the schema","reasoning_details":[{"type":"reasoning.text","text":"ing to the schema","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":".\n\n{\"shapes\":[{\"","reasoning_details":[{"type":"reasoning.text","text":".\n\n{\"shapes\":[{\"","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"kind\":\"circle\",\"","reasoning_details":[{"type":"reasoning.text","text":"kind\":\"circle\",\"","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"radius\":2},{\"","reasoning_details":[{"type":"reasoning.text","text":"radius\":2},{\"","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"kind\":\"rectangle\",\"","reasoning_details":[{"type":"reasoning.text","text":"kind\":\"rectangle\",\"","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"width\":3,\"","reasoning_details":[{"type":"reasoning.text","text":"width\":3,\"","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"height\":4}","reasoning_details":[{"type":"reasoning.text","text":"height\":4}","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"]}","reasoning_details":[{"type":"reasoning.text","text":"]}","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"{\"shapes","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"\":[{\"kind\":\"circle","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"\",\"radius\":2","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"},{\"kind\":\"rectangle","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"\",\"width\":3","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":",\"height\":4","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"}]}","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":null},"finish_reason":"stop","native_finish_reason":"stop"}]}
+
+        data: {"id":"gen-1796664556-4Xf0zN3h8Lrypy2kMIv6","object":"chat.completion.chunk","created":1796664556,"model":"z-ai/glm-5.3-flash","provider":"Fireworks","service_tier":null,"choices":[{"index":0,"delta":{"content":"","role":"assistant"},"finish_reason":"stop","native_finish_reason":"stop"}],"usage":{"prompt_tokens":268,"completion_tokens":92,"total_tokens":360,"cost":0.0000862,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0.0000862,"upstream_inference_prompt_cost":0.0000402,"upstream_inference_completions_cost":0.000046},"completion_tokens_details":{"reasoning_tokens":66,"image_tokens":0,"audio_tokens":0}}}
+
+        data: [DONE]
+
+  recorded_at: Mon, 07 Dec 2026 17:29:16 GMT
+recorded_with: VCR 6.4.0
+...

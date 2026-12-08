@@ -7,7 +7,8 @@ http_interactions:
       encoding: UTF-8
       string: '{"input":[{"role":"user","content":"Book an online visit on 2026-11-03
         for Ada Lovelace (ada@example.com): a 30-minute checkup, then a 15-minute
-        vaccination. Any room is fine."}],"model":"gpt-6-luna","tools":[{"type":"function","name":"book_visit","description":"Book
+        vaccination. Any room is fine. Remind her by email 24 hours before, then by
+        text to 555-0100 1 hour before."}],"model":"gpt-6-luna","tools":[{"type":"function","name":"book_visit","description":"Book
         a clinic visit","parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The
         patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email
         address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How
@@ -15,7 +16,13 @@ http_interactions:
         date","format":"date"},"services":{"type":"array","description":"Services
         to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service
         name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room
-        number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false},"strict":true}],"stream":true}'
+        number, or a kind of room"},"reminders":{"type":"array","description":"Reminders
+        to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours
+        before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How
+        the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone
+        number to text"},"hours_before":{"type":"integer","description":"Hours before
+        the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false},"strict":true}],"stream":true}'
     headers:
       Accept-Encoding:
       - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
@@ -34,7 +41,7 @@ http_interactions:
       X-Stainless-Runtime:
       - ruby
       X-Stainless-Runtime-Version:
-      - 4.0.9
+      - 4.0.10
       Content-Type:
       - application/json
       X-Stainless-Retry-Count:
@@ -42,24 +49,26 @@ http_interactions:
       X-Stainless-Timeout:
       - '600.0'
       Content-Length:
-      - '1333'
+      - '2112'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Wed, 04 Nov 2026 17:28:34 GMT
+      - Mon, 07 Dec 2026 16:19:24 GMT
       Content-Type:
-      - text/event-stream; charset=utf-8
+      - text/event-stream
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
       Cf-Ray:
-      - a55555fb5bfb751e-SEA
+      - a664da0dcbdf58e5-YVR
       Cf-Cache-Status:
       - DYNAMIC
+      Cache-Control:
+      - no-cache
       Server:
       - cloudflare
       Strict-Transport-Security:
@@ -69,216 +78,306 @@ http_interactions:
       Access-Control-Expose-Headers:
       - CF-Ray
       - CF-Ray
-      - X-Request-ID, Server-Timing-Total
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
       Openai-Processing-Ms:
-      - '248'
+      - '179'
       Openai-Version:
       - '2020-10-01'
       X-Request-Id:
-      - req_74ffe1a7669141caa5ba0a66e6da4265
+      - req_db6de015c0464ca4b42bfe5efd28ad11
       Alt-Svc:
       - h3=":443"; ma=86400
     body:
       encoding: UTF-8
       string: |+
         event: response.created
-        data: {"type":"response.created","response":{"id":"resp_05ad1100fb205ae8016aeb6b41eddc87d0b3fa813fe35fcb56","object":"response","created_at":1793813313,"status":"in_progress","access_programs":null,"background":false,"completed_at":null,"error":null,"frequency_penalty":0.0,"image":{"context_compression":"disabled"},"incomplete_details":null,"instructions":null,"max_output_tokens":null,"max_tool_calls":null,"model":"gpt-6-luna","moderation":null,"output":[],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"24h","reasoning":{"context":"all_turns","effort":"medium","mode":"standard","summary":null},"safety_identifier":null,"service_tier":"auto","store":false,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tool_usage":{"image_gen":{"input_tokens":0,"input_tokens_details":{"image_tokens":0,"text_tokens":0},"output_tokens":0,"output_tokens_details":{"image_tokens":0,"text_tokens":0},"total_tokens":0},"web_search":{"num_requests":0}},"tools":[{"type":"function","description":"Book a clinic visit","name":"book_visit","output_schema":null,"parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How the visit happens","enum":["in_person","online"]},"visit_on":{"type":"string","description":"Visit date","format":"date"},"services":{"type":"array","description":"Services to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false},"strict":true}],"top_logprobs":0,"top_p":0.98,"truncation":"disabled","usage":null,"user":null,"metadata":{}},"sequence_number":0}
+        data: {"type":"response.created","sequence_number":0,"response":{"input_transformations":[],"id":"resp_0337cc81bdcb6075006b16dc8c7fb487d08791f97cdc24dfde","object":"response","created_at":1796660364,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[{"type":"function","name":"book_visit","description":"Book a clinic visit","parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How the visit happens","enum":["in_person","online"]},"visit_on":{"type":"string","description":"Visit date","format":"date"},"services":{"type":"array","description":"Services to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room number, or a kind of room"},"reminders":{"type":"array","description":"Reminders to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone number to text"},"hours_before":{"type":"integer","description":"Hours before the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false},"output_schema":null,"strict":true}],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":true,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
 
         event: response.in_progress
-        data: {"type":"response.in_progress","response":{"id":"resp_05ad1100fb205ae8016aeb6b41eddc87d0b3fa813fe35fcb56","object":"response","created_at":1793813313,"status":"in_progress","access_programs":null,"background":false,"completed_at":null,"error":null,"frequency_penalty":0.0,"image":{"context_compression":"disabled"},"incomplete_details":null,"instructions":null,"max_output_tokens":null,"max_tool_calls":null,"model":"gpt-6-luna","moderation":null,"output":[],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"24h","reasoning":{"context":"all_turns","effort":"medium","mode":"standard","summary":null},"safety_identifier":null,"service_tier":"auto","store":false,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tool_usage":{"image_gen":{"input_tokens":0,"input_tokens_details":{"image_tokens":0,"text_tokens":0},"output_tokens":0,"output_tokens_details":{"image_tokens":0,"text_tokens":0},"total_tokens":0},"web_search":{"num_requests":0}},"tools":[{"type":"function","description":"Book a clinic visit","name":"book_visit","output_schema":null,"parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How the visit happens","enum":["in_person","online"]},"visit_on":{"type":"string","description":"Visit date","format":"date"},"services":{"type":"array","description":"Services to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false},"strict":true}],"top_logprobs":0,"top_p":0.98,"truncation":"disabled","usage":null,"user":null,"metadata":{}},"sequence_number":1}
+        data: {"type":"response.in_progress","sequence_number":1,"response":{"input_transformations":[],"id":"resp_0337cc81bdcb6075006b16dc8c7fb487d08791f97cdc24dfde","object":"response","created_at":1796660364,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[{"type":"function","name":"book_visit","description":"Book a clinic visit","parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How the visit happens","enum":["in_person","online"]},"visit_on":{"type":"string","description":"Visit date","format":"date"},"services":{"type":"array","description":"Services to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room number, or a kind of room"},"reminders":{"type":"array","description":"Reminders to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone number to text"},"hours_before":{"type":"integer","description":"Hours before the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false},"output_schema":null,"strict":true}],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":true,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
 
         event: response.output_item.added
-        data: {"type":"response.output_item.added","item":{"id":"rs_05ad1100fb205ae8016aeb6b42883c87d08fac96a0b6e35b96","type":"reasoning","content":[],"encrypted_content":"gAAAAABq62tCJNAGq7nfET93heiyjbEfKeF38-7Bz5VhtmiNMEs_VX8Tshc-RPoSoZlLO0xJFOBW-L_BKKY2iao3-03cYvqtPZGAZSCAUvi9s5gHoIRm7hJ40EmIZtUNRopKCU35TTnxSYhK51PStpp-AGwqn696BdybHfb0qUsnlfXI6ytuvEW9P2fKUcNghZeRUq_NgrwwsCNWK27k1egHQFmMgLH5tk4Z-DYKTVJn5cRYVpBLNsuqnrwjbZ_ZDfqFLD_J3cmSxOL-gzGgl4x1-jBpr8jZkDui5qxEXf6G8Vt9pggy3fVeOrLJrD565jhtQQcVHbtsQ3CTRCkpR0GWj-owUxw0q7G4eD5LLG_CYnWTnOVkCxnsa5-7P8wM0M304zNEmdc658XbB_jdwDJW1XUnAkn4oyRrrPuz8XZSg0R74V1CNtACEbvZ1Q87OigjUouGrJENocQBa0csIA5ukfuuAFk2l2SI8MtEdwxB6dGCr_GjsypUJ4HqggU71MxRRC-OVHNT75bZd7_DVNxVU3exD6x635vQe7dhIaJA_sB2zCCF6Ku8ev44iWZ8ifUUznkJqsJCYdRATcN4ABPCllq_RagfSVpTQVKxEtsYkbM1IJCT7rl06zMjeLylXCwMPtxmzgcR5iNLWGF84xqfWXUqDGp1YrUFj1pqsub1WgsJzept6GH8QIr-AR-d20s9VsdVk9RxC2dy-uaOGlYSMDV5uAMrJQs4ae22Mm7eJimk9piTJvn3PqMleviiuofx6AR400kwlu886zIkjsotLLE_RBPGz-IyYYI2z6BGIM-obckpK1Pmg7dXB2V_KBZcanjQIKKWKz8GBJuqh91mn554TI1_p-JKmHhXgNFZTmxeawFxUl0HYGgf724aEbXH-eqPtwAZ8QKmCqq9b4IY1MLAAmg3MiUSrwKdqHmePFdMGuNGNr620cS4TEXJJ2ImCLIZbI8ID-RVKXLnCZNzehlEyW07xLGQhizgLo27IgMHA8YWpkNuxFh9q1Ab7gTIefBAG-_TehfTbvBdGaAXsGfgzPTM0quBv0qoqXZWENKIscT9LZpV2xK3HE7WKlgQ_4W9XQ8IvhtjmuiwZRBvrgEf0FtVDvmEcqrPtSVxlsCINnzoLoJ5bxIQFTJW3xeWItRi3X36SA1Q9HuYvW5sW0ukJliJLmzYR5E_zjeXWqy9k3M1MqO-QyzZn3y5aLgxdM-YwCi6","summary":[]},"output_index":0,"sequence_number":2}
+        data: {"type":"response.output_item.added","sequence_number":2,"output_index":0,"item":{"type":"reasoning","id":"rs_0337cc81bdcb6075006b16dc8cc10c87d0808ac7a2fbc6078b","summary":[],"content":[],"encrypted_content":"gAAAAABrFtyMWL-L2RIgf_t_wHa-HuBzbfDC4JIoL7ZRhxbtBz4TlsHEndI_a5sHFnf1eiZcAXN6qLm1wQ5v2wDH62SdutkZkMNbqNVLCQB0IhuV84eugZJGlMV1o3EXXz_QeK62oxkSW4MOGmvS1xKxNZfAkUPNPVekzghx4uJAGBeI0hOsa3ZGqZ8jSAVtJKGKjvXe7DAGrA0G-A19WpBWeNogf3rpMBfcUXMw89I-EDvbWbGv4mqY4vuvopvDTqQOUglNbv7I0ZQwKMxC37_p9Z24zSVjedczfkkGAP6RWRqYShev8WGK2SSkSRJ7WJ8rSlaZxCLrSVy9Jvw8d67dh18zotVGzF5Da0J398TQHGDRsVrTLzp-3kglLBRyXTvIn9CCmBZ8YyHm2jIo1UhtxNH0MEM5e2dZXmgpYt_14VLW5kcVvaqBUlL6b-GdzNttsQSzxWFQL6XbgbhArzyEc0jpKvY_ehEOBCj3NLA1GVgGfb0085si84C3-DW--QsjY7ms5VLVTXu9X-CSVb_TdF5pItM7WGkvEUbDCoBDaj7D-tu5jZr347sANYIgCgwF1Vedg_Pyak5_u_YKGsEeqorNHETd-zEycpbzZv-h8ZUzs43T22b5Q9CaGpxkWKYJ-XqtUojh_l296aQ8XUFtl_BWOkxz3TYkcQnLmRWCtBRpTsygPLy5NANOtoDRfKTkZoTYh2jbfoZutCP48PfHtdd3RGl95cLvtXHyQ-Px4DMrRjsWohEG63Zxzw4GaUZ06aip6J3hmLiQ7fMDjjXWBK3qSk0C93_NmTPA6_OHcbDQ-koAEGhKLlGEhD1s68qIDnC_dPNkj0wc91UYAjrv8_MxpWdvbdXIYI4p0fT97f9hqNYTzhNgjJ2GZpBdXjAnVt74lg0_oPeWCoSwDfWf3qdN7DT3h3MojzsyNbORZ5oNM5q1BrpSMbmsGaZGz4F24g3BNNxsjGMuKdcWbw6kwfQszvzkIW-mf2VlXvDNm_p1L7Y09aSowXgUz04eOo0MPrGXtclPy6-80WZZ0liWssU5U6My-AxFG-Helz8SvncvwuW2nXyO0ZEerhPRXPh0-cAWCtOstRMthi_tz6xrvMM8degGST4VU4N8QeXrPd4jfqZQfDykxEQsUdXDKss5gFhBs4vOu5bW2lR0ynkonTAyhQ-1220Vt5OzjWk3Ng2xbRhmFBNezqQjKEkg-2PY9sDlJSlD4HfjeX4wsIJr-9l7HYWqrbqrXJNkHuqpUCPnWWZfVY2sFZWRwqMkIIF3fqptW2SBRmcmttamLC3o_TvST0hSrN6h_x-a9fajt76yhoxreGQOKXvVQSvLvuWLpcnp3H6xWTyiwgJrxoutXMZUu3O6Cv9_m4S55npsG_r3kwMN4U844SEn9IFl405vpQ9HnbeaeCyjWYfIK041hvyFr0PuA-41WVcMazPqSu0XA9I461QN9SyUrJXLrlZGiWxuYsLdrvnjrjE6sKj57uZJtOFpsZWDGr3Xv0a2BeEkNDt0EXZCvh3Ga8vTHxfEsy18cJs462xdt-qE5lJbw0QoXlR97rms9A9-i68bYi2hyMqqdP_PcrvI6lroCpE3kJ2iIXUqSMokJnW7dAmSaqpAu3Vd-N-p3bTRCxu-AbQc_Y5GNB1FFKKqwQG58Yn8pfS4YoJZYS5Ynz1ak4i2SXRRkjiQClgabA1Sgt5elEp8jmUIE4bnhtU6-60a78r3_NjR6kr3XVIQ49aHZhxPNS5MQs-n7CKGwsz73b7BaBJfkXzgQ-w="}}
 
         event: response.output_item.done
-        data: {"type":"response.output_item.done","item":{"id":"rs_05ad1100fb205ae8016aeb6b42883c87d08fac96a0b6e35b96","type":"reasoning","content":[],"encrypted_content":"gAAAAABq62tCOJzhJKnskhm3WgL1yNbzJsj9Fc9jikd389I-5DHshjUoMHlVx3W1NDQx3XBWq67Gj_j6zhbjBNWhZxsOE-02GE1Mf1ndj-hfOk08HwqqRQs_43d7c74XNKPwfCrSbQkk7LVuw0hQe1bqCLn33CY9PD4CFBiIsBhZLwqNaqQ1IkwtUBdOqbeNpvEcGpxQdSNHMZY51u9eHkNZCMjuAcHl9O-YE05fc_LcDs1vmJpCyu1MYII4xoGsHv5x7rxw2BCgL-uLi1qNu9WT7xNmzQLq-Sk0khecwVY_u1js4j8lrMneIvST1_1TE7wMAb35tg99J-pqAIQpIwf4AnfRx-gyExtLx_JTISn_Hx6eHptXgP4ByHSD_z69pqQ-5-DTlDe9n4C-Mz0DR5JzDQJ-_9A3cok452eTKOB86aR2RnS2EE68LMh8OBeBGHnXNBavLp7xSoUmjuQeeiGmGmbldpwVeLslGgsTalSauCTGIolI_JKwh_w5GUhaS5HdU1uI8iOs_Pll68OlHsKAwe9AQEqdnLzW9HhVvhEm4QJTBnfExIwRYI2zXV0giEM72RSsSzdW8O_ruIfWlUiRrkPx_tlWs4ltYcY10-5x4mP0nAr8Gk1Xw-gTKLRdyovs82WXaAFj5KmRjFAwKZBJ5fgdZN7PE_EDkLPBIvfoa063QRFY85vpHcYIR1QQUvcFv1rvvFtPpE2Ap-RGD7SAVOnfYTFFO8Op8Pfq7ZNUrEds0aE5dJFWX503ccm5_9-tKAKf7GRFTePFy_82Ss-VmhHRErB0WPnD75rg-xEU6rUsRHPJqSvOoFHq01NAfgBbD_NOuFWn8hEHwwmjj1Y9ulScDU6v3aQO7D32yaCpoiUR-kq5iPe-fDAIzKSLD0bla8Ls2bmBTZFCgdj4uniRFt37lEFXNoQSS3NAzd3hkSRP1LWZX-OdlObDL-L02xBWrLvAB4Yn4trgHSH0TOiRx4LxfOiQ8mQrjlmoEv2c8PVsKoIv7jJjYZSsZ75vT-3lijSCf7C5EYHMN-vpnfk0qK6Tu4KR7ktGxU07vCBBrvg_KVyr0sL0uM5CCIk7TYFtT0tbbpeUljQAt2nsuF_uWkx3YeNcxaZIDnM6OtY2ewz22QkDOe3Gtou9fdAabHqefbC7gQBYwjxuI456KUZ0duUSNSB64dJUWMjN5zVExcdSgP9wKQRXM6CnbMzPxszaB2VWFfkr4DJfgGBbbhItKthNbxFpMa1NlORC-BozNrjBPbfe7uDFQZ8YlwJvInZ9cblnnhSGCBx9iPloHYUreSFlZhp-DaNEIas0uHmCIH0HTGC1IBEdYiL-totdeukrZHiFLu0rf8OBWKrFRNd7qyx0hciSB9-XfsIYNVAsIzX-WLvByeqTwZCihi0bH09KywIIu81M4KdWS7VvA9ux49FXClT-ETDP49Iv3m-n0ggMWHbgBg0sOS9z2VHCtSF-XKYRYo0dLhcSXeSfCprhaCqdxkhGONP3ga_sHz4rg29nWdQxbeBdk6fFBYAKncDytJ7opEBVKGRcSDHiXrtcY5P-l3majlEEVAZaqoBkt77Kf8bpSrNLS4OO-2fksvlLoGr-8qJ3EvuRdwwPoZHDhcCX4P53buXeaReh_-4AmiECSNenlIY=","summary":[]},"output_index":0,"sequence_number":3}
+        data: {"type":"response.output_item.done","sequence_number":3,"output_index":0,"item":{"type":"reasoning","id":"rs_0337cc81bdcb6075006b16dc8cc10c87d0808ac7a2fbc6078b","summary":[],"content":[],"encrypted_content":"gAAAAABrFtyMbrxahpULLH_NsoYcWd8o2e34wemYbAcMfzdtbE3b8Bw_1aWt0hzNSGomYrUWp4mdZtDdlPm5hbTnXKKcd0QW0OTeeDbk4G0FdZP3xRgHhnEVOpbhUhY-uKToKgN4egIGyYMQFTVvMVtNq3VSNv6bh8PYQa5s2qSLJHCssTBgO6ag2DXYGZnv31JRQyOvXKr5RmY5tf6vif-_vZTyeF7Y6kZ0tcqUxCSyVBLe-_qmjzm1kaloRlToZliMe9R6XloGFG2dVbtb7IZZ4GITmKeYzyQ2g3KPKkrKpaA_58DPUt2Mm4nQaoUj4j0hukjj2_l4Wh8xh9jpOMM_KWkunlgahRCYsrCBsxWrMpkUgmsgF7M__0rheW4OBIDIQSjpabXnz8SQdN1t8E4a9ZVv93ppu1LevfIipD02mrUCy__zarlxl02tnIcCp76hx4vmgP3dU96fRJXpUKce_UApTZ0hA3YXBzUuUrXbYbsrKTsQD5wLuhT84PIEWlIuJmHh2GZUt6GwiFrebQbC7C__-csfDx4sGgXvTNTB5kaf9ZGcH5YY7ApI389VhsD6OhPqD-h_wxtsBFRjE40I5FG3lPUh2TD95uTIU9EQ0mGnudt5QjvQvVwQ7jb7zraj1T4omX1q7eFaQUHDk4BtdK2_zogaSAWuk01zMjw_tIjKSTFstyd1G4qpxrO2wrvqT49YrJFtpXBZtD6KfWxtYYF6q0ELwT65DUTc3slQ6aY1qnXAbJkBK06Bc7whhOv0GVKUNz4DGDWLQtT4k3WC5GET-l23jvNd_JkoLTRnreB7SwPbboOZrYlLWXe6Lfnl80ClKDf4xo0uOsw12gmdJ2iZ4M0N4PMOyqi5G64FvaVgVTgzaGbfmKQAwAwvuerDDJJDIDCyHxKGmkonkR-xKrvoR-asAWcG89q8xpEFnjzraCtj8qw6WbrfYzfnanJUNjupz6c_CpglwR3zKuvC5sikfG2EDg4N7pK5RCHeQetrzRbnOcteV0PbvhzoQlbKvH4x3_L4wrIfMNxhqrRkyptd3I8s5wpsG8XojcYrcq2-3zE6PE3GTh2R5a0a12v4othlvgv-mu4SbUe0OBIVXBnvcg-38Da_fFzHLiKFSAvN1iH1Z92THFlLQEZd1zxPvZhTnY6DjxQx-PTvUkWA5XNyIFcdK8ELtsJ_P47tbcI7vB7lceSeJOH98heKgCxkfpUvH2hb54QYzrLcLGGBePTDn2-JYnoOqE6DAZsv8u_4fzUwhV7cYQaTbfL5qLCFvP0IfeXbfHwuMQRjn4wgu8suk-7IwsJ7fz8QqEuiWdqFCjYuIcd2YKZOim4Qt8Wraul0sHDhlr9SHBRxKhw5_UTPxksjjuyEfqe4ZSHFCnJ-88JtwhaPSBBfOAlCfvPk7zQR1voHbTSNGSNBlFXOtqpsSluLdTeP3ep5iv-Cx2ZJiA3pJNZ9c46fLc_HiFKjMyim1vtN4c5AScRK3fDBG_18yFx7zq0MFn3pKSubYnoZQh6Idp_9Bwr3ek5DAw-QLN9ViFaaW8vf87dyTFa4501IYUGD9HiUYBkYF2P-J0-6A3fYoEzaLVjo7NDXQOptcUzMof-cwpRkaW_xgSuvBPyVzPI72T6QUNkPfpNim7-aT8Oq14nkE6QuCb3vUs0juJ-tstcwUmjZsGR-b65kmhnMCYbIQfFkXnJ23tdU3TQpARUHPb3MTaoEHgh6KkLANVEJ5d9oLOmxIXZisbJYv_yl9lhnvgW-wTxaXOXpwjpAzkMJ1w8wmWCI3kdyfQiDg9VeUt9Ws99GXxCtQFnJLJ-webApmaCJ9s1SYGXoGgLvLWWbyXtacD6USqqaWiiZitnGQdE0_GnjOM-vmrfNvwHja8djeKZD_fBfgIeYF8xLjVeXPeob-1HrCHYdN3YIfpCSisjul_7MWEkURNnQoy1rxwCIBhjGkyVKXcUx5Iu_tBj-XKBDt3dvs7ZUMgE5c1W4BCD5fvA9WRrVtg35bG-Dyz0b0fP5KBNViYmvbdwfBiZQDJ9Ac0aqrk3UhbedEvFZjE1t-5PB7bZvyXlTcWV1ao1_3QLQG30e0i2N7o9CWik__I5s4rCv1fSpPaP3rDedjqMTNyCXeKOKshGfoO8-sGhRLW5EoDU1CIJKHMgdGtaTodTPvZk91DoGrDeRMohZ_h5gz388qc8mE0DMQE79WIlz0pqEaG_mbl3nk4HPuvZQ_NLfM8OP4-KuhPkpv15uq3BokfQtz9pSHxAq4JSV2BY0Vkkxw56vWQ6mkZURkM2Lg_L0o7Pnbe1TqcqSNR_PS_ikKSzMtTRGMVwbNw_XITDmGHoVflVXC4m4qZyS-pRS5nivonfQboG4GsOk2y2j_-ubu5ioZfPtgR-UhSQl7rsi-1o89L6n6MGwhRk62wsjkKPG-kHHYb2MQdG7i4iNV5iIqvXSxw1f3ocq-kcPDTSUM92Hx1pQUUAlm-zuuhU3RrR4Z7fG7OlIdfMBclxa_CxKsaBdWzkfIrDo2xZ-rkKrBZhEDXkwEfyhNt2NY-CoS_EuSeJtJU8ip4tf68G_2I5HkFaJgsaVq_DPjsSQuunykw=="}}
 
         event: response.output_item.added
-        data: {"type":"response.output_item.added","item":{"id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","type":"function_call","status":"in_progress","arguments":"","call_id":"call_ZlAhFpQLOM2O4wrWoQO5G9OK","name":"book_visit"},"output_index":1,"sequence_number":4}
+        data: {"type":"response.output_item.added","sequence_number":4,"output_index":1,"item":{"type":"function_call","id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","call_id":"call_1153bc7b293e4c5bbf4f89a447b651d5","name":"book_visit","arguments":"","status":"in_progress"}}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"{\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"Z51ZZhIDxtTYtT","output_index":1,"sequence_number":5}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":5,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"{\"","obfuscation":"YxDHlZmsU6zscx"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"patient","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"JxUleOK77","output_index":1,"sequence_number":6}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":6,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"patient","obfuscation":"UQJpDoKLE"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":{\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"6UWH3xqjxGxI","output_index":1,"sequence_number":7}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":7,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":{\"","obfuscation":"sZkoIZ0Suo9k"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"name","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"P2gqilclFFBY","output_index":1,"sequence_number":8}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":8,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"name","obfuscation":"e34YP59d0zz9"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"8YOHas8BbRQHj","output_index":1,"sequence_number":9}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":9,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"QnIgOTRuoJISM"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"Ada","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"7wO1aAxf1Slj5","output_index":1,"sequence_number":10}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":10,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"Ada","obfuscation":"qKwofPitM4gSN"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":" Lov","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"EFAoH2IS1the","output_index":1,"sequence_number":11}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":11,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":" Lov","obfuscation":"NXl5L1dnzf2F"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"el","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"CLvoPFNExHwYE2","output_index":1,"sequence_number":12}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":12,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"el","obfuscation":"d9CUkUPqP7444k"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"ace","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"BwBbYaFz8Xjoi","output_index":1,"sequence_number":13}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":13,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"ace","obfuscation":"kTia6TJNtGH2J"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\",\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"Y3iXict3AQQRU","output_index":1,"sequence_number":14}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":14,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"X1Q4Ydr1taoG0"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"email","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"oWqTVJ6Stvw","output_index":1,"sequence_number":15}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":15,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"email","obfuscation":"lY6EdMA67Zl"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"UqrnYm6mNqa4i","output_index":1,"sequence_number":16}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":16,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"L8XlchUnVlLCN"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"ada","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"K2V7Rqj4ewVWR","output_index":1,"sequence_number":17}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":17,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"ada","obfuscation":"h1Mle582cUblW"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"@example","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"t2wtND0h","output_index":1,"sequence_number":18}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":18,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"@example","obfuscation":"odDZUaAP"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":".com","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"imMERdULLdP6","output_index":1,"sequence_number":19}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":19,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":".com","obfuscation":"wnRqmjmdJuC8"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\"}","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"0TH3ekiPofAj6Z","output_index":1,"sequence_number":20}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":20,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\"}","obfuscation":"bd95uaNzPciyTF"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":",\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"18P97M6xbBkG05","output_index":1,"sequence_number":21}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":21,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":",\"","obfuscation":"3zt5ElAQEsgt1x"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"visit","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"JRLBhw3yayg","output_index":1,"sequence_number":22}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":22,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"visit","obfuscation":"hiDQc2j4hqV"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"_type","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"ct9fL4mcffA","output_index":1,"sequence_number":23}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":23,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"_type","obfuscation":"WaL4uQEOYrC"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"difEkpWD5afwL","output_index":1,"sequence_number":24}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":24,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"fJsRYGRSaoN8B"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"online","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"X9JdBH9qaV","output_index":1,"sequence_number":25}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":25,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"online","obfuscation":"NEPOl0XklQ"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\",\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"aomNLx0x9xPst","output_index":1,"sequence_number":26}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":26,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"CZubWDpA7SMj8"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"visit","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"WqJFSOg2VJN","output_index":1,"sequence_number":27}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":27,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"visit","obfuscation":"uXzTa8dA0p4"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"_on","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"1Ni22Oys3JFu3","output_index":1,"sequence_number":28}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":28,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"_on","obfuscation":"XGWdfZev2i7oy"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"gS1juP02GQCTe","output_index":1,"sequence_number":29}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":29,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"h958urvOd1jPE"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"202","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"tFiUmjIKHrpMU","output_index":1,"sequence_number":30}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":30,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"202","obfuscation":"DCtULH4nJqN1w"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"6","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"kKYeWOHoMx3K4BU","output_index":1,"sequence_number":31}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":31,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"6","obfuscation":"n3Kvj7Z5tgw9Rl0"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"-","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"MhFFMg1QeB3Qaxh","output_index":1,"sequence_number":32}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":32,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"-","obfuscation":"M71kYH6JNhkmq2B"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"11","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"piuy3aW5BxRQZ3","output_index":1,"sequence_number":33}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":33,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"11","obfuscation":"FbNKrXBKdiL9GT"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"-","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"FdDvSibe6sA2VmR","output_index":1,"sequence_number":34}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":34,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"-","obfuscation":"w29tZaPBZFXm1PK"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"03","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"nZdrWxE5rOb515","output_index":1,"sequence_number":35}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":35,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"03","obfuscation":"4DrhuD4QnK4YYO"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\",\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"l0ez39bKw5YGa","output_index":1,"sequence_number":36}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":36,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"9XhS73MUHwnyk"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"services","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"jFRcuET8","output_index":1,"sequence_number":37}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":37,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"services","obfuscation":"Al8H30au"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":[","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"QUmXTgWteoJ49","output_index":1,"sequence_number":38}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":38,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":[","obfuscation":"FTsj0jcdmeL5G"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"{\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"FAlGViWPJlOQfL","output_index":1,"sequence_number":39}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":39,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"{\"","obfuscation":"YumGCPdGA99Hh4"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"name","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"QcCpFjPrWJSQ","output_index":1,"sequence_number":40}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":40,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"name","obfuscation":"hWlQyCDuUMLf"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"XApYL5MhKCBhT","output_index":1,"sequence_number":41}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":41,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"bmNvNzsDo3ode"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"check","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"xG0rn980iCL","output_index":1,"sequence_number":42}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":42,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"check","obfuscation":"6eUQHww8b2e"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"up","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"JYm7YkAlsUQOwV","output_index":1,"sequence_number":43}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":43,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"up","obfuscation":"iBUREZlQopMhvh"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\",\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"WNMsSyWuxDrgK","output_index":1,"sequence_number":44}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":44,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"oyL0DTZOKmNqZ"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"minutes","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"UqAX5dqLt","output_index":1,"sequence_number":45}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":45,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"minutes","obfuscation":"zVvcY4hda"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"1KSQqAsZz5fGCU","output_index":1,"sequence_number":46}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":46,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":","obfuscation":"R4u7hbVb7UbhdZ"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"30","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"mZhq9MONHfJ2rU","output_index":1,"sequence_number":47}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":47,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"30","obfuscation":"IW4PNhpUIbG2GJ"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"},{\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"tKLyV8s2UWvL","output_index":1,"sequence_number":48}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":48,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"},{\"","obfuscation":"P66eHCoDtj5y"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"name","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"iTZSVnejyKqI","output_index":1,"sequence_number":49}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":49,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"name","obfuscation":"FVDTLHYY4rp0"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"gjHLuUycYfGvJ","output_index":1,"sequence_number":50}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":50,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"TE4gqBzkIQkYh"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"vacc","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"6Vg1LI8yQJ8H","output_index":1,"sequence_number":51}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":51,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"vacc","obfuscation":"zsbD6CMya9oY"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"ination","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"7GvHPnRz6","output_index":1,"sequence_number":52}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":52,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"ination","obfuscation":"qJPXmuPcP"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\",\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"eYJkAt0zplpM7","output_index":1,"sequence_number":53}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":53,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"dfPWo3Fdc3RIK"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"minutes","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"mxpDFvg68","output_index":1,"sequence_number":54}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":54,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"minutes","obfuscation":"nbdJDPhAk"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"tpFFI0gYdGqorR","output_index":1,"sequence_number":55}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":55,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":","obfuscation":"RmjGNzlOnJMHqx"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"15","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"hXDearVs9VDdWg","output_index":1,"sequence_number":56}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":56,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"15","obfuscation":"KaMCler7trIOb2"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"}","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"2ZtV0UYfNrO3DZB","output_index":1,"sequence_number":57}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":57,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"}","obfuscation":"ZV7fmgvk2fmuVAM"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"],\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"rmVZ9S68vbh5x","output_index":1,"sequence_number":58}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":58,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"],\"","obfuscation":"VL3KGdHOvgIVU"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"room","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"DkH2arUpbB6v","output_index":1,"sequence_number":59}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":59,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"room","obfuscation":"vANCZmRNRsGQ"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\":\"","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"lKX100hk8WXpw","output_index":1,"sequence_number":60}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":60,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"GaeVjxqf3KhpT"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"any","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"U72zLHftp6ycf","output_index":1,"sequence_number":61}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":61,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"any","obfuscation":"IQ3mRw53O8eh5"}
 
         event: response.function_call_arguments.delta
-        data: {"type":"response.function_call_arguments.delta","delta":"\"}","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","obfuscation":"WkmpApfUOqFHzY","output_index":1,"sequence_number":62}
+        data: {"type":"response.function_call_arguments.delta","sequence_number":62,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"NHSXaMNpKRNzj"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":63,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"rem","obfuscation":"wpQVX8fzkzGtz"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":64,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"inders","obfuscation":"sQOyqYVU4z"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":65,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":[","obfuscation":"BBFhT29BYSln7"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":66,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"{\"","obfuscation":"qUBQcC9Aa23xh5"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":67,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"channel","obfuscation":"RC1BN1XJM"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":68,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"emsrguYjIQXqw"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":69,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"email","obfuscation":"WfmfMqQt6tz"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":70,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"vq0lNk7vQ7oKL"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":71,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"hours","obfuscation":"lI1tsc0rbwS"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":72,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"_before","obfuscation":"lAEpfKK53"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":73,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":","obfuscation":"NGxuEHfFB4hjo6"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":74,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"24","obfuscation":"kPg3zhacznmsYC"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":75,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"},{\"","obfuscation":"E6SoZVmVzc9L"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":76,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"channel","obfuscation":"6LeUMoJZZ"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":77,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"7mf4NI7A9JG5X"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":78,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"sms","obfuscation":"KFX3bMtQLyY8K"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":79,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"XReqijLZFydZA"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":80,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"phone","obfuscation":"3D9fcgetlt8"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":81,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":\"","obfuscation":"GzcZaZ8afLA4N"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":82,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"555","obfuscation":"AiUxNVIFGI5oa"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":83,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"-","obfuscation":"F2JxiTKS07kNORs"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":84,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"010","obfuscation":"KR6tbRENV9x4H"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":85,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"0","obfuscation":"oGxNWNpF46t6FUf"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":86,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\",\"","obfuscation":"6LoMLrBJ6pVSJ"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":87,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"hours","obfuscation":"FNP4ZuNpMbb"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":88,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"_before","obfuscation":"D7bvpseqD"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":89,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"\":","obfuscation":"RHh6tY3L6UhygA"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":90,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"1","obfuscation":"aILjBtH2WWhVRd0"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":91,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"}","obfuscation":"rtdX5ZhszVUZL1q"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":92,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"delta":"]}","obfuscation":"O5qaIVqlXp2EJE"}
 
         event: response.function_call_arguments.done
-        data: {"type":"response.function_call_arguments.done","arguments":"{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\"}","item_id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","output_index":1,"sequence_number":63}
+        data: {"type":"response.function_call_arguments.done","sequence_number":93,"item_id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","output_index":1,"arguments":"{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\",\"reminders\":[{\"channel\":\"email\",\"hours_before\":24},{\"channel\":\"sms\",\"phone\":\"555-0100\",\"hours_before\":1}]}"}
 
         event: response.output_item.done
-        data: {"type":"response.output_item.done","item":{"id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","type":"function_call","status":"completed","arguments":"{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\"}","call_id":"call_ZlAhFpQLOM2O4wrWoQO5G9OK","name":"book_visit"},"output_index":1,"sequence_number":64}
+        data: {"type":"response.output_item.done","sequence_number":94,"output_index":1,"item":{"type":"function_call","id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","call_id":"call_1153bc7b293e4c5bbf4f89a447b651d5","name":"book_visit","arguments":"{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\",\"reminders\":[{\"channel\":\"email\",\"hours_before\":24},{\"channel\":\"sms\",\"phone\":\"555-0100\",\"hours_before\":1}]}","status":"completed"}}
 
         event: response.completed
-        data: {"type":"response.completed","response":{"id":"resp_05ad1100fb205ae8016aeb6b41eddc87d0b3fa813fe35fcb56","object":"response","created_at":1793813313,"status":"completed","access_programs":null,"background":false,"completed_at":1793813315,"error":null,"frequency_penalty":0.0,"image":{"context_compression":"disabled"},"incomplete_details":null,"instructions":null,"max_output_tokens":null,"max_tool_calls":null,"model":"gpt-6-luna","moderation":null,"output":[{"id":"rs_05ad1100fb205ae8016aeb6b42883c87d08fac96a0b6e35b96","type":"reasoning","content":[],"encrypted_content":"gAAAAABq62tDe_AnZx0c2Fg9DYj9VnZgB60zQgvipW6vvDbezqUDZZkFmpy4-nOwNjBzChzXtSDzu5QAhq79wxQcuWVmE13Kz66oga5p6w8JqEA8y1D3WAaf9dJfggbKFxMiF3kWrJ8Ksgq_0nuY_BPzASzOW-ZVzQbaTlfzcBYJQe8QQkzm9hNy3EtEk8Nt1AAaWFJy6xenIzRZFdFJjUp-SSUl3WakjDo2Up_mPGzcXAb0IN3C3syr4KqczQWwasB8TgeMe9T4W1adLrgaVhvq4S3Qq-3mEgJyhGXL0p62Cn0pPa5K3YoURQt3Nrl5PFlr6UCh8wj3x5HFrvUrRXxDjfa_mh2dRWiCXwxgtG_RNXUhoYC9HlWlxsevFvm3Vsi14iv-njGNQRwSZNok-FTD-SPlQPaatcvkc2HDJdsSQ7guR6YUuAullbPHa7tRmttND1TWMgcwovq3WB2Cm05qrmK17gJaKWnseNjd_eTYwExSBaRMaPLZCgV-wzcS2ZItRAVGX5IM4qhZGwhEWdpTxOcK-l2Z5x0c_zuqMix6tm_Cyjm_8JZw9Es0XtnVKddmQYg9sASUIfNQcyKutEJQAMH-IstYO1PQkJFIY_8T9FRvZTrbIVAxfDiT6UFt6ccEdtWaTQ_XXJYf5EVU1NPgDdtvMasP6Mg4oNvT0lPBLNGoiHJ1rOAO3I8Xf_scdq-qtHtpkta-z9-fVOkocEsMDIASb17p4CVNtRX2pqvJ_X9YDA13wZvlAMQHgxOnhjgYAW39MBGTgpQfbemZ5X1svC5MlKhHH8CCBwWbrN5K36_rPdAHRYx5_Tux25Z_s3QbVCO3QGyoXKx1ZlcO8Fm-fHYUNL1uvtJKXj-R5PNvebNBKm5i3OXkGU_idTsr5Jy9L-Y-xGUVmRIZy-HsJhCzCTzHYFcDUpSSvgxQap070jhTRro7r5Bg8rg2AVB7-YtbzAVjZ4XQW5g2FzxDhZG4QM5YRCrBlCCXyZAyvGFWktYqj6MkQqV1gxkok0QdW9pmsm-KT_SPQmVsNt7uu0h7minFdM9PBbZp8AvnvL2OJrK0qvyUUOEd5LNT095a2VsvjpFNyUjFE79obq1XqgrcqEUvGsIYbUfquY7-GPb8x__DgV4fxRLOzpaZ24s4gde8GzILqMShQJwpMzclFVq2_Udggh8POi5RUqDdGbFzDBs1sc2K8ki-IJ1dmnFk0BDQJcbxRSKKnKMd8yk_jo0J2nBNIJFgz-ywsLXNs4OSN68Buhg9qlaWZauCUF5s-EvsEz-EOBIOFoZ_iiZpp4vbPXwmmt1qN-ChCA8wilzFGYPjJg-8e-9i9SpiJyPn4kIHrxyU6L6KROGu76gpZCNzuZjbfN_pFV8fJ1ceMUZiAsAaCGydILCl-g17q79Xo8s3Ve0ol10FHRd976wwqAuVZUcQVuDNzN6eztZwzW_77PkNP4MGKtlePR9dXww1Mxb8TzzbIsApwK6WKZwiqOBiSgZfHdfimj5iDaPK3D0fq30Bg87kq2IUYuo8zxaJqO7y0916-sXIuMX4IlxKwCOXDv2bahEPRjRT83YS0GnIWuXNGysyofctTCKDwpb0PMkIBPVk_vDSm0GGHwwppDrkFuBW-cZrxVercG8RNfYblRbjrTTvj_s=","summary":[]},{"id":"fc_05ad1100fb205ae8016aeb6b42ea0087d0a93a2c7098e25a91","type":"function_call","status":"completed","arguments":"{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\"}","call_id":"call_ZlAhFpQLOM2O4wrWoQO5G9OK","name":"book_visit"}],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"24h","reasoning":{"context":"all_turns","effort":"medium","mode":"standard","summary":null},"safety_identifier":null,"service_tier":"default","store":false,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tool_usage":{"image_gen":{"input_tokens":0,"input_tokens_details":{"image_tokens":0,"text_tokens":0},"output_tokens":0,"output_tokens_details":{"image_tokens":0,"text_tokens":0},"total_tokens":0},"web_search":{"num_requests":0}},"tools":[{"type":"function","description":"Book a clinic visit","name":"book_visit","output_schema":null,"parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How the visit happens","enum":["in_person","online"]},"visit_on":{"type":"string","description":"Visit date","format":"date"},"services":{"type":"array","description":"Services to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room number, or a kind of room"}},"required":["patient","visit_type","visit_on","services","room"],"additionalProperties":false},"strict":true}],"top_logprobs":0,"top_p":0.98,"truncation":"disabled","usage":{"input_tokens":200,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":91,"output_tokens_details":{"reasoning_tokens":18},"total_tokens":291},"user":null,"metadata":{}},"sequence_number":65}
+        data: {"type":"response.completed","sequence_number":95,"response":{"input_transformations":[],"id":"resp_0337cc81bdcb6075006b16dc8c7fb487d08791f97cdc24dfde","object":"response","created_at":1796660364,"completed_at":1796660365,"status":"completed","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[{"type":"reasoning","id":"rs_0337cc81bdcb6075006b16dc8cc10c87d0808ac7a2fbc6078b","summary":[],"content":[],"encrypted_content":"gAAAAABrFtyMbrxahpULLH_NsoYcWd8o2e34wemYbAcMfzdtbE3b8Bw_1aWt0hzNSGomYrUWp4mdZtDdlPm5hbTnXKKcd0QW0OTeeDbk4G0FdZP3xRgHhnEVOpbhUhY-uKToKgN4egIGyYMQFTVvMVtNq3VSNv6bh8PYQa5s2qSLJHCssTBgO6ag2DXYGZnv31JRQyOvXKr5RmY5tf6vif-_vZTyeF7Y6kZ0tcqUxCSyVBLe-_qmjzm1kaloRlToZliMe9R6XloGFG2dVbtb7IZZ4GITmKeYzyQ2g3KPKkrKpaA_58DPUt2Mm4nQaoUj4j0hukjj2_l4Wh8xh9jpOMM_KWkunlgahRCYsrCBsxWrMpkUgmsgF7M__0rheW4OBIDIQSjpabXnz8SQdN1t8E4a9ZVv93ppu1LevfIipD02mrUCy__zarlxl02tnIcCp76hx4vmgP3dU96fRJXpUKce_UApTZ0hA3YXBzUuUrXbYbsrKTsQD5wLuhT84PIEWlIuJmHh2GZUt6GwiFrebQbC7C__-csfDx4sGgXvTNTB5kaf9ZGcH5YY7ApI389VhsD6OhPqD-h_wxtsBFRjE40I5FG3lPUh2TD95uTIU9EQ0mGnudt5QjvQvVwQ7jb7zraj1T4omX1q7eFaQUHDk4BtdK2_zogaSAWuk01zMjw_tIjKSTFstyd1G4qpxrO2wrvqT49YrJFtpXBZtD6KfWxtYYF6q0ELwT65DUTc3slQ6aY1qnXAbJkBK06Bc7whhOv0GVKUNz4DGDWLQtT4k3WC5GET-l23jvNd_JkoLTRnreB7SwPbboOZrYlLWXe6Lfnl80ClKDf4xo0uOsw12gmdJ2iZ4M0N4PMOyqi5G64FvaVgVTgzaGbfmKQAwAwvuerDDJJDIDCyHxKGmkonkR-xKrvoR-asAWcG89q8xpEFnjzraCtj8qw6WbrfYzfnanJUNjupz6c_CpglwR3zKuvC5sikfG2EDg4N7pK5RCHeQetrzRbnOcteV0PbvhzoQlbKvH4x3_L4wrIfMNxhqrRkyptd3I8s5wpsG8XojcYrcq2-3zE6PE3GTh2R5a0a12v4othlvgv-mu4SbUe0OBIVXBnvcg-38Da_fFzHLiKFSAvN1iH1Z92THFlLQEZd1zxPvZhTnY6DjxQx-PTvUkWA5XNyIFcdK8ELtsJ_P47tbcI7vB7lceSeJOH98heKgCxkfpUvH2hb54QYzrLcLGGBePTDn2-JYnoOqE6DAZsv8u_4fzUwhV7cYQaTbfL5qLCFvP0IfeXbfHwuMQRjn4wgu8suk-7IwsJ7fz8QqEuiWdqFCjYuIcd2YKZOim4Qt8Wraul0sHDhlr9SHBRxKhw5_UTPxksjjuyEfqe4ZSHFCnJ-88JtwhaPSBBfOAlCfvPk7zQR1voHbTSNGSNBlFXOtqpsSluLdTeP3ep5iv-Cx2ZJiA3pJNZ9c46fLc_HiFKjMyim1vtN4c5AScRK3fDBG_18yFx7zq0MFn3pKSubYnoZQh6Idp_9Bwr3ek5DAw-QLN9ViFaaW8vf87dyTFa4501IYUGD9HiUYBkYF2P-J0-6A3fYoEzaLVjo7NDXQOptcUzMof-cwpRkaW_xgSuvBPyVzPI72T6QUNkPfpNim7-aT8Oq14nkE6QuCb3vUs0juJ-tstcwUmjZsGR-b65kmhnMCYbIQfFkXnJ23tdU3TQpARUHPb3MTaoEHgh6KkLANVEJ5d9oLOmxIXZisbJYv_yl9lhnvgW-wTxaXOXpwjpAzkMJ1w8wmWCI3kdyfQiDg9VeUt9Ws99GXxCtQFnJLJ-webApmaCJ9s1SYGXoGgLvLWWbyXtacD6USqqaWiiZitnGQdE0_GnjOM-vmrfNvwHja8djeKZD_fBfgIeYF8xLjVeXPeob-1HrCHYdN3YIfpCSisjul_7MWEkURNnQoy1rxwCIBhjGkyVKXcUx5Iu_tBj-XKBDt3dvs7ZUMgE5c1W4BCD5fvA9WRrVtg35bG-Dyz0b0fP5KBNViYmvbdwfBiZQDJ9Ac0aqrk3UhbedEvFZjE1t-5PB7bZvyXlTcWV1ao1_3QLQG30e0i2N7o9CWik__I5s4rCv1fSpPaP3rDedjqMTNyCXeKOKshGfoO8-sGhRLW5EoDU1CIJKHMgdGtaTodTPvZk91DoGrDeRMohZ_h5gz388qc8mE0DMQE79WIlz0pqEaG_mbl3nk4HPuvZQ_NLfM8OP4-KuhPkpv15uq3BokfQtz9pSHxAq4JSV2BY0Vkkxw56vWQ6mkZURkM2Lg_L0o7Pnbe1TqcqSNR_PS_ikKSzMtTRGMVwbNw_XITDmGHoVflVXC4m4qZyS-pRS5nivonfQboG4GsOk2y2j_-ubu5ioZfPtgR-UhSQl7rsi-1o89L6n6MGwhRk62wsjkKPG-kHHYb2MQdG7i4iNV5iIqvXSxw1f3ocq-kcPDTSUM92Hx1pQUUAlm-zuuhU3RrR4Z7fG7OlIdfMBclxa_CxKsaBdWzkfIrDo2xZ-rkKrBZhEDXkwEfyhNt2NY-CoS_EuSeJtJU8ip4tf68G_2I5HkFaJgsaVq_DPjsSQuunykw=="},{"type":"function_call","id":"fc_0337cc81bdcb6075006b16dc8cd55c87d093cf45dc189a779c","call_id":"call_1153bc7b293e4c5bbf4f89a447b651d5","name":"book_visit","arguments":"{\"patient\":{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\"},\"visit_type\":\"online\",\"visit_on\":\"2026-11-03\",\"services\":[{\"name\":\"checkup\",\"minutes\":30},{\"name\":\"vaccination\",\"minutes\":15}],\"room\":\"any\",\"reminders\":[{\"channel\":\"email\",\"hours_before\":24},{\"channel\":\"sms\",\"phone\":\"555-0100\",\"hours_before\":1}]}","status":"completed"}],"error":null,"incomplete_details":null,"tools":[{"type":"function","name":"book_visit","description":"Book a clinic visit","parameters":{"type":"object","properties":{"patient":{"type":"object","description":"The patient","properties":{"name":{"type":"string","description":"Full name"},"email":{"type":["string","null"],"description":"Email address, if given","format":"email"}},"required":["name","email"],"additionalProperties":false},"visit_type":{"type":"string","description":"How the visit happens","enum":["in_person","online"]},"visit_on":{"type":"string","description":"Visit date","format":"date"},"services":{"type":"array","description":"Services to book, in the order given","items":{"type":"object","properties":{"name":{"type":"string","description":"Service name"},"minutes":{"type":"integer","description":"Length in minutes"}},"required":["name","minutes"],"additionalProperties":false}},"room":{"anyOf":[{"type":"integer"},{"type":"string","enum":["any","accessible","quiet"]}],"description":"Room number, or a kind of room"},"reminders":{"type":"array","description":"Reminders to send, in the order given","items":{"anyOf":[{"type":"object","properties":{"channel":{"type":"string","description":"How the reminder is sent","enum":["email"]},"hours_before":{"type":"integer","description":"Hours before the visit"}},"required":["channel","hours_before"],"additionalProperties":false},{"type":"object","properties":{"channel":{"type":"string","description":"How the reminder is sent","enum":["sms"]},"phone":{"type":"string","description":"Phone number to text"},"hours_before":{"type":"integer","description":"Hours before the visit"}},"required":["channel","phone","hours_before"],"additionalProperties":false}]}}},"required":["patient","visit_type","visit_on","services","room","reminders"],"additionalProperties":false},"output_schema":null,"strict":true}],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":{"input_tokens":299,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":119,"output_tokens_details":{"reasoning_tokens":16},"total_tokens":418},"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":true,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"default","truncation":"disabled","image":{"context_compression":"disabled"}}}
 
-  recorded_at: Wed, 04 Nov 2026 17:28:35 GMT
+  recorded_at: Mon, 07 Dec 2026 16:19:25 GMT
 recorded_with: VCR 6.4.0
 ...
