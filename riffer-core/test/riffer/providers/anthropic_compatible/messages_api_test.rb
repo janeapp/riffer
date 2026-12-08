@@ -338,23 +338,17 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     end
   end
 
-  it "downloads a URL text file and sends it as a text document" do
-    Riffer.config.files.allow_downloads = true
-    Riffer.config.files.downloader = ->(_url, **) { "INV-4821".b }
+  it "sends a downloaded URL text file as a text document" do
     file = Riffer::Messages::User::FilePart.from_url("https://example.com/notes.txt")
+    file.cache_data_bytes("INV-4821".b)
     document = { type: "document", source: { type: "text", media_type: "text/plain", data: "INV-4821" } }
     body = { messages: [{ role: "user", content: [{ type: "text", text: "Read this" }, document] }] }
     stub = stub_request(:post, "https://llm.example.test/models/claude-x:rawPredict").
       with(body: hash_including(body)).
       to_return(status: 200, body: '{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}')
 
-    allow_deprecations do
-      provider.generate_text(messages: [Riffer::Messages::User.new("Read this", files: [file])], model: "claude-x")
-    end
+    provider.generate_text(messages: [Riffer::Messages::User.new("Read this", files: [file])], model: "claude-x")
 
     assert_requested stub
-  ensure
-    Riffer.config.files.allow_downloads = false
-    Riffer.config.files.downloader = Riffer::Files::Downloader.new
   end
 end

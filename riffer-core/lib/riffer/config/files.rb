@@ -70,8 +70,7 @@ class Riffer::Config::Files
   def deprecate_setting(name, replacement)
     Riffer::Deprecation.warn(
       id: :"files_#{name}",
-      message: "config.files.#{name} is deprecated and will be removed, and config.future.file_downloads " \
-               "ignores it; #{replacement}.",
+      message: "config.files.#{name} is deprecated and will be removed, and riffer ignores it; #{replacement}.",
     )
   end
 end

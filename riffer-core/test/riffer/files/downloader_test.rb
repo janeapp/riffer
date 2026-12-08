@@ -139,24 +139,6 @@ describe Riffer::Files::Downloader do
       end
     end
 
-    describe "called with a URL by a downloader on the old contract" do
-      before { Riffer.config.silenced_deprecations = %i[file_error_constants] }
-      after { Riffer.config.silenced_deprecations = [] }
-
-      it "downloads through the old implementation" do
-        stub_request(:get, url).to_return(status: 200, body: "hello world")
-
-        expect(downloader.call(url, max_bytes: 1_000, timeout: 5)).must_equal "hello world"
-      end
-
-      it "keeps max_bytes and https-only" do
-        stub_request(:get, url).to_return(status: 200, body: "hello world")
-
-        expect { downloader.call(url, max_bytes: 5, timeout: 5) }.must_raise Riffer::FileTooLargeError
-        expect { downloader.call("http://example.com/a.pdf", max_bytes: 1_000, timeout: 5) }.must_raise Riffer::FileDownloadError
-      end
-    end
-
     describe "redirects" do
       it "follows a redirect and returns the final body" do
         stub_request(:get, url).to_return(status: 302, headers: { "location" => "https://example.com/final.pdf" })

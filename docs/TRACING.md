@@ -68,12 +68,12 @@ The yielded span must respond to `set_attribute(key, value)`, `add_event(name, a
 
 ## Spans
 
-Riffer emits five span types. A single agent run produces one `invoke_agent` span wrapping one `chat` span per model call, one `execute_tool` span per tool call, one `execute_guardrail` span per guardrail execution, and, with `config.future.file_downloads`, one `download_files` span when the agent downloads files, interleaved in execution order:
+Riffer emits five span types. A single agent run produces one `invoke_agent` span wrapping one `chat` span per model call, one `execute_tool` span per tool call, one `execute_guardrail` span per guardrail execution, and one `download_files` span when the agent downloads files, interleaved in execution order:
 
 ```
 invoke_agent {agent}             INTERNAL
 ├─ execute_guardrail {name}      INTERNAL   (one per before-phase guardrail)
-├─ download_files                INTERNAL   (with config.future.file_downloads, when a file needs downloading)
+├─ download_files                INTERNAL   (when a file needs downloading)
 ├─ execute_guardrail {name}      INTERNAL   (one per after_files_download-phase guardrail)
 ├─ chat {model}                  CLIENT     (one per LLM call)
 ├─ execute_tool {tool}           INTERNAL   (one per tool call)
@@ -199,7 +199,7 @@ A block is a **handled outcome**: `riffer.guardrail.action` is `block` and the *
 
 ## `download_files` — the file download span
 
-`INTERNAL`. With `config.future.file_downloads`, one per agent run that downloads files, around the call to `config.files.downloader`. A run where no file needs downloading has no `download_files` span. See [File Downloads](CONFIGURATION.md#file-downloads).
+`INTERNAL`. One per agent run that downloads files, around the call to `config.files.downloader`. A run where no file needs downloading has no `download_files` span. See [File Downloads](CONFIGURATION.md#file-downloads).
 
 | Attribute            | Type   | Present                                   |
 | -------------------- | ------ | ----------------------------------------- |

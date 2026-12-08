@@ -142,7 +142,7 @@ describe Riffer::Config do
       config = Riffer::Config.new
       ids = [:param_class_types]
       config.silenced_deprecations = ids
-      ids << :file_error_constants
+      ids << :future_file_downloads
 
       expect(config.silenced_deprecations).must_equal [:param_class_types]
       expect(config.silenced_deprecations).must_be :frozen?
@@ -153,7 +153,7 @@ describe Riffer::Config do
 
       error = expect { config.silenced_deprecations = :param_class_types }.must_raise Riffer::ArgumentError
       expect(error.message).must_include "silenced_deprecations must be an Array of Symbols"
-      expect { config.silenced_deprecations = [:param_class_types, "file_error_constants"] }.must_raise Riffer::ArgumentError
+      expect { config.silenced_deprecations = [:param_class_types, "future_file_downloads"] }.must_raise Riffer::ArgumentError
       expect { config.silenced_deprecations = nil }.must_raise Riffer::ArgumentError
     end
   end
