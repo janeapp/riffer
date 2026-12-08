@@ -292,6 +292,19 @@ event.to_h               # => {role: :assistant, finish_reason: :length, raw_fin
 
 The agent loop stamps this value onto the accumulated assistant message's `finish_reason`.
 
+### ProviderMetadataDone
+
+Emitted by a provider adapter that records [provider metadata](MESSAGES.md#provider-metadata), usually through `yield_provider_metadata` (see [Custom Providers — Provider Metadata](providers/CUSTOM_PROVIDERS.md#provider-metadata)). There is no ordering guarantee relative to the other done events, and the built-in providers don't emit it:
+
+```ruby
+event = Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => "us-east-1"})
+event.role               # => :assistant
+event.provider_metadata  # => {"upstream" => "us-east-1"}
+event.to_h               # => {role: :assistant, provider_metadata: {"upstream" => "us-east-1"}}
+```
+
+The agent loop puts this value on the accumulated assistant message's `provider_metadata`. If a stream emits more than one, their hashes are merged and a later event wins on a shared key.
+
 ## Incomplete Streams
 
 If a provider's stream ends before its terminal event, the enumerator raises `Riffer::IncompleteStreamError` (a `Riffer::Error` subclass) instead of finishing normally, so a truncated or empty response is never returned as a complete message. Events already yielded before the raise were delivered as usual, but nothing from the failed step is added to the session: there is no partial assistant message to resume from, and messages from earlier completed steps (tool calls and their results) are untouched.

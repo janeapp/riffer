@@ -27,6 +27,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
       structured_output: msg[:structured_output],
       finish_reason: msg[:finish_reason]&.to_sym,
       finish_reason_raw: msg[:finish_reason_raw],
+      provider_metadata: (msg[:provider_metadata] || {}).to_h { |key, value| [key.to_s, value] },
     )
   end
 
@@ -60,10 +61,13 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
 
   attr_reader :finish_reason_raw #: String? # @dynamic finish_reason_raw
 
+  # Set by the provider adapter and opaque to riffer: never sent to a model API.
+  attr_reader :provider_metadata #: Hash[String, String] # @dynamic provider_metadata
+
   # Without +parts:+, the parts are built in a fixed order: reasoning, then the content as one
   # text part, then tool calls.
   #--
-  #: (?String?, ?id: String?, ?parts: Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]?, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart], ?token_usage: Riffer::Providers::TokenUsage?, ?structured_output: Hash[Symbol, untyped]?, ?finish_reason: Symbol?, ?finish_reason_raw: String?) -> void
+  #: (?String?, ?id: String?, ?parts: Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]?, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart], ?token_usage: Riffer::Providers::TokenUsage?, ?structured_output: Hash[Symbol, untyped]?, ?finish_reason: Symbol?, ?finish_reason_raw: String?, ?provider_metadata: Hash[String, String]) -> void
   def initialize(
     content = nil,
     id: nil,
@@ -73,11 +77,16 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     token_usage: nil,
     structured_output: nil,
     finish_reason: nil,
-    finish_reason_raw: nil
+    finish_reason_raw: nil,
+    provider_metadata: {}
   )
     if finish_reason && !Riffer::Providers::FinishReason::VALUES.include?(finish_reason)
       values = Riffer::Providers::FinishReason::VALUES.inspect
       raise Riffer::ArgumentError, "finish_reason must be one of #{values}, got #{finish_reason.inspect}"
+    end
+
+    unless provider_metadata.is_a?(Hash) && provider_metadata.all? { |pair| pair.all?(String) }
+      raise Riffer::ArgumentError, "provider_metadata must map Strings to Strings, got #{provider_metadata.inspect}"
     end
 
     if parts && (content || !tool_calls.empty? || !reasoning.empty?)
@@ -92,6 +101,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     @structured_output = structured_output
     @finish_reason = finish_reason
     @finish_reason_raw = finish_reason_raw
+    @provider_metadata = provider_metadata.to_h { |key, value| [key, value.dup.freeze] }.freeze
   end
 
   #--
@@ -128,16 +138,18 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   #--
   #: (Riffer::Messages::Assistant) -> Riffer::Messages::Assistant
   def +(other)
+    merged_provider_metadata = provider_metadata.merge(other.provider_metadata)
     unless [self, other].all? { |message| described_by_fields?(message) }
       merged = parts.dup
       merged << Riffer::Messages::Assistant::TextPart.new("\n\n") unless content.empty? || other.content.empty?
-      return self.class.new(parts: merged.concat(other.parts))
+      return self.class.new(parts: merged.concat(other.parts), provider_metadata: merged_provider_metadata)
     end
 
     self.class.new(
       "#{content}\n\n#{other.content}",
       tool_calls: tool_calls + other.tool_calls,
       reasoning: reasoning + other.reasoning,
+      provider_metadata: merged_provider_metadata,
     )
   end
 
@@ -151,6 +163,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     hash[:structured_output] = structured_output if structured_output?
     hash[:finish_reason] = finish_reason if finish_reason
     hash[:finish_reason_raw] = finish_reason_raw if finish_reason_raw
+    hash[:provider_metadata] = provider_metadata unless provider_metadata.empty?
     hash
   end
 

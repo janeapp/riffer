@@ -130,6 +130,12 @@ class Riffer::Providers::Base
   # : (untyped) -> Riffer::Providers::FinishReason?
   def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
 
+  # For an adapter that knows more about the response than riffer does, such as which upstream
+  # served it. +params+ is the request, for an adapter that decides the upstream from it.
+  # --
+  # : (untyped, Hash[Symbol, untyped]) -> Hash[String, String]
+  def extract_provider_metadata: (untyped, Hash[Symbol, untyped]) -> Hash[String, String]
+
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   # --
   # : (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
@@ -189,6 +195,12 @@ class Riffer::Providers::Base
   # --
   # : (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
   def yield_finish_reason: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
+
+  # The streaming counterpart of +extract_provider_metadata+: a stream has no single response to
+  # read it from, so the adapter calls this from +execute_stream+.
+  # --
+  # : (Riffer::Providers::_EventSink, Hash[String, String]) -> void
+  def yield_provider_metadata: (Riffer::Providers::_EventSink, Hash[String, String]) -> void
 
   # --
   # : (String) -> Hash[Symbol, untyped]?

@@ -29,6 +29,21 @@ class RunTracingRaisingGuardrail < Riffer::Guardrail
   end
 end
 
+class RunProviderMetadataProvider < Riffer::Providers::Mock
+  private
+
+  def extract_provider_metadata(_response, _params)
+    { "upstream" => "us-east-1" }
+  end
+
+  def execute_stream(params, yielder)
+    yield_provider_metadata(yielder, { "upstream" => "us-east-1", "zone" => "a" })
+    super
+    yield_provider_metadata(yielder, {})
+    yield_provider_metadata(yielder, { "upstream" => "eu-west-1" })
+  end
+end
+
 describe Riffer::Agent::Run do
   let(:agent_class) do
     stub_agent do
@@ -98,6 +113,44 @@ describe Riffer::Agent::Run do
       agent = agent_class.new
       err = expect { agent.stream(nil, files: [{ url: "https://x.com/a.png", media_type: "image/png" }]) }.must_raise Riffer::ArgumentError
       expect(err.message).must_match(/files: requires a prompt/)
+    end
+  end
+
+  describe "provider metadata" do
+    before { Riffer::Providers::Repository.register(:provider_metadata) { RunProviderMetadataProvider } }
+    after { Riffer::Providers::Repository.unregister(:provider_metadata) }
+
+    let(:agent_class) do
+      stub_agent("Agent") do
+        model "provider_metadata/riffer-1"
+      end
+    end
+
+    it "keeps the provider's metadata on the assistant message from #generate" do
+      agent = agent_class.new
+      agent.generate("hi")
+
+      expect(agent.session.messages.last.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+    end
+
+    it "merges the streamed ProviderMetadataDone events onto the accumulated assistant message" do
+      agent = agent_class.new
+      agent.stream("hi").each { |_| }
+
+      expect(agent.session.messages.last.provider_metadata).must_equal({ "upstream" => "eu-west-1", "zone" => "a" })
+    end
+
+    it "yields the ProviderMetadataDone events to the stream consumer" do
+      events = agent_class.new.stream("hi").to_a
+
+      expect(events.grep(Riffer::StreamEvents::ProviderMetadataDone).size).must_equal 2
+    end
+
+    it "leaves provider_metadata empty when the stream emits no ProviderMetadataDone" do
+      agent = stub_agent("Agent") { model "mock/riffer-1" }.new
+      agent.stream("hi").each { |_| }
+
+      expect(agent.session.messages.last.provider_metadata).must_equal({})
     end
   end
 

@@ -150,6 +150,7 @@ module Riffer::Agent::Run
     accumulated_token_usage = nil #: Riffer::Providers::TokenUsage?
     accumulated_finish_reason = nil #: Symbol?
     accumulated_finish_reason_raw = nil #: String?
+    accumulated_provider_metadata = {} #: Hash[String, String]
 
     call_llm_stream(agent, tags).each do |event|
       stream_yielder << event
@@ -175,6 +176,8 @@ module Riffer::Agent::Run
       when Riffer::StreamEvents::FinishReasonDone
         accumulated_finish_reason = event.finish_reason
         accumulated_finish_reason_raw = event.raw_finish_reason
+      when Riffer::StreamEvents::ProviderMetadataDone
+        accumulated_provider_metadata = accumulated_provider_metadata.merge(event.provider_metadata)
       end
     end
 
@@ -183,6 +186,7 @@ module Riffer::Agent::Run
       token_usage: accumulated_token_usage,
       finish_reason: accumulated_finish_reason,
       finish_reason_raw: accumulated_finish_reason_raw,
+      provider_metadata: accumulated_provider_metadata,
     )
   end
 

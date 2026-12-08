@@ -308,6 +308,9 @@ Riffer::StreamEvents::FinishReasonDone.new(
   finish_reason: :stop,
   raw_finish_reason: "done"
 )
+
+# Provider metadata (optional; or call yield_provider_metadata, see Provider Metadata below)
+Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => "us-east-1"})
 ```
 
 ## Token Usage Semantics
@@ -339,6 +342,45 @@ yielder << Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop, raw_
 ```
 
 Also have `execute_stream` raise `Riffer::IncompleteStreamError` when the stream ends without the provider's terminal event, rather than returning normally. Otherwise a connection that drops mid-response looks identical to a finished one, and the agent loop accepts a truncated message as complete.
+
+## Provider Metadata
+
+`extract_provider_metadata` is the optional hook for [provider metadata](../MESSAGES.md#provider-metadata): string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. It receives the response and the request params `build_request_params` returned, so the value can come from either. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns `{}`.
+
+```ruby
+def extract_provider_metadata(response, params)
+  {"upstream" => response.headers["x-upstream"]}.compact
+end
+```
+
+A stream has no single response to read it from, so riffer doesn't call the hook when streaming. Call `yield_provider_metadata` from `execute_stream` instead. It emits a `ProviderMetadataDone` event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.
+
+For example, a subclass of a built-in adapter that picks the upstream from the request can report it on both paths, letting the parent do the rest. `upstream_for` stands for your own code:
+
+```ruby
+class ProxiedAnthropic < Riffer::Providers::Anthropic
+  private
+
+  def extract_provider_metadata(_response, params)
+    {"upstream" => upstream_for(params)}
+  end
+
+  def execute_stream(params, yielder)
+    super
+    yield_provider_metadata(yielder, {"upstream" => upstream_for(params)})
+  end
+end
+```
+
+The value comes back with the history, so an adapter can keep a session on the same upstream by reading it in `build_request_params`:
+
+```ruby
+def build_request_params(messages, model, options)
+  last = messages.grep(Riffer::Messages::Assistant).last
+  upstream = last.provider_metadata["upstream"] if last
+  # ...
+end
+```
 
 ## Reasoning
 

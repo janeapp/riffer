@@ -118,6 +118,7 @@ module Riffer::Providers::DeferredToolGateway
       structured_output: message.structured_output,
       finish_reason: message.finish_reason,
       finish_reason_raw: message.finish_reason_raw,
+      provider_metadata: message.provider_metadata,
     )
   end
 

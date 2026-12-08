@@ -51,6 +51,7 @@ msg.tool_calls     # => []
 msg.token_usage    # => nil or Riffer::Providers::TokenUsage
 msg.finish_reason      # => nil or a normalized Symbol (see below)
 msg.finish_reason_raw  # => nil or the provider's raw wire value (e.g. "max_tokens")
+msg.provider_metadata  # => {} or what the provider adapter recorded (see below)
 
 # Response with tool calls
 msg = Riffer::Messages::Assistant.new("", tool_calls: [
@@ -114,6 +115,18 @@ The cache buckets are subsets of `input_tokens`, never additions to it — summi
 response = agent.generate("Summarize this document")
 retry_with_higher_limit if agent.session.messages.last.finish_reason == :length
 ```
+
+#### Provider Metadata
+
+`provider_metadata` is a `Hash[String, String]` the provider adapter fills in and riffer never reads. It is for facts only the adapter knows, such as which upstream service answered when the adapter proxies to another service or picks a region. The built-in providers leave it empty.
+
+```ruby
+msg = Riffer::Messages::Assistant.new("Hi", provider_metadata: {"upstream" => "us-east-1"})
+msg.provider_metadata  # => {"upstream" => "us-east-1"}
+msg.to_h               # => {role: :assistant, parts: [...], provider_metadata: {"upstream" => "us-east-1"}}
+```
+
+It is never sent to a model API. `to_h` writes it when it isn't empty and `from_hash` reads it back (symbol keys from `JSON.parse(str, symbolize_names: true)` become strings again), so it survives with saved history and your code can read it from earlier turns. `Session#update` keeps it unless you pass `provider_metadata:`, and `+` merges both messages' metadata, with the right-hand message winning on a shared key. For a custom adapter, see [Custom Providers — Provider Metadata](providers/CUSTOM_PROVIDERS.md#provider-metadata).
 
 #### Structured Output on Messages
 
@@ -280,7 +293,8 @@ def redact(message, text)
     id: message.id,
     token_usage: message.token_usage,
     finish_reason: message.finish_reason,
-    finish_reason_raw: message.finish_reason_raw
+    finish_reason_raw: message.finish_reason_raw,
+    provider_metadata: message.provider_metadata
   )
 end
 ```

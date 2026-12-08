@@ -1,0 +1,14 @@
+# Generated from lib/riffer/stream_events/provider_metadata_done.rb with RBS::Inline
+
+# No ordering guarantee relative to the other done events.
+class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
+  attr_reader provider_metadata: Hash[String, String]
+
+  # --
+  # : (provider_metadata: Hash[String, String], ?role: Symbol) -> void
+  def initialize: (provider_metadata: Hash[String, String], ?role: Symbol) -> void
+
+  # --
+  # : () -> Hash[Symbol, untyped]
+  def to_h: () -> Hash[Symbol, untyped]
+end

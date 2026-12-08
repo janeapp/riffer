@@ -63,6 +63,7 @@ class Riffer::Providers::Base
         structured_output: structured_output,
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
+        provider_metadata: extract_provider_metadata(response, params),
       )
     end
   end
@@ -323,6 +324,14 @@ class Riffer::Providers::Base
     nil
   end
 
+  # For an adapter that knows more about the response than riffer does, such as which upstream
+  # served it. +params+ is the request, for an adapter that decides the upstream from it.
+  #--
+  #: (untyped, Hash[Symbol, untyped]) -> Hash[String, String]
+  def extract_provider_metadata(_response, _params)
+    {}
+  end
+
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   #--
   #: (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
@@ -483,6 +492,16 @@ class Riffer::Providers::Base
       finish_reason: finish_reason.reason,
       raw_finish_reason: finish_reason.raw,
     )
+  end
+
+  # The streaming counterpart of +extract_provider_metadata+: a stream has no single response to
+  # read it from, so the adapter calls this from +execute_stream+.
+  #--
+  #: (Riffer::Providers::_EventSink, Hash[String, String]) -> void
+  def yield_provider_metadata(yielder, provider_metadata)
+    return if provider_metadata.empty?
+
+    yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: provider_metadata)
   end
 
   #--

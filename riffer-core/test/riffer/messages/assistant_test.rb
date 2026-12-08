@@ -78,9 +78,22 @@ describe Riffer::Messages::Assistant do
         structured_output: { answer: 42 },
         finish_reason: :tool_calls,
         finish_reason_raw: "tool_use",
+        provider_metadata: { "upstream" => "us-east-1" },
       )
 
       assert_round_trips message, omitted: %i[tool_calls reasoning]
+    end
+
+    it "reads provider_metadata with symbol keys back as string keys" do
+      message = Riffer::Messages::Assistant.from_hash({ content: "Hi", provider_metadata: { upstream: "us-east-1" } })
+
+      expect(message.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+    end
+
+    it "defaults provider_metadata to an empty hash when absent" do
+      message = Riffer::Messages::Assistant.from_hash({ role: "assistant", content: "Hi" })
+
+      expect(message.provider_metadata).must_equal({})
     end
 
     it "builds the parts from the old keys when the hash has no parts" do
@@ -264,6 +277,36 @@ describe Riffer::Messages::Assistant do
     end
   end
 
+  describe "#provider_metadata" do
+    it "defaults to an empty hash" do
+      expect(Riffer::Messages::Assistant.new("Hi").provider_metadata).must_equal({})
+    end
+
+    it "is a frozen copy of the given hash" do
+      metadata = { "upstream" => "us-east-1" }
+      message = Riffer::Messages::Assistant.new("Hi", provider_metadata: metadata)
+      metadata["upstream"] = "eu-west-1"
+
+      expect(message.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+      expect(message.provider_metadata).must_be :frozen?
+    end
+
+    it "copies each value, leaving the caller's strings unfrozen" do
+      region = +"us-east-1"
+      message = Riffer::Messages::Assistant.new("Hi", provider_metadata: { "upstream" => region })
+      region.replace("eu-west-1")
+
+      expect(message.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+      expect(message.to_h[:provider_metadata]).must_equal({ "upstream" => "us-east-1" })
+      expect(message.provider_metadata["upstream"]).must_be :frozen?
+    end
+
+    it "raises ArgumentError on a non-String key or value" do
+      expect { Riffer::Messages::Assistant.new("Hi", provider_metadata: { upstream: "us-east-1" }) }.must_raise(Riffer::ArgumentError)
+      expect { Riffer::Messages::Assistant.new("Hi", provider_metadata: { "attempt" => 2 }) }.must_raise(Riffer::ArgumentError)
+    end
+  end
+
   describe "#+" do
     it "concatenates content" do
       a = Riffer::Messages::Assistant.new("Part one")
@@ -303,6 +346,25 @@ describe Riffer::Messages::Assistant do
 
       expect(result.token_usage).must_be_nil
       expect(result.structured_output).must_be_nil
+    end
+
+    it "merges provider_metadata, the right-hand message winning on a shared key" do
+      a = Riffer::Messages::Assistant.new("First", provider_metadata: { "upstream" => "us-east-1", "zone" => "a" })
+      b = Riffer::Messages::Assistant.new("Second", provider_metadata: { "upstream" => "eu-west-1" })
+
+      result = a + b
+
+      expect(result.provider_metadata).must_equal({ "upstream" => "eu-west-1", "zone" => "a" })
+    end
+
+    it "merges provider_metadata when either message has parts its fields can't rebuild" do
+      search = Riffer::Messages::Assistant::ServerToolPart.new(name: "web_search", kind: :call, data: "{}")
+      a = Riffer::Messages::Assistant.new(parts: [search], provider_metadata: { "upstream" => "us-east-1" })
+      b = Riffer::Messages::Assistant.new("Second")
+
+      result = a + b
+
+      expect(result.provider_metadata).must_equal({ "upstream" => "us-east-1" })
     end
 
     it "keeps each message's parts in order when either has parts its fields can't rebuild" do
@@ -359,6 +421,16 @@ describe Riffer::Messages::Assistant do
       message = Riffer::Messages::Assistant.new("I can help", token_usage: usage)
 
       expect(message.to_h[:token_usage]).must_equal({ input_tokens: 100, output_tokens: 50 })
+    end
+
+    it "includes provider_metadata when not empty" do
+      message = Riffer::Messages::Assistant.new("Hi", provider_metadata: { "upstream" => "us-east-1" })
+
+      expect(message.to_h[:provider_metadata]).must_equal({ "upstream" => "us-east-1" })
+    end
+
+    it "omits provider_metadata when empty" do
+      expect(Riffer::Messages::Assistant.new("Hi").to_h.key?(:provider_metadata)).must_equal false
     end
 
     it "excludes usage when nil" do
