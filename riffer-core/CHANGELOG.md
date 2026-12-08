@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.64.0](https://github.com/janeapp/riffer/compare/riffer/v0.63.0...riffer/v0.64.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* **files:** a custom downloader on the old call(url, max_bytes:, timeout:) contract now gets an Array of FileParts and fails. Riffer no longer verifies sha256. config.files max_bytes, timeout, max_per_message and runner have no effect, and riffer no longer raises Riffer::TooManyFilesError, FileTooLargeError or FileChecksumMismatchError. A direct provider call with a file the provider sends as base64 or bytes, and no data, raises Riffer::FileDataMissingError. See UPGRADING.md.
+
+### Features
+
+* carry opaque provider metadata on assistant messages ([#660](https://github.com/janeapp/riffer/issues/660)) ([3668cbc](https://github.com/janeapp/riffer/commit/3668cbcf583a775c3ac0f90756206ac14d426f63))
+* **files:** make agent file downloads the default ([#661](https://github.com/janeapp/riffer/issues/661)) ([6546df3](https://github.com/janeapp/riffer/commit/6546df39d07f335db93bbd0aff53012fa891a5e0))
+
 ## [0.63.0](https://github.com/janeapp/riffer/compare/riffer/v0.62.1...riffer/v0.63.0) (2026-12-08)
 
 
