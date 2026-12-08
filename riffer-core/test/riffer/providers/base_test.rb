@@ -116,6 +116,22 @@ describe Riffer::Providers::Base do
       expect(result.provider_metadata).must_equal({})
     end
 
+    it "emits a ProviderMetadataDone from yield_provider_metadata" do
+      events = []
+
+      Riffer::Providers::Mock.new.send(:yield_provider_metadata, events, { "upstream" => "us-east-1" })
+
+      expect(events.map(&:to_h)).must_equal [{ role: :assistant, provider_metadata: { "upstream" => "us-east-1" } }]
+    end
+
+    it "emits nothing from yield_provider_metadata for an empty hash" do
+      events = []
+
+      Riffer::Providers::Mock.new.send(:yield_provider_metadata, events, {})
+
+      expect(events).must_equal []
+    end
+
     it "keeps provider_metadata through merging consecutive assistant messages" do
       provider = Riffer::Providers::Mock.new
       messages = [

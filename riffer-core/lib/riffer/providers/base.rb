@@ -494,6 +494,16 @@ class Riffer::Providers::Base
     )
   end
 
+  # The streaming counterpart of +extract_provider_metadata+: a stream has no single response to
+  # read it from, so the adapter calls this from +execute_stream+.
+  #--
+  #: (Riffer::Providers::_EventSink, Hash[String, String]) -> void
+  def yield_provider_metadata(yielder, provider_metadata)
+    return if provider_metadata.empty?
+
+    yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: provider_metadata)
+  end
+
   #--
   #: (String) -> Hash[Symbol, untyped]?
   def parse_structured_output(content)

@@ -37,13 +37,10 @@ class RunProviderMetadataProvider < Riffer::Providers::Mock
   end
 
   def execute_stream(params, yielder)
-    yield_metadata(yielder, { "upstream" => "us-east-1", "zone" => "a" })
+    yield_provider_metadata(yielder, { "upstream" => "us-east-1", "zone" => "a" })
     super
-    yield_metadata(yielder, { "upstream" => "eu-west-1" })
-  end
-
-  def yield_metadata(yielder, provider_metadata)
-    yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: provider_metadata)
+    yield_provider_metadata(yielder, {})
+    yield_provider_metadata(yielder, { "upstream" => "eu-west-1" })
   end
 end
 

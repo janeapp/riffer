@@ -309,7 +309,7 @@ Riffer::StreamEvents::FinishReasonDone.new(
   raw_finish_reason: "done"
 )
 
-# Provider metadata (optional)
+# Provider metadata (optional; or call yield_provider_metadata, see Provider Metadata below)
 Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => "us-east-1"})
 ```
 
@@ -353,10 +353,19 @@ def extract_provider_metadata(response)
 end
 ```
 
-For streaming, emit a `ProviderMetadataDone` event from `execute_stream`:
+A stream has no single response to read it from, so riffer doesn't call the hook when streaming. Call `yield_provider_metadata` from `execute_stream` instead. It emits a `ProviderMetadataDone` event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.
+
+For example, a subclass of a built-in adapter can let the parent stream as usual and add the metadata at the end. `upstream_for` stands for your own code:
 
 ```ruby
-yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => upstream})
+class ProxiedAnthropic < Riffer::Providers::Anthropic
+  private
+
+  def execute_stream(params, yielder)
+    super
+    yield_provider_metadata(yielder, {"upstream" => upstream_for(params)})
+  end
+end
 ```
 
 The value comes back with the history, so an adapter can keep a session on the same upstream by reading it in `build_request_params`:
