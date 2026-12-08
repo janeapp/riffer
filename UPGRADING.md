@@ -2,6 +2,48 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.64.0
+
+### File downloads always go through the agent
+
+The `config.future.file_downloads` behaviour from 0.60.0 is now the only one: the agent downloads files once per run, between the `:before` and `:after_files_download` guardrails; providers never download; and riffer checks no file content. See [File Downloads](https://riffer.ai/guides/configuration/#file-downloads).
+
+If you had the flag on, the agent behaves the same. Either way, remove `config.future.file_downloads` from your config, whatever its value: setting it, even to `false`, now only reports the `future_file_downloads` deprecation.
+
+The old path is gone, for everyone:
+
+| Old                                                             | Instead                                                                                                                                                                                 |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.files.max_bytes`, `config.files.timeout`                | Set your own limits in a [custom downloader](https://riffer.ai/guides/configuration/#custom-downloaders). The default downloader has no size cap and uses Net::HTTP's default timeouts. |
+| `config.files.max_per_message`, `Riffer::TooManyFilesError`     | Count files in a [`:before` guardrail](https://riffer.ai/guides/guardrails/#files).                                                                                                     |
+| `config.files.runner`                                           | Download in parallel inside a custom downloader.                                                                                                                                        |
+| A downloader with `call(url, max_bytes:, timeout:)`             | `call(files)`: it gets the `FilePart`s that need bytes and returns their raw bytes in the same order.                                                                                   |
+| Riffer verifying `sha256:`, `Riffer::FileChecksumMismatchError` | Check it in a custom downloader or an [`:after_files_download` guardrail](https://riffer.ai/guides/guardrails/#files).                                                                  |
+| `Riffer::FileTooLargeError`                                     | Raise your own error from a custom downloader.                                                                                                                                          |
+
+The `config.files` options and error constants in the table still exist for this release, and still report their deprecations: riffer ignores the options and never raises the errors. A later release removes them. The old downloader contract and riffer's `sha256:` check are gone now: a downloader on the old contract is called with an Array of `FilePart`s and fails.
+
+A downloader before:
+
+```ruby
+config.files.downloader = ->(url, max_bytes:, timeout:) { MyStore.read(url) }
+```
+
+After:
+
+```ruby
+config.files.downloader = ->(files) { files.map { |file| MyStore.read(file.url) } }
+```
+
+Other changes:
+
+- Providers never download. A direct `generate_text` or `stream_text` call with a file the provider sends as base64 or bytes and that has no data raises `Riffer::FileDataMissingError`. Pass `data:` or `bytes:`, or download with `Riffer.config.files.downloader.call(files)` yourself.
+- The default downloader fetches http as well as https, and follows redirects between them.
+- A `sha256:` no longer makes riffer download a file the provider takes as a URL.
+- Registering an `:after_files_download` guardrail no longer depends on any flag.
+
+Drop `:files_downloader_contract` and `:files_sha256_check` from `config.silenced_deprecations`; nothing reports them any more.
+
 ## 0.61.0
 
 ### Evals move to the `riffer-evals` gem

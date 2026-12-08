@@ -10,8 +10,6 @@ http_interactions:
     headers:
       User-Agent:
       - Faraday v2.14.4
-      Authorization:
-      - Bearer <GOOGLE_CLOUD_ACCESS_TOKEN>
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -88,4 +86,92 @@ http_interactions:
           "responseId": "OAfiatO1BK6N9LsP24-4oA8"
         }
   recorded_at: Wed, 28 Oct 2026 14:31:20 GMT
+- request:
+    method: post
+    uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/google/models/gemini-3.5-flash-lite:generateContent
+    body:
+      encoding: UTF-8
+      string: '{"contents":[{"role":"user","parts":[{"text":"What color is this square?
+        One word."},{"inlineData":{"mimeType":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"}}]}],"labels":{"kind":"agent","agent":""}}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      X-Goog-Request-Id:
+      - 1-0Ra-OEKZyDpucPjY-7uQs
+      Content-Type:
+      - application/json; charset=UTF-8
+      Vary:
+      - Origin
+      - Referer
+      - X-Origin
+      Date:
+      - Thu, 03 Dec 2026 22:31:52 GMT
+      Server:
+      - scaffolding on HTTPServer2
+      X-Xss-Protection:
+      - '0'
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Alt-Svc:
+      - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+      Transfer-Encoding:
+      - chunked
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "text": "Red",
+                    "thoughtSignature": "AY89a19MbXjuBdC+4JYRY+X0/fphrfgx7Sii3ksUNEeQAHL4G6P8R27CbRx9x3irNgmu23ly8/4WRzUuOo8EwgZv6SM8nWeNa5pKk/5QWXzrE7KwRsAW7UFaZfL9ggxkg/8Pmh6DNegqfDRRgC7sRVXoFQT45zMmTzAPKm2xgQlZI+0FHIGGVdr694T7"
+                  }
+                ]
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 1098,
+            "candidatesTokenCount": 1,
+            "totalTokenCount": 1099,
+            "trafficType": "ON_DEMAND",
+            "promptTokensDetails": [
+              {
+                "modality": "IMAGE",
+                "tokenCount": 1089
+              },
+              {
+                "modality": "TEXT",
+                "tokenCount": 9
+              }
+            ],
+            "candidatesTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 1
+              }
+            ]
+          },
+          "modelVersion": "gemini-3.5-flash-lite",
+          "createTime": "2026-12-03T22:31:51.672355Z",
+          "responseId": "1-0Ra-OEKZyDpucPjY-7uQs"
+        }
+  recorded_at: Thu, 03 Dec 2026 22:31:52 GMT
 recorded_with: VCR 6.4.0

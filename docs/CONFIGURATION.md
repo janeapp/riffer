@@ -199,15 +199,12 @@ end
 
 ### File Downloads
 
-File downloads are configured under `config.files`. How they work depends on the `file_downloads` [future flag](#future-flags). See [Messages — File Parts](MESSAGES.md#file-parts) for `FilePart` itself.
-
-#### With `config.future.file_downloads`
+File downloads are configured under `config.files`. See [Messages — File Parts](MESSAGES.md#file-parts) for `FilePart` itself.
 
 Riffer doesn't check file content. It carries each file's data, works out how the provider needs the file, and downloads it when the provider needs the bytes. Policy such as host allowlists, file counts, checksums or malware scans goes in [guardrails](GUARDRAILS.md#files).
 
 ```ruby
 Riffer.configure do |config|
-  config.future.file_downloads = true
   config.files.allow_downloads = true
 end
 ```
@@ -228,11 +225,11 @@ Providers never download. A direct `generate_text` or `stream_text` call runs no
 | `allow_downloads` | Whether the agent may download files. With `false` (the default), a file that needs downloading raises `Riffer::FileDownloadsDisabledError`. Accepts booleans or `'true'`/`'false'`/`'1'`/`'0'`.                           |
 | `downloader`      | The object that fetches files; it must respond to `#call(files)`. See [Custom downloaders](#custom-downloaders). Defaults to `Riffer::Files::Downloader.new`. Raises `Riffer::ArgumentError` unless it responds to `call`. |
 
-`max_bytes`, `timeout`, `runner` and `max_per_message` have no effect with the flag on.
-
 A file that riffer can't send raises a `Riffer::FileError` subclass: `Riffer::FileUnsupportedError`, `Riffer::FileDownloadsDisabledError`, `Riffer::FileDownloadError`, `Riffer::FileDataMissingError` or `Riffer::FileEncodingError`.
 
-##### The default downloader
+`max_bytes`, `timeout`, `runner` and `max_per_message` are deprecated and have no effect; setting one reports a [deprecation](#deprecations) (`files_max_bytes`, `files_timeout`, `files_runner`, `files_max_per_message`). `Riffer::TooManyFilesError`, `Riffer::FileTooLargeError` and `Riffer::FileChecksumMismatchError` are deprecated too: riffer never raises them, and referencing one reports the `file_error_constants` deprecation.
+
+#### The default downloader
 
 `Riffer::Files::Downloader` fetches each file over http or https with Faraday's default adapter (`net_http` unless your app changes it), one file at a time, on a new connection each time. It:
 
@@ -241,13 +238,11 @@ A file that riffer can't send raises a `Riffer::FileError` subclass: `Riffer::Fi
 - has no size cap, and reads the whole body into memory;
 - raises `Riffer::FileDownloadError` for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as `cause`.
 
-##### Custom downloaders
+#### Custom downloaders
 
 A downloader gets the files that need bytes, each with a `url`, and returns their raw bytes (not base64) in the same order. It isn't called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn't handle partial results. It gets no `context:`, so anything that depends on the tenant goes in a `:before` guardrail that transforms the file, for example by presigning its URL.
 
-The examples below subclass the default downloader and only work with `config.future.file_downloads` on. Without the flag, riffer calls a custom downloader on the deprecated contract, with a URL string.
-
-For example, a downloader that fetches up to four files at a time:
+The examples below subclass the default downloader. For example, a downloader that fetches up to four files at a time:
 
 ```ruby
 class ParallelDownloader < Riffer::Files::Downloader
@@ -299,43 +294,9 @@ Riffer.configure { |config| config.files.downloader = ChecksumDownloader.new }
 
 To get both, inherit `ChecksumDownloader` from `ParallelDownloader`. Custom downloaders and guardrails define their own errors, or subclass `Riffer::FileError`.
 
-##### `sha256`
+#### `sha256`
 
 Riffer never checks `sha256`. Check it in a custom downloader, as above, or in an [`:after_files_download` guardrail](GUARDRAILS.md#files). A file sent as a URL never passes through riffer, so its `sha256` can't be checked, and whether a file goes out as a URL depends on the provider.
-
-#### Without the flag
-
-This is the default, and it is deprecated; see [UPGRADING.md](https://github.com/janeapp/riffer/blob/main/UPGRADING.md#file-downloads-move-to-the-agent) to move off it. Before an LLM call, the provider resolves every `Riffer::Messages::User::FilePart` attached to a user message against its own capability: some providers accept a URL as-is, some need the bytes inline, and some can't take an attachment at all.
-
-```ruby
-Riffer.configure do |config|
-  config.files.allow_downloads = true
-end
-```
-
-Per file, riffer applies this policy, in order:
-
-1. **Already inline (`data:` or `bytes:`)** — nothing to download. If `sha256:` was given, it's verified against the existing bytes regardless of any other setting below.
-2. **Provider can't accept the file at all** — raises `Riffer::FileUnsupportedError`.
-3. **Provider accepts a URL as-is** — passed straight through, untouched, _unless_ `sha256:` was given, in which case riffer downloads and verifies anyway (a caller who set `sha256:` is asking for integrity verification, not a passthrough).
-4. **Provider needs the bytes inline** — riffer downloads the file, verifying `sha256:` if given.
-
-Every download in step 3 or 4 is gated by `allow_downloads`; with it `false` (the default), reaching either of those steps raises `Riffer::FileDownloadsDisabledError` instead of fetching anything. This means upgrading to a riffer version with this feature never starts downloading arbitrary URLs on your behalf — you have to opt in.
-
-Verifying `sha256:` reports the `files_sha256_check` [deprecation](#deprecations).
-
-| Option            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `allow_downloads` | Whether riffer may download a `FilePart`'s URL. Accepts booleans or `'true'`/`'false'`/`'1'`/`'0'`. Defaults to `false`.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `max_bytes`       | Deprecated. Maximum size, in bytes, of a downloaded file; the download is aborted once the streamed body exceeds this, independent of (and regardless of a missing/lying) `content-length` header. Defaults to `3_500_000`.                                                                                                                                                                                                                                                                                                           |
-| `timeout`         | Deprecated. Open and read timeout, in seconds, for a single download attempt. Defaults to `60`.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `max_per_message` | Deprecated. Maximum number of files allowed on a single user message; checked against each message as originally authored, before consecutive messages are merged. `nil` (default) means uncapped.                                                                                                                                                                                                                                                                                                                                    |
-| `runner`          | Deprecated. A `Riffer::Runner` instance that resolves every file across a call's messages. Defaults to `Riffer::Runner::Sequential.new`; assign `Riffer::Runner::Threaded.new` (or `Riffer::Runner::Fibers.new` inside a fiber-based host) to resolve multiple files concurrently.                                                                                                                                                                                                                                                    |
-| `downloader`      | The object that fetches a URL's bytes. The default, `Riffer::Files::Downloader.new`, fetches over HTTPS only, following up to 3 redirects, within `max_bytes` and `timeout`. Any other downloader must respond to `#call(url, max_bytes:, timeout:)` returning the raw (not base64-encoded) file content, which is deprecated. Riffer caches it as base64 or raw bytes, whichever the provider actually needs, rather than producing both. Assign your own to add logging/metrics, or to fetch from a non-HTTPS store (e.g. `s3://`). |
-
-Setting `max_bytes`, `timeout`, `max_per_message` or `runner` reports a [deprecation](#deprecations) (`files_max_bytes`, `files_timeout`, `files_max_per_message`, `files_runner`), and so does calling a custom downloader (`files_downloader_contract`).
-
-A file that fails resolution raises a `Riffer::FileError` subclass — `Riffer::FileUnsupportedError`, `Riffer::FileDownloadsDisabledError`, `Riffer::TooManyFilesError`, `Riffer::FileChecksumMismatchError`, `Riffer::FileTooLargeError`, `Riffer::FileDownloadError`, or `Riffer::FileEncodingError` — so callers can `rescue Riffer::FileError` for any attachment problem, or a specific subclass to handle one case. `Riffer::TooManyFilesError`, `Riffer::FileChecksumMismatchError` and `Riffer::FileTooLargeError` are deprecated: referencing one reports the `file_error_constants` deprecation.
 
 ### Model Catalog
 
@@ -383,7 +344,7 @@ Each report starts with its deprecation id in brackets (`param_class_types` abov
 ```ruby
 Riffer.configure do |config|
   config.deprecations = :raise if Rails.env.local?
-  config.silenced_deprecations = %i[param_class_types files_sha256_check]
+  config.silenced_deprecations = %i[param_class_types context_deferred_tools_key]
 end
 ```
 
@@ -391,13 +352,7 @@ It defaults to `[]`; anything but an Array of Symbols raises `Riffer::ArgumentEr
 
 ### Future flags
 
-`config.future` lets you turn on new behaviour before it becomes the default, so you can try it and adapt ahead of the breaking release that switches it on for everyone:
-
-```ruby
-Riffer.configure do |config|
-  config.future.file_downloads = true
-end
-```
+`config.future` lets you turn on new behaviour before it becomes the default, so you can try it and adapt ahead of the breaking release that switches it on for everyone. Each flag in the table below has a setter named after it, so a flag named `example` is turned on with `config.future.example = true` inside `Riffer.configure`.
 
 A flag accepts booleans, `'true'`/`'false'`/`'1'`/`'0'`, `1`/`0`, or `nil` (which turns an opt-in flag off); any other value raises `Riffer::ArgumentError`. Setting a flag Riffer doesn't know raises `NoMethodError`.
 
@@ -407,9 +362,9 @@ A flag goes through three stages:
 2. **Default.** A [breaking release](STABILITY.md#breaking-releases) makes the new behaviour the default. The flag always reads as on, and setting it reports a [deprecation](#deprecations) saying it's no longer needed and can be removed.
 3. **Removed.** A release later the flag is gone, and setting it raises `NoMethodError`.
 
-| Flag             | Stage  | Description                                                                                                                              |
-| ---------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `file_downloads` | Opt-in | The agent downloads files before the model call, with an `:after_files_download` guardrail phase. See [File Downloads](#file-downloads). |
+| Flag             | Stage   | Description                                                                                                                              |
+| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `file_downloads` | Default | The agent downloads files before the model call, with an `:after_files_download` guardrail phase. See [File Downloads](#file-downloads). |
 
 ### Message ID Strategy
 

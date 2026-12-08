@@ -2234,7 +2234,7 @@ describe Riffer::Agent::Run do
     end
   end
 
-  describe "file downloads with config.future.file_downloads" do
+  describe "file downloads" do
     let(:download_batches) { [] }
     let(:downloader) do
       batches = download_batches
@@ -2249,13 +2249,11 @@ describe Riffer::Agent::Run do
     let(:image) { Riffer::Messages::User::FilePart.from_url("https://example.com/photo.png") }
 
     before do
-      Riffer.config.future.file_downloads = true
       Riffer.config.files.allow_downloads = true
       Riffer.config.files.downloader = downloader
     end
 
     after do
-      Riffer.config.future.file_downloads = false
       Riffer.config.files.allow_downloads = false
       Riffer.config.files.downloader = Riffer::Files::Downloader.new
     end
@@ -2367,37 +2365,6 @@ describe Riffer::Agent::Run do
       build_agent(klass).generate("Read this", files: [pdf])
 
       expect(download_batches.flatten.map(&:url)).must_equal ["https://example.com/signed.pdf"]
-    end
-
-    describe "without config.future.file_downloads" do
-      before { Riffer.config.future.file_downloads = false }
-
-      it "leaves downloads to the provider" do
-        Riffer.config.files.downloader = ->(_url, **) { "legacy" }
-        allow_deprecations { build_agent.generate("Read this", files: [pdf]) }
-
-        expect(download_batches).must_be_empty
-        expect(pdf.data_bytes).must_equal "legacy"
-      end
-
-      it "raises Riffer::ArgumentError for :after_files_download guardrails registered while the flag was on" do
-        Riffer.config.future.file_downloads = true
-        klass = Class.new(Riffer::Agent) { model "mock/riffer-1" }
-        klass.guardrail(:after_files_download, with: Riffer::Guardrail)
-        Riffer.config.future.file_downloads = false
-        agent = klass.new
-        error = expect { agent.generate("Read this", files: [pdf]) }.must_raise Riffer::ArgumentError
-
-        expect(error.message).must_include "config.future.file_downloads"
-        expect(agent.provider.calls).must_be_empty
-      end
-
-      it "raises Riffer::ArgumentError when an :after_files_download guardrail is registered" do
-        klass = stub_agent("Agent") { model "mock/riffer-1" }
-        error = expect { klass.guardrail(:after_files_download, with: Riffer::Guardrail) }.must_raise Riffer::ArgumentError
-
-        expect(error.message).must_include "config.future.file_downloads"
-      end
     end
 
     describe "the :after_files_download guardrails" do
