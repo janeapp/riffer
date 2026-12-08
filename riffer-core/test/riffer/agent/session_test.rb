@@ -246,6 +246,22 @@ describe Riffer::Agent::Session do
       expect([result.finish_reason, result.finish_reason_raw]).must_equal [:length, "max_tokens"]
     end
 
+    it "preserves provider_metadata on assistant" do
+      a = Riffer::Messages::Assistant.new("old", id: "a_x", provider_metadata: { "upstream" => "us-east-1" })
+      s = Riffer::Agent::Session.new(messages: [a])
+      result = s.update(id: "a_x", content: "new")
+
+      expect(result.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+    end
+
+    it "replaces provider_metadata on assistant when given" do
+      a = Riffer::Messages::Assistant.new("old", id: "a_x", provider_metadata: { "upstream" => "us-east-1" })
+      s = Riffer::Agent::Session.new(messages: [a])
+      result = s.update(id: "a_x", provider_metadata: { "upstream" => "eu-west-1" })
+
+      expect(result.provider_metadata).must_equal({ "upstream" => "eu-west-1" })
+    end
+
     it "preserves files on a user message" do
       file = Riffer::Messages::User::FilePart.new(media_type: "text/plain", data: "x")
       u = Riffer::Messages::User.new("old", id: "u_x", files: [file])

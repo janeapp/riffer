@@ -130,6 +130,12 @@ class Riffer::Providers::Base
   # : (untyped) -> Riffer::Providers::FinishReason?
   def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
 
+  # For an adapter that knows more about the response than riffer does, such as which upstream
+  # served it.
+  # --
+  # : (untyped) -> Hash[String, String]
+  def extract_provider_metadata: (untyped) -> Hash[String, String]
+
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   # --
   # : (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]

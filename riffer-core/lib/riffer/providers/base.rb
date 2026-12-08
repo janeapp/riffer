@@ -63,6 +63,7 @@ class Riffer::Providers::Base
         structured_output: structured_output,
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
+        provider_metadata: extract_provider_metadata(response),
       )
     end
   end
@@ -321,6 +322,14 @@ class Riffer::Providers::Base
   def extract_finish_reason(_response)
     # Optional hook, so providers that don't report a finish reason stay valid.
     nil
+  end
+
+  # For an adapter that knows more about the response than riffer does, such as which upstream
+  # served it.
+  #--
+  #: (untyped) -> Hash[String, String]
+  def extract_provider_metadata(_response)
+    {}
   end
 
   # Override when the provider interleaves blocks in one turn and needs them back in that order.

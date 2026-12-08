@@ -308,6 +308,9 @@ Riffer::StreamEvents::FinishReasonDone.new(
   finish_reason: :stop,
   raw_finish_reason: "done"
 )
+
+# Provider metadata (optional)
+Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => "us-east-1"})
 ```
 
 ## Token Usage Semantics
@@ -339,6 +342,32 @@ yielder << Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop, raw_
 ```
 
 Also have `execute_stream` raise `Riffer::IncompleteStreamError` when the stream ends without the provider's terminal event, rather than returning normally. Otherwise a connection that drops mid-response looks identical to a finished one, and the agent loop accepts a truncated message as complete.
+
+## Provider Metadata
+
+`extract_provider_metadata` is the optional hook for [provider metadata](../MESSAGES.md#provider-metadata): string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns `{}`.
+
+```ruby
+def extract_provider_metadata(response)
+  {"upstream" => response.headers["x-upstream"]}.compact
+end
+```
+
+For streaming, emit a `ProviderMetadataDone` event from `execute_stream`:
+
+```ruby
+yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => upstream})
+```
+
+The value comes back with the history, so an adapter can keep a session on the same upstream by reading it in `build_request_params`:
+
+```ruby
+def build_request_params(messages, model, options)
+  last = messages.grep(Riffer::Messages::Assistant).last
+  upstream = last.provider_metadata["upstream"] if last
+  # ...
+end
+```
 
 ## Reasoning
 

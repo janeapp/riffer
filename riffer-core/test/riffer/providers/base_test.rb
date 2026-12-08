@@ -50,6 +50,14 @@ class RawFinishReasonProvider < Riffer::Providers::Mock
   end
 end
 
+class ProviderMetadataProvider < Riffer::Providers::Mock
+  private
+
+  def extract_provider_metadata(_response)
+    { "upstream" => "us-east-1" }
+  end
+end
+
 describe Riffer::Providers::Base do
   let(:provider) { Riffer::Providers::Base.new }
 
@@ -92,6 +100,33 @@ describe Riffer::Providers::Base do
       result = Riffer::Providers::Mock.new.generate_text(prompt: "Hello", model: "riffer-1")
 
       expect(result.finish_reason_raw).must_be_nil
+    end
+  end
+
+  describe "#generate_text provider metadata" do
+    it "puts the extract_provider_metadata result on the message" do
+      result = ProviderMetadataProvider.new.generate_text(prompt: "Hello", model: "riffer-1")
+
+      expect(result.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+    end
+
+    it "leaves provider_metadata empty when the provider doesn't override the hook" do
+      result = Riffer::Providers::Mock.new.generate_text(prompt: "Hello", model: "riffer-1")
+
+      expect(result.provider_metadata).must_equal({})
+    end
+
+    it "keeps provider_metadata through merging consecutive assistant messages" do
+      provider = Riffer::Providers::Mock.new
+      messages = [
+        Riffer::Messages::User.new("Hi"),
+        Riffer::Messages::Assistant.new("One", provider_metadata: { "upstream" => "us-east-1" }),
+        Riffer::Messages::Assistant.new("Two"),
+      ]
+
+      merged = provider.send(:merge_consecutive_messages, messages)
+
+      expect(merged.last.provider_metadata).must_equal({ "upstream" => "us-east-1" })
     end
   end
 

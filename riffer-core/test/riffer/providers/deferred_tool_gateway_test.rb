@@ -104,6 +104,17 @@ describe Riffer::Providers::DeferredToolGateway do
       ]
     end
 
+    it "keeps provider_metadata on a re-encoded assistant message" do
+      assistant = Riffer::Messages::Assistant.new(
+        tool_calls: [tool_call("calendar/list_events", "c_2")],
+        provider_metadata: { "upstream" => "us-east-1" },
+      )
+
+      wrapped = gateway.wrap_messages([*loading, assistant]).last
+
+      expect(wrapped.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+    end
+
     it "renames a gateway call's result to the gateway and keeps its tool_call_id and content" do
       messages = [*loading, calls(tool_call("calendar/list_events", "c_2")),
                   result("c_2", "calendar/list_events", content: "3 events"),]

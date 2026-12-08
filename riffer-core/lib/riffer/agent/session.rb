@@ -227,6 +227,7 @@ class Riffer::Agent::Session
       structured_output: attrs.fetch(:structured_output, old.structured_output),
       finish_reason: attrs.fetch(:finish_reason, old.finish_reason),
       finish_reason_raw: attrs.fetch(:finish_reason_raw, old.finish_reason_raw),
+      provider_metadata: attrs.fetch(:provider_metadata, old.provider_metadata),
     } #: Hash[Symbol, untyped]
     field_edit = attrs.key?(:content) || attrs.key?(:tool_calls) || attrs.key?(:reasoning)
 
