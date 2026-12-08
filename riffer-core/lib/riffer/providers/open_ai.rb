@@ -158,7 +158,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
   #: (untyped) -> String?
   def extract_model(response)
     typed_response = response #: OpenAI::Models::Responses::Response
-    typed_response.model.to_s
+    typed_response.model&.to_s
   end
 
   #--
