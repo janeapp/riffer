@@ -63,7 +63,7 @@ class Riffer::Providers::Base
         structured_output: structured_output,
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
-        provider_metadata: extract_provider_metadata(response),
+        provider_metadata: extract_provider_metadata(response, params),
       )
     end
   end
@@ -325,10 +325,10 @@ class Riffer::Providers::Base
   end
 
   # For an adapter that knows more about the response than riffer does, such as which upstream
-  # served it.
+  # served it. +params+ is the request, for an adapter that decides the upstream from it.
   #--
-  #: (untyped) -> Hash[String, String]
-  def extract_provider_metadata(_response)
+  #: (untyped, Hash[Symbol, untyped]) -> Hash[String, String]
+  def extract_provider_metadata(_response, _params)
     {}
   end
 

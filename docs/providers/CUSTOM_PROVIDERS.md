@@ -345,21 +345,25 @@ Also have `execute_stream` raise `Riffer::IncompleteStreamError` when the stream
 
 ## Provider Metadata
 
-`extract_provider_metadata` is the optional hook for [provider metadata](../MESSAGES.md#provider-metadata): string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns `{}`.
+`extract_provider_metadata` is the optional hook for [provider metadata](../MESSAGES.md#provider-metadata): string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. It receives the response and the request params `build_request_params` returned, so the value can come from either. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns `{}`.
 
 ```ruby
-def extract_provider_metadata(response)
+def extract_provider_metadata(response, params)
   {"upstream" => response.headers["x-upstream"]}.compact
 end
 ```
 
 A stream has no single response to read it from, so riffer doesn't call the hook when streaming. Call `yield_provider_metadata` from `execute_stream` instead. It emits a `ProviderMetadataDone` event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.
 
-For example, a subclass of a built-in adapter can let the parent stream as usual and add the metadata at the end. `upstream_for` stands for your own code:
+For example, a subclass of a built-in adapter that picks the upstream from the request can report it on both paths, letting the parent do the rest. `upstream_for` stands for your own code:
 
 ```ruby
 class ProxiedAnthropic < Riffer::Providers::Anthropic
   private
+
+  def extract_provider_metadata(_response, params)
+    {"upstream" => upstream_for(params)}
+  end
 
   def execute_stream(params, yielder)
     super

@@ -53,8 +53,12 @@ end
 class ProviderMetadataProvider < Riffer::Providers::Mock
   private
 
-  def extract_provider_metadata(_response)
-    { "upstream" => "us-east-1" }
+  def build_request_params(messages, model, options)
+    super.merge(upstream: "us-east-1")
+  end
+
+  def extract_provider_metadata(_response, params)
+    { "upstream" => params.fetch(:upstream) }
   end
 end
 
@@ -104,7 +108,7 @@ describe Riffer::Providers::Base do
   end
 
   describe "#generate_text provider metadata" do
-    it "puts the extract_provider_metadata result on the message" do
+    it "puts the extract_provider_metadata result, read from the request params, on the message" do
       result = ProviderMetadataProvider.new.generate_text(prompt: "Hello", model: "riffer-1")
 
       expect(result.provider_metadata).must_equal({ "upstream" => "us-east-1" })

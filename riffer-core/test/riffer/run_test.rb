@@ -32,7 +32,7 @@ end
 class RunProviderMetadataProvider < Riffer::Providers::Mock
   private
 
-  def extract_provider_metadata(_response)
+  def extract_provider_metadata(_response, _params)
     { "upstream" => "us-east-1" }
   end
 
