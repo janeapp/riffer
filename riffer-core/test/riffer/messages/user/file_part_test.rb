@@ -147,7 +147,6 @@ describe Riffer::Messages::User::FilePart do
       result = Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "report.pdf",
                                                             sha256: sha256, })
 
-      expect(result.content?).must_equal false
       expect(result.media_type).must_equal "application/pdf"
       expect(result.filename).must_equal "report.pdf"
       expect(result.sha256).must_equal sha256
@@ -242,47 +241,13 @@ describe Riffer::Messages::User::FilePart do
                                                   sha256: "a" * 64,)
 
       assert_round_trips file, omitted: %i[data bytes url]
-      expect(Riffer::Messages::User::FilePart.from_hash(file.to_h).content?).must_equal false
-    end
-  end
-
-  describe "#content?" do
-    it "is true for url, data and bytes files" do
-      files = [
-        Riffer::Messages::User::FilePart.from_url("https://example.com/a.pdf"),
-        Riffer::Messages::User::FilePart.new(data: "aGVsbG8=", media_type: "image/png"),
-        Riffer::Messages::User::FilePart.new(bytes: "hello", media_type: "text/plain"),
-      ]
-
-      expect(files.map(&:content?)).must_equal [true, true, true]
-    end
-  end
-
-  describe "#with_bytes" do
-    let(:loaded) do
-      Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "a.pdf", sha256: "a" * 64 })
     end
 
-    it "re-attaches bytes to a file loaded without content, keeping its metadata" do
-      raw = "raw"
-      restored = loaded.with_bytes(raw)
+    it "round-trips a bytes: file with a url: as a url file" do
+      file = Riffer::Messages::User::FilePart.new(bytes: "raw", url: "https://example.com/a.pdf",
+                                                  media_type: "application/pdf", filename: "a.pdf", sha256: "a" * 64,)
 
-      expect(restored.content?).must_equal true
-      expect(restored.data_bytes).must_be_same_as raw
-      expect(restored.to_h).must_equal loaded.to_h
-    end
-
-    it "leaves the original file without content" do
-      loaded.with_bytes("raw")
-
-      expect(loaded.content?).must_equal false
-    end
-
-    it "keeps the url of a url file" do
-      file = Riffer::Messages::User::FilePart.from_url("https://example.com/a.pdf").with_bytes("raw")
-
-      expect(file.url).must_equal "https://example.com/a.pdf"
-      expect(file.data_bytes).must_equal "raw"
+      assert_round_trips file, omitted: %i[data bytes]
     end
   end
 
@@ -320,6 +285,12 @@ describe Riffer::Messages::User::FilePart do
       expect(file.inline_data?).must_equal false
       expect(file.data).must_equal "aGVsbG8="
     end
+
+    it "returns true for a file loaded without its content, which has no url to send" do
+      file = Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf" })
+
+      expect(file.inline_data?).must_equal true
+    end
   end
 
   describe "#missing_data_for?" do
@@ -353,6 +324,25 @@ describe Riffer::Messages::User::FilePart do
 
       expect(file.missing_data_for?(:base64)).must_equal false
       expect(file.missing_data_for?(:bytes)).must_equal false
+      expect(file.missing_data_for?(:url)).must_equal false
+    end
+
+    describe "a file loaded without its content" do
+      let(:loaded) { Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "a.pdf" }) }
+
+      def missing_by_delivery
+        %i[url base64 bytes].to_h { |delivery| [delivery, loaded.missing_data_for?(delivery)] }
+      end
+
+      it "is true for every delivery" do
+        expect(missing_by_delivery).must_equal({ url: true, base64: true, bytes: true })
+      end
+
+      it "is false for every delivery once it holds downloaded bytes" do
+        loaded.cache_data_bytes("hi")
+
+        expect(missing_by_delivery).must_equal({ url: false, base64: false, bytes: false })
+      end
     end
   end
 

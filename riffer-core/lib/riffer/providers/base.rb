@@ -114,27 +114,18 @@ class Riffer::Providers::Base
   #--
   #: (Array[Riffer::Messages::Base]) -> void
   def resolve_files!(messages)
-    user_messages = messages.grep(Riffer::Messages::User) #: Array[Riffer::Messages::User]
-    files = user_messages.flat_map(&:files)
-    if (empty = files.find { |file| !file.content? })
-      raise Riffer::FileDataMissingError,
-            "A file loaded without its content can't be sent (#{empty.filename || empty.media_type}); " \
-            "re-attach its bytes with FilePart#with_bytes"
-    end
-
     unless Riffer.config.future.enabled?(:file_downloads)
       Riffer::Files::Resolver.new(provider: self).resolve!(messages)
       return
     end
 
-    files.each do |file|
+    user_messages = messages.grep(Riffer::Messages::User) #: Array[Riffer::Messages::User]
+    user_messages.flat_map(&:files).each do |file|
       delivery = file_delivery(file)
       case delivery
       when :unsupported
         raise Riffer::FileUnsupportedError, "Provider does not support user message file attachments"
-      when :url
-        nil
-      when :base64, :bytes
+      when :url, :base64, :bytes
         next unless file.missing_data_for?(delivery)
 
         raise Riffer::FileDataMissingError,

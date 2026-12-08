@@ -392,8 +392,6 @@ module Riffer::Agent::Run
     user_messages = agent.session.messages.grep(Riffer::Messages::User) #: Array[Riffer::Messages::User]
     pending = {} #: Hash[Riffer::Messages::User::FilePart, Symbol]
     user_messages.flat_map(&:files).each do |file|
-      next unless file.content?
-
       delivery = agent.provider.file_delivery(file)
       pending[file] = delivery if file.missing_data_for?(delivery)
     end

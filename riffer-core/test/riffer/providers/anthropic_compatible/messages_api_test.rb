@@ -282,6 +282,15 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
       expect(result[:source]).must_equal({ type: "url", url: "https://example.com/a.png" })
     end
 
+    it "sends the downloaded bytes of a file loaded without its content as a base64 source" do
+      file = Riffer::Messages::User::FilePart.from_hash({ media_type: "image/png" })
+      file.cache_data_bytes("png-bytes")
+      result = provider.send(:convert_file_part, file)
+
+      expect(result[:source]).must_equal({ type: "base64", media_type: "image/png",
+                                           data: Base64.strict_encode64("png-bytes"), })
+    end
+
     %w[image/jpeg image/png image/gif image/webp].each do |media_type|
       it "sends #{media_type} as a base64 image" do
         file = Riffer::Messages::User::FilePart.new(bytes: "image-bytes", media_type: media_type)

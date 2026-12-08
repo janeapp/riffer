@@ -2415,11 +2415,53 @@ describe Riffer::Agent::Run do
       expect(download_batches).must_be_empty
     end
 
-    it "raises Riffer::FileDataMissingError for a file loaded without its content, without downloading it" do
-      loaded = Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "a.pdf" })
+    describe "a file loaded without its content" do
+      let(:stored) { { "report.pdf" => "stored pdf", "photo.png" => "stored png" } }
+      let(:downloader) do
+        batches = download_batches
+        store = stored
+        lambda do |files|
+          batches << files
+          files.map { |file| store.fetch(file.filename) }
+        end
+      end
 
-      expect { build_agent.generate("Read these", files: [loaded, pdf]) }.must_raise Riffer::FileDataMissingError
-      expect(download_batches).must_equal [[pdf]]
+      def reload(bytes:, media_type:, filename:)
+        file = Riffer::Messages::User::FilePart.new(bytes: bytes, media_type: media_type, filename: filename)
+        Riffer::Messages::Base.from_hash(Riffer::Messages::User.new("Read this", files: [file]).to_h).files.first
+      end
+
+      def record_sent_files(agent)
+        sent = []
+        agent.provider.define_singleton_method(:build_request_params) do |messages, model, options|
+          files = messages.grep(Riffer::Messages::User).flat_map(&:files)
+          sent.concat(files.map { |file| { inline: file.inline_data?, data: file.data } })
+          super(messages, model, options)
+        end
+        sent
+      end
+
+      %i[bytes base64].each do |delivery|
+        it "goes to the downloader and its bytes reach a #{delivery} provider" do
+          loaded = reload(bytes: "stored pdf", media_type: "application/pdf", filename: "report.pdf")
+          agent = build_agent(delivery: delivery)
+          sent = record_sent_files(agent)
+          agent.generate("Read this", files: [loaded])
+
+          expect(download_batches).must_equal [[loaded]]
+          expect(sent).must_equal [{ inline: true, data: Base64.strict_encode64("stored pdf") }]
+        end
+      end
+
+      it "goes to the downloader and is sent inline to a provider that takes urls" do
+        loaded = reload(bytes: "stored png", media_type: "image/png", filename: "photo.png")
+        agent = build_agent
+        sent = record_sent_files(agent)
+        agent.generate("Look", files: [loaded])
+
+        expect(download_batches).must_equal [[loaded]]
+        expect(sent).must_equal [{ inline: true, data: Base64.strict_encode64("stored png") }]
+      end
     end
 
     it "raises Riffer::FileDownloadsDisabledError when allow_downloads is false and a file needs bytes" do

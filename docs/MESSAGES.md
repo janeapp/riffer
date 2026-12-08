@@ -416,29 +416,45 @@ A file can carry a `url:` alongside `data:` or `bytes:`. The inline content alwa
 
 `to_h` leaves out file content that didn't come from `data:`: downloaded content and `bytes:` content are never included. What a saved file keeps depends on how it was built:
 
-| Built with          | `to_h` keeps                               | `from_hash` loads                           |
-| ------------------- | ------------------------------------------ | ------------------------------------------- |
-| `url:`              | `url`, `media_type`, `filename`, `sha256`  | A URL file, ready to send                   |
-| `data:`             | `data`, `media_type`, `filename`, `sha256` | A base64 file, ready to send                |
-| `bytes:` and `url:` | `url`, `media_type`, `filename`, `sha256`  | A URL file, ready to send                   |
-| `bytes:`            | `media_type`, `filename`, `sha256`         | A file without content, which can't be sent |
+| Built with          | `to_h` keeps                               | `from_hash` loads               |
+| ------------------- | ------------------------------------------ | ------------------------------- |
+| `url:`              | `url`, `media_type`, `filename`, `sha256`  | A URL file                      |
+| `data:`             | `data`, `media_type`, `filename`, `sha256` | A base64 file                   |
+| `bytes:` and `url:` | `url`, `media_type`, `filename`, `sha256`  | A URL file                      |
+| `bytes:`            | `media_type`, `filename`, `sha256`         | A file without content or a URL |
 
-A file without content keeps its `media_type`, `filename` and `sha256`, and `file.content?` is false. Your app supplies the bytes on load: find the file from its `filename` or `sha256` in your own storage and swap in `file.with_bytes(raw)`, a copy that keeps the metadata and holds the raw bytes. A provider given a file without content raises `Riffer::FileDataMissingError` before it sends the request.
+Your app supplies the content of a file loaded without it, through the [downloader](CONFIGURATION.md#custom-downloaders). In an agent run, a file without content goes to `config.files.downloader` whatever the provider takes, URLs included, and riffer sends the bytes it returns inline. Look the file up in your own storage by its `sha256`, and hand every other file to the default downloader. `filename` is free text that comes back from your storage, so never use it as a path or storage key without sanitising it:
 
 ```ruby
-file = Riffer::Messages::User::FilePart.new(bytes: pdf, media_type: "application/pdf", filename: "report.pdf")
+class StoredFileDownloader < Riffer::Files::Downloader
+  def initialize(store:)
+    super()
+    @store = store
+  end
+
+  def call(files)
+    downloaded = super(files.select(&:url?)).each
+    files.map { |file| file.url? ? downloaded.next : @store.read(file.sha256) }
+  end
+end
+
+Riffer.configure do |config|
+  config.files.allow_downloads = true
+  config.files.downloader = StoredFileDownloader.new(store: MyStore)
+end
+
+file = Riffer::Messages::User::FilePart.new(bytes: pdf, media_type: "application/pdf", filename: "report.pdf",
+                                            sha256: Digest::SHA256.hexdigest(pdf))
 saved = Riffer::Messages::User.new("Summarise this", files: [file]).to_h
-# => {role: :user, content: "Summarise this", files: [{media_type: "application/pdf", filename: "report.pdf"}]}
+# => {role: :user, content: "Summarise this", files: [{media_type: "application/pdf", filename: "report.pdf", sha256: "..."}]}
 
 loaded = Riffer::Messages::Base.from_hash(saved)
-loaded.files.first.content?  # => false
-
-restored = Riffer::Messages::User.new(
-  loaded.content,
-  id: loaded.id,
-  files: loaded.files.map { |f| f.content? ? f : f.with_bytes(MyStore.read(f.filename)) }
-)
+loaded.files.first.url  # => nil
 ```
+
+The default downloader raises `Riffer::FileDataMissingError` for a file without content, and so does a provider called directly with one, or given one the downloader skipped.
+
+A `bytes:` file built without `sha256` or `filename` saves as just its `media_type`, leaving your app nothing to look it up by. Set `sha256:` on a `bytes:` file you plan to save.
 
 A hash with neither `url` nor `media_type` raises `Riffer::ArgumentError`.
 
@@ -469,7 +485,6 @@ file.image?     # true for image/* media types
 file.document?  # true for non-image media types
 file.text?      # true for text/* media types
 file.url?       # true when source was a URL
-file.content?   # false for a saved bytes: file loaded without its content
 ```
 
 `file.extension` returns the first extension registered for the media type, such as `".jpg"` for `image/jpeg`.

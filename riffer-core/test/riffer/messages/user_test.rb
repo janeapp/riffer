@@ -56,11 +56,8 @@ describe Riffer::Messages::User do
 
     it "round-trips a message whose file was built from bytes" do
       file = Riffer::Messages::User::FilePart.new(bytes: "raw", media_type: "application/pdf", filename: "report.pdf")
-      saved = Riffer::Messages::User.new("Summarise this", id: "u-1", files: [file]).to_h
-      reloaded = Riffer::Messages::Base.from_hash(saved)
 
-      expect(reloaded.to_h).must_equal saved
-      expect(reloaded.files.first.content?).must_equal false
+      assert_round_trips Riffer::Messages::User.new("Summarise this", id: "u-1", files: [file])
     end
   end
 

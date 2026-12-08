@@ -58,16 +58,11 @@ class Riffer::Messages::User::FilePart
   # : (String) -> void
   def cache_data_bytes: (String) -> void
 
+  # A file loaded without its content has no URL, so whatever bytes the
+  # downloader supplies for it can only be sent inline.
+  # --
   # : () -> bool
   def inline_data?: () -> bool
-
-  # --
-  # : () -> bool
-  def content?: () -> bool
-
-  # --
-  # : (String) -> Riffer::Messages::User::FilePart
-  def with_bytes: (String) -> Riffer::Messages::User::FilePart
 
   # +delivery+ is a Riffer::Providers::Base#file_delivery result.
   # --

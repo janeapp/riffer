@@ -125,21 +125,12 @@ class Riffer::Messages::User::FilePart
     @data_bytes = bytes
   end
 
+  # A file loaded without its content has no URL, so whatever bytes the
+  # downloader supplies for it can only be sent inline.
+  #--
   #: () -> bool
   def inline_data?
-    !!(@data || @bytes)
-  end
-
-  #--
-  #: () -> bool
-  def content?
-    inline_data? || url?
-  end
-
-  #--
-  #: (String) -> Riffer::Messages::User::FilePart
-  def with_bytes(bytes)
-    self.class.new(media_type: media_type, bytes: bytes, filename: filename, url: url, sha256: sha256)
+    !!(@data || @bytes) || !url?
   end
 
   # +delivery+ is a Riffer::Providers::Base#file_delivery result.
@@ -149,6 +140,7 @@ class Riffer::Messages::User::FilePart
     case delivery
     when :base64 then data.nil?
     when :bytes then data_bytes.nil?
+    when :url then !url? && data.nil?
     else false
     end
   end
