@@ -79,8 +79,6 @@ class Riffer::Messages::User::FilePart
     end
   end
 
-  # The file #to_h writes for a +bytes:+ file without a URL, which +new+
-  # rejects: it has no content until #with_bytes re-attaches it.
   #--
   #: (media_type: String, filename: String?, sha256: String?) -> Riffer::Messages::User::FilePart
   def self.without_content(media_type:, filename:, sha256:)
@@ -132,14 +130,13 @@ class Riffer::Messages::User::FilePart
     !!(@data || @bytes)
   end
 
-  # False only for a file loaded from a #to_h hash that left its +bytes:+ out;
-  # providers refuse to send it until #with_bytes re-attaches them.
   #--
   #: () -> bool
   def content?
     inline_data? || url?
   end
 
+  #--
   #: (String) -> Riffer::Messages::User::FilePart
   def with_bytes(bytes)
     self.class.new(media_type: media_type, bytes: bytes, filename: filename, url: url, sha256: sha256)
