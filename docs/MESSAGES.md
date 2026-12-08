@@ -148,7 +148,7 @@ agent.session.messages.last.model # same value, saved with the message
 | `amazon_bedrock`                | Converse doesn't return one, so it is the requested id                                                     |
 | `mock`                          | `stub_response(..., model:)` (see [Mock Provider](providers/MOCK_PROVIDER.md#stubbing-the-response-model)) |
 
-When a provider doesn't report an id, `model` is the requested model id, so every assistant message an agent produces has one. `to_h` saves it and `from_hash` reads it; releases that predate it ignore the key when loading, so saved history stays compatible. When streaming, the id arrives on the `ModelDone` event (see [Stream Events](STREAM_EVENTS.md)).
+When a provider doesn't report an id, `model` is the requested model id, so every assistant message an agent produces has one. `to_h` saves it and `from_hash` reads it; releases that predate it ignore the key when loading, so saved history stays compatible. When streaming, the reported id arrives on the `FinishReasonDone` event's `model` (see [Stream Events](STREAM_EVENTS.md#finishreasondone)), and the agent loop falls back to the requested id when it is nil.
 
 #### Structured Output on Messages
 

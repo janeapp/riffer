@@ -831,7 +831,7 @@ describe Riffer::Providers::OpenRouter do
             tools: [weather_tool],
           ).to_a
 
-          expect(events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).
+          expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).
             must_equal ["anthropic/claude-4.5-haiku-20251001"]
         end
       end

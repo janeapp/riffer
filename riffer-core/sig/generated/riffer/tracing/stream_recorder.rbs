@@ -1,7 +1,7 @@
 # Generated from lib/riffer/tracing/stream_recorder.rb with RBS::Inline
 
 class Riffer::Tracing::StreamRecorder
-  @yielder: Riffer::Providers::_EventSink
+  @yielder: Enumerator::Yielder
 
   @clock: ^() -> Float
 
@@ -22,8 +22,8 @@ class Riffer::Tracing::StreamRecorder
   attr_reader tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
 
   # --
-  # : (Riffer::Providers::_EventSink, ?clock: ^() -> Float) -> void
-  def initialize: (Riffer::Providers::_EventSink, ?clock: ^() -> Float) -> void
+  # : (Enumerator::Yielder, ?clock: ^() -> Float) -> void
+  def initialize: (Enumerator::Yielder, ?clock: ^() -> Float) -> void
 
   # --
   # : (Riffer::StreamEvents::Base) -> self

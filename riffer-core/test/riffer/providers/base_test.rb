@@ -163,24 +163,17 @@ describe Riffer::Providers::Base do
       expect(provider.generate_text(prompt: "Hello", model: "riffer-1").model).must_equal "riffer-1"
     end
 
-    it "yields one ModelDone carrying the reported model from the stream" do
+    it "streams the reported model on FinishReasonDone" do
       provider.stub_response("Hi", model: "riffer-1-2026-03-17")
       events = provider.stream_text(prompt: "Hello", model: "riffer-1").to_a
 
-      expect(events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).must_equal ["riffer-1-2026-03-17"]
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal ["riffer-1-2026-03-17"]
     end
 
-    it "yields a ModelDone carrying the requested model when the stream reports none" do
+    it "streams no model on FinishReasonDone when the provider reports none" do
       events = provider.stream_text(prompt: "Hello", model: "riffer-1").to_a
 
-      expect(events.last).must_be_instance_of Riffer::StreamEvents::ModelDone
-      expect(events.last.model).must_equal "riffer-1"
-    end
-
-    it "yields no ModelDone when neither the stream nor the caller names a model" do
-      events = provider.stream_text(prompt: "Hello").to_a
-
-      expect(events.grep(Riffer::StreamEvents::ModelDone)).must_be_empty
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal [nil]
     end
   end
 

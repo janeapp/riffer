@@ -642,9 +642,10 @@ describe Riffer::Providers::Gemini do
       expect(model).must_equal "gemini-3.5-flash-lite-001"
     end
 
-    it "streams one ModelDone with the modelVersion" do
+    it "streams the modelVersion on FinishReasonDone" do
       chunks = %w[Hello there].map do |text|
-        chunk = { candidates: [{ content: { parts: [{ text: text }] } }], modelVersion: "gemini-3.5-flash-lite-001" }
+        candidate = { content: { parts: [{ text: text }] }, finishReason: "STOP" }
+        chunk = { candidates: [candidate], modelVersion: "gemini-3.5-flash-lite-001" }
         "data: #{chunk.to_json}\n\n"
       end
       client = Object.new
@@ -653,7 +654,7 @@ describe Riffer::Providers::Gemini do
 
       events = Riffer::Providers::Gemini.new.stream_text(prompt: "Hi", model: "gemini-3.5-flash-lite").to_a
 
-      expect(events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).must_equal ["gemini-3.5-flash-lite-001"]
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal ["gemini-3.5-flash-lite-001"]
     end
   end
 

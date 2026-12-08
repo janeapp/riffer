@@ -201,18 +201,14 @@ class Riffer::Providers::Base
   def yield_reasoning_done: (Riffer::Providers::_EventSink, String) -> void
 
   # --
-  # : (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
-  def yield_finish_reason: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
+  # : (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?, ?model: String?) -> void
+  def yield_finish_reason: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?, ?model: String?) -> void
 
   # The streaming counterpart of +extract_provider_metadata+: a stream has no single response to
   # read it from, so the adapter calls this from +execute_stream+.
   # --
   # : (Riffer::Providers::_EventSink, Hash[String, String]) -> void
   def yield_provider_metadata: (Riffer::Providers::_EventSink, Hash[String, String]) -> void
-
-  # --
-  # : (Riffer::Providers::_EventSink, String?) -> void
-  def yield_model: (Riffer::Providers::_EventSink, String?) -> void
 
   # --
   # : (String) -> Hash[Symbol, untyped]?

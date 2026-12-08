@@ -306,14 +306,12 @@ Riffer::StreamEvents::TokenUsageDone.new(
 # Finish reason (emit at end of stream)
 Riffer::StreamEvents::FinishReasonDone.new(
   finish_reason: :stop,
-  raw_finish_reason: "done"
+  raw_finish_reason: "done",
+  model: "my-model-2026-03-17" # optional: the model the provider reported
 )
 
 # Provider metadata (optional; or call yield_provider_metadata, see Provider Metadata below)
 Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => "us-east-1"})
-
-# Response model (emit at end of stream)
-Riffer::StreamEvents::ModelDone.new(model: "my-model-2026-03-17")
 ```
 
 ## Token Usage Semantics
@@ -395,7 +393,7 @@ def extract_model(response)
 end
 ```
 
-The base class defaults to `nil`, and the requested model stands in for one the provider doesn't report. For streaming, emit a `ModelDone` event near the end of `execute_stream`; when a stream emits none, the base class emits one with the requested model.
+The base class defaults to `nil`, and the requested model stands in for one the provider doesn't report. For streaming, pass it to `yield_finish_reason(yielder, finish_reason, model: ...)` near the end of `execute_stream`, which puts it on the `FinishReasonDone` event; when the event carries none, the agent loop uses the requested model.
 
 ## Reasoning
 

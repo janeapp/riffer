@@ -6,9 +6,12 @@ class Riffer::StreamEvents::FinishReasonDone < Riffer::StreamEvents::Base
 
   attr_reader raw_finish_reason: String?
 
+  # The id the provider reported for the model that answered; nil when it reports none.
+  attr_reader model: String?
+
   # --
-  # : (finish_reason: Symbol, ?raw_finish_reason: String?, ?role: Symbol) -> void
-  def initialize: (finish_reason: Symbol, ?raw_finish_reason: String?, ?role: Symbol) -> void
+  # : (finish_reason: Symbol, ?raw_finish_reason: String?, ?model: String?, ?role: Symbol) -> void
+  def initialize: (finish_reason: Symbol, ?raw_finish_reason: String?, ?model: String?, ?role: Symbol) -> void
 
   # --
   # : () -> Hash[Symbol, untyped]

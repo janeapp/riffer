@@ -189,8 +189,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     end
 
     yielder << Riffer::StreamEvents::TextDone.new(full_content)
-    yield_finish_reason(yielder, extract_finish_reason(response))
-    yield_model(yielder, extract_model(response))
+    yield_finish_reason(yielder, extract_finish_reason(response), model: extract_model(response))
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage)) if token_usage
   end
 

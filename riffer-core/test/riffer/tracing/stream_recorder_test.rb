@@ -39,9 +39,9 @@ describe Riffer::Tracing::StreamRecorder do
   end
 
   describe "#model" do
-    it "records the model from ModelDone" do
+    it "records the model from FinishReasonDone" do
       recorder = Riffer::Tracing::StreamRecorder.new([])
-      recorder << Riffer::StreamEvents::ModelDone.new(model: "gpt-5.4-mini-2026-03-17")
+      recorder << Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop, model: "gpt-5.4-mini-2026-03-17")
 
       expect(recorder.model).must_equal "gpt-5.4-mini-2026-03-17"
     end

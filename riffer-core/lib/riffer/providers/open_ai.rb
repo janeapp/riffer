@@ -366,8 +366,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
     response = event.response
     return unless response
 
-    yield_finish_reason(yielder, build_finish_reason(response))
-    yield_model(yielder, extract_model(response))
+    yield_finish_reason(yielder, build_finish_reason(response), model: extract_model(response))
 
     usage = response.usage
     return unless usage

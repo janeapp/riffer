@@ -47,7 +47,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
 
     stream_events = provider.stream_text(prompt: "Hi", model: "claude-x").to_a
 
-    expect(stream_events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).must_equal ["claude-x-20260101"]
+    expect(stream_events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal ["claude-x-20260101"]
   end
 
   it "sends the subclass's path and body when streaming" do
@@ -74,10 +74,8 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
       Riffer::StreamEvents::TextDone,
       Riffer::StreamEvents::FinishReasonDone,
       Riffer::StreamEvents::TokenUsageDone,
-      Riffer::StreamEvents::ModelDone,
     ]
     expect(stream_events[3].token_usage.to_h).must_equal({ input_tokens: 3, output_tokens: 2 })
-    expect(stream_events.last.model).must_equal "claude-x"
   end
 
   it "finishes with :length when max_tokens cuts a streamed tool call off" do

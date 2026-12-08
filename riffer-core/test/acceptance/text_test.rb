@@ -93,14 +93,6 @@ describe "Acceptance: text" do
         expect(events.index(done.first)).must_be :>, events.index(deltas.last)
       end
 
-      it "streams one ModelDone" do
-        events = acceptance_cassette("text/#{provider_name}/prompt_stream") do
-          provider.stream_text(prompt: "Reply with the word pong and nothing else.", model: model).to_a
-        end
-
-        expect(events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).must_equal [model]
-      end
-
       it "answers through an Agent" do
         agent = Class.new(Riffer::Agent) do
           model acceptance_model_id(provider_name)

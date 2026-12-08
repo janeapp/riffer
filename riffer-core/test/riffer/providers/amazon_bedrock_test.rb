@@ -296,11 +296,11 @@ describe Riffer::Providers::AmazonBedrock do
       expect(Riffer::Providers::AmazonBedrock.new.generate_text(prompt: "Hi", model: model).model).must_equal model
     end
 
-    it "streams the requested model" do
+    it "streams no model, since Converse reports none" do
       stub_stream_events([Aws::BedrockRuntime::Types::MessageStopEvent.new(stop_reason: "end_turn")])
       events = Riffer::Providers::AmazonBedrock.new.stream_text(prompt: "Hi", model: model).to_a
 
-      expect(events.grep(Riffer::StreamEvents::ModelDone).map(&:model)).must_equal [model]
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal [nil]
     end
   end
 

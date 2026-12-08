@@ -77,8 +77,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
     text = message[:content].filter_map { |block| block[:text] if block[:type] == "text" }.join
     yielder << Riffer::StreamEvents::TextDone.new(text) unless text.empty?
-    yield_finish_reason(yielder, extract_finish_reason(message))
-    yield_model(yielder, extract_model(message))
+    yield_finish_reason(yielder, extract_finish_reason(message), model: extract_model(message))
     usage = extract_token_usage(message)
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: usage) if usage
   end

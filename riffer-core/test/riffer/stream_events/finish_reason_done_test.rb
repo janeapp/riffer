@@ -22,6 +22,12 @@ describe Riffer::StreamEvents::FinishReasonDone do
       expect(event.raw_finish_reason).must_be_nil
     end
 
+    it "defaults model to nil" do
+      event = Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop)
+
+      expect(event.model).must_be_nil
+    end
+
     it "sets default role to assistant" do
       event = Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop)
 
@@ -45,6 +51,12 @@ describe Riffer::StreamEvents::FinishReasonDone do
       event = Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :length, raw_finish_reason: "MAX_TOKENS")
 
       expect(event.to_h).must_equal({ role: :assistant, finish_reason: :length, raw_finish_reason: "MAX_TOKENS" })
+    end
+
+    it "includes model when present" do
+      event = Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop, model: "gpt-5.4-mini-2026-03-17")
+
+      expect(event.to_h).must_equal({ role: :assistant, finish_reason: :stop, model: "gpt-5.4-mini-2026-03-17" })
     end
   end
 end

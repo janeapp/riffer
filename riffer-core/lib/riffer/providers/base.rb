@@ -92,12 +92,9 @@ class Riffer::Providers::Base
     Enumerator.new do |yielder|
       Riffer::Tracing.with_context(trace_context) do
         in_chat_span(model, messages, options) do |span|
-          model_sink = Riffer::Providers::ModelFallbackSink.new(yielder)
-          # Outside the fallback, so the requested model never counts as the first chunk.
-          sink = span.recording? ? Riffer::Tracing::StreamRecorder.new(model_sink) : model_sink
+          sink = span.recording? ? Riffer::Tracing::StreamRecorder.new(yielder) : yielder
           # Outside the recorder, so traces record the unwrapped calls too.
           execute_stream(params, Riffer::Providers::DeferredToolGateway.unwrapping_sink(sink, gateway_tools))
-          model_sink.finish(model)
           record_stream_outcome(span, sink, model) if sink.is_a?(Riffer::Tracing::StreamRecorder)
         end
       end
@@ -504,13 +501,14 @@ class Riffer::Providers::Base
   end
 
   #--
-  #: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
-  def yield_finish_reason(yielder, finish_reason)
+  #: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?, ?model: String?) -> void
+  def yield_finish_reason(yielder, finish_reason, model: nil)
     return unless finish_reason
 
     yielder << Riffer::StreamEvents::FinishReasonDone.new(
       finish_reason: finish_reason.reason,
       raw_finish_reason: finish_reason.raw,
+      model: model,
     )
   end
 
@@ -522,12 +520,6 @@ class Riffer::Providers::Base
     return if provider_metadata.empty?
 
     yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: provider_metadata)
-  end
-
-  #--
-  #: (Riffer::Providers::_EventSink, String?) -> void
-  def yield_model(yielder, model)
-    yielder << Riffer::StreamEvents::ModelDone.new(model: model) if model
   end
 
   #--

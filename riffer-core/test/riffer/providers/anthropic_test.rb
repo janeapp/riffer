@@ -577,7 +577,7 @@ describe Riffer::Providers::Anthropic do
                       events.grep(Riffer::StreamEvents::FinishReasonDone) +
                       events.grep(Riffer::StreamEvents::TokenUsageDone)
 
-        expect(events.grep_v(Riffer::StreamEvents::ModelDone).last(3)).must_equal done_events
+        expect(events.last(3)).must_equal done_events
         expect(done_events[0].content).must_equal "Let me search.Ruby 4.0."
         expect([done_events[1].finish_reason, done_events[1].raw_finish_reason]).must_equal [:stop, "end_turn"]
         expect(done_events[2].token_usage.to_h).must_equal({ input_tokens: 40, output_tokens: 12 })

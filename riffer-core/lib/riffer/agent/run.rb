@@ -177,10 +177,9 @@ module Riffer::Agent::Run
       when Riffer::StreamEvents::FinishReasonDone
         accumulated_finish_reason = event.finish_reason
         accumulated_finish_reason_raw = event.raw_finish_reason
+        accumulated_model = event.model
       when Riffer::StreamEvents::ProviderMetadataDone
         accumulated_provider_metadata = accumulated_provider_metadata.merge(event.provider_metadata)
-      when Riffer::StreamEvents::ModelDone
-        accumulated_model = event.model
       end
     end
 
@@ -190,7 +189,7 @@ module Riffer::Agent::Run
       finish_reason: accumulated_finish_reason,
       finish_reason_raw: accumulated_finish_reason_raw,
       provider_metadata: accumulated_provider_metadata,
-      model: accumulated_model,
+      model: accumulated_model || agent.model_name,
     )
   end
 

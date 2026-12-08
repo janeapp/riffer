@@ -289,8 +289,8 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
       part = build_reasoning_part(detail)
       yielder << Riffer::StreamEvents::ReasoningDone.new(part) if part
     end
-    yield_finish_reason(yielder, build_finish_reason(state[:finish_reason], native: state[:native_finish_reason]))
-    yield_model(yielder, state[:model])
+    yield_finish_reason(yielder, build_finish_reason(state[:finish_reason], native: state[:native_finish_reason]),
+                        model: state[:model],)
   end
 
   #--

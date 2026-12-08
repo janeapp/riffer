@@ -77,7 +77,7 @@ response = agent.generate("Hi")
 response.model  # => "riffer-1-2026-03-17"
 ```
 
-When streaming, it arrives on the `ModelDone` event.
+When streaming, it arrives on the `FinishReasonDone` event's `model`.
 
 ## Queueing Multiple Responses
 

@@ -336,8 +336,8 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
     yielder << Riffer::StreamEvents::TextDone.new(full_text) unless full_text.empty?
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage)) if usage
-    yield_finish_reason(yielder, build_finish_reason(raw_finish_reason, tool_calls: saw_function_call))
-    yield_model(yielder, model_version)
+    yield_finish_reason(yielder, build_finish_reason(raw_finish_reason, tool_calls: saw_function_call),
+                        model: model_version,)
   end
 
   #--
