@@ -51,6 +51,16 @@ end
 
 Saved agents and JSON Schemas already use the symbols, so they load unchanged. Drop `:param_class_types` from `config.silenced_deprecations`; nothing reports it any more.
 
+### Deprecated file settings and errors are removed
+
+These were deprecated in 0.60.0, and riffer has ignored them since 0.64.0. See the [0.64.0 notes](#0640) for what to use instead.
+
+- `config.future.file_downloads` is gone: setting it raises `NoMethodError`.
+- `config.files.max_bytes`, `timeout`, `max_per_message` and `runner` are gone: setting or reading one raises `NoMethodError`.
+- `Riffer::TooManyFilesError`, `Riffer::FileTooLargeError` and `Riffer::FileChecksumMismatchError` are gone: referencing one raises `NameError`.
+
+Drop `:future_file_downloads`, `:files_max_bytes`, `:files_timeout`, `:files_max_per_message`, `:files_runner` and `:file_error_constants` from `config.silenced_deprecations`; nothing reports them any more.
+
 ## 0.68.0
 
 ### OpenAI, Azure OpenAI and OpenRouter no longer use the openai gem

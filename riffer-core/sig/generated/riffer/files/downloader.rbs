@@ -18,9 +18,7 @@ class Riffer::Files::Downloader
 
   # --
   # : (Array[Riffer::Messages::User::FilePart]) -> Array[String]
-  # : (String, max_bytes: Integer, timeout: Integer) -> String
   def call: (Array[Riffer::Messages::User::FilePart]) -> Array[String]
-          | (String, max_bytes: Integer, timeout: Integer) -> String
 
   private
 

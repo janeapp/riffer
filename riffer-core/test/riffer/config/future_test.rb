@@ -14,7 +14,7 @@ describe Riffer::Config::Future do
     expect(defaults - [true, false]).must_be_empty
   end
 
-  %i[file_downloads openai_http_client openrouter_http_client].each do |name|
+  %i[openai_http_client openrouter_http_client].each do |name|
     describe name.to_s do
       it "is enabled by default" do
         expect(Riffer::Config::Future.new.enabled?(name)).must_equal true

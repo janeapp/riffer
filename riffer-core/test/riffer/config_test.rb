@@ -154,20 +154,20 @@ describe Riffer::Config do
 
     it "stores a frozen copy of the ids" do
       config = Riffer::Config.new
-      ids = [:file_error_constants]
+      ids = [:azure_openai_config]
       config.silenced_deprecations = ids
-      ids << :future_file_downloads
+      ids << :azure_openai_class
 
-      expect(config.silenced_deprecations).must_equal [:file_error_constants]
+      expect(config.silenced_deprecations).must_equal [:azure_openai_config]
       expect(config.silenced_deprecations).must_be :frozen?
     end
 
     it "raises for anything but an Array of Symbols" do
       config = Riffer::Config.new
 
-      error = expect { config.silenced_deprecations = :file_error_constants }.must_raise Riffer::ArgumentError
+      error = expect { config.silenced_deprecations = :azure_openai_config }.must_raise Riffer::ArgumentError
       expect(error.message).must_include "silenced_deprecations must be an Array of Symbols"
-      expect { config.silenced_deprecations = [:file_error_constants, "future_file_downloads"] }.must_raise Riffer::ArgumentError
+      expect { config.silenced_deprecations = [:azure_openai_config, "azure_openai_class"] }.must_raise Riffer::ArgumentError
       expect { config.silenced_deprecations = nil }.must_raise Riffer::ArgumentError
     end
   end
