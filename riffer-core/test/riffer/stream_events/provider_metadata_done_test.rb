@@ -10,6 +10,16 @@ describe Riffer::StreamEvents::ProviderMetadataDone do
       expect(event.provider_metadata).must_equal({ "upstream" => "us-east-1" })
     end
 
+    it "copies each value, leaving the caller's strings unfrozen" do
+      region = +"us-east-1"
+      event = Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: { "upstream" => region })
+      region.replace("eu-west-1")
+
+      expect(event.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+      expect(event.provider_metadata).must_be :frozen?
+      expect(event.provider_metadata["upstream"]).must_be :frozen?
+    end
+
     it "sets default role to assistant" do
       event = Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {})
 

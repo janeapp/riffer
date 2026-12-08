@@ -101,7 +101,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     @structured_output = structured_output
     @finish_reason = finish_reason
     @finish_reason_raw = finish_reason_raw
-    @provider_metadata = provider_metadata.dup.freeze
+    @provider_metadata = provider_metadata.to_h { |key, value| [key, value.dup.freeze] }.freeze
   end
 
   #--

@@ -13,7 +13,7 @@ class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
     end
 
     super(role: role)
-    @provider_metadata = provider_metadata.dup.freeze
+    @provider_metadata = provider_metadata.to_h { |key, value| [key, value.dup.freeze] }.freeze
   end
 
   #--

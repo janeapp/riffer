@@ -291,6 +291,16 @@ describe Riffer::Messages::Assistant do
       expect(message.provider_metadata).must_be :frozen?
     end
 
+    it "copies each value, leaving the caller's strings unfrozen" do
+      region = +"us-east-1"
+      message = Riffer::Messages::Assistant.new("Hi", provider_metadata: { "upstream" => region })
+      region.replace("eu-west-1")
+
+      expect(message.provider_metadata).must_equal({ "upstream" => "us-east-1" })
+      expect(message.to_h[:provider_metadata]).must_equal({ "upstream" => "us-east-1" })
+      expect(message.provider_metadata["upstream"]).must_be :frozen?
+    end
+
     it "raises ArgumentError on a non-String key or value" do
       expect { Riffer::Messages::Assistant.new("Hi", provider_metadata: { upstream: "us-east-1" }) }.must_raise(Riffer::ArgumentError)
       expect { Riffer::Messages::Assistant.new("Hi", provider_metadata: { "attempt" => 2 }) }.must_raise(Riffer::ArgumentError)
