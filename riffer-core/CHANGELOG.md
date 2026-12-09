@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.65.0](https://github.com/janeapp/riffer/compare/riffer/v0.64.0...riffer/v0.65.0) (2026-12-09)
+
+
+### Features
+
+* report the model that answered each response ([#658](https://github.com/janeapp/riffer/issues/658)) ([7a23067](https://github.com/janeapp/riffer/commit/7a23067eca2ac7062e346b6d2915780c2001acb7))
+
+
+### Bug Fixes
+
+* **agent:** record every tool result before an on_message interrupt ([#656](https://github.com/janeapp/riffer/issues/656)) ([89f6b1e](https://github.com/janeapp/riffer/commit/89f6b1e2e9eedef2b85e7e2eb444dfe0e59c3f19))
+* **tools:** send strict schemas for tools restored from a saved agent ([#665](https://github.com/janeapp/riffer/issues/665)) ([7660e0f](https://github.com/janeapp/riffer/commit/7660e0fb1efdca50b1ae15fd5b1a4137c4ec1e7c))
+
 ## [0.64.0](https://github.com/janeapp/riffer/compare/riffer/v0.63.0...riffer/v0.64.0) (2026-12-08)
 
 

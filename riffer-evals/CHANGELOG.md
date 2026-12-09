@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.65.0](https://github.com/janeapp/riffer/compare/riffer-evals/v0.64.0...riffer-evals/v0.65.0) (2026-12-09)
+
+
+### Miscellaneous Chores
+
+* **riffer-evals:** Synchronize riffer versions
+
 ## [0.64.0](https://github.com/janeapp/riffer/compare/riffer-evals/v0.63.0...riffer-evals/v0.64.0) (2026-12-08)
 
 
