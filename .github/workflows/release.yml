@@ -61,7 +61,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
       - run: bin/rake ${{ matrix.path }}:build
       - run: gem push ${{ matrix.path }}/pkg/*.gem
 
