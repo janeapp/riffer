@@ -62,6 +62,13 @@ class Riffer::Tool
       @params_builder&.to_json_schema(strict: strict) || empty_schema
     end
 
+    # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
+    #--
+    #: () -> bool
+    def strict_schema? # :nodoc:
+      true
+    end
+
     #--
     #: (?strict: bool) -> Hash[Symbol, untyped]
     def to_tool_schema(strict: false)

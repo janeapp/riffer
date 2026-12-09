@@ -1,0 +1,51 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
+    body:
+      encoding: UTF-8
+      string: '{"messages":[{"role":"user","content":[{"text":"Find at most 3 records
+        about unpaid invoices."}]}],"system":[],"toolConfig":{"tools":[{"toolSpec":{"name":"search_records","description":"Search
+        the user''s records","inputSchema":{"json":{"type":"object","properties":{"query":{"type":"string","description":"What
+        to search for"},"limit":{"type":"integer","minimum":1,"description":"The most
+        records to return"}},"required":["query"]}}}}]}}'
+    headers:
+      Accept-Encoding:
+      - ''
+      Amz-Sdk-Invocation-Id:
+      - 2d45fdb7-7e75-47f7-968c-5a9207f4d911
+      Content-Type:
+      - application/json
+      User-Agent:
+      - aws-sdk-ruby3/3.257.0 ua/2.1 api/bedrock_runtime#1.85.0 os/macos#27 md/arm64
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,D
+      Content-Length:
+      - '437'
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 09 Dec 2026 17:26:22 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '449'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - 732ee88c-f127-4d0c-9802-a753fd35ea63
+      Server-Timing:
+      - cfReqDur;dur=1166.641
+      Cf-Team:
+      - 32fd70a137000399ea8f832400000001
+    body:
+      encoding: UTF-8
+      string: '{"metrics":{"latencyMs":945},"output":{"message":{"content":[{"toolUse":{"input":{"query":"unpaid
+        invoices","limit":3},"name":"search_records","toolUseId":"tooluse_9z5udpj84N7vleGQDC5FEB","type":"tool_use"}}],"role":"assistant"}},"stopReason":"tool_use","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":419,"outputTokens":75,"serverToolUsage":{},"totalTokens":494}}'
+  recorded_at: Wed, 09 Dec 2026 17:26:23 GMT
+recorded_with: VCR 6.4.0

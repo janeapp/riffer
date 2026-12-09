@@ -548,6 +548,17 @@ describe Riffer::Providers::OpenAI do
       expect(schema[:properties]["age"][:type]).must_equal %w[integer null]
     end
 
+    it "sends strict false for a tool whose schema isn't strict" do
+      tool = stub_tool("RawTool") do
+        description "A raw tool"
+        define_singleton_method(:strict_schema?) { false }
+      end
+
+      format = Riffer::Providers::OpenAI.new.send(:convert_tool_to_openai_format, tool)
+
+      expect(format[:strict]).must_equal false
+    end
+
     it "makes nested optional properties nullable for strict mode" do
       provider = Riffer::Providers::OpenAI.new
       p = Riffer::Params.new

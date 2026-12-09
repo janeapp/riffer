@@ -394,6 +394,14 @@ describe Riffer::Providers::OpenRouter do
       expect(format[:function][:strict]).must_equal true
       expect(format[:function][:parameters][:required]).must_include "city"
     end
+
+    it "sends strict false for a tool whose schema isn't strict" do
+      weather_tool.define_singleton_method(:strict_schema?) { false }
+
+      format = provider.send(:convert_tool_to_chat_completions_format, weather_tool)
+
+      expect(format[:function][:strict]).must_equal false
+    end
   end
 
   describe "message conversion" do

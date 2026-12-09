@@ -1,0 +1,119 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"user","content":"Find
+        at most 3 records about unpaid invoices."}],"tools":[{"type":"function","function":{"name":"search_records","description":"Search
+        the user''s records","parameters":{"type":"object","properties":{"query":{"type":"string","description":"What
+        to search for"},"limit":{"type":["integer","null"],"description":"The most
+        records to return"}},"required":["query","limit"],"additionalProperties":false},"strict":true}}],"stream_options":{"include_usage":true},"stream":true}'
+    headers:
+      Accept-Encoding:
+      - identity
+      Accept:
+      - text/event-stream
+      User-Agent:
+      - OpenAI::Client/Ruby 0.97.0
+      X-Stainless-Arch:
+      - arm64
+      X-Stainless-Lang:
+      - ruby
+      X-Stainless-Os:
+      - MacOS
+      X-Stainless-Package-Version:
+      - 0.97.0
+      X-Stainless-Runtime:
+      - ruby
+      X-Stainless-Runtime-Version:
+      - 4.0.10
+      Content-Type:
+      - application/json
+      X-Stainless-Retry-Count:
+      - '0'
+      X-Stainless-Timeout:
+      - '600.0'
+      Content-Length:
+      - '538'
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 09 Dec 2026 17:26:10 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Allow-Origin:
+      - "*"
+      Cache-Control:
+      - no-cache
+      X-Generation-Id:
+      - gen-1796837169-Liu0fewqcBWYwHRNL3fN
+      Access-Control-Expose-Headers:
+      - WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray
+      X-Openrouter-Release:
+      - api;ab09427c-6159-48e4-8955-274ca887d2c3
+      Permissions-Policy:
+      - payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com"
+        "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+      Referrer-Policy:
+      - no-referrer, strict-origin-when-cross-origin
+      X-Content-Type-Options:
+      - nosniff
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a675b695ae4a9d3e-YVR
+      Alt-Svc:
+      - h3=":443"; ma=86400
+      Server-Timing:
+      - cfReqDur;dur=1412.362
+      Cf-Team:
+      - 32fd707181000399ea8f038400000001
+    body:
+      encoding: UTF-8
+      string: |+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"The user wants to","reasoning_details":[{"type":"reasoning.text","text":"The user wants to","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" find records about unpaid","reasoning_details":[{"type":"reasoning.text","text":" find records about unpaid","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" invoices,","reasoning_details":[{"type":"reasoning.text","text":" invoices,","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" with a limit of","reasoning_details":[{"type":"reasoning.text","text":" with a limit of","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" at","reasoning_details":[{"type":"reasoning.text","text":" at","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" most 3 records","reasoning_details":[{"type":"reasoning.text","text":" most 3 records","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":". I'll search","reasoning_details":[{"type":"reasoning.text","text":". I'll search","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" for \"unpaid","reasoning_details":[{"type":"reasoning.text","text":" for \"unpaid","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" invoices\" with","reasoning_details":[{"type":"reasoning.text","text":" invoices\" with","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" a limit of ","reasoning_details":[{"type":"reasoning.text","text":" a limit of ","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"3.","reasoning_details":[{"type":"reasoning.text","text":"3.","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":null,"role":"assistant","tool_calls":[{"index":0,"id":"35c4a775-6b00-4df0-9473-0d10b5be41d1","type":"function","function":{"name":"search_records","arguments":""}}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":null,"role":"assistant","tool_calls":[{"index":0,"function":{"arguments":"{\"query\":\"unpaid invoices\",\"limit\":3}"}}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":null},"finish_reason":"tool_calls","native_finish_reason":"tool_calls"}]}
+
+        data: {"id":"gen-1796837169-Liu0fewqcBWYwHRNL3fN","object":"chat.completion.chunk","created":1796837169,"model":"z-ai/glm-5.3-flash","provider":"Relace","service_tier":null,"choices":[{"index":0,"delta":{"content":"","role":"assistant"},"finish_reason":"tool_calls","native_finish_reason":"tool_calls"}],"usage":{"prompt_tokens":203,"completion_tokens":56,"total_tokens":259,"cost":0.0000124901,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0.0000124901,"upstream_inference_prompt_cost":0.0000080997,"upstream_inference_completions_cost":0.0000043904},"completion_tokens_details":{"reasoning_tokens":38,"image_tokens":0,"audio_tokens":0}}}
+
+        data: [DONE]
+
+  recorded_at: Wed, 09 Dec 2026 17:26:11 GMT
+recorded_with: VCR 6.4.0
+...

@@ -472,6 +472,62 @@ describe Riffer::Agent::Serializer do
         expect(error.message).must_match(/remote Riffer::Tools::Runtime/)
       end
 
+      it "renders the strict schema the original tool renders" do
+        tool = stub_tool("SearchRecords") do
+          description "Search records"
+          params do
+            required :query, :string
+            optional :limit, :integer, default: 10
+          end
+        end
+        json = build_agent_class { uses_tools [tool] }.new.to_json
+        shell = Riffer::Agent.from_json(json, context: nil).tools.first
+        saved = JSON.parse(json, symbolize_names: true)[:tools].first[:parameters_schema]
+
+        expect(shell.strict_schema?).must_equal true
+        expect(shell.parameters_schema(strict: true)).must_equal tool.parameters_schema(strict: true)
+        expect(shell.parameters_schema).must_equal saved
+      end
+
+      it "keeps a schema Riffer::Params can't express exactly, and is not strict" do
+        schema = {
+          type: "object",
+          properties: { limit: { type: "integer", minimum: 1 } },
+          required: [],
+        }
+        descriptor = { name: "search", description: "Search", parameters_schema: schema }
+        dict = build_agent_class.new.to_h.merge(tools: [descriptor])
+        shell = Riffer::Agent.from_h(dict, context: nil).tools.first
+
+        expect(shell.strict_schema?).must_equal false
+        expect(shell.parameters_schema(strict: true)).must_equal schema
+      end
+
+      it "keeps a schema with a boolean subschema, and is not strict" do
+        schema = { type: "object", properties: { filters: true }, required: [] }
+        descriptor = { name: "search", description: "Search", parameters_schema: schema }
+        dict = build_agent_class.new.to_h.merge(tools: [descriptor])
+        shell = Riffer::Agent.from_h(dict, context: nil).tools.first
+
+        expect(shell.strict_schema?).must_equal false
+        expect(shell.parameters_schema(strict: true)).must_equal schema
+      end
+
+      it "is not strict when the schema has no strict form" do
+        schema = {
+          type: "object",
+          properties: { filters: { type: "object" } },
+          required: ["filters"],
+          additionalProperties: false,
+        }
+        descriptor = { name: "search", description: "Search", parameters_schema: schema }
+        dict = build_agent_class.new.to_h.merge(tools: [descriptor])
+        shell = Riffer::Agent.from_h(dict, context: nil).tools.first
+
+        expect(shell.strict_schema?).must_equal false
+        expect(shell.parameters_schema(strict: true)).must_equal schema
+      end
+
       it "reaches a stable fixed point after the first rebuild" do
         dict = build_agent_class { uses_tools [SerializerWeatherTool] }.new.to_h
         once = Riffer::Agent.from_h(dict, context: nil).to_h

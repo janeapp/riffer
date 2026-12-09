@@ -126,12 +126,36 @@ module Riffer::Agent::Serializer
     tool_class.to_tool_schema(strict: false).merge(timeout: tool_class.timeout)
   end
 
+  # The strict form of a saved schema, or nil when Riffer::Params can't express
+  # it exactly. +from_json_schema+ skips keywords it doesn't know, such as
+  # +minimum+, so only a rebuild that renders back the same schema is safe.
+  #--
+  #: (Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]?
+  def strict_tool_schema(schema)
+    return nil unless schema.is_a?(Hash)
+
+    params = Riffer::Params.from_json_schema(schema)
+    return nil unless plain_json(params.to_json_schema(strict: false)) == plain_json(schema)
+
+    params.to_json_schema(strict: true)
+  rescue Riffer::ArgumentError
+    nil
+  end
+
+  # Saved schemas key properties by symbol after a JSON round trip; Params renders them as strings.
+  #--
+  #: (Hash[Symbol, untyped]) -> Hash[String, untyped]
+  def plain_json(schema)
+    JSON.parse(JSON.generate(schema))
+  end
+
   #--
   #: (Hash[Symbol, untyped]) -> untyped
   def build_tool_shell(descriptor)
     tool_name = descriptor[:name]
     tool_description = descriptor[:description]
     schema = descriptor[:parameters_schema]
+    strict_schema = strict_tool_schema(schema)
     tool_timeout = descriptor[:timeout]
 
     # The tool DSL is class-level, so there is no value-level builder to synthesize a tool from data.
@@ -140,7 +164,8 @@ module Riffer::Agent::Serializer
       identifier tool_name
       description tool_description
       timeout tool_timeout if tool_timeout
-      define_singleton_method(:parameters_schema) { |strict: false| schema }
+      define_singleton_method(:parameters_schema) { |strict: false| (strict && strict_schema) || schema }
+      define_singleton_method(:strict_schema?) { !!strict_schema }
 
       define_method(:call) do |context:, **_kwargs|
         raise Riffer::Error,

@@ -1,0 +1,89 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"user","content":"Find
+        at most 3 records about unpaid invoices."}],"tools":[{"type":"function","function":{"name":"search_records","description":"Search
+        the user''s records","parameters":{"type":"object","properties":{"query":{"type":"string","description":"What
+        to search for"},"limit":{"type":["integer","null"],"description":"The most
+        records to return"}},"required":["query","limit"],"additionalProperties":false},"strict":true}}]}'
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - application/json
+      User-Agent:
+      - OpenAI::Client/Ruby 0.97.0
+      X-Stainless-Arch:
+      - arm64
+      X-Stainless-Lang:
+      - ruby
+      X-Stainless-Os:
+      - MacOS
+      X-Stainless-Package-Version:
+      - 0.97.0
+      X-Stainless-Runtime:
+      - ruby
+      X-Stainless-Runtime-Version:
+      - 4.0.10
+      Content-Type:
+      - application/json
+      X-Stainless-Retry-Count:
+      - '0'
+      X-Stainless-Timeout:
+      - '600.0'
+      Content-Length:
+      - '484'
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 09 Dec 2026 17:26:07 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Allow-Origin:
+      - "*"
+      X-Generation-Id:
+      - gen-1796837166-M31X1nuyYshL2rlfMll6
+      Access-Control-Expose-Headers:
+      - WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray
+      X-Openrouter-Release:
+      - api;ab09427c-6159-48e4-8955-274ca887d2c3
+      Permissions-Policy:
+      - payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com"
+        "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+      Referrer-Policy:
+      - no-referrer, strict-origin-when-cross-origin
+      X-Content-Type-Options:
+      - nosniff
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a675b67f9f0d9d3e-YVR
+      Alt-Svc:
+      - h3=":443"; ma=86400
+      Server-Timing:
+      - cfReqDur;dur=1821.656
+      Cf-Team:
+      - 32fd7063b6000399ea8ee3d400000001
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n{\"id\":\"gen-1796837166-M31X1nuyYshL2rlfMll6\",\"object\":\"chat.completion\",\"created\":1796837166,\"model\":\"z-ai/glm-5.3-flash\",\"provider\":\"Relace\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"tool_calls\",\"native_finish_reason\":\"tool_calls\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The
+        user wants to find at most 3 records about unpaid invoices. I'll use the search_records
+        function with query \\\"unpaid invoices\\\" and limit 3.\",\"tool_calls\":[{\"type\":\"function\",\"index\":0,\"id\":\"dd3eea96-183d-4d67-908a-5ac54010e8d1\",\"function\":{\"name\":\"search_records\",\"arguments\":\"{\\\"query\\\":\\\"unpaid
+        invoices\\\",\\\"limit\\\":3}\"}}],\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"The
+        user wants to find at most 3 records about unpaid invoices. I'll use the search_records
+        function with query \\\"unpaid invoices\\\" and limit 3.\",\"format\":\"unknown\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":203,\"completion_tokens\":53,\"total_tokens\":256,\"cost\":0.0000122549,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0000122549,\"upstream_inference_prompt_cost\":0.0000080997,\"upstream_inference_completions_cost\":0.0000041552},\"completion_tokens_details\":{\"reasoning_tokens\":35,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Wed, 09 Dec 2026 17:26:07 GMT
+recorded_with: VCR 6.4.0
