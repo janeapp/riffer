@@ -62,6 +62,15 @@ class Riffer::Tool
       @params_builder&.to_json_schema(strict: strict) || empty_schema
     end
 
+    # Whether +parameters_schema(strict: true)+ meets strict mode, so providers
+    # that send tools in strict mode can mark the tool strict. Override it to
+    # return false when +parameters_schema+ returns a schema that doesn't.
+    #--
+    #: () -> bool
+    def strict_schema?
+      true
+    end
+
     #--
     #: (?strict: bool) -> Hash[Symbol, untyped]
     def to_tool_schema(strict: false)

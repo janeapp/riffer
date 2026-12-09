@@ -48,6 +48,18 @@ module Riffer::Agent::Serializer
   # : (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
   def tool_descriptor: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
 
+  # The strict form of a saved schema, or nil when Riffer::Params can't express
+  # it exactly. +from_json_schema+ skips keywords it doesn't know, such as
+  # +minimum+, so only a rebuild that renders back the same schema is safe.
+  # --
+  # : (Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]?
+  def strict_tool_schema: (Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]?
+
+  # Saved schemas key properties by symbol after a JSON round trip; Params renders them as strings.
+  # --
+  # : (Hash[Symbol, untyped]) -> Hash[String, untyped]
+  def plain_json: (Hash[Symbol, untyped]) -> Hash[String, untyped]
+
   # --
   # : (Hash[Symbol, untyped]) -> untyped
   def build_tool_shell: (Hash[Symbol, untyped]) -> untyped

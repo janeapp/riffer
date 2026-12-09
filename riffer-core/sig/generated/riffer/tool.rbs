@@ -37,6 +37,13 @@ class Riffer::Tool
   # : (?strict: bool) -> Hash[Symbol, untyped]
   def self.parameters_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
+  # Whether +parameters_schema(strict: true)+ meets strict mode, so providers
+  # that send tools in strict mode can mark the tool strict. Override it to
+  # return false when +parameters_schema+ returns a schema that doesn't.
+  # --
+  # : () -> bool
+  def self.strict_schema?: () -> bool
+
   # --
   # : (?strict: bool) -> Hash[Symbol, untyped]
   def self.to_tool_schema: (?strict: bool) -> Hash[Symbol, untyped]

@@ -1,0 +1,133 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.openai.com/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"input":[{"role":"user","content":"Find at most 3 records about unpaid
+        invoices."}],"model":"gpt-6-luna","tools":[{"type":"function","name":"search_records","description":"Search
+        the user''s records","parameters":{"type":"object","properties":{"query":{"type":"string","description":"What
+        to search for"},"limit":{"type":["integer","null"],"description":"The most
+        records to return"}},"required":["query","limit"],"additionalProperties":false},"strict":true}],"stream":true}'
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - text/event-stream
+      User-Agent:
+      - OpenAI::Client/Ruby 0.97.0
+      X-Stainless-Arch:
+      - arm64
+      X-Stainless-Lang:
+      - ruby
+      X-Stainless-Os:
+      - MacOS
+      X-Stainless-Package-Version:
+      - 0.97.0
+      X-Stainless-Runtime:
+      - ruby
+      X-Stainless-Runtime-Version:
+      - 4.0.10
+      Content-Type:
+      - application/json
+      X-Stainless-Retry-Count:
+      - '0'
+      X-Stainless-Timeout:
+      - '600.0'
+      Content-Length:
+      - '474'
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 09 Dec 2026 17:26:16 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cf-Ray:
+      - a675b6bcccff9d3e-YVR
+      Cf-Cache-Status:
+      - DYNAMIC
+      Cache-Control:
+      - no-cache
+      Server:
+      - cloudflare
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      Access-Control-Expose-Headers:
+      - CF-Ray
+      - CF-Ray
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
+      Openai-Processing-Ms:
+      - '252'
+      Openai-Version:
+      - '2020-10-01'
+      X-Request-Id:
+      - req_0eb51e7450e14cb8a52f040faf4b18a8
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: UTF-8
+      string: |+
+        event: response.created
+        data: {"type":"response.created","sequence_number":0,"response":{"input_transformations":[],"id":"resp_0c6e1774f31bbb7e016b198f37d9fc87d0b4148416d47bf132","object":"response","created_at":1796837176,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[{"type":"function","name":"search_records","description":"Search the user's records","parameters":{"type":"object","properties":{"query":{"type":"string","description":"What to search for"},"limit":{"type":["integer","null"],"description":"The most records to return"}},"required":["query","limit"],"additionalProperties":false},"output_schema":null,"strict":true}],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+        event: response.in_progress
+        data: {"type":"response.in_progress","sequence_number":1,"response":{"input_transformations":[],"id":"resp_0c6e1774f31bbb7e016b198f37d9fc87d0b4148416d47bf132","object":"response","created_at":1796837176,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[{"type":"function","name":"search_records","description":"Search the user's records","parameters":{"type":"object","properties":{"query":{"type":"string","description":"What to search for"},"limit":{"type":["integer","null"],"description":"The most records to return"}},"required":["query","limit"],"additionalProperties":false},"output_schema":null,"strict":true}],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+        event: response.output_item.added
+        data: {"type":"response.output_item.added","sequence_number":2,"output_index":0,"item":{"type":"function_call","id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","call_id":"call_a00fb42f2abf43c793fce4edc6eba8f9","name":"search_records","arguments":"","status":"in_progress"}}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":3,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"{\"","obfuscation":"TeMJ6YWA0nwpCa"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":4,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"query","obfuscation":"sa1FKTjLAQh"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":5,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"\":\"","obfuscation":"mcQfxRhhszFZg"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":6,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"un","obfuscation":"tLIakJElZ0Adx2"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":7,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"paid","obfuscation":"CSUiFBfRzLnU"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":8,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":" invoices","obfuscation":"JhyVqUq"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":9,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"\",\"","obfuscation":"fbFfEzKwVfDGx"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":10,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"limit","obfuscation":"pymfzZmdlD0"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":11,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"\":","obfuscation":"pBGhLAkKkdPknP"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":12,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"3","obfuscation":"pFUL73XkKgKO8as"}
+
+        event: response.function_call_arguments.delta
+        data: {"type":"response.function_call_arguments.delta","sequence_number":13,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"delta":"}","obfuscation":"HAZOnDaiJWCGkuI"}
+
+        event: response.function_call_arguments.done
+        data: {"type":"response.function_call_arguments.done","sequence_number":14,"item_id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","output_index":0,"arguments":"{\"query\":\"unpaid invoices\",\"limit\":3}"}
+
+        event: response.output_item.done
+        data: {"type":"response.output_item.done","sequence_number":15,"output_index":0,"item":{"type":"function_call","id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","call_id":"call_a00fb42f2abf43c793fce4edc6eba8f9","name":"search_records","arguments":"{\"query\":\"unpaid invoices\",\"limit\":3}","status":"completed"}}
+
+        event: response.completed
+        data: {"type":"response.completed","sequence_number":16,"response":{"input_transformations":[],"id":"resp_0c6e1774f31bbb7e016b198f37d9fc87d0b4148416d47bf132","object":"response","created_at":1796837176,"completed_at":1796837176,"status":"completed","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[{"type":"function_call","id":"fc_0c6e1774f31bbb7e016b198f38254c87d084016d78b95d8969","call_id":"call_a00fb42f2abf43c793fce4edc6eba8f9","name":"search_records","arguments":"{\"query\":\"unpaid invoices\",\"limit\":3}","status":"completed"}],"error":null,"incomplete_details":null,"tools":[{"type":"function","name":"search_records","description":"Search the user's records","parameters":{"type":"object","properties":{"query":{"type":"string","description":"What to search for"},"limit":{"type":["integer","null"],"description":"The most records to return"}},"required":["query","limit"],"additionalProperties":false},"output_schema":null,"strict":true}],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":{"input_tokens":69,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":24,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":93},"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"default","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+  recorded_at: Wed, 09 Dec 2026 17:26:16 GMT
+recorded_with: VCR 6.4.0
+...

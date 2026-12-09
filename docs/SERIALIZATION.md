@@ -88,7 +88,7 @@ The real classes carry their `#call` bodies, so the agent runs on the default `I
 
 ### Distributed (body-less shells)
 
-When the receiver holds **only the Riffer gem**, the default `tool_resolver` synthesizes body-less **tool shells**. A shell advertises the tool's schema to the LLM but has no `#call` — invoking it in-process raises. Pair the default resolver with a remote `Riffer::Tools::Runtime` that forwards each call back to the origin:
+When the receiver holds **only the Riffer gem**, the default `tool_resolver` synthesizes body-less **tool shells**. A shell advertises the tool's schema to the LLM but has no `#call` — invoking it in-process raises. Riffer rebuilds the saved schema into `Riffer::Params`, so a shell sends the same strict schema as the original tool to providers that send tools in strict mode. A hand-built descriptor whose schema `Riffer::Params` can't express exactly, such as one using `minimum`, goes to those providers with strict mode turned off. Pair the default resolver with a remote `Riffer::Tools::Runtime` that forwards each call back to the origin:
 
 ```ruby
 rebuilt = Riffer::Agent.from_h(data,

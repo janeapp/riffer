@@ -1,0 +1,97 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/google/models/gemini-3.5-flash-lite:generateContent
+    body:
+      encoding: UTF-8
+      string: '{"contents":[{"role":"user","parts":[{"text":"Find at most 3 records
+        about unpaid invoices."}]}],"tools":[{"functionDeclarations":[{"name":"search_records","description":"Search
+        the user''s records","parametersJsonSchema":{"type":"object","properties":{"query":{"type":"string","description":"What
+        to search for"},"limit":{"type":"integer","description":"The most records
+        to return"}},"required":["query"],"additionalProperties":false}}]}]}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      X-Goog-Request-Id:
+      - Ko8Za5yGH6bFodAP7avnoA4
+      Content-Type:
+      - application/json; charset=UTF-8
+      Vary:
+      - Origin
+      - Referer
+      - X-Origin
+      Date:
+      - Wed, 09 Dec 2026 17:26:03 GMT
+      Server:
+      - scaffolding on HTTPServer2
+      X-Xss-Protection:
+      - '0'
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Alt-Svc:
+      - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+      Transfer-Encoding:
+      - chunked
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "functionCall": {
+                      "name": "search_records",
+                      "args": {
+                        "limit": 3,
+                        "query": "unpaid invoices"
+                      },
+                      "id": "call_4220258683336640221"
+                    },
+                    "thoughtSignature": "AY89a1+/PR+x1D/TwH1OdZe6oFlW6EoZpDXVNSOrS/AMBF8v0pTexWnuGWtmPIj0paDC2dGxaxAZJdDdBiG7L2BOtDF6/9ChrCvwFywZHZdBjSo6KNhgGE1awSP0n+LBcO8nrAeFqmXfhaMKOzGoMvedROwYtsxanWR0az+BPcyMX4iwVW94/Gh2pTfY"
+                  }
+                ]
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 47,
+            "candidatesTokenCount": 22,
+            "totalTokenCount": 69,
+            "trafficType": "ON_DEMAND",
+            "promptTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 47
+              }
+            ],
+            "candidatesTokensDetails": [
+              {
+                "modality": "TEXT",
+                "tokenCount": 22
+              }
+            ]
+          },
+          "modelVersion": "gemini-3.5-flash-lite",
+          "createTime": "2026-12-09T17:26:02.508700Z",
+          "responseId": "Ko8Za5yGH6bFodAP7avnoA4"
+        }
+  recorded_at: Wed, 09 Dec 2026 17:26:03 GMT
+recorded_with: VCR 6.4.0

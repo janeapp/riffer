@@ -268,6 +268,12 @@ describe Riffer::Tool do
     end
   end
 
+  describe ".strict_schema?" do
+    it "is true by default" do
+      expect(weather_tool_class.strict_schema?).must_equal true
+    end
+  end
+
   describe ".validate_as_tool!" do
     it "raises when description is missing" do
       klass = Class.new(Riffer::Tool)

@@ -496,7 +496,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
         name: encode_tool_name(tool.name),
         description: tool.description,
         parameters: tool.parameters_schema(strict: true),
-        strict: true,
+        strict: tool.strict_schema?,
       },
     }
   end
