@@ -34,14 +34,15 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
   end
 
   #--
-  #: (String, ?tool_calls: Array[Hash[Symbol, untyped]], ?token_usage: Riffer::Providers::TokenUsage?, ?finish_reason: Symbol?, ?reasoning: Array[Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart]) -> void
-  def stub_response(content, tool_calls: [], token_usage: nil, finish_reason: nil, reasoning: [])
+  #: (String, ?tool_calls: Array[Hash[Symbol, untyped]], ?token_usage: Riffer::Providers::TokenUsage?, ?finish_reason: Symbol?, ?reasoning: Array[Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart], ?model: String?) -> void
+  def stub_response(content, tool_calls: [], token_usage: nil, finish_reason: nil, reasoning: [], model: nil)
     @stubbed_responses << normalize_response(
       content: content,
       tool_calls: tool_calls,
       token_usage: token_usage,
       finish_reason: finish_reason,
       reasoning: reasoning,
+      model: model,
     )
   end
 
@@ -72,6 +73,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
       reasoning: (response[:reasoning] || []).map { |part| Riffer::Messages::Assistant::ReasoningPart.from_hash(part) },
       token_usage: response[:token_usage],
       finish_reason: response[:finish_reason] || (formatted_tool_calls.empty? ? :stop : :tool_calls),
+      model: response[:model],
     }
   end
 
@@ -112,6 +114,12 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
 
     reason = response[:finish_reason]
     reason ? Riffer::Providers::FinishReason.new(reason: reason) : nil
+  end
+
+  #--
+  #: (untyped) -> String?
+  def extract_model(response)
+    response[:model]
   end
 
   #--
@@ -181,7 +189,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     end
 
     yielder << Riffer::StreamEvents::TextDone.new(full_content)
-    yield_finish_reason(yielder, extract_finish_reason(response))
+    yield_finish_reason(yielder, extract_finish_reason(response), model: extract_model(response))
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage)) if token_usage
   end
 

@@ -10,6 +10,7 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
   attr_reader :time_to_first_chunk #: Float? # @dynamic time_to_first_chunk
   attr_reader :finish_reason #: Symbol? # @dynamic finish_reason
   attr_reader :raw_finish_reason #: String? # @dynamic raw_finish_reason
+  attr_reader :model #: String? # @dynamic model
   attr_reader :content #: String? # @dynamic content
   attr_reader :tool_calls #: Array[Riffer::Messages::Assistant::ToolCall] # @dynamic tool_calls
 
@@ -50,6 +51,7 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
     when Riffer::StreamEvents::FinishReasonDone
       @finish_reason = event.finish_reason
       @raw_finish_reason = event.raw_finish_reason
+      @model = event.model
     end
   end
 end

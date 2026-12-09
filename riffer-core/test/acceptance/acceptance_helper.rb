@@ -256,15 +256,15 @@ end
 
 # Runs one provider call. A stream is rebuilt into the Assistant message the
 # Agent would build from it, so one assertion covers both modes.
-def call_provider(provider, mode, **)
-  return provider.generate_text(**) if mode == :generate
+def call_provider(provider, mode, **kwargs)
+  return provider.generate_text(**kwargs) if mode == :generate
 
-  assistant_from_stream(provider.stream_text(**).to_a)
+  assistant_from_stream(provider.stream_text(**kwargs).to_a, requested_model: kwargs[:model])
 end
 
 # Builds the parts in arrival order, as the agent loop does: the text deltas
 # between two other parts form one text part.
-def assistant_from_stream(events)
+def assistant_from_stream(events, requested_model:)
   parts = []
   events.each do |event|
     case event
@@ -286,6 +286,7 @@ def assistant_from_stream(events)
     token_usage: events.grep(Riffer::StreamEvents::TokenUsageDone).last&.token_usage,
     finish_reason: finish&.finish_reason,
     finish_reason_raw: finish&.raw_finish_reason,
+    model: finish&.model || requested_model,
   )
 end
 

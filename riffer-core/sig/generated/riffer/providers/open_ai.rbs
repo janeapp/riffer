@@ -57,6 +57,10 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
   def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
 
   # --
+  # : (untyped) -> String?
+  def extract_model: (untyped) -> String?
+
+  # --
   # : (untyped) -> Riffer::Providers::FinishReason?
   def build_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
 

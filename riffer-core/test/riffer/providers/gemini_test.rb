@@ -635,6 +635,29 @@ describe Riffer::Providers::Gemini do
     end
   end
 
+  describe "response model" do
+    it "reads modelVersion from the response" do
+      model = Riffer::Providers::Gemini.new.send(:extract_model, { modelVersion: "gemini-3.5-flash-lite-001" })
+
+      expect(model).must_equal "gemini-3.5-flash-lite-001"
+    end
+
+    it "streams the modelVersion on FinishReasonDone" do
+      chunks = %w[Hello there].map do |text|
+        candidate = { content: { parts: [{ text: text }] }, finishReason: "STOP" }
+        chunk = { candidates: [candidate], modelVersion: "gemini-3.5-flash-lite-001" }
+        "data: #{chunk.to_json}\n\n"
+      end
+      client = Object.new
+      client.define_singleton_method(:post_stream) { |_path, _body, &block| chunks.each(&block) }
+      Riffer.config.gemini.client = client
+
+      events = Riffer::Providers::Gemini.new.stream_text(prompt: "Hi", model: "gemini-3.5-flash-lite").to_a
+
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal ["gemini-3.5-flash-lite-001"]
+    end
+  end
+
   describe "usage" do
     it "streams one TokenUsageDone with the final counts" do
       chunks = [[2, "Hello"], [20, " there"]].map do |count, text|

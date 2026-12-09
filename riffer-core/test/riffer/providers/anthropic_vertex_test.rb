@@ -104,7 +104,7 @@ describe Riffer::Providers::AnthropicVertex do
     before { Riffer.config.google_cloud.client = transport }
 
     def message_start(**usage)
-      { type: "message_start", message: { id: "msg_1", role: "assistant", content: [], usage: usage } }
+      { type: "message_start", message: { id: "msg_1", role: "assistant", model: model, content: [], usage: usage } }
     end
 
     def sse(*events)

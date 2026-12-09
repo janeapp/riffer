@@ -283,14 +283,15 @@ Use this to track token consumption in real-time during streaming.
 Emitted once near the end of the stream with the normalized reason the model finished (no ordering guarantee relative to `TokenUsageDone`):
 
 ```ruby
-event = Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :length, raw_finish_reason: "max_tokens")
+event = Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :length, raw_finish_reason: "max_tokens", model: "gpt-5.4-mini-2026-03-17")
 event.role               # => :assistant
 event.finish_reason      # => :length (see Messages — Finish Reasons for the vocabulary)
 event.raw_finish_reason  # => "max_tokens" (the provider's raw wire value, or nil)
-event.to_h               # => {role: :assistant, finish_reason: :length, raw_finish_reason: "max_tokens"}
+event.model              # => "gpt-5.4-mini-2026-03-17" (the model the provider reported, or nil)
+event.to_h               # => {role: :assistant, finish_reason: :length, raw_finish_reason: "max_tokens", model: "gpt-5.4-mini-2026-03-17"}
 ```
 
-The agent loop stamps this value onto the accumulated assistant message's `finish_reason`.
+The agent loop stamps these values onto the accumulated assistant message's `finish_reason`, `finish_reason_raw` and `model`. `model` is nil when the provider doesn't report one, and the agent loop then uses the requested model (see [Messages — Response Model](MESSAGES.md#response-model)).
 
 ### ProviderMetadataDone
 

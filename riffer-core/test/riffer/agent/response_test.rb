@@ -35,6 +35,18 @@ describe Riffer::Agent::Response do
     end
   end
 
+  describe "#model" do
+    it "defaults to nil" do
+      expect(Riffer::Agent::Response.new("Hello!", outcome: completed).model).must_be_nil
+    end
+
+    it "returns the provided model" do
+      response = Riffer::Agent::Response.new("Hello!", outcome: completed, model: "gpt-5.4-mini-2026-03-17")
+
+      expect(response.model).must_equal "gpt-5.4-mini-2026-03-17"
+    end
+  end
+
   describe "#outcome" do
     it "returns the outcome" do
       response = Riffer::Agent::Response.new("Hello!", outcome: completed)

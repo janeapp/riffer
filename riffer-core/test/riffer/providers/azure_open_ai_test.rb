@@ -100,6 +100,16 @@ describe Riffer::Providers::AzureOpenAI do
           expect(result).must_be_instance_of Riffer::Messages::Assistant
         end
       end
+
+      it "reports the model from the response" do
+        VCR.use_cassette(
+          "Riffer_Providers_AzureOpenAI/_generate_text/when_prompt_is_provided/returns_an_Assistant_message",
+        ) do
+          result = Riffer::Providers::AzureOpenAI.new.generate_text(prompt: "Say hello", model: "gpt-5-mini")
+
+          expect(result.model).must_equal "gpt-5-mini"
+        end
+      end
     end
 
     describe "when system and prompt are provided" do

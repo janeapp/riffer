@@ -37,4 +37,13 @@ describe Riffer::Tracing::StreamRecorder do
       expect(recorder.time_to_first_chunk).must_be_nil
     end
   end
+
+  describe "#model" do
+    it "records the model from FinishReasonDone" do
+      recorder = Riffer::Tracing::StreamRecorder.new([])
+      recorder << Riffer::StreamEvents::FinishReasonDone.new(finish_reason: :stop, model: "gpt-5.4-mini-2026-03-17")
+
+      expect(recorder.model).must_equal "gpt-5.4-mini-2026-03-17"
+    end
+  end
 end

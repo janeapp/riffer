@@ -314,6 +314,7 @@ agent.context[:skills]        # the Skills::Context, if skills configured
 | `outcome`              | `Outcome`                   | How the run ended — `reason` and optional `detail` (see below)                                   |
 | `structured_output`    | `Hash` / `nil`              | Parsed and validated structured output (see below)                                               |
 | `reasoning`            | `Array[ReasoningPart]`      | The [reasoning parts](MESSAGES.md#reasoning) on the final assistant message (else `[]`)          |
+| `model`                | `String` / `nil`            | The [model](MESSAGES.md#response-model) of the final assistant message (else `nil`)              |
 | `tripwire`             | `Tripwire` / `nil`          | The guardrail tripwire that blocked the request                                                  |
 | `modified?`            | `Boolean`                   | `true` if a guardrail modified the content                                                       |
 | `modifications`        | `Array`                     | List of guardrail modifications applied                                                          |

@@ -150,6 +150,33 @@ describe Riffer::Providers::Base do
     end
   end
 
+  describe "response model" do
+    let(:provider) { Riffer::Providers::Mock.new }
+
+    it "sets the reported model on the generated message" do
+      provider.stub_response("Hi", model: "riffer-1-2026-03-17")
+
+      expect(provider.generate_text(prompt: "Hello", model: "riffer-1").model).must_equal "riffer-1-2026-03-17"
+    end
+
+    it "falls back to the requested model when the provider reports none" do
+      expect(provider.generate_text(prompt: "Hello", model: "riffer-1").model).must_equal "riffer-1"
+    end
+
+    it "streams the reported model on FinishReasonDone" do
+      provider.stub_response("Hi", model: "riffer-1-2026-03-17")
+      events = provider.stream_text(prompt: "Hello", model: "riffer-1").to_a
+
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal ["riffer-1-2026-03-17"]
+    end
+
+    it "streams no model on FinishReasonDone when the provider reports none" do
+      events = provider.stream_text(prompt: "Hello", model: "riffer-1").to_a
+
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal [nil]
+    end
+  end
+
   describe "#generate_text" do
     it "raises NotImplementedError when hook methods not implemented" do
       error = expect { provider.generate_text(prompt: "Hello") }.must_raise(NotImplementedError)
@@ -811,6 +838,19 @@ describe Riffer::Providers::Base do
       expect(chat_span.attributes["gen_ai.response.finish_reasons"]).must_equal ["tool_calls"]
     end
 
+    it "records the reported response model" do
+      provider.stub_response("Hi!", model: "riffer-1-2026-03-17")
+      provider.generate_text(prompt: "Hello", model: "riffer-1")
+
+      expect(chat_span.attributes["gen_ai.response.model"]).must_equal "riffer-1-2026-03-17"
+    end
+
+    it "records the requested model as the response model when the provider reports none" do
+      provider.generate_text(prompt: "Hello", model: "riffer-1")
+
+      expect(chat_span.attributes["gen_ai.response.model"]).must_equal "riffer-1"
+    end
+
     it "omits the raw finish reason when the provider reports none" do
       provider.generate_text(prompt: "Hello", model: "riffer-1")
 
@@ -924,6 +964,20 @@ describe Riffer::Providers::Base do
       provider.stream_text(prompt: "Hello", model: "riffer-1").each { |_| }
 
       expect(chat_span.attributes["gen_ai.response.finish_reasons"]).must_equal ["stop"]
+    end
+
+    it "records the response model from the stream" do
+      provider.stub_response("Hi!", model: "riffer-1-2026-03-17")
+      provider.stream_text(prompt: "Hello", model: "riffer-1").each { |_| }
+
+      expect(chat_span.attributes["gen_ai.response.model"]).must_equal "riffer-1-2026-03-17"
+    end
+
+    it "records the requested model as the response model when the stream reports none" do
+      silent = ChatTracingSilentStreamProvider.new
+      silent.stream_text(prompt: "Hello", model: "riffer-1").each { |_| }
+
+      expect(chat_span.attributes["gen_ai.response.model"]).must_equal "riffer-1"
     end
 
     it "stamps the time to first chunk on the streamed span" do

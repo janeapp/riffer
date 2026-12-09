@@ -51,10 +51,12 @@ class Riffer::Providers::Base
       tool_calls = parts.grep(Riffer::Messages::Assistant::ToolCall) #: Array[Riffer::Messages::Assistant::ToolCall]
       token_usage = extract_token_usage(response)
       finish_reason = extract_finish_reason(response)
+      response_model = extract_model(response) || model
       structured_output = parse_structured_output(content) if options[:structured_output] && tool_calls.empty?
 
       Riffer::Tracing.record_usage(span, token_usage)
       record_finish_reason(span, finish_reason&.reason, finish_reason&.raw)
+      record_response_model(span, response_model)
       capture_output(span, content: content, tool_calls: tool_calls, finish_reason: finish_reason&.reason)
 
       Riffer::Messages::Assistant.new(
@@ -64,6 +66,7 @@ class Riffer::Providers::Base
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
         provider_metadata: extract_provider_metadata(response, params),
+        model: response_model,
       )
     end
   end
@@ -92,7 +95,7 @@ class Riffer::Providers::Base
           sink = span.recording? ? Riffer::Tracing::StreamRecorder.new(yielder) : yielder
           # Outside the recorder, so traces record the unwrapped calls too.
           execute_stream(params, Riffer::Providers::DeferredToolGateway.unwrapping_sink(sink, gateway_tools))
-          record_stream_outcome(span, sink) if sink.is_a?(Riffer::Tracing::StreamRecorder)
+          record_stream_outcome(span, sink, model) if sink.is_a?(Riffer::Tracing::StreamRecorder)
         end
       end
     end
@@ -332,6 +335,13 @@ class Riffer::Providers::Base
     {}
   end
 
+  #--
+  #: (untyped) -> String?
+  def extract_model(_response)
+    # Optional hook, so providers that don't report a model stay valid; the requested one stands in.
+    nil
+  end
+
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   #--
   #: (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
@@ -430,10 +440,17 @@ class Riffer::Providers::Base
   end
 
   #--
-  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tracing::StreamRecorder) -> void
-  def record_stream_outcome(span, recorder)
+  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), String?) -> void
+  def record_response_model(span, model)
+    span.set_attribute("gen_ai.response.model", model) if model
+  end
+
+  #--
+  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tracing::StreamRecorder, String?) -> void
+  def record_stream_outcome(span, recorder, requested_model)
     Riffer::Tracing.record_usage(span, recorder.token_usage)
     record_finish_reason(span, recorder.finish_reason, recorder.raw_finish_reason)
+    record_response_model(span, recorder.model || requested_model)
     time_to_first_chunk = recorder.time_to_first_chunk
     span.set_attribute("gen_ai.response.time_to_first_chunk", time_to_first_chunk) if time_to_first_chunk
     capture_output(
@@ -484,13 +501,14 @@ class Riffer::Providers::Base
   end
 
   #--
-  #: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?) -> void
-  def yield_finish_reason(yielder, finish_reason)
+  #: (Riffer::Providers::_EventSink, Riffer::Providers::FinishReason?, ?model: String?) -> void
+  def yield_finish_reason(yielder, finish_reason, model: nil)
     return unless finish_reason
 
     yielder << Riffer::StreamEvents::FinishReasonDone.new(
       finish_reason: finish_reason.reason,
       raw_finish_reason: finish_reason.raw,
+      model: model,
     )
   end
 

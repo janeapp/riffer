@@ -262,6 +262,14 @@ describe Riffer::Agent::Session do
       expect(result.provider_metadata).must_equal({ "upstream" => "eu-west-1" })
     end
 
+    it "preserves the model on assistant" do
+      a = Riffer::Messages::Assistant.new("old", id: "a_x", model: "gpt-5.4-mini-2026-03-17")
+      s = Riffer::Agent::Session.new(messages: [a])
+      result = s.update(id: "a_x", content: "new")
+
+      expect(result.model).must_equal "gpt-5.4-mini-2026-03-17"
+    end
+
     it "preserves files on a user message" do
       file = Riffer::Messages::User::FilePart.new(media_type: "text/plain", data: "x")
       u = Riffer::Messages::User.new("old", id: "u_x", files: [file])

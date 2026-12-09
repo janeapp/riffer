@@ -11,6 +11,7 @@ class Riffer::Agent::Response
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
   attr_reader :steps #: Integer # @dynamic steps
   attr_reader :messages #: Array[Riffer::Messages::Base] # @dynamic messages
+  attr_reader :model #: String? # @dynamic model
 
   #--
   #: (
@@ -22,7 +23,8 @@ class Riffer::Agent::Response
   #    ?structured_output: Hash[Symbol, untyped]?,
   #    ?messages: Array[Riffer::Messages::Base],
   #    ?token_usage: Riffer::Providers::TokenUsage?,
-  #    ?steps: Integer
+  #    ?steps: Integer,
+  #    ?model: String?
   #  ) -> void
   def initialize(
     content,
@@ -33,7 +35,8 @@ class Riffer::Agent::Response
     structured_output: nil,
     messages: [],
     token_usage: nil,
-    steps: 0
+    steps: 0,
+    model: nil
   )
     @content = content
     @outcome = outcome
@@ -44,6 +47,7 @@ class Riffer::Agent::Response
     @messages = messages
     @token_usage = token_usage
     @steps = steps
+    @model = model
   end
 
   #--

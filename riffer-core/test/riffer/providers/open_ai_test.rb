@@ -35,6 +35,25 @@ describe Riffer::Providers::OpenAI do
     end
   end
 
+  describe "response model" do
+    let(:provider) { Riffer::Providers::OpenAI.new }
+    let(:response) { Struct.new(:status, :output, :usage, :model).new(:completed, [], nil, "gpt-5.4-mini-2026-03-17") }
+
+    it "reads the model from the response" do
+      expect(provider.send(:extract_model, response)).must_equal "gpt-5.4-mini-2026-03-17"
+    end
+
+    it "reads no model from a response without one, so the requested model stands in" do
+      expect(provider.send(:extract_model, response.dup.tap { |r| r.model = nil })).must_be_nil
+    end
+
+    it "streams the finished response's model on FinishReasonDone" do
+      events = stream_events(provider, [Struct.new(:type, :response).new(:"response.completed", response)])
+
+      expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal ["gpt-5.4-mini-2026-03-17"]
+    end
+  end
+
   describe "finish reasons" do
     let(:provider) { Riffer::Providers::OpenAI.new }
 

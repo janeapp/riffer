@@ -306,7 +306,8 @@ Riffer::StreamEvents::TokenUsageDone.new(
 # Finish reason (emit at end of stream)
 Riffer::StreamEvents::FinishReasonDone.new(
   finish_reason: :stop,
-  raw_finish_reason: "done"
+  raw_finish_reason: "done",
+  model: "my-model-2026-03-17" # optional: the model the provider reported
 )
 
 # Provider metadata (optional; or call yield_provider_metadata, see Provider Metadata below)
@@ -381,6 +382,18 @@ def build_request_params(messages, model, options)
   # ...
 end
 ```
+
+## Response Model
+
+`extract_model` is the optional hook for the id your provider reports for the [model that answered](../MESSAGES.md#response-model). Read it from the response rather than from instance state:
+
+```ruby
+def extract_model(response)
+  response.model
+end
+```
+
+The base class defaults to `nil`, and the requested model stands in for one the provider doesn't report. For streaming, pass it to `yield_finish_reason(yielder, finish_reason, model: ...)` near the end of `execute_stream`, which puts it on the `FinishReasonDone` event; when the event carries none, the agent loop uses the requested model.
 
 ## Reasoning
 

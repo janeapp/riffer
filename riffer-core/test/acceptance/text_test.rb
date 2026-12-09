@@ -19,6 +19,7 @@ describe "Acceptance: text" do
 
           expect(message.content.downcase).must_include "pong"
           expect(message.finish_reason).must_equal :stop
+          expect(message.model).must_equal model
         end
 
         it "follows a system prompt (#{mode})" do
@@ -104,6 +105,7 @@ describe "Acceptance: text" do
 
         expect(response.outcome.reason).must_equal :completed
         expect(response.content.downcase).must_include "pong"
+        expect(response.model).must_equal acceptance_setting(provider_name, :model)
       end
     end
   end

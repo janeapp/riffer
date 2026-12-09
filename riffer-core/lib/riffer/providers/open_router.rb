@@ -162,6 +162,13 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
   end
 
   #--
+  #: (untyped) -> String?
+  def extract_model(response)
+    typed_response = response #: OpenAI::Models::Chat::ChatCompletion
+    typed_response.model
+  end
+
+  #--
   #: (untyped, ?native: untyped) -> Riffer::Providers::FinishReason?
   def build_finish_reason(finish_reason, native: nil)
     return nil unless finish_reason
@@ -257,6 +264,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
       tool_calls: {},
       finish_reason: nil,
       native_finish_reason: nil,
+      model: nil,
     } #: Hash[Symbol, untyped]
 
     # stream_raw, not stream: stream aggregates chunks into higher-level
@@ -281,7 +289,8 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
       part = build_reasoning_part(detail)
       yielder << Riffer::StreamEvents::ReasoningDone.new(part) if part
     end
-    yield_finish_reason(yielder, build_finish_reason(state[:finish_reason], native: state[:native_finish_reason]))
+    yield_finish_reason(yielder, build_finish_reason(state[:finish_reason], native: state[:native_finish_reason]),
+                        model: state[:model],)
   end
 
   #--
@@ -290,6 +299,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
     typed_chunk = chunk #: OpenAI::Models::Chat::ChatCompletionChunk
     choice = typed_chunk.choices&.first
     delta = choice&.delta
+    state[:model] = typed_chunk.model || state[:model]
 
     if delta
       handle_text_delta(delta, state: state, yielder: yielder)
