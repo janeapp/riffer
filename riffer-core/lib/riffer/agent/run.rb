@@ -313,21 +313,34 @@ module Riffer::Agent::Run
       tags: tags,
     ).to_h { |tool_call, result| [tool_call, reject_invalid_load(agent, result)] }
 
-    tool_calls.each do |tool_call|
+    tool_messages = tool_calls.filter_map do |tool_call|
       result = results.fetch(tool_call, nil)
       next unless result
 
-      agent.session.add(
-        Riffer::Messages::Tool.new(
-          result.content,
-          tool_call_id: tool_call.call_id,
-          name: tool_call.name,
-          error: result.error_message,
-          error_type: result.error_type,
-          loaded_tools: result.loaded_tools.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) },
-        ),
+      Riffer::Messages::Tool.new(
+        result.content,
+        tool_call_id: tool_call.call_id,
+        name: tool_call.name,
+        error: result.error_message,
+        error_type: result.error_type,
+        loaded_tools: result.loaded_tools.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) },
       )
     end
+
+    # Every call in the batch has already run, so an on_message interrupt waits until all their results are recorded:
+    # a result left out would look pending and run its tool again on resume.
+    interrupts = tool_messages.filter_map { |message| interruption { agent.session.add(message) } }
+    throw :riffer_interrupt, interrupts.first.fetch(:reason) unless interrupts.empty?
+  end
+
+  #--
+  #: () { () -> void } -> {reason: untyped}?
+  def interruption
+    reason = catch(:riffer_interrupt) do
+      yield
+      return nil
+    end
+    { reason: reason }
   end
 
   #--

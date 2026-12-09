@@ -1167,11 +1167,11 @@ describe Riffer::Agent::Run do
       )
       provider.stub_response("Done!")
 
-      tool_count = 0
+      interrupted_once = false
       agent.session.on_message do |msg|
-        if msg.is_a?(Riffer::Messages::Tool)
-          tool_count += 1
-          throw :riffer_interrupt if tool_count == 1
+        if msg.is_a?(Riffer::Messages::Assistant) && !interrupted_once
+          interrupted_once = true
+          throw :riffer_interrupt
         end
       end
 
@@ -1181,7 +1181,7 @@ describe Riffer::Agent::Run do
       expect(interrupt_event).wont_be_nil
       tool_messages = agent.session.messages.grep(Riffer::Messages::Tool)
 
-      expect(tool_messages.length).must_equal 1
+      expect(tool_messages.length).must_equal 0
 
       events = agent.stream("Continue").to_a
       interrupt_event = events.find { |e| e.is_a?(Riffer::StreamEvents::Interrupt) }
@@ -2855,45 +2855,74 @@ describe Riffer::Agent::Run do
         end
       end
 
-      it "stops tool execution on interrupt and resumes pending tools" do
-        tc = tool_class
-        custom_agent_class = stub_agent("CustomAgent") do
-          model "mock/riffer-1"
-          uses_tools [tc]
-        end
+      describe "from a tool result callback" do
+        let(:runs) { Hash.new(0) }
 
-        agent = custom_agent_class.new
-        provider = agent.provider
-        provider.stub_response(
-          "",
-          tool_calls: [
-            { name: "interrupt_partial_tool", arguments: "{}" },
-            { name: "interrupt_partial_tool", arguments: "{}" },
-          ],
-        )
-        provider.stub_response("Done!")
-
-        tool_count = 0
-        agent.session.on_message do |msg|
-          if msg.is_a?(Riffer::Messages::Tool)
-            tool_count += 1
-            throw :riffer_interrupt if tool_count == 1
+        let(:agent) do
+          counts = runs
+          send_invoice = stub_tool("SendInvoice") do
+            description "Sends an invoice"
+            params do
+              required :invoice, :string
+            end
+            define_method(:call) do |context:, invoice:|
+              counts[invoice] += 1
+              text("sent #{invoice}")
+            end
           end
+          agent = stub_agent("CustomAgent") do
+            model "mock/riffer-1"
+            uses_tools [send_invoice]
+          end.new
+          agent.provider.stub_response(
+            "",
+            tool_calls: [
+              { name: "send_invoice", arguments: '{"invoice":"a"}' },
+              { name: "send_invoice", arguments: '{"invoice":"b"}' },
+            ],
+          )
+          agent.provider.stub_response("Both sent")
+          agent
         end
 
-        result = agent.generate("Call tools")
+        it "runs each tool call once across an interrupt and a resume" do
+          agent.session.on_message { |msg| agent.interrupt!("review") if msg.is_a?(Riffer::Messages::Tool) }
 
-        expect(result.outcome.reason).must_equal :interrupted
-        tool_messages = agent.session.messages.grep(Riffer::Messages::Tool)
+          interrupted = agent.generate("Send both invoices")
+          resumed = agent.generate
 
-        expect(tool_messages.length).must_equal 1
+          expect([interrupted.outcome.reason, resumed.outcome.reason, runs]).
+            must_equal [:interrupted, :completed, { "a" => 1, "b" => 1 }]
+        end
 
-        result = agent.generate("Continue")
+        it "runs each tool call once across an interrupt and a resume with #stream" do
+          agent.session.on_message { |msg| agent.interrupt!("review") if msg.is_a?(Riffer::Messages::Tool) }
 
-        expect(result.outcome.reason).must_equal :completed
-        tool_messages = agent.session.messages.grep(Riffer::Messages::Tool)
+          interrupted = agent.stream("Send both invoices").to_a.grep(Riffer::StreamEvents::Interrupt)
+          resumed = agent.stream.to_a.grep(Riffer::StreamEvents::Interrupt)
 
-        expect(tool_messages.length).must_equal 2
+          expect([interrupted.map(&:reason), resumed, runs]).must_equal [["review"], [], { "a" => 1, "b" => 1 }]
+        end
+
+        it "records every result and keeps the first interrupt reason" do
+          agent.session.on_message { |msg| agent.interrupt!(msg.content) if msg.is_a?(Riffer::Messages::Tool) }
+
+          result = agent.generate("Send both invoices")
+          tool_contents = agent.session.messages.grep(Riffer::Messages::Tool).map(&:content)
+
+          expect([result.outcome.detail, tool_contents]).must_equal ["sent a", ["sent a", "sent b"]]
+        end
+
+        it "fires on_message for every result before honouring an interrupt without a reason" do
+          persisted = []
+          agent.session.on_message { |msg| persisted << msg.content if msg.is_a?(Riffer::Messages::Tool) }
+          agent.session.on_message { |msg| agent.interrupt! if msg.is_a?(Riffer::Messages::Tool) }
+
+          result = agent.generate("Send both invoices")
+
+          expect([result.outcome.reason, result.outcome.detail, persisted]).
+            must_equal [:interrupted, nil, ["sent a", "sent b"]]
+        end
       end
 
       it "resumes all pending tools when interrupt fires on assistant callback" do
@@ -3562,11 +3591,11 @@ describe Riffer::Agent::Run do
       )
       provider.stub_response("Done!")
 
-      tool_count = 0
+      interrupted_once = false
       agent.session.on_message do |msg|
-        if msg.is_a?(Riffer::Messages::Tool)
-          tool_count += 1
-          throw :riffer_interrupt if tool_count == 1
+        if msg.is_a?(Riffer::Messages::Assistant) && !interrupted_once
+          interrupted_once = true
+          throw :riffer_interrupt
         end
       end
 
@@ -3575,7 +3604,7 @@ describe Riffer::Agent::Run do
       expect(result.outcome.reason).must_equal :interrupted
       tool_messages = agent.session.messages.grep(Riffer::Messages::Tool)
 
-      expect(tool_messages.length).must_equal 1
+      expect(tool_messages.length).must_equal 0
 
       result = agent.generate("Go ahead")
 
