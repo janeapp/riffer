@@ -45,24 +45,6 @@ WeatherTool.parameters_schema
 # }
 ```
 
-### Custom schemas
-
-A tool can return its own schema by overriding `parameters_schema`, for example one taken from an MCP server. OpenAI, Azure OpenAI and OpenRouter send tools in strict mode, which rejects a schema unless each object sets `additionalProperties: false` and lists every property as required. If the schema doesn't meet that, override `strict_schema?` to return false and those providers send the tool without strict mode:
-
-```ruby
-class SearchTool < Riffer::Tool
-  description "Search the user's records"
-
-  def self.parameters_schema(strict: false)
-    { type: "object", properties: { query: { type: "string", minLength: 3 } }, required: [] }
-  end
-
-  def self.strict_schema? = false
-end
-```
-
-A body-less tool shell restored from a saved agent (see [Serialization](SERIALIZATION.md#distributed-body-less-shells)) does this itself: it sends a strict schema when Riffer can rebuild the saved one exactly, and turns strict mode off when it can't.
-
 ## Registering Tools with Agents
 
 ### Static Registration
