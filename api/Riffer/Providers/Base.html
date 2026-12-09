@@ -719,7 +719,7 @@
             </details>
           </div>
           <div class="method-source-code" id="file_delivery-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/providers/base.rb, line 103</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/providers/base.rb, line 106</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">file_delivery</span>(<span class="ruby-identifier">_file</span>)
   <span class="ruby-value">:url</span>
 <span class="ruby-keyword">end</span></pre>
@@ -782,10 +782,12 @@
     <span class="ruby-identifier">tool_calls</span> = <span class="ruby-identifier">parts</span>.<span class="ruby-identifier">grep</span>(<span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Messages</span><span class="ruby-operator">::</span><span class="ruby-constant">Assistant</span><span class="ruby-operator">::</span><span class="ruby-constant">ToolCall</span>) <span class="ruby-comment">#: Array[Riffer::Messages::Assistant::ToolCall]</span>
     <span class="ruby-identifier">token_usage</span> = <span class="ruby-identifier">extract_token_usage</span>(<span class="ruby-identifier">response</span>)
     <span class="ruby-identifier">finish_reason</span> = <span class="ruby-identifier">extract_finish_reason</span>(<span class="ruby-identifier">response</span>)
+    <span class="ruby-identifier">response_model</span> = <span class="ruby-identifier">extract_model</span>(<span class="ruby-identifier">response</span>) <span class="ruby-operator">||</span> <span class="ruby-identifier">model</span>
     <span class="ruby-identifier">structured_output</span> = <span class="ruby-identifier">parse_structured_output</span>(<span class="ruby-identifier">content</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">options</span>[<span class="ruby-value">:structured_output</span>] <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-identifier">tool_calls</span>.<span class="ruby-identifier">empty?</span>
 
     <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tracing</span>.<span class="ruby-identifier">record_usage</span>(<span class="ruby-identifier">span</span>, <span class="ruby-identifier">token_usage</span>)
     <span class="ruby-identifier">record_finish_reason</span>(<span class="ruby-identifier">span</span>, <span class="ruby-identifier">finish_reason</span>&amp;.<span class="ruby-identifier">reason</span>, <span class="ruby-identifier">finish_reason</span>&amp;.<span class="ruby-identifier">raw</span>)
+    <span class="ruby-identifier">record_response_model</span>(<span class="ruby-identifier">span</span>, <span class="ruby-identifier">response_model</span>)
     <span class="ruby-identifier">capture_output</span>(<span class="ruby-identifier">span</span>, <span class="ruby-value">content:</span> <span class="ruby-identifier">content</span>, <span class="ruby-value">tool_calls:</span> <span class="ruby-identifier">tool_calls</span>, <span class="ruby-value">finish_reason:</span> <span class="ruby-identifier">finish_reason</span>&amp;.<span class="ruby-identifier">reason</span>)
 
     <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Messages</span><span class="ruby-operator">::</span><span class="ruby-constant">Assistant</span>.<span class="ruby-identifier">new</span>(
@@ -795,6 +797,7 @@
       <span class="ruby-value">finish_reason:</span> <span class="ruby-identifier">finish_reason</span>&amp;.<span class="ruby-identifier">reason</span>,
       <span class="ruby-value">finish_reason_raw:</span> <span class="ruby-identifier">finish_reason</span>&amp;.<span class="ruby-identifier">raw</span>,
       <span class="ruby-value">provider_metadata:</span> <span class="ruby-identifier">extract_provider_metadata</span>(<span class="ruby-identifier">response</span>, <span class="ruby-identifier">params</span>),
+      <span class="ruby-value">model:</span> <span class="ruby-identifier">response_model</span>,
     )
   <span class="ruby-keyword">end</span>
 <span class="ruby-keyword">end</span></pre>
@@ -836,7 +839,7 @@
             </details>
           </div>
           <div class="method-source-code" id="stream_text-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/providers/base.rb, line 73</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/providers/base.rb, line 76</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">stream_text</span>(<span class="ruby-value">prompt:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">system:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">messages:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">model:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">files:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">options</span>)
   <span class="ruby-identifier">validate_input!</span>(<span class="ruby-value">prompt:</span> <span class="ruby-identifier">prompt</span>, <span class="ruby-value">system:</span> <span class="ruby-identifier">system</span>, <span class="ruby-value">messages:</span> <span class="ruby-identifier">messages</span>)
   <span class="ruby-ivar">@current_tools</span> = <span class="ruby-identifier">decodable_tools</span>(<span class="ruby-identifier">options</span>)
@@ -859,7 +862,7 @@
         <span class="ruby-identifier">sink</span> = <span class="ruby-identifier">span</span>.<span class="ruby-identifier">recording?</span> <span class="ruby-operator">?</span> <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tracing</span><span class="ruby-operator">::</span><span class="ruby-constant">StreamRecorder</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">yielder</span>) <span class="ruby-operator">:</span> <span class="ruby-identifier">yielder</span>
         <span class="ruby-comment"># Outside the recorder, so traces record the unwrapped calls too.</span>
         <span class="ruby-identifier">execute_stream</span>(<span class="ruby-identifier">params</span>, <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Providers</span><span class="ruby-operator">::</span><span class="ruby-constant">DeferredToolGateway</span>.<span class="ruby-identifier">unwrapping_sink</span>(<span class="ruby-identifier">sink</span>, <span class="ruby-identifier">gateway_tools</span>))
-        <span class="ruby-identifier">record_stream_outcome</span>(<span class="ruby-identifier">span</span>, <span class="ruby-identifier">sink</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">sink</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tracing</span><span class="ruby-operator">::</span><span class="ruby-constant">StreamRecorder</span>)
+        <span class="ruby-identifier">record_stream_outcome</span>(<span class="ruby-identifier">span</span>, <span class="ruby-identifier">sink</span>, <span class="ruby-identifier">model</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">sink</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tracing</span><span class="ruby-operator">::</span><span class="ruby-constant">StreamRecorder</span>)
       <span class="ruby-keyword">end</span>
     <span class="ruby-keyword">end</span>
   <span class="ruby-keyword">end</span>

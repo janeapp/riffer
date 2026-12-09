@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.64.0</span>
+            <span class="version">v0.65.0</span>
           </div>
         </nav>
       </div>
@@ -534,6 +534,11 @@
       <td>When the raw value differs from the normalized one</td>
     </tr>
     <tr>
+      <td><code>gen_ai.response.model</code></td>
+      <td>string</td>
+      <td>When a model was requested or reported — the reported one, else the requested</td>
+    </tr>
+    <tr>
       <td><code>gen_ai.response.time_to_first_chunk</code></td>
       <td>float</td>
       <td>Streaming only — seconds from request issuance to the first stream event</td>
@@ -562,6 +567,8 @@
 </table>
 
 <p><code>gen_ai.response.finish_reasons</code> is an array of exactly one normalized value, from the fixed vocabulary <code>stop</code>, <code>length</code>, <code>tool_calls</code>, <code>content_filter</code>, <code>context_window</code>, <code>malformed_output</code>, <code>error</code>, <code>other</code>. When the provider’s raw wire value carries more nuance than the normalized one, the raw string is preserved on <code>riffer.finish_reason.raw</code>.</p>
+
+<p><code>gen_ai.response.model</code> is the id the provider reported for the model that answered, such as the dated snapshot behind an alias or the model a router picked; when the provider reports none it is the requested model, as on the message (see <a href="/guides/messages/#response-model">Messages — Response Model</a>).</p>
 
 <h2 id="execute_tool-tool--the-tool-call-span"><code>execute_tool {tool}</code> — the tool call span</h2>
 
@@ -708,6 +715,7 @@
 │    riffer.guardrail.action = pass
 ├─ chat gpt-4                       CLIENT
 │    gen_ai.request.model            = gpt-4
+│    gen_ai.response.model           = gpt-4-0613
 │    gen_ai.response.finish_reasons  = ["tool_calls"]
 │    gen_ai.usage.input_tokens       = 612
 │    gen_ai.usage.output_tokens      = 48
@@ -721,6 +729,7 @@
 │    gen_ai.tool.call.id  = tc_42
 ├─ chat gpt-4                       CLIENT
 │    gen_ai.request.model            = gpt-4
+│    gen_ai.response.model           = gpt-4-0613
 │    gen_ai.response.finish_reasons  = ["stop"]
 │    gen_ai.usage.input_tokens       = 628
 │    gen_ai.usage.output_tokens      = 38

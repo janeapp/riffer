@@ -913,7 +913,7 @@
             </details>
           </div>
           <div class="method-source-code" id="to_tool_schema-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 67</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 74</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">to_tool_schema</span>(<span class="ruby-value">strict:</span> <span class="ruby-keyword">false</span>)
   {
     <span class="ruby-value">name:</span> <span class="ruby-identifier">name</span>,
@@ -959,7 +959,7 @@
             </details>
           </div>
           <div class="method-source-code" id="validate_as_tool-21-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 77</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 84</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">validate_as_tool!</span>
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">description</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">description</span>.<span class="ruby-identifier">to_s</span>.<span class="ruby-identifier">strip</span>.<span class="ruby-identifier">empty?</span>
     <span class="ruby-identifier">raise</span> <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">InvalidToolsError</span>,
@@ -1024,7 +1024,7 @@
             </details>
           </div>
           <div class="method-source-code" id="call-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 101</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 108</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">call</span>(<span class="ruby-value">context:</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">kwargs</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">NotImplementedError</span>, <span class="ruby-node">&quot;#{self.class} must implement #call&quot;</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1066,7 +1066,7 @@
             </details>
           </div>
           <div class="method-source-code" id="call_with_validation-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 131</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 138</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">call_with_validation</span>(<span class="ruby-value">context:</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">kwargs</span>)
   <span class="ruby-identifier">params_builder</span> = <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">params</span>
 
@@ -1139,7 +1139,7 @@
             </details>
           </div>
           <div class="method-source-code" id="error-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 125</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 132</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">error</span>(<span class="ruby-identifier">message</span>, <span class="ruby-value">type:</span> <span class="ruby-value">:execution_error</span>)
   <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tools</span><span class="ruby-operator">::</span><span class="ruby-constant">Response</span>.<span class="ruby-identifier">error</span>(<span class="ruby-identifier">message</span>, <span class="ruby-value">type:</span> <span class="ruby-identifier">type</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1181,7 +1181,7 @@
             </details>
           </div>
           <div class="method-source-code" id="json-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 113</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 120</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">json</span>(<span class="ruby-identifier">result</span>)
   <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tools</span><span class="ruby-operator">::</span><span class="ruby-constant">Response</span>.<span class="ruby-identifier">json</span>(<span class="ruby-identifier">result</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1223,7 +1223,7 @@
             </details>
           </div>
           <div class="method-source-code" id="load_tools-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 119</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 126</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">load_tools</span>(<span class="ruby-identifier">tools</span>)
   <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tools</span><span class="ruby-operator">::</span><span class="ruby-constant">Response</span>.<span class="ruby-identifier">load_tools</span>(<span class="ruby-identifier">tools</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1265,7 +1265,7 @@
             </details>
           </div>
           <div class="method-source-code" id="text-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 107</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/tool.rb, line 114</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">text</span>(<span class="ruby-identifier">result</span>)
   <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Tools</span><span class="ruby-operator">::</span><span class="ruby-constant">Response</span>.<span class="ruby-identifier">text</span>(<span class="ruby-identifier">result</span>)
 <span class="ruby-keyword">end</span></pre>

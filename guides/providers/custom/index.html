@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.64.0</span>
+            <span class="version">v0.65.0</span>
           </div>
         </nav>
       </div>
@@ -216,6 +216,7 @@
               <li><a href="#token-usage-semantics">Token Usage Semantics</a></li>
               <li><a href="#finish-reasons">Finish Reasons</a></li>
               <li><a href="#provider-metadata">Provider Metadata</a></li>
+              <li><a href="#response-model">Response Model</a></li>
               <li><a href="#reasoning">Reasoning</a></li>
               <li><a href="#ordered-parts">Ordered Parts</a></li>
               <li><a href="#reasoning-level">Reasoning Level</a></li>
@@ -528,7 +529,8 @@
 <span class="c1"># Finish reason (emit at end of stream)</span>
 <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">FinishReasonDone</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
   <span class="ss">finish_reason: :stop</span><span class="p">,</span>
-  <span class="ss">raw_finish_reason: </span><span class="s2">"done"</span>
+  <span class="ss">raw_finish_reason: </span><span class="s2">"done"</span><span class="p">,</span>
+  <span class="ss">model: </span><span class="s2">"my-model-2026-03-17"</span> <span class="c1"># optional: the model the provider reported</span>
 <span class="p">)</span>
 
 <span class="c1"># Provider metadata (optional; or call yield_provider_metadata, see Provider Metadata below)</span>
@@ -598,6 +600,17 @@
   <span class="c1"># ...</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<h2 id="response-model">Response Model</h2>
+
+<p><code>extract_model</code> is the optional hook for the id your provider reports for the <a href="/guides/messages/#response-model">model that answered</a>. Read it from the response rather than from instance state:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_model</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="n">response</span><span class="p">.</span><span class="nf">model</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>The base class defaults to <code>nil</code>, and the requested model stands in for one the provider doesn’t report. For streaming, pass it to <code>yield_finish_reason(yielder, finish_reason, model: ...)</code> near the end of <code>execute_stream</code>, which puts it on the <code>FinishReasonDone</code> event; when the event carries none, the agent loop uses the requested model.</p>
 
 <h2 id="reasoning">Reasoning</h2>
 

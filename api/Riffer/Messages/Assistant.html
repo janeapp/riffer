@@ -635,6 +635,22 @@
         </div>
       </div>
 
+      <div id="attribute-i-model" class="method-detail anchor-link">
+        <div class="method-heading attribute-method-heading">
+          <a href="#attribute-i-model" title="Link to this attribute">
+            <span class="method-name">model</span>
+            <span class="attribute-access-type">[R]</span>
+          </a>
+        </div>
+
+        <div class="method-description">
+
+
+        <p>The id the provider reported for the model that answered, or the requested one when it reports none.</p>
+
+        </div>
+      </div>
+
       <div id="attribute-i-parts" class="method-detail anchor-link">
         <div class="method-heading attribute-method-heading">
           <a href="#attribute-i-parts" title="Link to this attribute">
@@ -778,6 +794,7 @@
     <span class="ruby-value">finish_reason:</span> <span class="ruby-identifier">msg</span>[<span class="ruby-value">:finish_reason</span>]&amp;.<span class="ruby-identifier">to_sym</span>,
     <span class="ruby-value">finish_reason_raw:</span> <span class="ruby-identifier">msg</span>[<span class="ruby-value">:finish_reason_raw</span>],
     <span class="ruby-value">provider_metadata:</span> (<span class="ruby-identifier">msg</span>[<span class="ruby-value">:provider_metadata</span>] <span class="ruby-operator">||</span> {}).<span class="ruby-identifier">to_h</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">key</span>, <span class="ruby-identifier">value</span><span class="ruby-operator">|</span> [<span class="ruby-identifier">key</span>.<span class="ruby-identifier">to_s</span>, <span class="ruby-identifier">value</span>] },
+    <span class="ruby-value">model:</span> <span class="ruby-identifier">msg</span>[<span class="ruby-value">:model</span>],
   )
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -805,7 +822,7 @@
             <div class="method-heading">
               <a href="#method-c-new" title="Link to this method">
                 <span class="method-name">new</span>
-                <span class="method-args">( content = nil, id: nil, parts: nil, tool_calls: [], reasoning: [], token_usage: nil, structured_output: nil, finish_reason: nil, finish_reason_raw: nil, provider_metadata: {} )</span>
+                <span class="method-args">( content = nil, id: nil, parts: nil, tool_calls: [], reasoning: [], token_usage: nil, structured_output: nil, finish_reason: nil, finish_reason_raw: nil, provider_metadata: {}, model: nil )</span>
               </a>
             </div>
 
@@ -818,7 +835,7 @@
             </details>
           </div>
           <div class="method-source-code" id="new-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 71</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 75</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">initialize</span>(
   <span class="ruby-identifier">content</span> = <span class="ruby-keyword">nil</span>,
   <span class="ruby-value">id:</span> <span class="ruby-keyword">nil</span>,
@@ -829,7 +846,8 @@
   <span class="ruby-value">structured_output:</span> <span class="ruby-keyword">nil</span>,
   <span class="ruby-value">finish_reason:</span> <span class="ruby-keyword">nil</span>,
   <span class="ruby-value">finish_reason_raw:</span> <span class="ruby-keyword">nil</span>,
-  <span class="ruby-value">provider_metadata:</span> {}
+  <span class="ruby-value">provider_metadata:</span> {},
+  <span class="ruby-value">model:</span> <span class="ruby-keyword">nil</span>
 )
   <span class="ruby-keyword">if</span> <span class="ruby-identifier">finish_reason</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-operator">!</span><span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Providers</span><span class="ruby-operator">::</span><span class="ruby-constant">FinishReason</span><span class="ruby-operator">::</span><span class="ruby-constant">VALUES</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">finish_reason</span>)
     <span class="ruby-identifier">values</span> = <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">Providers</span><span class="ruby-operator">::</span><span class="ruby-constant">FinishReason</span><span class="ruby-operator">::</span><span class="ruby-constant">VALUES</span>.<span class="ruby-identifier">inspect</span>
@@ -853,6 +871,7 @@
   <span class="ruby-ivar">@finish_reason</span> = <span class="ruby-identifier">finish_reason</span>
   <span class="ruby-ivar">@finish_reason_raw</span> = <span class="ruby-identifier">finish_reason_raw</span>
   <span class="ruby-ivar">@provider_metadata</span> = <span class="ruby-identifier">provider_metadata</span>.<span class="ruby-identifier">to_h</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">key</span>, <span class="ruby-identifier">value</span><span class="ruby-operator">|</span> [<span class="ruby-identifier">key</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">dup</span>.<span class="ruby-identifier">freeze</span>] }.<span class="ruby-identifier">freeze</span>
+  <span class="ruby-ivar">@model</span> = <span class="ruby-identifier">model</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -911,7 +930,7 @@
             </details>
           </div>
           <div class="method-source-code" id="2B-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 140</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 146</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">+</span>(<span class="ruby-identifier">other</span>)
   <span class="ruby-identifier">merged_provider_metadata</span> = <span class="ruby-identifier">provider_metadata</span>.<span class="ruby-identifier">merge</span>(<span class="ruby-identifier">other</span>.<span class="ruby-identifier">provider_metadata</span>)
   <span class="ruby-keyword">unless</span> [<span class="ruby-keyword">self</span>, <span class="ruby-identifier">other</span>].<span class="ruby-identifier">all?</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">message</span><span class="ruby-operator">|</span> <span class="ruby-identifier">described_by_fields?</span>(<span class="ruby-identifier">message</span>) }
@@ -965,7 +984,7 @@
             </details>
           </div>
           <div class="method-source-code" id="has_tool_calls-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 121</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 127</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">has_tool_calls?</span>
   <span class="ruby-operator">!</span><span class="ruby-ivar">@tool_calls</span>.<span class="ruby-identifier">empty?</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1007,7 +1026,7 @@
             </details>
           </div>
           <div class="method-source-code" id="reasoning-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 127</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 133</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">reasoning?</span>
   <span class="ruby-operator">!</span><span class="ruby-ivar">@reasoning</span>.<span class="ruby-identifier">empty?</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1049,7 +1068,7 @@
             </details>
           </div>
           <div class="method-source-code" id="reasoning_text-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 133</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 139</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">reasoning_text</span>
   <span class="ruby-identifier">texts</span> = <span class="ruby-identifier">reasoning</span>.<span class="ruby-identifier">filter_map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">part</span><span class="ruby-operator">|</span> <span class="ruby-identifier">part</span>.<span class="ruby-identifier">text</span> <span class="ruby-keyword">if</span> <span class="ruby-constant">REASONING_TEXT_TYPES</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">part</span>.<span class="ruby-identifier">type</span>) }
   <span class="ruby-identifier">texts</span>.<span class="ruby-identifier">empty?</span> <span class="ruby-operator">?</span> <span class="ruby-keyword">nil</span> <span class="ruby-operator">:</span> <span class="ruby-identifier">texts</span>.<span class="ruby-identifier">join</span>(<span class="ruby-string">&quot;\n\n&quot;</span>)
@@ -1092,7 +1111,7 @@
             </details>
           </div>
           <div class="method-source-code" id="role-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 109</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 115</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">role</span>
   <span class="ruby-value">:assistant</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1134,7 +1153,7 @@
             </details>
           </div>
           <div class="method-source-code" id="structured_output-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 115</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 121</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">structured_output?</span>
   <span class="ruby-operator">!</span><span class="ruby-ivar">@structured_output</span>.<span class="ruby-identifier">nil?</span>
 <span class="ruby-keyword">end</span></pre>
@@ -1176,7 +1195,7 @@
             </details>
           </div>
           <div class="method-source-code" id="to_h-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 158</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/messages/assistant.rb, line 164</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">to_h</span>
   <span class="ruby-identifier">hash</span> = { <span class="ruby-value">role:</span> <span class="ruby-identifier">role</span> } <span class="ruby-comment">#: Hash[Symbol, untyped]</span>
   <span class="ruby-identifier">hash</span>[<span class="ruby-value">:id</span>] = <span class="ruby-identifier">id</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">id</span>
@@ -1186,6 +1205,7 @@
   <span class="ruby-identifier">hash</span>[<span class="ruby-value">:finish_reason</span>] = <span class="ruby-identifier">finish_reason</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">finish_reason</span>
   <span class="ruby-identifier">hash</span>[<span class="ruby-value">:finish_reason_raw</span>] = <span class="ruby-identifier">finish_reason_raw</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">finish_reason_raw</span>
   <span class="ruby-identifier">hash</span>[<span class="ruby-value">:provider_metadata</span>] = <span class="ruby-identifier">provider_metadata</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">provider_metadata</span>.<span class="ruby-identifier">empty?</span>
+  <span class="ruby-identifier">hash</span>[<span class="ruby-value">:model</span>] = <span class="ruby-identifier">model</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">model</span>
   <span class="ruby-identifier">hash</span>
 <span class="ruby-keyword">end</span></pre>
           </div>

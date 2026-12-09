@@ -843,6 +843,8 @@
           <div class="method-source-code" id="from_json_schema-source">
             <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 102</span>
 <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">from_json_schema</span>(<span class="ruby-identifier">name</span>, <span class="ruby-identifier">schema</span>, <span class="ruby-value">required:</span>)
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;Unsupported schema for #{name}: #{schema.to_json}&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">schema</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">Hash</span>)
+
   <span class="ruby-identifier">variants</span> = <span class="ruby-identifier">resolve_variants</span>(<span class="ruby-identifier">name</span>, <span class="ruby-identifier">schema</span>[<span class="ruby-value">:anyOf</span>]) <span class="ruby-keyword">if</span> <span class="ruby-identifier">schema</span>.<span class="ruby-identifier">key?</span>(<span class="ruby-value">:anyOf</span>)
   <span class="ruby-identifier">type</span> = <span class="ruby-identifier">variants</span> <span class="ruby-operator">?</span> <span class="ruby-value">:any_of</span> <span class="ruby-operator">:</span> <span class="ruby-identifier">json_type</span>(<span class="ruby-identifier">schema</span>[<span class="ruby-value">:type</span>])
   <span class="ruby-identifier">variants</span> = <span class="ruby-identifier">resolve_item_variants</span>(<span class="ruby-identifier">name</span>, <span class="ruby-identifier">schema</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:array</span>
@@ -943,7 +945,7 @@
             </details>
           </div>
           <div class="method-source-code" id="new-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 206</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 210</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">initialize</span>(<span class="ruby-value">name:</span>, <span class="ruby-value">type:</span>, <span class="ruby-value">required:</span>, <span class="ruby-value">description:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">enum:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">format:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">default:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">item_type:</span> <span class="ruby-keyword">nil</span>,
                <span class="ruby-value">dimensions:</span> <span class="ruby-value">1</span>, <span class="ruby-value">nested_params:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">variants:</span> <span class="ruby-keyword">nil</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">Riffer</span><span class="ruby-operator">::</span><span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;#{name}: an :any_of param requires variants&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:any_of</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-identifier">variants</span>.<span class="ruby-identifier">nil?</span>
@@ -1205,7 +1207,7 @@
             </details>
           </div>
           <div class="method-source-code" id="to_json_schema-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 249</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 253</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">to_json_schema</span>(<span class="ruby-value">strict:</span> <span class="ruby-keyword">false</span>)
   <span class="ruby-identifier">validate_strict_shape!</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">strict</span>
   <span class="ruby-comment"># Nullable so strict providers can distinguish absent from present.</span>
@@ -1295,7 +1297,7 @@
             </details>
           </div>
           <div class="method-source-code" id="type_name-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 241</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 245</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">type_name</span>
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">variant_type_name</span>(<span class="ruby-constant">Array</span>(<span class="ruby-identifier">variants</span>)) <span class="ruby-keyword">if</span> <span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:any_of</span>
 
@@ -1339,7 +1341,7 @@
             </details>
           </div>
           <div class="method-source-code" id="valid_type-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 229</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/params/param.rb, line 233</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">valid_type?</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">true</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-operator">!</span><span class="ruby-identifier">required</span>
 

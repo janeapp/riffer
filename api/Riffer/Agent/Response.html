@@ -596,6 +596,22 @@
         </div>
       </div>
 
+      <div id="attribute-i-model" class="method-detail anchor-link">
+        <div class="method-heading attribute-method-heading">
+          <a href="#attribute-i-model" title="Link to this attribute">
+            <span class="method-name">model</span>
+            <span class="attribute-access-type">[R]</span>
+          </a>
+        </div>
+
+        <div class="method-description">
+
+
+        
+
+        </div>
+      </div>
+
       <div id="attribute-i-modifications" class="method-detail anchor-link">
         <div class="method-heading attribute-method-heading">
           <a href="#attribute-i-modifications" title="Link to this attribute">
@@ -727,7 +743,7 @@
             <div class="method-heading">
               <a href="#method-c-new" title="Link to this method">
                 <span class="method-name">new</span>
-                <span class="method-args">( content, outcome:, tripwire: nil, modifications: [], reasoning: [], structured_output: nil, messages: [], token_usage: nil, steps: 0 )</span>
+                <span class="method-args">( content, outcome:, tripwire: nil, modifications: [], reasoning: [], structured_output: nil, messages: [], token_usage: nil, steps: 0, model: nil )</span>
               </a>
             </div>
 
@@ -740,7 +756,7 @@
             </details>
           </div>
           <div class="method-source-code" id="new-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/agent/response.rb, line 27</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/agent/response.rb, line 29</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">initialize</span>(
   <span class="ruby-identifier">content</span>,
   <span class="ruby-value">outcome:</span>,
@@ -750,7 +766,8 @@
   <span class="ruby-value">structured_output:</span> <span class="ruby-keyword">nil</span>,
   <span class="ruby-value">messages:</span> [],
   <span class="ruby-value">token_usage:</span> <span class="ruby-keyword">nil</span>,
-  <span class="ruby-value">steps:</span> <span class="ruby-value">0</span>
+  <span class="ruby-value">steps:</span> <span class="ruby-value">0</span>,
+  <span class="ruby-value">model:</span> <span class="ruby-keyword">nil</span>
 )
   <span class="ruby-ivar">@content</span> = <span class="ruby-identifier">content</span>
   <span class="ruby-ivar">@outcome</span> = <span class="ruby-identifier">outcome</span>
@@ -761,6 +778,7 @@
   <span class="ruby-ivar">@messages</span> = <span class="ruby-identifier">messages</span>
   <span class="ruby-ivar">@token_usage</span> = <span class="ruby-identifier">token_usage</span>
   <span class="ruby-ivar">@steps</span> = <span class="ruby-identifier">steps</span>
+  <span class="ruby-ivar">@model</span> = <span class="ruby-identifier">model</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -814,7 +832,7 @@
             </details>
           </div>
           <div class="method-source-code" id="modified-3F-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/agent/response.rb, line 51</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/agent/response.rb, line 55</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">modified?</span>
   <span class="ruby-identifier">modifications</span>.<span class="ruby-identifier">any?</span>
 <span class="ruby-keyword">end</span></pre>

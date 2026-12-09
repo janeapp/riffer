@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.64.0</span>
+            <span class="version">v0.65.0</span>
           </div>
         </nav>
       </div>
@@ -209,6 +209,7 @@
               <li><a href="#stubbing-responses">Stubbing Responses</a></li>
               <li><a href="#stubbing-tool-calls">Stubbing Tool Calls</a></li>
               <li><a href="#stubbing-reasoning">Stubbing Reasoning</a></li>
+              <li><a href="#stubbing-the-response-model">Stubbing the Response Model</a></li>
               <li><a href="#queueing-multiple-responses">Queueing Multiple Responses</a></li>
               <li><a href="#inspecting-calls">Inspecting Calls</a></li>
               <li><a href="#clearing-state">Clearing State</a></li>
@@ -281,6 +282,18 @@
 <p>When streaming, each part is emitted as a <code>ReasoningDelta</code> (only when it carries <code>text</code>) followed by a <code>ReasoningDone</code> carrying the part, ahead of the text events.</p>
 
 <p>An agent’s <a href="/guides/agents/#reasoning"><code>reasoning</code></a> level needs no catalog entry on the mock provider: it maps every level to no params, so <code>calls</code> show only your <code>model_options</code> unless a <a href="/guides/catalog/">catalog</a> entry under <code>mock/...</code> maps the level.</p>
+
+<h2 id="stubbing-the-response-model">Stubbing the Response Model</h2>
+
+<p>Pass <code>model:</code> to stub the id the provider reports for the <a href="/guides/messages/#response-model">model that answered</a>. Without it, the message carries the requested model:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">provider</span><span class="p">.</span><span class="nf">stub_response</span><span class="p">(</span><span class="s2">"Hi"</span><span class="p">,</span> <span class="ss">model: </span><span class="s2">"riffer-1-2026-03-17"</span><span class="p">)</span>
+
+<span class="n">response</span> <span class="o">=</span> <span class="n">agent</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="s2">"Hi"</span><span class="p">)</span>
+<span class="n">response</span><span class="p">.</span><span class="nf">model</span>  <span class="c1"># =&gt; "riffer-1-2026-03-17"</span>
+</code></pre></div></div>
+
+<p>When streaming, it arrives on the <code>FinishReasonDone</code> event’s <code>model</code>.</p>
 
 <h2 id="queueing-multiple-responses">Queueing Multiple Responses</h2>
 

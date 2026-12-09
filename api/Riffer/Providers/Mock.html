@@ -770,7 +770,7 @@
             </details>
           </div>
           <div class="method-source-code" id="clear_stubs-source">
-            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/providers/mock.rb, line 50</span>
+            <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/providers/mock.rb, line 51</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">clear_stubs</span>
   <span class="ruby-ivar">@stubbed_responses</span> = []
 <span class="ruby-keyword">end</span></pre>
@@ -799,7 +799,7 @@
             <div class="method-heading">
               <a href="#method-i-stub_response" title="Link to this method">
                 <span class="method-name">stub_response</span>
-                <span class="method-args">(content, tool_calls: [], token_usage: nil, finish_reason: nil, reasoning: [])</span>
+                <span class="method-args">(content, tool_calls: [], token_usage: nil, finish_reason: nil, reasoning: [], model: nil)</span>
               </a>
             </div>
 
@@ -813,13 +813,14 @@
           </div>
           <div class="method-source-code" id="stub_response-source">
             <pre class="ruby"><span class="ruby-comment"># File riffer-core/lib/riffer/providers/mock.rb, line 38</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">stub_response</span>(<span class="ruby-identifier">content</span>, <span class="ruby-value">tool_calls:</span> [], <span class="ruby-value">token_usage:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">finish_reason:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">reasoning:</span> [])
+<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">stub_response</span>(<span class="ruby-identifier">content</span>, <span class="ruby-value">tool_calls:</span> [], <span class="ruby-value">token_usage:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">finish_reason:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">reasoning:</span> [], <span class="ruby-value">model:</span> <span class="ruby-keyword">nil</span>)
   <span class="ruby-ivar">@stubbed_responses</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-identifier">normalize_response</span>(
     <span class="ruby-value">content:</span> <span class="ruby-identifier">content</span>,
     <span class="ruby-value">tool_calls:</span> <span class="ruby-identifier">tool_calls</span>,
     <span class="ruby-value">token_usage:</span> <span class="ruby-identifier">token_usage</span>,
     <span class="ruby-value">finish_reason:</span> <span class="ruby-identifier">finish_reason</span>,
     <span class="ruby-value">reasoning:</span> <span class="ruby-identifier">reasoning</span>,
+    <span class="ruby-value">model:</span> <span class="ruby-identifier">model</span>,
   )
 <span class="ruby-keyword">end</span></pre>
           </div>

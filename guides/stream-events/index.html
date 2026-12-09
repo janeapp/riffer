@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.64.0</span>
+            <span class="version">v0.65.0</span>
           </div>
         </nav>
       </div>
@@ -480,14 +480,15 @@
 
 <p>Emitted once near the end of the stream with the normalized reason the model finished (no ordering guarantee relative to <code>TokenUsageDone</code>):</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">event</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">FinishReasonDone</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">finish_reason: :length</span><span class="p">,</span> <span class="ss">raw_finish_reason: </span><span class="s2">"max_tokens"</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">event</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">FinishReasonDone</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">finish_reason: :length</span><span class="p">,</span> <span class="ss">raw_finish_reason: </span><span class="s2">"max_tokens"</span><span class="p">,</span> <span class="ss">model: </span><span class="s2">"gpt-5.4-mini-2026-03-17"</span><span class="p">)</span>
 <span class="n">event</span><span class="p">.</span><span class="nf">role</span>               <span class="c1"># =&gt; :assistant</span>
 <span class="n">event</span><span class="p">.</span><span class="nf">finish_reason</span>      <span class="c1"># =&gt; :length (see Messages — Finish Reasons for the vocabulary)</span>
 <span class="n">event</span><span class="p">.</span><span class="nf">raw_finish_reason</span>  <span class="c1"># =&gt; "max_tokens" (the provider's raw wire value, or nil)</span>
-<span class="n">event</span><span class="p">.</span><span class="nf">to_h</span>               <span class="c1"># =&gt; {role: :assistant, finish_reason: :length, raw_finish_reason: "max_tokens"}</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">model</span>              <span class="c1"># =&gt; "gpt-5.4-mini-2026-03-17" (the model the provider reported, or nil)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">to_h</span>               <span class="c1"># =&gt; {role: :assistant, finish_reason: :length, raw_finish_reason: "max_tokens", model: "gpt-5.4-mini-2026-03-17"}</span>
 </code></pre></div></div>
 
-<p>The agent loop stamps this value onto the accumulated assistant message’s <code>finish_reason</code>.</p>
+<p>The agent loop stamps these values onto the accumulated assistant message’s <code>finish_reason</code>, <code>finish_reason_raw</code> and <code>model</code>. <code>model</code> is nil when the provider doesn’t report one, and the agent loop then uses the requested model (see <a href="/guides/messages/#response-model">Messages — Response Model</a>).</p>
 
 <h3 id="providermetadatadone">ProviderMetadataDone</h3>
 

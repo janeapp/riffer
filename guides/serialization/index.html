@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.64.0</span>
+            <span class="version">v0.65.0</span>
           </div>
         </nav>
       </div>
@@ -298,7 +298,7 @@
 
 <h3 id="distributed-body-less-shells">Distributed (body-less shells)</h3>
 
-<p>When the receiver holds <strong>only the Riffer gem</strong>, the default <code>tool_resolver</code> synthesizes body-less <strong>tool shells</strong>. A shell advertises the tool’s schema to the LLM but has no <code>#call</code> — invoking it in-process raises. Pair the default resolver with a remote <code>Riffer::Tools::Runtime</code> that forwards each call back to the origin:</p>
+<p>When the receiver holds <strong>only the Riffer gem</strong>, the default <code>tool_resolver</code> synthesizes body-less <strong>tool shells</strong>. A shell advertises the tool’s schema to the LLM but has no <code>#call</code> — invoking it in-process raises. Riffer rebuilds the saved schema into <code>Riffer::Params</code>, so a shell sends the same strict schema as the original tool to providers that send tools in strict mode. A hand-built descriptor whose schema <code>Riffer::Params</code> can’t express exactly, such as one using <code>minimum</code>, goes to those providers with strict mode turned off. Pair the default resolver with a remote <code>Riffer::Tools::Runtime</code> that forwards each call back to the origin:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rebuilt</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span><span class="p">.</span><span class="nf">from_h</span><span class="p">(</span><span class="n">data</span><span class="p">,</span>
   <span class="ss">tool_runtime: </span><span class="no">MyRemoteToolRuntime</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">client: </span><span class="n">rpc_client</span><span class="p">))</span>

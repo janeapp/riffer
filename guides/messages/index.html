@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.64.0</span>
+            <span class="version">v0.65.0</span>
           </div>
         </nav>
       </div>
@@ -265,6 +265,7 @@
 <span class="n">msg</span><span class="p">.</span><span class="nf">finish_reason</span>      <span class="c1"># =&gt; nil or a normalized Symbol (see below)</span>
 <span class="n">msg</span><span class="p">.</span><span class="nf">finish_reason_raw</span>  <span class="c1"># =&gt; nil or the provider's raw wire value (e.g. "max_tokens")</span>
 <span class="n">msg</span><span class="p">.</span><span class="nf">provider_metadata</span>  <span class="c1"># =&gt; {} or what the provider adapter recorded (see below)</span>
+<span class="n">msg</span><span class="p">.</span><span class="nf">model</span>              <span class="c1"># =&gt; nil or the model id the provider reported (see below)</span>
 
 <span class="c1"># Response with tool calls</span>
 <span class="n">msg</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="ss">tool_calls: </span><span class="p">[</span>
@@ -373,6 +374,52 @@
 </code></pre></div></div>
 
 <p>It is never sent to a model API. <code>to_h</code> writes it when it isn’t empty and <code>from_hash</code> reads it back (symbol keys from <code>JSON.parse(str, symbolize_names: true)</code> become strings again), so it survives with saved history and your code can read it from earlier turns. <code>Session#update</code> keeps it unless you pass <code>provider_metadata:</code>, and <code>+</code> merges both messages’ metadata, with the right-hand message winning on a shared key. For a custom adapter, see <a href="/guides/providers/custom/#provider-metadata">Custom Providers — Provider Metadata</a>.</p>
+
+<h4 id="response-model">Response Model</h4>
+
+<p><code>model</code> is the id the provider reported for the model that answered, which can differ from the one you asked for: the dated snapshot behind an alias, or the model a router picked. It is the bare provider id, without the <code>provider/</code> prefix.</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">response</span> <span class="o">=</span> <span class="n">agent</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="s2">"Hi"</span><span class="p">)</span>   <span class="c1"># model "openai/gpt-5.4-mini"</span>
+<span class="n">response</span><span class="p">.</span><span class="nf">model</span>                    <span class="c1"># =&gt; "gpt-5.4-mini-2026-03-17"</span>
+<span class="n">agent</span><span class="p">.</span><span class="nf">session</span><span class="p">.</span><span class="nf">messages</span><span class="p">.</span><span class="nf">last</span><span class="p">.</span><span class="nf">model</span> <span class="c1"># same value, saved with the message</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Provider</th>
+      <th>Where the id comes from</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>openai</code>, <code>azure_openai</code></td>
+      <td><code>model</code> on the response</td>
+    </tr>
+    <tr>
+      <td><code>openrouter</code></td>
+      <td><code>model</code> on the response or chunk (the model OpenRouter routed to)</td>
+    </tr>
+    <tr>
+      <td><code>anthropic</code>, <code>anthropic_vertex</code></td>
+      <td><code>model</code> on the message (<code>message_start</code> when streaming)</td>
+    </tr>
+    <tr>
+      <td><code>gemini</code>, <code>google_cloud</code></td>
+      <td><code>modelVersion</code></td>
+    </tr>
+    <tr>
+      <td><code>amazon_bedrock</code></td>
+      <td>Converse doesn’t return one, so it is the requested id</td>
+    </tr>
+    <tr>
+      <td><code>mock</code></td>
+      <td><code>stub_response(..., model:)</code> (see <a href="/guides/providers/mock/#stubbing-the-response-model">Mock Provider</a>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>When a provider doesn’t report an id, <code>model</code> is the requested model id, so every assistant message an agent produces has one. <code>to_h</code> saves it and <code>from_hash</code> reads it; releases that predate it ignore the key when loading, so saved history stays compatible. When streaming, the reported id arrives on the <code>FinishReasonDone</code> event’s <code>model</code> (see <a href="/guides/stream-events/#finishreasondone">Stream Events</a>), and the agent loop falls back to the requested id when it is nil.</p>
 
 <h4 id="structured-output-on-messages">Structured Output on Messages</h4>
 
@@ -639,7 +686,8 @@
     <span class="ss">token_usage: </span><span class="n">message</span><span class="p">.</span><span class="nf">token_usage</span><span class="p">,</span>
     <span class="ss">finish_reason: </span><span class="n">message</span><span class="p">.</span><span class="nf">finish_reason</span><span class="p">,</span>
     <span class="ss">finish_reason_raw: </span><span class="n">message</span><span class="p">.</span><span class="nf">finish_reason_raw</span><span class="p">,</span>
-    <span class="ss">provider_metadata: </span><span class="n">message</span><span class="p">.</span><span class="nf">provider_metadata</span>
+    <span class="ss">provider_metadata: </span><span class="n">message</span><span class="p">.</span><span class="nf">provider_metadata</span><span class="p">,</span>
+    <span class="ss">model: </span><span class="n">message</span><span class="p">.</span><span class="nf">model</span>
   <span class="p">)</span>
 <span class="k">end</span>
 </code></pre></div></div>
