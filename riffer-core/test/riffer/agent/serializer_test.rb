@@ -503,6 +503,16 @@ describe Riffer::Agent::Serializer do
         expect(shell.parameters_schema(strict: true)).must_equal schema
       end
 
+      it "keeps a schema with a boolean subschema, and is not strict" do
+        schema = { type: "object", properties: { filters: true }, required: [] }
+        descriptor = { name: "search", description: "Search", parameters_schema: schema }
+        dict = build_agent_class.new.to_h.merge(tools: [descriptor])
+        shell = Riffer::Agent.from_h(dict, context: nil).tools.first
+
+        expect(shell.strict_schema?).must_equal false
+        expect(shell.parameters_schema(strict: true)).must_equal schema
+      end
+
       it "is not strict when the schema has no strict form" do
         schema = {
           type: "object",

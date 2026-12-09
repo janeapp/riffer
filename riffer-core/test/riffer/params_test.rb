@@ -846,6 +846,20 @@ describe Riffer::Params do
       end.must_raise Riffer::ArgumentError
     end
 
+    it "raises on a boolean property schema" do
+      expect do
+        Riffer::Params.from_json_schema({ type: "object", properties: { x: true }, required: [] })
+      end.must_raise Riffer::ArgumentError
+    end
+
+    it "raises on a boolean anyOf branch" do
+      expect do
+        Riffer::Params.from_json_schema(
+          { type: "object", properties: { x: { anyOf: [true, { type: "string" }] } }, required: [] },
+        )
+      end.must_raise Riffer::ArgumentError
+    end
+
     it "round-trips losslessly with to_json_schema(strict: false)" do
       params = Riffer::Params.new
       params.required(:city, :string, description: "city name")

@@ -98,8 +98,10 @@ class Riffer::Params::Param
   end
 
   #--
-  #: (Symbol, Hash[Symbol, untyped], required: bool) -> Riffer::Params::Param
+  #: (Symbol, untyped, required: bool) -> Riffer::Params::Param
   def self.from_json_schema(name, schema, required:)
+    raise Riffer::ArgumentError, "Unsupported schema for #{name}: #{schema.to_json}" unless schema.is_a?(Hash)
+
     variants = resolve_variants(name, schema[:anyOf]) if schema.key?(:anyOf)
     type = variants ? :any_of : json_type(schema[:type])
     variants = resolve_item_variants(name, schema) if type == :array
@@ -122,8 +124,10 @@ class Riffer::Params::Param
   end
 
   #--
-  #: (Symbol, Array[Hash[Symbol, untyped]]) -> Array[Riffer::Params | Riffer::Params::Param]
+  #: (Symbol, Array[untyped]) -> Array[Riffer::Params | Riffer::Params::Param]
   def self.resolve_variants(name, branches)
+    raise Riffer::ArgumentError, "Unsupported anyOf branches: #{branches.to_json}" unless branches.all?(Hash)
+
     # Strict schemas add a null branch to optional fields; nullability comes from +required+.
     variants = branches.reject { |branch| branch[:type] == "null" }.map do |branch|
       if branch[:type] == "object"
