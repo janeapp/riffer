@@ -27,16 +27,7 @@ class Riffer::Files::Downloader
 
   #--
   #: (Array[Riffer::Messages::User::FilePart]) -> Array[String]
-  #: (String, max_bytes: Integer, timeout: Integer) -> String
-  def call(files, max_bytes: nil, timeout: nil)
-    # The resolver's pre-flag path, and custom downloaders on the deprecated
-    # call(url, max_bytes:, timeout:) contract that wrap this one, pass a URL.
-    if files.is_a?(String)
-      size_limit = max_bytes #: Integer
-      seconds = timeout #: Integer
-      return Riffer::Files::Resolver::LegacyDownloader.new.call(files, max_bytes: size_limit, timeout: seconds)
-    end
-
+  def call(files)
     files.map { |file| download(file.url.to_s) }
   end
 
