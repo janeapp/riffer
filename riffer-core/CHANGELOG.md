@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.65.1](https://github.com/janeapp/riffer/compare/riffer/v0.65.0...riffer/v0.65.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **messages:** load saved bytes-only files from history ([#657](https://github.com/janeapp/riffer/issues/657)) ([cd75b11](https://github.com/janeapp/riffer/commit/cd75b1165a90ad1528e8c39c1e9485865e3f07fb))
+
 ## [0.65.0](https://github.com/janeapp/riffer/compare/riffer/v0.64.0...riffer/v0.65.0) (2026-12-09)
 
 
