@@ -397,7 +397,7 @@ Riffer checks nothing about files itself, and file policy goes in guardrails (se
 - **`:before`** runs before anything is downloaded. URL policy goes here: host allowlists, file counts, requiring `sha256`, hashing inline bytes, or presigning URLs with `transform`. A host allowlist only checks the first URL, and redirects can lead elsewhere.
 - **`:after_files_download`** runs with the downloaded bytes on the files. Content policy goes here: checking `sha256`, checking content against `media_type`, malware scans.
 
-Files the provider sends as URLs are never downloaded, so they have no bytes in `:after_files_download`; tell them apart with `file.data_bytes.nil?`. Nothing downloads a file that an `:after_files_download` transform adds or swaps in: if the provider needs its bytes, it raises `Riffer::FileDataMissingError`. Swap URLs in `:before`.
+Files the provider sends as URLs are never downloaded, so they have no bytes in `:after_files_download`; tell them apart with `file.data_bytes.nil?`. A file [loaded without its content](MESSAGES.md#saving-and-loading-files) has no URL, so it's always downloaded. Nothing downloads a file that an `:after_files_download` transform adds or swaps in: if the provider needs its bytes, it raises `Riffer::FileDataMissingError`. Swap URLs in `:before`.
 
 For example, one guardrail for both phases:
 

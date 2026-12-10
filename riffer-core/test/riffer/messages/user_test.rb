@@ -53,6 +53,12 @@ describe Riffer::Messages::User do
 
       assert_round_trips Riffer::Messages::User.new("Look at this", id: "u-1", files: [file])
     end
+
+    it "round-trips a message whose file was built from bytes" do
+      file = Riffer::Messages::User::FilePart.new(bytes: "raw", media_type: "application/pdf", filename: "report.pdf")
+
+      assert_round_trips Riffer::Messages::User.new("Summarise this", id: "u-1", files: [file])
+    end
   end
 
   describe "#files" do

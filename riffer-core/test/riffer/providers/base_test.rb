@@ -561,6 +561,20 @@ describe Riffer::Providers::Base do
 
       expect { provider.generate_text(prompt: "Hello", files: [url_file]) }.must_raise(Riffer::ArgumentError)
     end
+
+    describe "a file loaded without its content" do
+      let(:loaded) { Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "a.pdf" }) }
+
+      %i[url base64 bytes].each do |delivery|
+        it "raises Riffer::FileDataMissingError for #{delivery} delivery, without sending" do
+          deliver_as(delivery)
+
+          expect { provider.generate_text(prompt: "Hello", files: [loaded]) }.must_raise(Riffer::FileDataMissingError)
+          expect { provider.stream_text(prompt: "Hello", files: [loaded]) }.must_raise(Riffer::FileDataMissingError)
+          expect(provider.calls).must_be_empty
+        end
+      end
+    end
   end
 
   describe "#normalize_messages" do

@@ -125,9 +125,7 @@ class Riffer::Providers::Base
       case delivery
       when :unsupported
         raise Riffer::FileUnsupportedError, "Provider does not support user message file attachments"
-      when :url
-        nil
-      when :base64, :bytes
+      when :url, :base64, :bytes
         next unless file.missing_data_for?(delivery)
 
         raise Riffer::FileDataMissingError,

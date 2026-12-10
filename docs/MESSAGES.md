@@ -412,7 +412,51 @@ file.sha256  # => "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b
 
 A file can carry a `url:` alongside `data:` or `bytes:`. The inline content always wins: it's what riffer sends to the provider, and the URL is never downloaded.
 
-`to_h` leaves out file content that didn't come from `data:`: downloaded content and `bytes:` content are never included. A `bytes:` file with a `url:` serializes to its URL, so `from_hash` rebuilds it as a URL file. A `bytes:` file without one serializes to its metadata only (`media_type`, `filename`, `sha256`), and `from_hash` raises `Riffer::ArgumentError` on that hash; attach the bytes again when you restore the message.
+### Saving and Loading Files
+
+`to_h` leaves out file content that didn't come from `data:`: downloaded content and `bytes:` content are never included. What a saved file keeps depends on how it was built:
+
+| Built with          | `to_h` keeps                               | `from_hash` loads               |
+| ------------------- | ------------------------------------------ | ------------------------------- |
+| `url:`              | `url`, `media_type`, `filename`, `sha256`  | A URL file                      |
+| `data:`             | `data`, `media_type`, `filename`, `sha256` | A base64 file                   |
+| `bytes:` and `url:` | `url`, `media_type`, `filename`, `sha256`  | A URL file                      |
+| `bytes:`            | `media_type`, `filename`, `sha256`         | A file without content or a URL |
+
+Your app supplies the content of a file loaded without it, through the [downloader](CONFIGURATION.md#custom-downloaders). In an agent run, a file without content goes to `config.files.downloader` whatever the provider takes, URLs included, and riffer sends the bytes it returns inline. Look the file up in your own storage by its `sha256`, and hand every other file to the default downloader. `filename` is free text that comes back from your storage, so never use it as a path or storage key without sanitising it:
+
+```ruby
+class StoredFileDownloader < Riffer::Files::Downloader
+  def initialize(store:)
+    super()
+    @store = store
+  end
+
+  def call(files)
+    downloaded = super(files.select(&:url?)).each
+    files.map { |file| file.url? ? downloaded.next : @store.read(file.sha256) }
+  end
+end
+
+Riffer.configure do |config|
+  config.files.allow_downloads = true
+  config.files.downloader = StoredFileDownloader.new(store: MyStore)
+end
+
+file = Riffer::Messages::User::FilePart.new(bytes: pdf, media_type: "application/pdf", filename: "report.pdf",
+                                            sha256: Digest::SHA256.hexdigest(pdf))
+saved = Riffer::Messages::User.new("Summarise this", files: [file]).to_h
+# => {role: :user, content: "Summarise this", files: [{media_type: "application/pdf", filename: "report.pdf", sha256: "..."}]}
+
+loaded = Riffer::Messages::Base.from_hash(saved)
+loaded.files.first.url  # => nil
+```
+
+The default downloader raises `Riffer::FileDataMissingError` for a file without content, and so does a provider called directly with one, or given one the downloader skipped.
+
+A `bytes:` file built without `sha256` or `filename` saves as just its `media_type`, leaving your app nothing to look it up by. Set `sha256:` on a `bytes:` file you plan to save.
+
+A hash with neither `url` nor `media_type` raises `Riffer::ArgumentError`.
 
 ### Hash Shorthand
 

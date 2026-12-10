@@ -30,6 +30,13 @@ describe Riffer::Files::Downloader do
       expect(downloader.call([])).must_equal []
     end
 
+    it "raises Riffer::FileDataMissingError for a file loaded without its content" do
+      loaded = Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "report.pdf" })
+      error = expect { downloader.call([loaded]) }.must_raise Riffer::FileDataMissingError
+
+      expect(error.message).must_include "report.pdf has no URL to download"
+    end
+
     it "downloads over http" do
       stub_request(:get, "http://example.com/file.pdf").to_return(status: 200, body: "plain")
 

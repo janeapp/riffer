@@ -135,11 +135,32 @@ describe Riffer::Messages::User::FilePart do
       expect(result.data).must_equal "aGVsbG8="
     end
 
-    it "raises for invalid hash" do
+    it "raises for a hash with neither url nor media_type" do
       error = expect do
-        Riffer::Messages::User::FilePart.from_hash({ media_type: "image/png" })
+        Riffer::Messages::User::FilePart.from_hash({ filename: "photo.png" })
       end.must_raise(Riffer::ArgumentError)
-      expect(error.message).must_match(/must include :url, or :data or :bytes/)
+      expect(error.message).must_match(/must include :url or :media_type/)
+    end
+
+    it "loads a hash with only metadata as a file without content" do
+      sha256 = "a" * 64
+      result = Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "report.pdf",
+                                                            sha256: sha256, })
+
+      expect(result.media_type).must_equal "application/pdf"
+      expect(result.filename).must_equal "report.pdf"
+      expect(result.sha256).must_equal sha256
+      expect(result.data).must_be_nil
+      expect(result.url).must_be_nil
+    end
+
+    it "validates the media type and sha256 of a hash with only metadata" do
+      expect do
+        Riffer::Messages::User::FilePart.from_hash({ media_type: "video/mp4" })
+      end.must_raise(Riffer::ArgumentError)
+      expect do
+        Riffer::Messages::User::FilePart.from_hash({ media_type: "image/png", sha256: "nope" })
+      end.must_raise(Riffer::ArgumentError)
     end
 
     it "converts bytes hash" do
@@ -154,7 +175,7 @@ describe Riffer::Messages::User::FilePart do
       error = expect do
         Riffer::Messages::User::FilePart.from_hash({ bytes: "raw bytes" })
       end.must_raise(Riffer::ArgumentError)
-      expect(error.message).must_match(/must include :url, or :data or :bytes/)
+      expect(error.message).must_match(/must include :url or :media_type/)
     end
 
     it "keeps the bytes of a hash that also has a url" do
@@ -200,6 +221,34 @@ describe Riffer::Messages::User::FilePart do
       # bytes: can't be combined with data:, and to_h never persists it.
       assert_round_trips file, omitted: [:bytes]
     end
+
+    it "round-trips a url: file" do
+      file = Riffer::Messages::User::FilePart.new(url: "https://example.com/a.pdf", media_type: "application/pdf",
+                                                  filename: "a.pdf", sha256: "a" * 64,)
+
+      assert_round_trips file, omitted: %i[data bytes]
+    end
+
+    it "round-trips a data: file" do
+      file = Riffer::Messages::User::FilePart.new(data: "aGVsbG8=", media_type: "image/png", filename: "a.png",
+                                                  sha256: "a" * 64,)
+
+      assert_round_trips file, omitted: %i[bytes url]
+    end
+
+    it "round-trips a bytes: file as a file without content" do
+      file = Riffer::Messages::User::FilePart.new(bytes: "raw", media_type: "application/pdf", filename: "a.pdf",
+                                                  sha256: "a" * 64,)
+
+      assert_round_trips file, omitted: %i[data bytes url]
+    end
+
+    it "round-trips a bytes: file with a url: as a url file" do
+      file = Riffer::Messages::User::FilePart.new(bytes: "raw", url: "https://example.com/a.pdf",
+                                                  media_type: "application/pdf", filename: "a.pdf", sha256: "a" * 64,)
+
+      assert_round_trips file, omitted: %i[data bytes]
+    end
   end
 
   describe "#url?" do
@@ -236,6 +285,12 @@ describe Riffer::Messages::User::FilePart do
       expect(file.inline_data?).must_equal false
       expect(file.data).must_equal "aGVsbG8="
     end
+
+    it "returns true for a file loaded without its content, which has no url to send" do
+      file = Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf" })
+
+      expect(file.inline_data?).must_equal true
+    end
   end
 
   describe "#missing_data_for?" do
@@ -269,6 +324,25 @@ describe Riffer::Messages::User::FilePart do
 
       expect(file.missing_data_for?(:base64)).must_equal false
       expect(file.missing_data_for?(:bytes)).must_equal false
+      expect(file.missing_data_for?(:url)).must_equal false
+    end
+
+    describe "a file loaded without its content" do
+      let(:loaded) { Riffer::Messages::User::FilePart.from_hash({ media_type: "application/pdf", filename: "a.pdf" }) }
+
+      def missing_by_delivery
+        %i[url base64 bytes].to_h { |delivery| [delivery, loaded.missing_data_for?(delivery)] }
+      end
+
+      it "is true for every delivery" do
+        expect(missing_by_delivery).must_equal({ url: true, base64: true, bytes: true })
+      end
+
+      it "is false for every delivery once it holds downloaded bytes" do
+        loaded.cache_data_bytes("hi")
+
+        expect(missing_by_delivery).must_equal({ url: false, base64: false, bytes: false })
+      end
     end
   end
 

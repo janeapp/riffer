@@ -212,13 +212,13 @@ end
 In an agent run:
 
 1. The `:before` guardrails run on every message, files included.
-2. The agent asks the provider how it sends each file in the session's user messages (`provider.file_delivery(file)`): as a URL, as base64 or as raw bytes. Files sent as base64 or bytes that have no data go to the downloader in one batch, and riffer stores the result on each file in the form the provider needs.
+2. The agent asks the provider how it sends each file in the session's user messages (`provider.file_delivery(file)`): as a URL, as base64 or as raw bytes. Files sent as base64 or bytes that have no data, and files [loaded without their content](MESSAGES.md#saving-and-loading-files) however the provider sends them, go to the downloader in one batch, and riffer stores the result on each file in the form the provider needs.
 3. The [`:after_files_download` guardrails](GUARDRAILS.md#process_downloaded_files) run, with the bytes on the files.
 4. The provider is called.
 
-Files sent as URLs are never downloaded. The download runs once per run, before the first model call. `to_h` doesn't save downloaded data, so a restored session downloads again and both guardrail phases run again.
+Files sent as URLs are never downloaded, apart from a file loaded without its content, which has no URL and goes inline. The download runs once per run, before the first model call. `to_h` doesn't save downloaded data, so a restored session downloads again and both guardrail phases run again.
 
-Providers never download. A direct `generate_text` or `stream_text` call runs no guardrails and downloads nothing: pass `data:` or `bytes:`, or use URL files with a provider that takes URLs. A file the provider sends as base64 or bytes that has no data raises `Riffer::FileDataMissingError`. To download for a direct call yourself, use `provider.file_delivery(file)` and `Riffer.config.files.downloader.call(files)`.
+Providers never download. A direct `generate_text` or `stream_text` call runs no guardrails and downloads nothing: pass `data:` or `bytes:`, or use URL files with a provider that takes URLs. A file the provider sends as base64 or bytes that has no data, or a file loaded without its content, raises `Riffer::FileDataMissingError`. To download for a direct call yourself, use `provider.file_delivery(file)` and `Riffer.config.files.downloader.call(files)`. `call` returns the bytes without changing the files, so pass the provider a new `FilePart` built with `bytes:` and the file's `media_type`, `filename` and `sha256`.
 
 | Option            | Description                                                                                                                                                                                                                |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -236,11 +236,12 @@ A file that riffer can't send raises a `Riffer::FileError` subclass: `Riffer::Fi
 - follows up to 3 redirects, resolving a relative `Location` against the URL that sent it, between http and https too;
 - sets no timeouts, so Net::HTTP's defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download;
 - has no size cap, and reads the whole body into memory;
-- raises `Riffer::FileDownloadError` for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as `cause`.
+- raises `Riffer::FileDownloadError` for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as `cause`;
+- raises `Riffer::FileDataMissingError` for a file loaded without its content, which has no URL.
 
 #### Custom downloaders
 
-A downloader gets the files that need bytes, each with a `url`, and returns their raw bytes (not base64) in the same order. It isn't called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn't handle partial results. It gets no `context:`, so anything that depends on the tenant goes in a `:before` guardrail that transforms the file, for example by presigning its URL.
+A downloader gets the files that need bytes and returns their raw bytes (not base64) in the same order. Each file has a `url`, except a file [loaded without its content](MESSAGES.md#saving-and-loading-files), which your downloader supplies from your own storage. It isn't called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn't handle partial results. It gets no `context:`, so anything that depends on the tenant goes in a `:before` guardrail that transforms the file, for example by presigning its URL.
 
 The examples below subclass the default downloader. For example, a downloader that fetches up to four files at a time:
 
@@ -297,6 +298,8 @@ To get both, inherit `ChecksumDownloader` from `ParallelDownloader`. Custom down
 #### `sha256`
 
 Riffer never checks `sha256`. Check it in a custom downloader, as above, or in an [`:after_files_download` guardrail](GUARDRAILS.md#files). A file sent as a URL never passes through riffer, so its `sha256` can't be checked, and whether a file goes out as a URL depends on the provider.
+
+`sha256` is also what a downloader can look up a file [loaded without its content](MESSAGES.md#saving-and-loading-files) by.
 
 ### Model Catalog
 

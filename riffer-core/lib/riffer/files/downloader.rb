@@ -37,7 +37,16 @@ class Riffer::Files::Downloader
       return Riffer::Files::Resolver::LegacyDownloader.new.call(files, max_bytes: size_limit, timeout: seconds)
     end
 
-    files.map { |file| download(file.url.to_s) }
+    files.map do |file|
+      url = file.url
+      unless url
+        raise Riffer::FileDataMissingError,
+              "#{file.filename || file.media_type} has no URL to download; a file loaded without its content " \
+              "needs a config.files.downloader that supplies its bytes"
+      end
+
+      download(url)
+    end
   end
 
   private
