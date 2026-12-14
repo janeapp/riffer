@@ -129,6 +129,15 @@ class Riffer::Agent::Session
   end
 
   #--
+  #: () -> Array[Riffer::Messages::Base]
+  def repair
+    kept = Repair.prune_orphans(@messages)
+    removed = @messages - kept
+    set(kept)
+    removed
+  end
+
+  #--
   #: () -> Enumerator[Riffer::Messages::Base, self]
   #: () { (Riffer::Messages::Base) -> void } -> untyped
   def each(&block)
