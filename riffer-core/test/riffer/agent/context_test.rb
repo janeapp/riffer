@@ -43,16 +43,10 @@ describe Riffer::Agent::Context do
         must_raise Riffer::ArgumentError
     end
 
-    it "deprecates passing :deferred_tools, which a future release reserves" do
-      error = expect { Riffer::Agent::Context.new(deferred_tools: []) }.must_raise Riffer::DeprecationError
+    it "raises when :deferred_tools is passed by the caller" do
+      error = expect { Riffer::Agent::Context.new(deferred_tools: []) }.must_raise Riffer::ArgumentError
 
-      expect(error.message).must_match(/Passing :deferred_tools in context: is deprecated/)
-    end
-
-    it "keeps a caller's :deferred_tools value apart from context.deferred_tools" do
-      context = allow_deprecations { Riffer::Agent::Context.new(deferred_tools: "mine") }
-
-      expect([context[:deferred_tools], context.deferred_tools]).must_equal ["mine", nil]
+      expect(error.message).must_equal "Reserved keys cannot be passed in context: deferred_tools"
     end
 
     it "defaults deferred_tools to nil" do

@@ -2,6 +2,26 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.66.0
+
+### `deferred_tools` is a reserved context key
+
+Passing your own `:deferred_tools` key in `context:` raises `Riffer::ArgumentError`, as `:skills` and `:token_usage` already do. 0.57.0 deprecated it. The key belongs to the agent's [deferred tools](https://riffer.ai/guides/tools/#loading-deferred-tools-experimental), which tools read as `context.deferred_tools`.
+
+Rename your key, and read it under the new name:
+
+```ruby
+# Before
+MyAgent.new(context: {deferred_tools: pending_jobs})
+context[:deferred_tools]
+
+# After
+MyAgent.new(context: {pending_jobs: pending_jobs})
+context[:pending_jobs]
+```
+
+Drop `:context_deferred_tools_key` from `config.silenced_deprecations`; nothing reports it any more.
+
 ## 0.64.0
 
 ### File downloads always go through the agent

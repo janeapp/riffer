@@ -44,10 +44,4 @@ class Riffer::Agent::Context
   # --
   # : () -> Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
-
-  private
-
-  # --
-  # : () -> void
-  def warn_deferred_tools_key: () -> void
 end
