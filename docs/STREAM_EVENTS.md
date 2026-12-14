@@ -130,7 +130,7 @@ event = Riffer::StreamEvents::ToolExecutionDone.new(
 )
 event.role        # => :tool
 event.call_id     # => "call_456"
-event.content     # => "Sunny, 22°C" (the result sent back to the model)
+event.content     # => "Sunny, 22°C" (what the tool returned)
 event.error       # => nil (the error message when the call failed)
 event.error_type  # => nil (the error type when the call failed, e.g. :timeout_error)
 event.duration    # => 0.84 (seconds)
@@ -139,6 +139,8 @@ event.duration    # => 0.84 (seconds)
 Every call gets one `ToolExecutionStart` and one `ToolExecutionDone`, matched by `call_id`, including calls riffer refuses itself: an unknown tool comes back with `error_type: :unknown_tool` and a deferred tool that hasn't been loaded with `:tool_not_loaded` (see [Tools — Error Handling](TOOL_ADVANCED.md#error-handling)). `duration` measures the call in the [tool runtime](TOOL_ADVANCED.md#tool-runtime), including any `around_tool_call` hook.
 
 With the `Threaded` or `Fibers` runtime the calls in a batch run concurrently, so their events interleave and each `ToolExecutionDone` arrives when that call finishes: a fast call's done event comes before a slow call's, whatever order the model made them in. With `Inline`, each call's pair arrives before the next call starts.
+
+The done event reports what the tool returned, before the agent checks it. A tool that loads a tool which isn't one of the agent's deferred tools reports success here, but the agent sends the model an `:invalid_tool_load` error instead (see [Tools — Loading Deferred Tools](TOOLS.md#loading-deferred-tools-experimental)); read the result the model saw from the `Riffer::Messages::Tool` in the session.
 
 Only `stream` emits these. A call that raises past the runtime (from host code in `around_tool_call`, say) gets no `ToolExecutionDone`, since the stream raises instead.
 
