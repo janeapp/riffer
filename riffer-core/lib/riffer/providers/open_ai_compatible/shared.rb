@@ -10,6 +10,13 @@ module Riffer::Providers::OpenAICompatible::Shared
 
   private
 
+  # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
+  #--
+  #: (String) -> Hash[Symbol, untyped]
+  def user_id_params(_user_id)
+    {}
+  end
+
   #--
   #: (Symbol) -> Hash[Symbol, untyped]
   def default_reasoning_options(level)

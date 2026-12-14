@@ -235,6 +235,45 @@ Riffer::Providers::Repository.register(:acme) { AcmeGPT }
 | `web_search_tool(options)` | raises `Riffer::ArgumentError`                    | return the vendor's web search tool (OpenAI: `web_search_preview`) |
 | `native_deferred_tools?`   | `false`: deferred tools need the gateway strategy | `true` when the vendor accepts `additional_tools` input items      |
 
+## OpenAI Chat Completions-Compatible Endpoints
+
+For a service that speaks the OpenAI Chat Completions API, subclass `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI` instead of `Base`. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter's own request fields. It sends requests through the `openai` gem, so add it to your Gemfile; you supply the client:
+
+```ruby
+class Groq < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
+  def self.semconv_provider_name = "groq"
+
+  private
+
+  def build_client
+    ::OpenAI::Client.new(api_key: ENV.fetch("GROQ_API_KEY"), base_url: "https://api.groq.com/openai/v1")
+  end
+end
+
+Riffer::Providers::Repository.register(:groq) { Groq }
+```
+
+Read credentials from your own configuration or environment in `build_client`, never from `OPENAI_API_KEY`, so an OpenAI key is never sent to another vendor. Override these hooks where the vendor differs from the spec:
+
+| Hook                                             | Default                                         | Override to                                                                      |
+| ------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| `reasoning_params(reasoning)`                    | `{ reasoning_effort: reasoning }`               | send the `reasoning` option in the vendor's own fields (OpenRouter: `reasoning`) |
+| `user_id_params(user_id)`                        | `{}`: the `user_id` tag goes in `metadata` only | also send it in a vendor field (OpenRouter: `user`)                              |
+| `extract_reasoning(response)`                    | `[]`                                            | return the reasoning parts a response carries                                    |
+| `accumulate_reasoning_delta(delta, accumulated)` | `[]`                                            | fold a stream delta's reasoning into `accumulated`; return its text fragments    |
+| `streamed_reasoning(accumulated)`                | `[]`                                            | return the reasoning parts accumulated over a stream                             |
+| `reasoning_replay_params(reasoning)`             | `{}`                                            | add a replayed assistant message's reasoning in the vendor's fields              |
+| `native_finish_reason(choice)`                   | `nil`                                           | return the upstream finish reason a vendor reports beside the normalized one     |
+
+The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The `openai` gem's models drop fields outside the spec, so the hooks read a vendor's fields from a model's raw data hash, `model.to_h`:
+
+```ruby
+def extract_reasoning(response)
+  text = response.choices.first&.message&.to_h&.dig(:reasoning_content)
+  text ? [Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text)] : []
+end
+```
+
 ## Tool Support
 
 Tools are converted in `build_request_params` and passed through to both `execute_generate` and `execute_stream`:

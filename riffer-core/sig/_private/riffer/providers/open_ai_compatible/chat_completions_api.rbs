@@ -1,5 +1,5 @@
 # `client` is typed against the SDK, so this narrowing stays in _private (never ships)
-class Riffer::Providers::OpenRouter
+class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
   private
 
   def client: () -> ::OpenAI::Client

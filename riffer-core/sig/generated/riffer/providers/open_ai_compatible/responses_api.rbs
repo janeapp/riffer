@@ -26,11 +26,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # : (String) -> Hash[Symbol, untyped]
   def reasoning_params: (String) -> Hash[Symbol, untyped]
 
-  # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
-  # --
-  # : (String) -> Hash[Symbol, untyped]
-  def user_id_params: (String) -> Hash[Symbol, untyped]
-
   # --
   # : (untyped) -> Hash[Symbol, untyped]
   def web_search_tool: (untyped) -> Hash[Symbol, untyped]

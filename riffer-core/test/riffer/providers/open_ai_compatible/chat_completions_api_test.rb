@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
+  let(:provider_class) do
+    Class.new(Riffer::Providers::OpenAICompatible::ChatCompletionsAPI) do
+      private
+
+      def build_client
+        OpenAI::Client.new(api_key: "secret", base_url: "https://llm.example.test/v1")
+      end
+    end
+  end
+  let(:provider) { provider_class.new }
+  let(:messages) { [Riffer::Messages::User.new("Hi")] }
+
+  def request(options)
+    provider.send(:build_request_params, messages, "vendor-model", options)
+  end
+
+  it "generates through the subclass's client" do
+    response = {
+      id: "chatcmpl_1",
+      object: "chat.completion",
+      created: 0,
+      model: "vendor-model-1",
+      choices: [
+        {
+          index: 0,
+          finish_reason: "stop",
+          message: { role: "assistant", content: "Hello", reasoning_content: "thinking" },
+        },
+      ],
+    }
+    stub = stub_request(:post, "https://llm.example.test/v1/chat/completions").
+      with(body: { model: "vendor-model", messages: [{ role: "user", content: "Hi" }] }).
+      to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: response.to_json)
+
+    result = provider.generate_text(prompt: "Hi", model: "vendor-model")
+
+    assert_requested stub
+    expect([result.content, result.finish_reason, result.model, result.reasoning]).
+      must_equal ["Hello", :stop, "vendor-model-1", []]
+  end
+
+  it "streams through the subclass's client, opting into usage" do
+    chunks = [
+      { id: "c1", object: "chat.completion.chunk", created: 0, model: "vendor-model-1",
+        choices: [{ index: 0, delta: { content: "Hello" } }], },
+      { id: "c1", object: "chat.completion.chunk", created: 0, model: "vendor-model-1",
+        choices: [{ index: 0, delta: {}, finish_reason: "stop" }], },
+    ]
+    stub = stub_request(:post, "https://llm.example.test/v1/chat/completions").
+      with(body: hash_including(stream: true, stream_options: { include_usage: true })).
+      to_return(
+        status: 200,
+        headers: { "Content-Type" => "text/event-stream" },
+        body: [*chunks.map { |chunk| "data: #{chunk.to_json}\n\n" }, "data: [DONE]\n\n"].join,
+      )
+
+    stream_events = provider.stream_text(prompt: "Hi", model: "vendor-model").to_a
+
+    assert_requested stub
+    expect(stream_events.grep(Riffer::StreamEvents::TextDone).map(&:content)).must_equal ["Hello"]
+    expect(stream_events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:raw_finish_reason)).must_equal ["stop"]
+  end
+
+  it "sends tags only as metadata" do
+    params = request(tags: { "team" => "growth", "user_id" => "u_1" })
+
+    expect(params.except(:messages, :model)).must_equal(metadata: { "team" => "growth", "user_id" => "u_1" })
+  end
+
+  it "sends the reasoning option as the spec's reasoning_effort" do
+    expect(request(reasoning: "low").except(:messages, :model)).must_equal(reasoning_effort: "low")
+  end
+
+  it "replays no reasoning" do
+    part = Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: "thinking", format: "unknown")
+    assistant = Riffer::Messages::Assistant.new("Hello", reasoning: [part])
+
+    converted = provider.send(:convert_messages_to_chat_completions_format, [assistant])
+
+    expect(converted).must_equal [{ role: "assistant", content: "Hello" }]
+  end
+end

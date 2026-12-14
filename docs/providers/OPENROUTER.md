@@ -4,7 +4,7 @@ The OpenRouter provider connects Riffer to [OpenRouter](https://openrouter.ai) â
 
 OpenRouter is useful when you want one credential, one model-string format, and access to models Riffer doesn't have a direct provider for. It also offers built-in routing, fallback, and prompt transforms.
 
-> **Note:** OpenRouter exposes only the OpenAI **Chat Completions** API, not the Responses API. That's why this provider does not subclass `Riffer::Providers::OpenAI` (which uses Responses). It implements the five hook methods independently against Chat Completions while still sharing the `openai` Ruby gem.
+> **Note:** OpenRouter exposes only the OpenAI **Chat Completions** API, not the Responses API. That's why this provider does not subclass `Riffer::Providers::OpenAI` (which uses Responses). It builds on `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI`, the base for Chat Completions vendors, through the `openai` Ruby gem.
 
 ## Installation
 
