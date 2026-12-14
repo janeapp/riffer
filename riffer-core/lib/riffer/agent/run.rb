@@ -74,20 +74,12 @@ module Riffer::Agent::Run
 
     skills = agent.context.skills
     consumer_on_activate = skills&.on_activate
-    # A concurrent tool runtime activates skills away from the stream's fiber, which can't write to the stream, so
-    # those activations wait for the next tool event, which the runtime always hands over on the stream's fiber.
-    stream_fiber = Fiber.current
-    pending_activations = Thread::Queue.new #: Thread::Queue[Riffer::StreamEvents::SkillActivation]
-    on_tool_event = stream_yielder && lambda { |event|
-      stream_yielder << pending_activations.pop until pending_activations.empty?
-      stream_yielder << event
-    }
+    on_tool_event = stream_yielder && ->(event) { stream_yielder << event }
 
     if stream_yielder && skills
       skills.on_activate = lambda { |name|
         consumer_on_activate&.call(name)
-        activation = Riffer::StreamEvents::SkillActivation.new(name)
-        Fiber.current.equal?(stream_fiber) ? stream_yielder << activation : pending_activations << activation
+        stream_yielder << Riffer::StreamEvents::SkillActivation.new(name)
       }
     end
 
