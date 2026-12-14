@@ -24,7 +24,7 @@ Drop `:context_deferred_tools_key` from `config.silenced_deprecations`; nothing 
 
 ### OpenAI and Azure OpenAI move off the openai gem
 
-This release adds the `config.future.openai_http_client` [future flag](https://riffer.ai/guides/configuration/#future-flags). Apart from the deprecation warning below, nothing changes until you turn it on; a later breaking release makes it the default and stops using the openai gem for these providers. With it on, the OpenAI and Azure OpenAI providers send requests through riffer's own Responses API transport, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::AzureOpenAI::Client`, built on `Riffer::HTTP::Client`. Request bodies are unchanged. See [OpenAI → HTTP Client](https://riffer.ai/guides/providers/openai/#http-client).
+This release adds the `config.future.openai_http_client` [future flag](https://riffer.ai/guides/configuration/#future-flags). Apart from the deprecation warning below and the note on custom subclasses at the end of this section, nothing changes until you turn it on; a later breaking release makes it the default and stops using the openai gem for these providers. With it on, the OpenAI and Azure OpenAI providers send requests through riffer's own Responses API transport, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::AzureOpenAI::Client`, built on `Riffer::HTTP::Client`. Request bodies are unchanged. See [OpenAI → HTTP Client](https://riffer.ai/guides/providers/openai/#http-client).
 
 ```ruby
 Riffer.configure do |config|
