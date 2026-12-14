@@ -75,7 +75,7 @@ describe Riffer::Providers::AzureOpenAI do
 
     it "ignores credentials configured for the plain OpenAI provider" do
       Riffer.config.openai.base_url = "https://gateway.example/v1"
-      stub = stub_request(:post, "#{endpoint}responses").
+      stub = stub_request(:post, "#{endpoint.chomp('/')}/responses").
         with(headers: { "Authorization" => "Bearer #{api_key}" }).
         to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: '{"status":"completed"}')
 
