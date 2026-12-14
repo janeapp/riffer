@@ -48,6 +48,10 @@ class Riffer::Agent::Session
   def discard_pending_tool_calls: () -> Array[String]
 
   # --
+  # : () -> Array[Riffer::Messages::Base]
+  def repair: () -> Array[Riffer::Messages::Base]
+
+  # --
   # : () -> Enumerator[Riffer::Messages::Base, self]
   # : () { (Riffer::Messages::Base) -> void } -> untyped
   def each: () -> Enumerator[Riffer::Messages::Base, self]

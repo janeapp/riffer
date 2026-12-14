@@ -208,7 +208,7 @@ class Riffer::Agent
     # A caller-supplied session owns its contents (e.g. resumed history), so it
     # is not seeded.
     @session = session || Riffer::Agent::Session.new(messages: [@instruction_message, @skills_message].compact)
-    @session.set(Riffer::Agent::Session::Repair.prune_orphans(@session.messages))
+    @session.repair
   end
 
   #--

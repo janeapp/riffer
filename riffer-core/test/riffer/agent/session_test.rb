@@ -524,6 +524,59 @@ describe Riffer::Agent::Session do
     end
   end
 
+  describe "#repair" do
+    let(:followup) { Riffer::Messages::User.new("next", id: "u_2") }
+
+    it "returns [] and leaves messages unchanged when history is intact" do
+      original = session.messages.dup
+
+      expect(session.repair).must_equal []
+      expect(session.messages).must_equal original
+    end
+
+    it "drops a tool call with no result and returns it" do
+      s = Riffer::Agent::Session.new(messages: [user, tool_assistant, followup])
+
+      expect(s.repair).must_equal [tool_assistant]
+      expect(s.messages).must_equal [user, followup]
+    end
+
+    it "drops a tool result with no call and returns it" do
+      s = Riffer::Agent::Session.new(messages: [tool_msg, user, plain_assistant])
+
+      expect(s.repair).must_equal [tool_msg]
+      expect(s.messages).must_equal [user, plain_assistant]
+    end
+
+    it "keeps pending calls on the resume boundary" do
+      s = Riffer::Agent::Session.new(messages: [user, tool_assistant])
+
+      expect(s.repair).must_equal []
+      expect(s.pending_tool_calls.last.map(&:call_id)).must_equal ["c_1"]
+    end
+
+    it "does not fire on_message" do
+      seen = []
+      s = Riffer::Agent::Session.new(messages: [tool_msg, user])
+      s.on_message { |m| seen << m }
+      s.repair
+
+      expect(seen).must_equal []
+    end
+
+    it "repairs a history trimmed after the agent was built" do
+      agent = stub_agent("TrimmedHistoryAgent") { model "mock/riffer-1" }.new
+      agent.session.set([tool_msg, user, plain_assistant])
+
+      expect(agent.session.repair).must_equal [tool_msg]
+
+      agent.provider.stub_response("answer")
+      agent.generate("Next question")
+
+      expect(agent.session.messages.grep(Riffer::Messages::Tool)).must_equal []
+    end
+  end
+
   describe "Enumerable" do
     it "yields each message via #each" do
       collected = session.to_a
