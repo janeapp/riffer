@@ -274,7 +274,7 @@ The session exposes a small set of in-place mutators that enforce the `tool_use`
 - **`agent.session.update(tool_call_id:, **attrs)`** — Same as above but looks up the tool result by `tool_call_id:`. Preserves `name` and `id`. Use this to upgrade a `discard_pending_tool_calls` placeholder once the real result is available (`update(tool_call_id:, content:, error: nil, error_type: nil)`).
 - **`agent.session.remove(id:)`** — Removes a message; cascades to its `Tool` children when the target carries `tool_calls`. Raises if called on a `Tool` message (use `update(tool_call_id:, ...)` to rewrite a tool result instead).
 - **`agent.session.discard_pending_tool_calls`** — Answers every unanswered `tool_use` with an `:interrupted` placeholder result and returns the filled `call_id`s (see "Discarding pending tool calls after an interrupt" above).
-- **`agent.session.repair`** — Runs the same repair as construction: drops orphaned `tool_use` exchanges and parentless `Tool` messages, keeps pending calls on the resume boundary, and returns the removed messages. Only `Agent.new` repairs automatically, so call it after anything that can cut through a tool exchange — `set`, a `:before` guardrail that rewrites the session, or your own trimming — or the provider rejects the next request.
+- **`agent.session.repair`** — Runs the same repair as construction: drops orphaned `tool_use` exchanges and parentless `Tool` messages, keeps pending calls on the resume boundary, and returns the removed messages. Only `Agent.new` repairs automatically, so call it after anything that can cut through a tool exchange — `set` or your own trimming — or the provider rejects the next request.
 
 ```ruby
 agent.session.set(trimmed)
