@@ -146,15 +146,25 @@ describe Riffer::Providers::OpenRouter do
       client = Riffer::Providers::OpenRouter.new.send(:client)
       client.post("chat/completions", {})
 
-      expect(client).must_be_instance_of Riffer::Providers::OpenRouter::Client
+      expect(client).must_be_instance_of Riffer::Providers::OpenAI::Client
       assert_requested stub
+    end
+
+    it "labels errors from the client it builds as OpenRouter" do
+      body = '{"error":{"message":"No cookie auth credentials found","code":401}}'
+      url = "#{Riffer::Providers::OpenRouter::BASE_URL}/chat/completions"
+      stub_request(:post, url).to_return(status: 401, body: body)
+      client = Riffer::Providers::OpenRouter.new.send(:client)
+      error = expect { client.post("chat/completions", {}) }.must_raise Riffer::APIError
+
+      expect(error.message).must_equal "OpenRouter API error (401): No cookie auth credentials found"
     end
 
     it "falls back to OPENROUTER_API_KEY" do
       Riffer.config.openrouter.api_key = nil
 
       with_env("OPENROUTER_API_KEY" => "env-key") do
-        expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_instance_of Riffer::Providers::OpenRouter::Client
+        expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_instance_of Riffer::Providers::OpenAI::Client
       end
     end
 
@@ -222,7 +232,7 @@ describe Riffer::Providers::OpenRouter do
       end
 
       it "uses a configured riffer client with no warning" do
-        configured = Riffer::Providers::OpenRouter::Client.new(api_key: "k")
+        configured = Riffer::Providers::OpenAI::Client.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
         Riffer.config.openrouter.client = configured
 
         expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_same_as configured

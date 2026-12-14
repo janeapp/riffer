@@ -43,15 +43,16 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
 
     if http_client?
       raise Riffer::ArgumentError,
-            "With config.future.openrouter_http_client on, #{self.class} takes a #{self.class}::Client, not the " \
-            "openai gem's OpenAI::Client; pass timeouts, retries and proxies through its connection: (see the " \
-            "provider docs)"
+            "With config.future.openrouter_http_client on, #{self.class} takes a Riffer::Providers::OpenAI::Client, " \
+            "not the openai gem's OpenAI::Client; pass timeouts, retries and proxies through its connection: (see " \
+            "the provider docs)"
     end
 
     Riffer::Deprecation.warn(
       id: :openrouter_gem_client,
       message: "#{self.class} on the openai gem's OpenAI::Client is deprecated and will be removed; set " \
-               "config.future.openrouter_http_client = true or pass a #{self.class}::Client (see UPGRADING.md).",
+               "config.future.openrouter_http_client = true or pass a Riffer::Providers::OpenAI::Client (see " \
+               "UPGRADING.md).",
     )
     GemTransport.new(resolved)
   end
@@ -75,7 +76,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: () -> Riffer::Providers::OpenRouter::Client
+  #: () -> Riffer::Providers::OpenAI::Client
   def build_http_client
     key = api_key
     unless key
@@ -83,7 +84,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
             "OpenRouter requires an API key: set config.openrouter.api_key or OPENROUTER_API_KEY"
     end
 
-    Client.new(api_key: key)
+    Riffer::Providers::OpenAI::Client.new(api_key: key, base_url: BASE_URL, label: "OpenRouter")
   end
 
   #--

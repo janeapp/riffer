@@ -6,7 +6,7 @@ Each breaking release has an upgrade guide below. See the [stability policy](htt
 
 ### OpenRouter moves off the openai gem
 
-This release adds the `config.future.openrouter_http_client` [future flag](https://riffer.ai/guides/configuration/#future-flags). Apart from the deprecation warning below and the note on custom subclasses at the end of this section, nothing changes until you turn it on; a later breaking release makes it the default and stops using the openai gem for OpenRouter. With it on, the OpenRouter provider sends requests through riffer's own Chat Completions transport, `Riffer::Providers::OpenRouter::Client`, built on `Riffer::HTTP::Client`. Request bodies are unchanged. See [OpenRouter → HTTP Client](https://riffer.ai/guides/providers/openrouter/#http-client).
+This release adds the `config.future.openrouter_http_client` [future flag](https://riffer.ai/guides/configuration/#future-flags). Apart from the deprecation warning below and the note on custom subclasses at the end of this section, nothing changes until you turn it on; a later breaking release makes it the default and stops using the openai gem for OpenRouter. With it on, the OpenRouter provider sends requests through riffer's own HTTP client, `Riffer::Providers::OpenAI::Client` pointed at OpenRouter, built on `Riffer::HTTP::Client`. Request bodies are unchanged. See [OpenRouter → HTTP Client](https://riffer.ai/guides/providers/openrouter/#http-client).
 
 ```ruby
 Riffer.configure do |config|
@@ -14,11 +14,11 @@ Riffer.configure do |config|
 end
 ```
 
-Without the flag, every request the OpenRouter provider sends through an `OpenAI::Client`, whether riffer built it or you configured it, reports the `openrouter_gem_client` deprecation. A `Riffer::Providers::OpenRouter::Client` you assign to `config.openrouter.client` is used with or without the flag, with no warning.
+Without the flag, every request the OpenRouter provider sends through an `OpenAI::Client`, whether riffer built it or you configured it, reports the `openrouter_gem_client` deprecation. A `Riffer::Providers::OpenAI::Client` you assign to `config.openrouter.client` is used with or without the flag, with no warning.
 
 | Before                                                                                              | With the flag                                                                                                                                                                                                                                 |
 | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config.openrouter.client = OpenAI::Client.new(api_key:, base_url: "https://openrouter.ai/api/v1")` | `Riffer::Providers::OpenRouter::Client.new(api_key:, headers:, connection:)`. An `OpenAI::Client`, directly or from a Proc, raises `Riffer::ArgumentError`.                                                                                   |
+| `config.openrouter.client = OpenAI::Client.new(api_key:, base_url: "https://openrouter.ai/api/v1")` | `Riffer::Providers::OpenAI::Client.new(api_key:, base_url: Riffer::Providers::OpenRouter::BASE_URL, label: "OpenRouter", headers:, connection:)`. An `OpenAI::Client`, directly or from a Proc, raises `Riffer::ArgumentError`.               |
 | `rescue OpenAI::Errors::APIStatusError`                                                             | `rescue Riffer::APIError`, which carries `status` and `body`; connection failures raise `Faraday::Error`. Without the flag, the gem's `OpenAI::Errors` classes are raised as before; neither they nor `Faraday::Error` are a `Riffer::Error`. |
 | The gem retried failed requests twice                                                               | No retries by default. Add [faraday-retry](https://github.com/lostisland/faraday-retry) through `connection:`; see [Connections](https://riffer.ai/guides/configuration/#connections).                                                        |
 | `timeout:` / `max_retries:` on the client                                                           | Set timeouts and retries on the Faraday `connection:`. The default is a 10-second open and 600-second read timeout.                                                                                                                           |
@@ -28,7 +28,7 @@ Without the flag, every request the OpenRouter provider sends through an `OpenAI
 
 With the flag, riffer reads only `OPENROUTER_API_KEY`. Once your OpenAI, Azure OpenAI and OpenRouter traffic runs with their flags, drop `gem 'openai'` from your Gemfile if only these providers needed it.
 
-A provider subclassing `Riffer::Providers::OpenRouter` whose `build_client` returns an `OpenAI::Client` keeps working without the flag, with the deprecation; with it, return a `Riffer::Providers::OpenRouter::Client`. With or without the flag, overrides of its private parsing methods now receive the parsed JSON response, a Hash with Symbol keys, instead of SDK objects.
+A provider subclassing `Riffer::Providers::OpenRouter` whose `build_client` returns an `OpenAI::Client` keeps working without the flag, with the deprecation; with it, return a `Riffer::Providers::OpenAI::Client` with OpenRouter's `base_url`. With or without the flag, overrides of its private parsing methods now receive the parsed JSON response, a Hash with Symbol keys, instead of SDK objects.
 
 ## 0.66.0
 

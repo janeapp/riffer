@@ -44,7 +44,7 @@ The setting accepts a client instance or a no-argument `Proc`, resolved on every
 
 ## HTTP Client
 
-Riffer ships its own Chat Completions transport, `Riffer::Providers::OpenRouter::Client`, built on `Riffer::HTTP::Client`. Turn it on with the `openrouter_http_client` [future flag](../CONFIGURATION.md#future-flags):
+Riffer can send OpenRouter requests through its own HTTP client instead of the openai gem: the [OpenAI client](OPENAI.md#http-client), `Riffer::Providers::OpenAI::Client`, pointed at OpenRouter's API. Turn it on with the `openrouter_http_client` [future flag](../CONFIGURATION.md#future-flags):
 
 ```ruby
 Riffer.configure do |config|
@@ -60,21 +60,24 @@ To change timeouts, add retries or go through a proxy, build your own client and
 
 ```ruby
 Riffer.configure do |config|
-  config.openrouter.client = Riffer::Providers::OpenRouter::Client.new(
+  config.openrouter.client = Riffer::Providers::OpenAI::Client.new(
     api_key: ENV['OPENROUTER_API_KEY'],
+    base_url: Riffer::Providers::OpenRouter::BASE_URL,
+    label: 'OpenRouter',
     connection: Faraday.new(request: { open_timeout: 10, read_timeout: 120 })
   )
 end
 ```
 
-| Option       | Default                                | Description                                                       |
-| ------------ | -------------------------------------- | ----------------------------------------------------------------- |
-| `api_key`    | required                               | Sent as `Authorization: Bearer <api_key>`                         |
-| `base_url`   | `https://openrouter.ai/api/v1`         | API root; requests go to `<base_url>/chat/completions`            |
-| `headers`    | `{}`                                   | Sent on every request; replaces riffer's headers of the same name |
-| `connection` | Faraday defaults, 10s open / 600s read | Your own `Faraday::Connection`; see [Connections][connections]    |
+| Option       | Default                                | Description                                                                                                                                  |
+| ------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api_key`    | required                               | Sent as `Authorization: Bearer <api_key>`                                                                                                    |
+| `base_url`   | `https://api.openai.com/v1`            | API root; set it to `Riffer::Providers::OpenRouter::BASE_URL` (`https://openrouter.ai/api/v1`). Requests go to `<base_url>/chat/completions` |
+| `label`      | `OpenAI`                               | Names the vendor in API error messages; set it to `OpenRouter`                                                                               |
+| `headers`    | `{}`                                   | Sent on every request; replaces riffer's headers of the same name                                                                            |
+| `connection` | Faraday defaults, 10s open / 600s read | Your own `Faraday::Connection`; see [Connections][connections]                                                                               |
 
-Timeouts, retries, proxies and errors are covered in [Configuration → Connections][connections]. An API error becomes a `Riffer::APIError` carrying the HTTP status and body, e.g. `OpenRouter API error (401): No cookie auth credentials found`, and an error chunk mid-stream raises one with the chunk as its body. No requests are retried unless your connection adds retries.
+Timeouts, retries, proxies and errors are covered in [Configuration → Connections][connections]. An API error becomes a `Riffer::APIError` carrying the HTTP status and body, e.g. `OpenRouter API error (401): No cookie auth credentials found` with `label: 'OpenRouter'`, and an error chunk mid-stream raises one with the chunk as its body. No requests are retried unless your connection adds retries.
 
 With the flag on, an `OpenAI::Client` from the openai gem is not accepted and raises `Riffer::ArgumentError`.
 
