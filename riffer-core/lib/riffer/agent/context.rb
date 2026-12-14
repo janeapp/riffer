@@ -4,7 +4,7 @@
 class Riffer::Agent::Context
   # @rbs @data: Hash[Symbol, untyped]
 
-  RESERVED_KEYS = %i[skills token_usage].freeze #: Array[Symbol]
+  RESERVED_KEYS = %i[skills token_usage deferred_tools].freeze #: Array[Symbol]
 
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
   #--
@@ -15,7 +15,6 @@ class Riffer::Agent::Context
       raise Riffer::ArgumentError,
             "Reserved keys cannot be passed in context: #{reserved.join(', ')}"
     end
-    warn_deferred_tools_key if data.key?(:deferred_tools)
 
     @data = data.dup
     @data[:skills] = nil
@@ -85,17 +84,5 @@ class Riffer::Agent::Context
   #: () -> Hash[Symbol, untyped]
   def to_h
     @data.dup
-  end
-
-  private
-
-  #--
-  #: () -> void
-  def warn_deferred_tools_key
-    Riffer::Deprecation.warn(
-      id: :context_deferred_tools_key,
-      message: "Passing :deferred_tools in context: is deprecated; a future breaking release reserves the key " \
-               "for the agent's deferred tools (context.deferred_tools). Rename the key.",
-    )
   end
 end

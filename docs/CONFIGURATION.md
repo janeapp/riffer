@@ -347,7 +347,7 @@ Each report starts with its deprecation id in brackets (`param_class_types` abov
 ```ruby
 Riffer.configure do |config|
   config.deprecations = :raise if Rails.env.local?
-  config.silenced_deprecations = %i[param_class_types context_deferred_tools_key]
+  config.silenced_deprecations = %i[param_class_types file_error_constants]
 end
 ```
 
