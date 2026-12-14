@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.66.0](https://github.com/janeapp/riffer/compare/riffer/v0.65.0...riffer/v0.66.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **agent:** passing :deferred_tools in context: raises Riffer::ArgumentError instead of reporting the context_deferred_tools_key deprecation. Rename the key. See UPGRADING.md.
+
+### Features
+
+* **agent:** reserve the deferred_tools context key ([#669](https://github.com/janeapp/riffer/issues/669)) ([567b6e0](https://github.com/janeapp/riffer/commit/567b6e01432f8cd672dc146ea744baedccd823fd)), refs [#558](https://github.com/janeapp/riffer/issues/558)
+* **openai:** add OpenAICompatible::ResponsesAPI and an opt-in riffer-owned Responses API client behind config.future.openai_http_client ([fec7469](https://github.com/janeapp/riffer/commit/fec746915cbe4fd4e308a0869366ab4a8646aec3))
+* **session:** repair history on demand with Session#repair ([#670](https://github.com/janeapp/riffer/issues/670)) ([2f0d579](https://github.com/janeapp/riffer/commit/2f0d5799b460114806ea478c2dd7de85034e2ec1))
+
+
+### Bug Fixes
+
+* **messages:** load saved bytes-only files from history ([#657](https://github.com/janeapp/riffer/issues/657)) ([cd75b11](https://github.com/janeapp/riffer/commit/cd75b1165a90ad1528e8c39c1e9485865e3f07fb))
+
 ## [0.65.0](https://github.com/janeapp/riffer/compare/riffer/v0.64.0...riffer/v0.65.0) (2026-12-09)
 
 
