@@ -22,6 +22,13 @@ class Riffer::HTTP::Client
     )
   end
 
+  # Subclasses hold credentials in ivars, which the default inspect would print.
+  #--
+  #: () -> String
+  def inspect
+    "#<#{self.class.name}>"
+  end
+
   # Raises Riffer::APIError on a non-success status.
   #--
   #: (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]

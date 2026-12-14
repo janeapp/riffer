@@ -12,8 +12,18 @@ class Riffer::Providers::AzureOpenAI < Riffer::Providers::OpenAI
   def global_client: () -> untyped
 
   # --
+  # : () -> Riffer::Providers::AzureOpenAI::Client
+  def build_http_client: () -> Riffer::Providers::AzureOpenAI::Client
+
+  # --
   # : () -> untyped
-  def build_client: () -> untyped
+  def build_gem_client: () -> untyped
+
+  # Reads only Azure's own settings, never OPENAI_API_KEY or OPENAI_BASE_URL, so an OpenAI key is never sent to
+  # Azure.
+  # --
+  # : () -> [String?, String?]
+  def credentials: () -> [ String?, String? ]
 
   # Azure resolves and decrypts reasoning items only within the resource that produced them.
   # --

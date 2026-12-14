@@ -7,15 +7,27 @@ describe Riffer::Providers::AzureOpenAI do
   let(:endpoint) { ENV.fetch("AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com/") }
 
   before do
+    Riffer.config.future.openai_http_client = true
     Riffer.config.azure_openai.api_key = api_key
     Riffer.config.azure_openai.endpoint = endpoint
   end
 
   after do
+    Riffer.config.future.openai_http_client = false
     Riffer.config.azure_openai.api_key = nil
     Riffer.config.azure_openai.endpoint = nil
     Riffer.config.azure_openai.client = nil
   end
+
+  def with_env(vars)
+    original = vars.keys.to_h { |key| [key, ENV.fetch(key, nil)] }
+    vars.each { |key, value| ENV[key] = value }
+    yield
+  ensure
+    original.each { |key, value| ENV[key] = value }
+  end
+
+  openai_env = { "OPENAI_API_KEY" => "sk-openai-secret", "OPENAI_BASE_URL" => "https://gateway.example/v1" }
 
   describe ".semconv_provider_name" do
     it "returns the semconv well-known value" do
@@ -56,15 +68,20 @@ describe Riffer::Providers::AzureOpenAI do
     it "ignores a client configured for the plain OpenAI provider" do
       Riffer.config.openai.client = Object.new
 
-      expect(Riffer::Providers::AzureOpenAI.new.send(:client)).must_be_instance_of OpenAI::Client
+      expect(Riffer::Providers::AzureOpenAI.new.send(:client)).must_be_instance_of Riffer::Providers::AzureOpenAI::Client
     ensure
       Riffer.config.openai.client = nil
     end
 
     it "ignores credentials configured for the plain OpenAI provider" do
       Riffer.config.openai.base_url = "https://gateway.example/v1"
+      stub = stub_request(:post, "#{endpoint.chomp('/')}/responses").
+        with(headers: { "Authorization" => "Bearer #{api_key}" }).
+        to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: '{"status":"completed"}')
 
-      expect(Riffer::Providers::AzureOpenAI.new.send(:client).base_url.to_s).must_equal endpoint
+      Riffer::Providers::AzureOpenAI.new.generate_text(prompt: "Hi", model: "gpt-5-mini")
+
+      assert_requested stub
     ensure
       Riffer.config.openai.base_url = nil
     end
@@ -76,15 +93,41 @@ describe Riffer::Providers::AzureOpenAI do
     end
 
     it "never falls back to OPENAI_API_KEY or OPENAI_BASE_URL" do
-      originals = ENV.to_hash.slice("OPENAI_API_KEY", "OPENAI_BASE_URL", "AZURE_OPENAI_API_KEY")
-      ENV["OPENAI_API_KEY"] = "sk-openai-secret"
-      ENV["OPENAI_BASE_URL"] = "https://gateway.example/v1"
-      ENV["AZURE_OPENAI_API_KEY"] = nil
       Riffer.config.azure_openai.api_key = nil
 
-      expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise ArgumentError
-    ensure
-      %w[OPENAI_API_KEY OPENAI_BASE_URL AZURE_OPENAI_API_KEY].each { |k| ENV[k] = originals[k] }
+      with_env(openai_env.merge("AZURE_OPENAI_API_KEY" => nil)) do
+        expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise ArgumentError
+      end
+    end
+
+    it "raises without an endpoint" do
+      Riffer.config.azure_openai.endpoint = nil
+
+      with_env("AZURE_OPENAI_ENDPOINT" => nil) do
+        error = expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+        expect(error.message).must_include "AZURE_OPENAI_ENDPOINT"
+      end
+    end
+  end
+
+  describe "without config.future.openai_http_client" do
+    before { Riffer.config.future.openai_http_client = false }
+
+    def build_client = Riffer::Providers::AzureOpenAI.new.send(:build_client)
+
+    it "builds an openai gem client for the endpoint and reports the deprecation" do
+      expect([build_client.api_key, build_client.base_url.to_s]).must_equal [api_key, endpoint]
+
+      error = expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise Riffer::DeprecationError
+      expect(error.message).must_include "Riffer::Providers::AzureOpenAI::Client"
+    end
+
+    it "never lets the gem fall back to OPENAI_API_KEY or OPENAI_BASE_URL" do
+      Riffer.config.azure_openai.api_key = nil
+
+      with_env(openai_env.merge("AZURE_OPENAI_API_KEY" => nil, "OPENAI_ADMIN_KEY" => nil)) do
+        expect { build_client }.must_raise ArgumentError
+      end
     end
   end
 

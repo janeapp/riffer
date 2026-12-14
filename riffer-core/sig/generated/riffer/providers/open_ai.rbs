@@ -1,28 +1,21 @@
 # Generated from lib/riffer/providers/open_ai.rb with RBS::Inline
 
-class Riffer::Providers::OpenAI < Riffer::Providers::Base
+class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::ResponsesAPI
   WEB_SEARCH_TOOL_TYPE: String
-
-  # Without this include, a web_search_call's search action carries no sources.
-  WEB_SEARCH_SOURCES_INCLUDE: String
-
-  # The Responses API has no finish_reason field, and an +incomplete+ status is only meaningful
-  # together with <tt>incomplete_details.reason</tt>.
-  FINISH_REASONS: Hash[String, Symbol | Hash[String, Symbol]]
 
   # --
   # : () -> String
   def self.semconv_provider_name: () -> String
 
-  # --
-  # : () -> void
-  def initialize: () -> void
-
-  # --
-  # : (Riffer::Messages::User::FilePart) -> Symbol
-  def file_delivery: (Riffer::Messages::User::FilePart) -> Symbol
-
   private
+
+  # --
+  # : () -> untyped
+  def client: () -> untyped
+
+  # --
+  # : () -> bool
+  def http_client?: () -> bool
 
   # --
   # : () -> untyped
@@ -33,62 +26,17 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
   def build_client: () -> untyped
 
   # --
-  # : (Symbol) -> Hash[Symbol, untyped]
-  def default_reasoning_options: (Symbol) -> Hash[Symbol, untyped]
+  # : () -> Riffer::Providers::OpenAI::Client
+  def build_http_client: () -> Riffer::Providers::OpenAI::Client
 
   # --
-  # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # : () -> untyped
+  def build_gem_client: () -> untyped
 
+  # A key with access to several organizations or projects bills its default one unless these name another.
   # --
-  # : (Hash[Symbol, untyped]) -> untyped
-  def execute_generate: (Hash[Symbol, untyped]) -> untyped
-
-  # --
-  # : (untyped) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage: (untyped) -> Riffer::Providers::TokenUsage?
-
-  # --
-  # : (untyped) -> Riffer::Providers::TokenUsage
-  def build_token_usage: (untyped) -> Riffer::Providers::TokenUsage
-
-  # --
-  # : (untyped) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
-
-  # --
-  # : (untyped) -> String?
-  def extract_model: (untyped) -> String?
-
-  # --
-  # : (untyped) -> Riffer::Providers::FinishReason?
-  def build_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
-
-  # --
-  # : (untyped, String) -> String?
-  def finish_detail: (untyped, String) -> String?
-
-  # --
-  # : (untyped) -> String
-  def extract_content: (untyped) -> String
-
-  # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-
-  # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-
-  # The trailing +:encrypted+ part is always present, even without a payload, so the item's id
-  # survives for replay: with +store+ on, OpenAI resolves the item from the id alone.
-  # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def build_reasoning_parts: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-
-  # --
-  # : (type: Symbol, id: String, ?text: String?, ?data: String?) -> Riffer::Messages::Assistant::ReasoningPart
-  def build_reasoning_part: (type: Symbol, id: String, ?text: String?, ?data: String?) -> Riffer::Messages::Assistant::ReasoningPart
+  # : () -> Hash[String, String]
+  def account_headers: () -> Hash[String, String]
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.
@@ -97,81 +45,14 @@ class Riffer::Providers::OpenAI < Riffer::Providers::Base
   def reasoning_format: () -> String
 
   # --
-  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
-  def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  # : () -> bool
+  def native_deferred_tools?: () -> bool
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_added_function_call: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # : (String) -> Hash[Symbol, untyped]
+  def user_id_params: (String) -> Hash[Symbol, untyped]
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_text_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_reasoning_summary_text_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_function_call_arguments_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # Emitted from the finished item rather than function_call_arguments.done, because only the
-  # item's status marks a call cut off by max_output_tokens, whose arguments can't be run.
-  # --
-  # : (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_function_call: (untyped, yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_response_finished: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, status: String, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_web_search_status: (untyped, status: String, yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_web_search: (untyped, yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_reasoning: (untyped, yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (Array[Riffer::Messages::Base], deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
-  def convert_messages_to_openai_format: (Array[Riffer::Messages::Base], deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
-
-  # --
-  # : (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[singleton(Riffer::Tool)]
-  def loaded_deferred_tools: (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[singleton(Riffer::Tool)]
-
-  # --
-  # : (Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
-  def convert_additional_tools_to_openai_format: (Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
-
-  # --
-  # : (Riffer::Messages::Assistant, deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
-  def convert_assistant_to_openai_format: (Riffer::Messages::Assistant, deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
-
-  # --
-  # : (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Array[Hash[Symbol, untyped]]
-  def convert_reasoning_to_openai_format: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Array[Hash[Symbol, untyped]]
-
-  # --
-  # : (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
-  def convert_reasoning_item_to_openai_format: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
-
-  # --
-  # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-  def convert_file_part_to_openai_format: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-
-  # The API rejects file data without a filename.
-  # --
-  # : (Riffer::Messages::User::FilePart) -> String
-  def document_filename: (Riffer::Messages::User::FilePart) -> String
-
-  # --
-  # : (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
-  def convert_tool_to_openai_format: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  # : (untyped) -> Hash[Symbol, untyped]
+  def web_search_tool: (untyped) -> Hash[Symbol, untyped]
 end

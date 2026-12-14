@@ -1,0 +1,31 @@
+# Generated from lib/riffer/providers/open_ai/gem_transport.rb with RBS::Inline
+
+# Keeps the openai gem's retries, timeouts and error classes while config.future.openai_http_client is off.
+class Riffer::Providers::OpenAI::GemTransport
+  @client: untyped
+
+  # --
+  # : (untyped) -> void
+  def initialize: (untyped) -> void
+
+  # The gem builds the URL from its own base_url, so the path is unused.
+  # --
+  # : (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  def post: (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+
+  # --
+  # : (String, Hash[Symbol, untyped]) { (String) -> void } -> void
+  def post_stream: (String, Hash[Symbol, untyped]) { (String) -> void } -> void
+
+  private
+
+  # --
+  # : (untyped) -> Hash[Symbol, untyped]
+  def wire: (untyped) -> Hash[Symbol, untyped]
+
+  # The gem coerces enum values to Symbols, which JSON writes back as the wire's Strings. Serialized from to_h
+  # because an event type the gem doesn't know arrives as an UnknownStreamEvent, which has no to_json of its own.
+  # --
+  # : (untyped) -> String
+  def wire_json: (untyped) -> String
+end

@@ -204,6 +204,37 @@ Riffer::Providers::Repository.register(:acme) { AcmeClaude }
 
 `messages_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `ANTHROPIC_API_KEY`, so an Anthropic key is never sent to another vendor.
 
+## OpenAI Responses-Compatible Endpoints
+
+For a service that speaks the OpenAI Responses API, subclass `Riffer::Providers::OpenAICompatible::ResponsesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
+
+```ruby
+class AcmeGPT < Riffer::Providers::OpenAICompatible::ResponsesAPI
+  private
+
+  def build_client
+    Riffer::Providers::OpenAI::Client.new(api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1")
+  end
+
+  def reasoning_format = "acme-responses-v1"
+
+  # Only when the endpoint differs from POST <base_url>/responses with the standard body:
+  def responses_path(model, stream:) = "deployments/#{model}/responses"
+  def request_body(params, stream:) = super.except(:model)
+end
+
+Riffer::Providers::Repository.register(:acme) { AcmeGPT }
+```
+
+`responses_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `OPENAI_API_KEY`, so an OpenAI key is never sent to another vendor. `reasoning_format` tags the reasoning parts the provider captures, and only parts carrying it are replayed, because a vendor resolves only the reasoning items it produced. Override these hooks where the request differs from the base:
+
+| Hook                       | Default                                           | Override to                                                        |
+| -------------------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| `reasoning_params(effort)` | `{ reasoning: { effort:, summary: "auto" } }`     | send the `reasoning` option in the vendor's own fields             |
+| `user_id_params(user_id)`  | `{}`: the `user_id` tag goes in `metadata` only   | also send it in a vendor field (OpenAI: `safety_identifier`)       |
+| `web_search_tool(options)` | raises `Riffer::ArgumentError`                    | return the vendor's web search tool (OpenAI: `web_search_preview`) |
+| `native_deferred_tools?`   | `false`: deferred tools need the gateway strategy | `true` when the vendor accepts `additional_tools` input items      |
+
 ## Tool Support
 
 Tools are converted in `build_request_params` and passed through to both `execute_generate` and `execute_stream`:
