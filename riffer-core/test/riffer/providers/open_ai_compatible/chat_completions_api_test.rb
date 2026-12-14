@@ -71,6 +71,12 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     expect(request(reasoning: "low").except(:messages, :model)).must_equal(reasoning_effort: "low")
   end
 
+  it "keeps an explicit reasoning_effort over the reasoning option" do
+    params = request(reasoning: "low", reasoning_effort: "high")
+
+    expect(params.except(:messages, :model)).must_equal(reasoning_effort: "high")
+  end
+
   it "replays no reasoning" do
     part = Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: "thinking", format: "unknown")
     assistant = Riffer::Messages::Assistant.new("Hello", reasoning: [part])

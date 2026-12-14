@@ -78,7 +78,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
       params.merge!(user_id_params(user_id)) if user_id
     end
 
-    params.merge!(reasoning_params(reasoning)) if reasoning
+    params.merge!(reasoning_params(reasoning)) { |_key, explicit, _default| explicit } if reasoning
 
     params[:tools] = tools.map { |t| convert_tool_to_chat_completions_format(t) } if tools && !tools.empty?
 
