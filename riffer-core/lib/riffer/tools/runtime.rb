@@ -17,7 +17,6 @@ class Riffer::Tools::Runtime
     @runner = runner
   end
 
-  # +on_event+ receives a ToolExecutionStart and a ToolExecutionDone per call, always on the caller's thread and fiber.
   #--
   #: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
   def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {}, on_event: nil)
@@ -49,14 +48,13 @@ class Riffer::Tools::Runtime
 
   private
 
-  # A stream's yielder only accepts writes from the stream's own fiber, which a concurrent runner keeps busy until the
-  # whole batch ends. So the batch runs on a relay thread while this fiber hands each event on as it arrives.
   #--
   #: [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
   def relay_events(on_event)
     return yield(on_event) if on_event.nil? || @runner.is_a?(Riffer::Runner::Sequential)
 
     events = Thread::Queue.new
+    # A stream only accepts events from its own fiber, which the runner would otherwise hold until the batch ends.
     batch = Thread.new do
       Thread.current.report_on_exception = false
       yield ->(event) { events << event }
@@ -69,7 +67,7 @@ class Riffer::Tools::Runtime
       end
       batch.value
     ensure
-      # A consumer that leaves the stream early still waits for the calls in flight, so none keeps running unseen.
+      # A consumer that stops reading mid-batch would otherwise leave the rest of it running unseen.
       settle(batch)
     end
   end
@@ -79,7 +77,7 @@ class Riffer::Tools::Runtime
   def settle(thread)
     thread.join
   rescue StandardError
-    # Either +value+ has already raised it, or the stream was left and nothing is waiting for the result.
+    # +value+ has already raised it, or nobody is reading the stream any more.
   end
 
   #--

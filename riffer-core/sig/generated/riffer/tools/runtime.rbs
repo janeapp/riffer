@@ -7,7 +7,6 @@ class Riffer::Tools::Runtime
   # : (runner: Riffer::Runner) -> void
   def initialize: (runner: Riffer::Runner) -> void
 
-  # +on_event+ receives a ToolExecutionStart and a ToolExecutionDone per call, always on the caller's thread and fiber.
   # --
   # : (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
   def execute: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]]
@@ -19,8 +18,6 @@ class Riffer::Tools::Runtime
 
   private
 
-  # A stream's yielder only accepts writes from the stream's own fiber, which a concurrent runner keeps busy until the
-  # whole batch ends. So the batch runs on a relay thread while this fiber hands each event on as it arrives.
   # --
   # : [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
   def relay_events: [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
