@@ -3,13 +3,15 @@
 
 class Riffer::Agent::Context
   # @rbs @data: Hash[Symbol, untyped]
+  # @rbs @session: Riffer::Agent::Session
 
   RESERVED_KEYS = %i[skills token_usage].freeze #: Array[Symbol]
 
+  # +session+ holds the token usage, so saving the session saves it too.
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
   #--
-  #: (?Hash[Symbol, untyped]) -> void
-  def initialize(data = {})
+  #: (?Hash[Symbol, untyped], ?Riffer::Agent::Session) -> void
+  def initialize(data = {}, session = Riffer::Agent::Session.new)
     reserved = data.keys & RESERVED_KEYS
     if reserved.any?
       raise Riffer::ArgumentError,
@@ -19,7 +21,7 @@ class Riffer::Agent::Context
 
     @data = data.dup
     @data[:skills] = nil
-    @data[:token_usage] = nil
+    @session = session
     @deferred_tools = nil
   end
 
@@ -39,27 +41,22 @@ class Riffer::Agent::Context
     @data[:skills] = value
   end
 
-  # Cumulative across every run on this agent.
   #--
   #: () -> Riffer::Providers::TokenUsage?
   def token_usage
-    @data[:token_usage]
+    @session.token_usage
   end
 
   #--
   #: (Riffer::Providers::TokenUsage?) -> Riffer::Providers::TokenUsage?
   def token_usage=(value)
-    unless value.nil? || value.is_a?(Riffer::Providers::TokenUsage)
-      raise Riffer::ArgumentError,
-            "token_usage must be a Riffer::Providers::TokenUsage or nil, got #{value.class}"
-    end
-    @data[:token_usage] = value
+    @session.token_usage = value
   end
 
   #--
   #: (Symbol) -> untyped
   def [](key)
-    @data[key]
+    to_h[key]
   end
 
   attr_reader :deferred_tools #: Array[singleton(Riffer::Tool)]? # @dynamic deferred_tools
@@ -78,13 +75,13 @@ class Riffer::Agent::Context
   #--
   #: (*Symbol) -> untyped
   def dig(*keys)
-    @data.dig(*keys)
+    to_h.dig(*keys)
   end
 
   #--
   #: () -> Hash[Symbol, untyped]
   def to_h
-    @data.dup
+    @data.merge(token_usage: token_usage)
   end
 
   private

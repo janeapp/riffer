@@ -190,7 +190,8 @@ class Riffer::Agent
   #: (?session: Riffer::Agent::Session?, ?context: Hash[Symbol, untyped]?, ?config: Riffer::Agent::Config?) -> void
   def initialize(session: nil, context: nil, config: nil)
     @config = config || self.class.config
-    @context = Riffer::Agent::Context.new(context || {})
+    @session = session || Riffer::Agent::Session.new
+    @context = Riffer::Agent::Context.new(context || {}, @session)
 
     @provider_name, @model_name = resolve_provider_and_model
     @provider = build_provider
@@ -207,7 +208,7 @@ class Riffer::Agent
 
     # A caller-supplied session owns its contents (e.g. resumed history), so it
     # is not seeded.
-    @session = session || Riffer::Agent::Session.new(messages: [@instruction_message, @skills_message].compact)
+    @session.set([@instruction_message, @skills_message].compact) unless session
     @session.set(Riffer::Agent::Session::Repair.prune_orphans(@session.messages))
   end
 

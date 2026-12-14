@@ -224,7 +224,7 @@ MyAgent.new(context: {user_id: 123}).generate("Show my orders")
 Three keys are framework-managed and exposed as typed accessors:
 
 - `context.skills` — the resolved `Riffer::Skills::Context` when the agent has skills configured, otherwise `nil`.
-- `context.token_usage` — the cumulative `Riffer::Providers::TokenUsage` across every run on the agent, or `nil` before the first response.
+- `context.token_usage` — the cumulative `Riffer::Providers::TokenUsage` across every run on the agent's session, or `nil` before the first response.
 - `context.deferred_tools` — the agent's [deferred tools](#loading-deferred-tools-experimental), loaded or not (`[]` when it has none).
 
 Passing your own `:deferred_tools` key in `context:` is deprecated: it still works, and `context[:deferred_tools]` returns your value, but it prints a [deprecation warning](STABILITY.md#deprecations), and a future breaking release reserves the key. Rename it.

@@ -21,6 +21,148 @@ describe Riffer::Agent::Session do
     it "accepts a seeded messages array" do
       expect(Riffer::Agent::Session.new(messages: [user]).messages).must_equal [user]
     end
+
+    it "copies the messages array it is given" do
+      seed = [user]
+      Riffer::Agent::Session.new(messages: seed).add(plain_assistant)
+
+      expect(seed).must_equal [user]
+    end
+
+    it "defaults token_usage to nil" do
+      expect(Riffer::Agent::Session.new.token_usage).must_be_nil
+    end
+
+    it "accepts a seeded token_usage" do
+      usage = Riffer::Providers::TokenUsage.new(input_tokens: 10, output_tokens: 5)
+
+      expect(Riffer::Agent::Session.new(token_usage: usage).token_usage).must_be_same_as usage
+    end
+
+    it "raises on a non-TokenUsage token_usage" do
+      expect { Riffer::Agent::Session.new(token_usage: { input_tokens: 1 }) }.must_raise Riffer::ArgumentError
+    end
+  end
+
+  describe "#token_usage=" do
+    it "raises on a non-TokenUsage, non-nil value" do
+      error = expect { Riffer::Agent::Session.new.token_usage = 42 }.must_raise Riffer::ArgumentError
+      expect(error.message).must_match(/token_usage must be a Riffer::Providers::TokenUsage or nil, got Integer/)
+    end
+  end
+
+  describe "serialization" do
+    let(:usage) do
+      Riffer::Providers::TokenUsage.new(input_tokens: 812, output_tokens: 40, cache_read_tokens: 100, cost: 0.25)
+    end
+    let(:system) { Riffer::Messages::System.new("Be brief.", id: "s_1") }
+    let(:saved) do
+      Riffer::Agent::Session.new(messages: [system, user, tool_assistant, tool_msg, plain_assistant],
+                                 token_usage: usage,)
+    end
+
+    it "writes the schema version, messages and token usage" do
+      expect(saved.to_h).must_equal(
+        schema_version: 1,
+        messages: [system, user, tool_assistant, tool_msg, plain_assistant].map(&:to_h),
+        token_usage: { input_tokens: 812, output_tokens: 40, cache_read_tokens: 100, cost: 0.25 },
+      )
+    end
+
+    it "writes a nil token usage when nothing has been reported" do
+      expect(Riffer::Agent::Session.new(messages: [user]).to_h[:token_usage]).must_be_nil
+    end
+
+    it "round-trips through to_h and from_h" do
+      loaded = Riffer::Agent::Session.from_h(saved.to_h)
+
+      expect([loaded.messages.map(&:to_h), loaded.token_usage.to_h]).must_equal [saved.to_h[:messages], usage.to_h]
+    end
+
+    it "round-trips through to_json and from_json" do
+      loaded = Riffer::Agent::Session.from_json(saved.to_json)
+
+      expect(loaded.to_h).must_equal saved.to_h
+    end
+
+    it "serializes through JSON.generate" do
+      expect(JSON.generate(saved)).must_equal saved.to_json
+    end
+
+    it "loads a session with no token usage" do
+      loaded = Riffer::Agent::Session.from_h(Riffer::Agent::Session.new(messages: [user]).to_h)
+
+      expect([loaded.messages.map(&:id), loaded.token_usage]).must_equal [["u_1"], nil]
+    end
+
+    it "keeps pending tool calls without repairing them" do
+      loaded = Riffer::Agent::Session.from_json(Riffer::Agent::Session.new(messages: [user, tool_assistant]).to_json)
+
+      expect(loaded.pending_tool_calls.last.map(&:call_id)).must_equal ["c_1"]
+    end
+
+    it "raises VersionError on an unsupported schema_version" do
+      error = expect { Riffer::Agent::Session.from_h(saved.to_h.merge(schema_version: 2)) }.
+        must_raise Riffer::Agent::Serializer::VersionError
+      expect(error.message).must_match(/Unsupported session schema_version: 2/)
+    end
+
+    it "raises VersionError when schema_version is missing" do
+      expect { Riffer::Agent::Session.from_h({ messages: [] }) }.must_raise Riffer::Agent::Serializer::VersionError
+    end
+  end
+
+  describe "save and resume with an agent" do
+    let(:calls) { [] }
+    let(:tool_class) do
+      seen = calls
+      stub_tool("SessionResumeTool") do
+        description "Records each call"
+        define_method(:call) do |context:|
+          seen << :called
+          text("done")
+        end
+      end
+    end
+    let(:agent_class) do
+      tool = tool_class
+      stub_agent("SessionResumeAgent") do
+        model "mock/riffer-1"
+        instructions "Be brief."
+        uses_tools [tool]
+      end
+    end
+
+    it "restores the token usage and runs pending tool calls once" do
+      original = agent_class.new
+      original.provider.stub_response(
+        "",
+        tool_calls: [{ name: "session_resume_tool", arguments: "{}" }],
+        token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 10),
+      )
+      original.session.on_message { |message| original.interrupt! if message.is_a?(Riffer::Messages::Assistant) }
+      original.generate("Use the tool")
+
+      row = { agent: original.to_json, session: original.session.to_json }
+      resumed = Riffer::Agent.from_json(
+        row[:agent],
+        session: Riffer::Agent::Session.from_json(row[:session]),
+        tool_resolver: ->(_descriptor) { tool_class },
+      )
+      restored_usage = resumed.context.token_usage.to_h
+      resumed.provider.stub_response(
+        "All done",
+        token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 50, output_tokens: 5),
+      )
+      response = resumed.generate
+
+      expect([restored_usage, calls, response.content, resumed.context.token_usage.to_h]).must_equal [
+        { input_tokens: 100, output_tokens: 10 },
+        [:called],
+        "All done",
+        { input_tokens: 150, output_tokens: 15 },
+      ]
+    end
   end
 
   describe "#on_message" do

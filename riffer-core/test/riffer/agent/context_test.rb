@@ -116,6 +116,17 @@ describe Riffer::Agent::Context do
       expect { context.token_usage = 42 }.must_raise Riffer::ArgumentError
     end
 
+    it "reads and writes the session's token usage" do
+      saved = Riffer::Providers::TokenUsage.new(input_tokens: 1, output_tokens: 1)
+      session = Riffer::Agent::Session.new(token_usage: saved)
+      context = Riffer::Agent::Context.new({}, session)
+      read = context.token_usage
+      usage = Riffer::Providers::TokenUsage.new(input_tokens: 10, output_tokens: 5)
+      context.token_usage = usage
+
+      expect([read, session.token_usage]).must_equal [saved, usage]
+    end
+
     it "exposes the written value via #[] (hash-style read still works)" do
       usage = Riffer::Providers::TokenUsage.new(input_tokens: 10, output_tokens: 5)
       context.token_usage = usage

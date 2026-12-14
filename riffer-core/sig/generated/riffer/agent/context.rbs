@@ -3,12 +3,15 @@
 class Riffer::Agent::Context
   @data: Hash[Symbol, untyped]
 
+  @session: Riffer::Agent::Session
+
   RESERVED_KEYS: Array[Symbol]
 
+  # +session+ holds the token usage, so saving the session saves it too.
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
   # --
-  # : (?Hash[Symbol, untyped]) -> void
-  def initialize: (?Hash[Symbol, untyped]) -> void
+  # : (?Hash[Symbol, untyped], ?Riffer::Agent::Session) -> void
+  def initialize: (?Hash[Symbol, untyped], ?Riffer::Agent::Session) -> void
 
   # --
   # : () -> Riffer::Skills::Context?
@@ -18,7 +21,6 @@ class Riffer::Agent::Context
   # : (Riffer::Skills::Context?) -> Riffer::Skills::Context?
   def skills=: (Riffer::Skills::Context?) -> Riffer::Skills::Context?
 
-  # Cumulative across every run on this agent.
   # --
   # : () -> Riffer::Providers::TokenUsage?
   def token_usage: () -> Riffer::Providers::TokenUsage?

@@ -3,13 +3,45 @@
 class Riffer::Agent::Session
   include Enumerable[Riffer::Messages::Base]
 
+  # Bump only on an incompatible change to the hash shape.
+  SCHEMA_VERSION: Integer
+
+  @token_usage: Riffer::Providers::TokenUsage?
+
   @callbacks: Array[^(Riffer::Messages::Base) -> void]
 
   attr_reader messages: Array[Riffer::Messages::Base]
 
+  # Cumulative across every run on this session.
+  attr_reader token_usage: Riffer::Providers::TokenUsage?
+
+  # Doesn't repair the history; Riffer::Agent.new does that for a session it's given.
+  # Raises Riffer::Agent::Serializer::VersionError on an unsupported +schema_version+.
   # --
-  # : (?messages: Array[Riffer::Messages::Base]) -> void
-  def initialize: (?messages: Array[Riffer::Messages::Base]) -> void
+  # : (Hash[Symbol, untyped]) -> Riffer::Agent::Session
+  def self.from_h: (Hash[Symbol, untyped]) -> Riffer::Agent::Session
+
+  # --
+  # : (String) -> Riffer::Agent::Session
+  def self.from_json: (String) -> Riffer::Agent::Session
+
+  # --
+  # : (?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  def initialize: (?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+
+  # --
+  # : (Riffer::Providers::TokenUsage?) -> Riffer::Providers::TokenUsage?
+  def token_usage=: (Riffer::Providers::TokenUsage?) -> Riffer::Providers::TokenUsage?
+
+  # --
+  # : () -> Hash[Symbol, untyped]
+  def to_h: () -> Hash[Symbol, untyped]
+
+  # The +*+ absorbs JSON's generator-state argument so
+  # <tt>JSON.generate(session)</tt> works.
+  # --
+  # : (*untyped) -> String
+  def to_json: (*untyped) -> String
 
   # --
   # : () { (Riffer::Messages::Base) -> void } -> self

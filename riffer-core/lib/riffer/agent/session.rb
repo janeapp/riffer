@@ -1,18 +1,80 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require "json"
+
 class Riffer::Agent::Session
   include Enumerable #[Riffer::Messages::Base]
 
+  # Bump only on an incompatible change to the hash shape.
+  SCHEMA_VERSION = 1 #: Integer
+
   # @rbs @callbacks: Array[^(Riffer::Messages::Base) -> void]
+  # @rbs @token_usage: Riffer::Providers::TokenUsage?
 
   attr_reader :messages #: Array[Riffer::Messages::Base] # @dynamic messages
 
+  # Cumulative across every run on this session.
+  attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
+
+  # Doesn't repair the history; Riffer::Agent.new does that for a session it's given.
+  # Raises Riffer::Agent::Serializer::VersionError on an unsupported +schema_version+.
   #--
-  #: (?messages: Array[Riffer::Messages::Base]) -> void
-  def initialize(messages: [])
-    @messages = messages
+  #: (Hash[Symbol, untyped]) -> Riffer::Agent::Session
+  def self.from_h(hash)
+    unless hash[:schema_version] == SCHEMA_VERSION
+      raise Riffer::Agent::Serializer::VersionError,
+            "Unsupported session schema_version: #{hash[:schema_version].inspect} " \
+            "(this Riffer supports #{SCHEMA_VERSION})"
+    end
+
+    usage = hash[:token_usage]
+    new(
+      messages: Array(hash[:messages]).map { |message| Riffer::Messages::Base.from_hash(message) },
+      token_usage: usage && Riffer::Providers::TokenUsage.from_hash(usage),
+    )
+  end
+
+  #--
+  #: (String) -> Riffer::Agent::Session
+  def self.from_json(json)
+    from_h(JSON.parse(json, symbolize_names: true))
+  end
+
+  #--
+  #: (?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  def initialize(messages: [], token_usage: nil)
+    @messages = messages.dup
     @callbacks = [] #: Array[^(Riffer::Messages::Base) -> void]
+    self.token_usage = token_usage
+  end
+
+  #--
+  #: (Riffer::Providers::TokenUsage?) -> Riffer::Providers::TokenUsage?
+  def token_usage=(value)
+    unless value.nil? || value.is_a?(Riffer::Providers::TokenUsage)
+      raise Riffer::ArgumentError,
+            "token_usage must be a Riffer::Providers::TokenUsage or nil, got #{value.class}"
+    end
+    @token_usage = value
+  end
+
+  #--
+  #: () -> Hash[Symbol, untyped]
+  def to_h
+    {
+      schema_version: SCHEMA_VERSION,
+      messages: @messages.map(&:to_h),
+      token_usage: @token_usage&.to_h,
+    }
+  end
+
+  # The +*+ absorbs JSON's generator-state argument so
+  # <tt>JSON.generate(session)</tt> works.
+  #--
+  #: (*untyped) -> String
+  def to_json(*)
+    JSON.generate(to_h)
   end
 
   #--

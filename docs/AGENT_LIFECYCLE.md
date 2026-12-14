@@ -202,7 +202,7 @@ if response.outcome.reason == :interrupted
 end
 ```
 
-**Cross-process resume** — when the agent is gone (process restart, async approval, etc.), construct a `Riffer::Agent::Session` from the persisted messages and pass it to a new agent. The agent uses the session as-is (no system messages added). Pending tool calls on the resume boundary are executed on the next `generate`/`stream`.
+**Cross-process resume** — when the agent is gone (process restart, async approval, etc.), construct a `Riffer::Agent::Session` from the persisted messages and pass it to a new agent. To save and load the whole conversation, including its token total, use `session.to_h` and `Riffer::Agent::Session.from_h` (see [Serialization](SERIALIZATION.md#saving-and-resuming-a-conversation)). The agent uses the session as-is (no system messages added). Pending tool calls on the resume boundary are executed on the next `generate`/`stream`.
 
 ```ruby
 # During generation, persist each new message via on_message
@@ -293,7 +293,7 @@ Mutators do **not** fire `on_message` — that callback is reserved for messages
 The mutable runtime context. A `Hash` threaded into every Proc-based DSL setting, guardrail, tool runtime, and skills resolution, and shared with every `Riffer::Agent::Run` this agent executes. Carries:
 
 - `context[:skills]` — the resolved `Riffer::Skills::Context` when skills are configured.
-- `context[:token_usage]` — the cumulative `Riffer::Providers::TokenUsage`, mutated by each Run as the loop progresses. Per-run totals are on `response.token_usage`.
+- `context[:token_usage]` — the cumulative `Riffer::Providers::TokenUsage`, mutated by each Run as the loop progresses. It's stored on the session (`agent.session.token_usage`), so [saving the session](SERIALIZATION.md#saving-and-resuming-a-conversation) keeps it. Per-run totals are on `response.token_usage`.
 - any caller-provided keys passed via `Agent.new(context: ...)`.
 
 ```ruby

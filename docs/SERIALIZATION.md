@@ -22,16 +22,36 @@ The hash forms (`to_h` / `from_h`) are public too, if you want to embed the hash
 
 `from_h` / `from_json` accept an optional `context:` — the rebuilt agent's **runtime** context, exactly the value you'd pass to `Agent.new(context:)`. It is **not** used to re-resolve the serialized definition (that's already resolved); it's threaded into tool dispatch and read by tools/runtimes at call time. Pass it when a tool or a remote runtime needs per-call data — e.g. `context: { tenant: "acme" }` for multi-tenant dispatch, or Maestro passing `context: { agent: self }` so its runtime can call back. Omit it (defaults to empty) when nothing downstream reads context.
 
-### Seeding conversation history
+### Saving and resuming a conversation
 
-The hash carries the agent **definition**, not its conversation history (see [What does not transfer](#what-does-not-transfer)). To resume a persisted conversation, pass a `session:` — exactly the value you'd pass to `Agent.new(session:)`:
+The agent hash carries the agent **definition**, not its conversation (see [What does not transfer](#what-does-not-transfer)). Save the conversation separately with the session's own `to_h` / `to_json`, and pass the loaded session to `from_h` as `session:`:
 
 ```ruby
-rebuilt = Riffer::Agent.from_h(data, session: persisted_session)
-rebuilt.generate # continues from the seeded history
+row = { agent: agent.to_h, session: agent.session.to_h }
+
+session = Riffer::Agent::Session.from_h(row[:session])
+agent = Riffer::Agent.from_h(row[:agent], session: session, tool_resolver: resolver, context: ctx)
+agent.context.token_usage # restored
+agent.generate            # runs any pending tool calls, then continues
 ```
 
-The session is used **as-is**: the rebuilt agent does not prepend anything to it, so the caller owns its full contents — **including the system instruction message**. Omit `session:` and the rebuilt agent builds a fresh session, seeded with the hash's `instructions` and an empty history. Because a supplied session is authoritative, the hash's `instructions` are not re-injected into it — make sure your persisted session already contains the system message.
+`Session.from_json` / `session.to_json` do the same over JSON. The session hash carries its own version and the running token total:
+
+```ruby
+{
+  schema_version: 1,                  # session format version
+  messages:       [ { role: :system, content: "You are…", id: "…" }, … ], # each message's to_h
+  token_usage:    { input_tokens: 812, output_tokens: 40 }                 # cumulative, or null before the first response
+}
+```
+
+The session owns the cumulative token usage, so `agent.context.token_usage` reads and writes `agent.session.token_usage`, and saving the session saves the total. Each message saves as its [`to_h`](MESSAGES.md#parts), so a [file part](MESSAGES.md#saving-and-loading-files) keeps only what its `to_h` writes.
+
+Pending tool calls aren't stored separately: they come from the history itself, so a conversation saved mid-turn (for example after an `interrupt!` on the assistant message) runs those calls once on the next `generate` or `stream`.
+
+`Session.from_h` loads the history exactly as saved and doesn't repair it. `Agent.new` and `Agent.from_h` repair a session they're given: they keep the calls pending at the end of the history and drop any other unanswered tool call or unmatched tool result. To answer the pending calls with placeholders instead of running them, use [`discard_pending_tool_calls`](AGENT_LIFECYCLE.md#interrupt).
+
+The rebuilt agent does not prepend anything to a session it's given, so the saved session supplies the system instruction message — which it does when it was saved from an agent. Omit `session:` and the rebuilt agent builds a fresh session, seeded with the hash's `instructions` and an empty history. `Session.from_h` raises `Riffer::Agent::Serializer::VersionError` on a `schema_version` it doesn't recognise.
 
 ## What the hash carries
 
