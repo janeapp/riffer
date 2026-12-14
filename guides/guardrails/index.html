@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.65.0</span>
+            <span class="version">v0.66.0</span>
           </div>
         </nav>
       </div>
@@ -607,7 +607,7 @@
   <li><strong><code>:after_files_download</code></strong> runs with the downloaded bytes on the files. Content policy goes here: checking <code>sha256</code>, checking content against <code>media_type</code>, malware scans.</li>
 </ul>
 
-<p>Files the provider sends as URLs are never downloaded, so they have no bytes in <code>:after_files_download</code>; tell them apart with <code>file.data_bytes.nil?</code>. Nothing downloads a file that an <code>:after_files_download</code> transform adds or swaps in: if the provider needs its bytes, it raises <code>Riffer::FileDataMissingError</code>. Swap URLs in <code>:before</code>.</p>
+<p>Files the provider sends as URLs are never downloaded, so they have no bytes in <code>:after_files_download</code>; tell them apart with <code>file.data_bytes.nil?</code>. A file <a href="/guides/messages/#saving-and-loading-files">loaded without its content</a> has no URL, so it’s always downloaded. Nothing downloads a file that an <code>:after_files_download</code> transform adds or swaps in: if the provider needs its bytes, it raises <code>Riffer::FileDataMissingError</code>. Swap URLs in <code>:before</code>.</p>
 
 <p>For example, one guardrail for both phases:</p>
 

@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.65.0</span>
+            <span class="version">v0.66.0</span>
           </div>
         </nav>
       </div>
@@ -779,7 +779,75 @@
 
 <p>A file can carry a <code>url:</code> alongside <code>data:</code> or <code>bytes:</code>. The inline content always wins: it’s what riffer sends to the provider, and the URL is never downloaded.</p>
 
-<p><code>to_h</code> leaves out file content that didn’t come from <code>data:</code>: downloaded content and <code>bytes:</code> content are never included. A <code>bytes:</code> file with a <code>url:</code> serializes to its URL, so <code>from_hash</code> rebuilds it as a URL file. A <code>bytes:</code> file without one serializes to its metadata only (<code>media_type</code>, <code>filename</code>, <code>sha256</code>), and <code>from_hash</code> raises <code>Riffer::ArgumentError</code> on that hash; attach the bytes again when you restore the message.</p>
+<h3 id="saving-and-loading-files">Saving and Loading Files</h3>
+
+<p><code>to_h</code> leaves out file content that didn’t come from <code>data:</code>: downloaded content and <code>bytes:</code> content are never included. What a saved file keeps depends on how it was built:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Built with</th>
+      <th><code>to_h</code> keeps</th>
+      <th><code>from_hash</code> loads</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>url:</code></td>
+      <td><code>url</code>, <code>media_type</code>, <code>filename</code>, <code>sha256</code></td>
+      <td>A URL file</td>
+    </tr>
+    <tr>
+      <td><code>data:</code></td>
+      <td><code>data</code>, <code>media_type</code>, <code>filename</code>, <code>sha256</code></td>
+      <td>A base64 file</td>
+    </tr>
+    <tr>
+      <td><code>bytes:</code> and <code>url:</code></td>
+      <td><code>url</code>, <code>media_type</code>, <code>filename</code>, <code>sha256</code></td>
+      <td>A URL file</td>
+    </tr>
+    <tr>
+      <td><code>bytes:</code></td>
+      <td><code>media_type</code>, <code>filename</code>, <code>sha256</code></td>
+      <td>A file without content or a URL</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Your app supplies the content of a file loaded without it, through the <a href="/guides/configuration/#custom-downloaders">downloader</a>. In an agent run, a file without content goes to <code>config.files.downloader</code> whatever the provider takes, URLs included, and riffer sends the bytes it returns inline. Look the file up in your own storage by its <code>sha256</code>, and hand every other file to the default downloader. <code>filename</code> is free text that comes back from your storage, so never use it as a path or storage key without sanitising it:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">StoredFileDownloader</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Files</span><span class="o">::</span><span class="no">Downloader</span>
+  <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="n">store</span><span class="p">:)</span>
+    <span class="k">super</span><span class="p">()</span>
+    <span class="vi">@store</span> <span class="o">=</span> <span class="n">store</span>
+  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="nf">call</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+    <span class="n">downloaded</span> <span class="o">=</span> <span class="k">super</span><span class="p">(</span><span class="n">files</span><span class="p">.</span><span class="nf">select</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:url?</span><span class="p">)).</span><span class="nf">each</span>
+    <span class="n">files</span><span class="p">.</span><span class="nf">map</span> <span class="p">{</span> <span class="o">|</span><span class="n">file</span><span class="o">|</span> <span class="n">file</span><span class="p">.</span><span class="nf">url?</span> <span class="p">?</span> <span class="n">downloaded</span><span class="p">.</span><span class="nf">next</span> <span class="p">:</span> <span class="vi">@store</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="n">file</span><span class="p">.</span><span class="nf">sha256</span><span class="p">)</span> <span class="p">}</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">allow_downloads</span> <span class="o">=</span> <span class="kp">true</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">downloader</span> <span class="o">=</span> <span class="no">StoredFileDownloader</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">store: </span><span class="no">MyStore</span><span class="p">)</span>
+<span class="k">end</span>
+
+<span class="n">file</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">User</span><span class="o">::</span><span class="no">FilePart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">bytes: </span><span class="n">pdf</span><span class="p">,</span> <span class="ss">media_type: </span><span class="s2">"application/pdf"</span><span class="p">,</span> <span class="ss">filename: </span><span class="s2">"report.pdf"</span><span class="p">,</span>
+                                            <span class="ss">sha256: </span><span class="no">Digest</span><span class="o">::</span><span class="no">SHA256</span><span class="p">.</span><span class="nf">hexdigest</span><span class="p">(</span><span class="n">pdf</span><span class="p">))</span>
+<span class="n">saved</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">User</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"Summarise this"</span><span class="p">,</span> <span class="ss">files: </span><span class="p">[</span><span class="n">file</span><span class="p">]).</span><span class="nf">to_h</span>
+<span class="c1"># =&gt; {role: :user, content: "Summarise this", files: [{media_type: "application/pdf", filename: "report.pdf", sha256: "..."}]}</span>
+
+<span class="n">loaded</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Base</span><span class="p">.</span><span class="nf">from_hash</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span>
+<span class="n">loaded</span><span class="p">.</span><span class="nf">files</span><span class="p">.</span><span class="nf">first</span><span class="p">.</span><span class="nf">url</span>  <span class="c1"># =&gt; nil</span>
+</code></pre></div></div>
+
+<p>The default downloader raises <code>Riffer::FileDataMissingError</code> for a file without content, and so does a provider called directly with one, or given one the downloader skipped.</p>
+
+<p>A <code>bytes:</code> file built without <code>sha256</code> or <code>filename</code> saves as just its <code>media_type</code>, leaving your app nothing to look it up by. Set <code>sha256:</code> on a <code>bytes:</code> file you plan to save.</p>
+
+<p>A hash with neither <code>url</code> nor <code>media_type</code> raises <code>Riffer::ArgumentError</code>.</p>
 
 <h3 id="hash-shorthand">Hash Shorthand</h3>
 

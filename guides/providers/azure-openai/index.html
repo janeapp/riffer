@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.65.0</span>
+            <span class="version">v0.66.0</span>
           </div>
         </nav>
       </div>
@@ -221,10 +221,12 @@
 
 <h2 id="installation">Installation</h2>
 
-<p>Add the OpenAI gem to your Gemfile (same gem as the OpenAI provider):</p>
+<p>By default the provider sends requests through the openai gem (the same gem as the OpenAI provider), so add it to your Gemfile:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gem</span> <span class="s1">'openai'</span>
 </code></pre></div></div>
+
+<p>That path is deprecated and prints a deprecation warning. The <a href="/guides/providers/openai/#http-client"><code>openai_http_client</code> future flag</a> switches Azure, like OpenAI, to riffer’s own client, which needs no gem.</p>
 
 <h2 id="configuration">Configuration</h2>
 
@@ -234,6 +236,8 @@
   <li>Global config (<code>Riffer.config.azure_openai.api_key</code> / <code>.endpoint</code>)</li>
   <li>Environment variables (<code>AZURE_OPENAI_API_KEY</code> / <code>AZURE_OPENAI_ENDPOINT</code>)</li>
 </ol>
+
+<p>The provider never reads <code>OPENAI_API_KEY</code> or <code>OPENAI_BASE_URL</code>, so an OpenAI key is never sent to Azure. With <code>config.future.openai_http_client</code> on, a missing key or endpoint raises <code>Riffer::ArgumentError</code>.</p>
 
 <h3 id="global-config">Global config</h3>
 
@@ -245,7 +249,16 @@
 
 <h3 id="custom-client">Custom client</h3>
 
-<p>Azure AD token auth, timeouts, and retries are configured on your own <code>OpenAI::Client</code>. A <code>Proc</code> is the right shape for expiring AD tokens — it is resolved on every LLM call:</p>
+<p>Azure AD token auth, timeouts, and retries are configured on your own client. A <code>Proc</code> is the right shape for expiring AD tokens — it is resolved on every LLM call. With <code>config.future.openai_http_client</code> on, use <code>Riffer::Providers::AzureOpenAI::Client</code>, the <a href="/guides/providers/openai/#http-client">OpenAI client</a> with a required <code>base_url</code> and errors labelled <code>Azure OpenAI API error</code>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">AzureOpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
+  <span class="p">}</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>The key or token is sent as <code>Authorization: Bearer</code>, and requests go to <code>&lt;endpoint&gt;/responses</code>. A riffer client you assign is used with or without the flag. On the deprecated openai gem path, assign an <code>OpenAI::Client</code> instead:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
@@ -253,6 +266,8 @@
   <span class="p">}</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<p>With the flag on, an <code>OpenAI::Client</code> raises <code>Riffer::ArgumentError</code>.</p>
 
 <p>See <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
 

@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.65.0</span>
+            <span class="version">v0.66.0</span>
           </div>
         </nav>
       </div>
@@ -257,10 +257,9 @@
 <p>Out of the box, each provider builds a default SDK client from its configured credentials. For anything beyond credentials — timeouts, retries, proxies, gateways — assign your own client to <code>config.&lt;provider&gt;.client</code>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
     <span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'OPENAI_API_KEY'</span><span class="p">],</span>
-    <span class="ss">timeout: </span><span class="mi">30</span><span class="p">,</span>
-    <span class="ss">max_retries: </span><span class="mi">4</span>
+    <span class="ss">connection: </span><span class="no">Faraday</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">request: </span><span class="p">{</span> <span class="ss">open_timeout: </span><span class="mi">10</span><span class="p">,</span> <span class="ss">read_timeout: </span><span class="mi">30</span> <span class="p">})</span>
   <span class="p">)</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">gemini</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Gemini</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
     <span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'GEMINI_API_KEY'</span><span class="p">],</span>
@@ -283,12 +282,12 @@
     <tr>
       <td>OpenAI</td>
       <td><code>config.openai.client</code></td>
-      <td><code>OpenAI::Client</code></td>
+      <td><code>OpenAI::Client</code>; <code>Riffer::Providers::OpenAI::Client</code> with <code>config.future.openai_http_client</code></td>
     </tr>
     <tr>
       <td>Azure OpenAI</td>
       <td><code>config.azure_openai.client</code></td>
-      <td><code>OpenAI::Client</code> (with the Azure endpoint as <code>base_url</code>)</td>
+      <td><code>OpenAI::Client</code> (with the Azure endpoint as <code>base_url</code>); <code>Riffer::Providers::AzureOpenAI::Client</code> with <code>config.future.openai_http_client</code></td>
     </tr>
     <tr>
       <td>Anthropic</td>
@@ -333,7 +332,7 @@
 
   <span class="c1"># Re-resolved before the token goes stale.</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
-    <span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">AzureOpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
   <span class="p">}</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -347,6 +346,8 @@
 <p>A credential you leave unset in riffer is omitted from the default client rather than passed as <code>nil</code>, so each vendor SDK still applies its own resolution. <code>OPENAI_API_KEY</code> / <code>OPENAI_BASE_URL</code> and the AWS chains — region from <code>AWS_REGION</code> / <code>AWS_DEFAULT_REGION</code> / shared config, credentials from the environment, the shared credentials file, or an instance/task IAM role — all work with no riffer configuration at all.</p>
 
 <p>Two providers deliberately opt out: <code>OpenRouter</code> and <code>AzureOpenAI</code> borrow <code>OpenAI::Client</code> to reach a <strong>different</strong> vendor, so they always pass their credential and endpoint explicitly. Falling through would let the OpenAI SDK pick up <code>OPENAI_API_KEY</code> / <code>OPENAI_BASE_URL</code> and send an OpenAI credential to <code>openrouter.ai</code> or your Azure endpoint. With nothing configured they raise instead — set <code>config.openrouter.api_key</code> / <code>OPENROUTER_API_KEY</code>, or <code>config.azure_openai.api_key</code> and <code>.endpoint</code> / <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code>.</p>
+
+<p>With <code>config.future.openai_http_client</code> on, the OpenAI and Azure OpenAI providers use no vendor SDK. Riffer reads <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code> itself for the OpenAI provider, and only <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> for Azure, raising <code>Riffer::ArgumentError</code> when a required one is missing. Their clients, <code>Riffer::Providers::OpenAI::Client</code> and <code>Riffer::Providers::AzureOpenAI::Client</code>, take <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a>, <a href="/guides/providers/openai/">OpenAI</a> and <a href="/guides/providers/azure-openai/">Azure OpenAI</a>).</p>
 
 <p>The Anthropic provider uses no vendor SDK. Riffer reads <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_BASE_URL</code> itself when <code>config.anthropic.api_key</code> / <code>.base_url</code> are unset, and raises <code>Riffer::ArgumentError</code> when no key is found. Its client, <code>Riffer::Providers::Anthropic::Client</code>, takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/anthropic/">Anthropic</a>).</p>
 
@@ -493,14 +494,14 @@
 
 <ol>
   <li>The <code>:before</code> guardrails run on every message, files included.</li>
-  <li>The agent asks the provider how it sends each file in the session’s user messages (<code>provider.file_delivery(file)</code>): as a URL, as base64 or as raw bytes. Files sent as base64 or bytes that have no data go to the downloader in one batch, and riffer stores the result on each file in the form the provider needs.</li>
+  <li>The agent asks the provider how it sends each file in the session’s user messages (<code>provider.file_delivery(file)</code>): as a URL, as base64 or as raw bytes. Files sent as base64 or bytes that have no data, and files <a href="/guides/messages/#saving-and-loading-files">loaded without their content</a> however the provider sends them, go to the downloader in one batch, and riffer stores the result on each file in the form the provider needs.</li>
   <li>The <a href="/guides/guardrails/#process_downloaded_files"><code>:after_files_download</code> guardrails</a> run, with the bytes on the files.</li>
   <li>The provider is called.</li>
 </ol>
 
-<p>Files sent as URLs are never downloaded. The download runs once per run, before the first model call. <code>to_h</code> doesn’t save downloaded data, so a restored session downloads again and both guardrail phases run again.</p>
+<p>Files sent as URLs are never downloaded, apart from a file loaded without its content, which has no URL and goes inline. The download runs once per run, before the first model call. <code>to_h</code> doesn’t save downloaded data, so a restored session downloads again and both guardrail phases run again.</p>
 
-<p>Providers never download. A direct <code>generate_text</code> or <code>stream_text</code> call runs no guardrails and downloads nothing: pass <code>data:</code> or <code>bytes:</code>, or use URL files with a provider that takes URLs. A file the provider sends as base64 or bytes that has no data raises <code>Riffer::FileDataMissingError</code>. To download for a direct call yourself, use <code>provider.file_delivery(file)</code> and <code>Riffer.config.files.downloader.call(files)</code>.</p>
+<p>Providers never download. A direct <code>generate_text</code> or <code>stream_text</code> call runs no guardrails and downloads nothing: pass <code>data:</code> or <code>bytes:</code>, or use URL files with a provider that takes URLs. A file the provider sends as base64 or bytes that has no data, or a file loaded without its content, raises <code>Riffer::FileDataMissingError</code>. To download for a direct call yourself, use <code>provider.file_delivery(file)</code> and <code>Riffer.config.files.downloader.call(files)</code>. <code>call</code> returns the bytes without changing the files, so pass the provider a new <code>FilePart</code> built with <code>bytes:</code> and the file’s <code>media_type</code>, <code>filename</code> and <code>sha256</code>.</p>
 
 <table>
   <thead>
@@ -533,12 +534,13 @@
   <li>follows up to 3 redirects, resolving a relative <code>Location</code> against the URL that sent it, between http and https too;</li>
   <li>sets no timeouts, so Net::HTTP’s defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download;</li>
   <li>has no size cap, and reads the whole body into memory;</li>
-  <li>raises <code>Riffer::FileDownloadError</code> for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as <code>cause</code>.</li>
+  <li>raises <code>Riffer::FileDownloadError</code> for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as <code>cause</code>;</li>
+  <li>raises <code>Riffer::FileDataMissingError</code> for a file loaded without its content, which has no URL.</li>
 </ul>
 
 <h4 id="custom-downloaders">Custom downloaders</h4>
 
-<p>A downloader gets the files that need bytes, each with a <code>url</code>, and returns their raw bytes (not base64) in the same order. It isn’t called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn’t handle partial results. It gets no <code>context:</code>, so anything that depends on the tenant goes in a <code>:before</code> guardrail that transforms the file, for example by presigning its URL.</p>
+<p>A downloader gets the files that need bytes and returns their raw bytes (not base64) in the same order. Each file has a <code>url</code>, except a file <a href="/guides/messages/#saving-and-loading-files">loaded without its content</a>, which your downloader supplies from your own storage. It isn’t called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn’t handle partial results. It gets no <code>context:</code>, so anything that depends on the tenant goes in a <code>:before</code> guardrail that transforms the file, for example by presigning its URL.</p>
 
 <p>The examples below subclass the default downloader. For example, a downloader that fetches up to four files at a time:</p>
 
@@ -593,6 +595,8 @@
 <h4 id="sha256"><code>sha256</code></h4>
 
 <p>Riffer never checks <code>sha256</code>. Check it in a custom downloader, as above, or in an <a href="/guides/guardrails/#files"><code>:after_files_download</code> guardrail</a>. A file sent as a URL never passes through riffer, so its <code>sha256</code> can’t be checked, and whether a file goes out as a URL depends on the provider.</p>
+
+<p><code>sha256</code> is also what a downloader can look up a file <a href="/guides/messages/#saving-and-loading-files">loaded without its content</a> by.</p>
 
 <h3 id="model-catalog">Model Catalog</h3>
 
@@ -667,7 +671,7 @@
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">deprecations</span> <span class="o">=</span> <span class="ss">:raise</span> <span class="k">if</span> <span class="no">Rails</span><span class="p">.</span><span class="nf">env</span><span class="p">.</span><span class="nf">local?</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[param_class_types context_deferred_tools_key]</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[param_class_types file_error_constants]</span>
 <span class="k">end</span>
 </code></pre></div></div>
 
@@ -700,6 +704,11 @@
       <td><code>file_downloads</code></td>
       <td>Default</td>
       <td>The agent downloads files before the model call, with an <code>:after_files_download</code> guardrail phase. See <a href="#file-downloads">File Downloads</a>.</td>
+    </tr>
+    <tr>
+      <td><code>openai_http_client</code></td>
+      <td>Opt-in</td>
+      <td>OpenAI and Azure OpenAI send requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openai/#http-client">OpenAI → HTTP Client</a>.</td>
     </tr>
   </tbody>
 </table>
@@ -910,9 +919,12 @@
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="k">if</span> <span class="no">Rails</span><span class="p">.</span><span class="nf">env</span><span class="p">.</span><span class="nf">production?</span>
-    <span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'PRODUCTION_OPENAI_KEY'</span><span class="p">],</span> <span class="ss">max_retries: </span><span class="mi">4</span><span class="p">)</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'PRODUCTION_OPENAI_KEY'</span><span class="p">])</span>
   <span class="k">else</span>
-    <span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'DEV_OPENAI_KEY'</span><span class="p">],</span> <span class="ss">timeout: </span><span class="mi">10</span><span class="p">)</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+      <span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'DEV_OPENAI_KEY'</span><span class="p">],</span>
+      <span class="ss">connection: </span><span class="no">Faraday</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">request: </span><span class="p">{</span> <span class="ss">open_timeout: </span><span class="mi">10</span><span class="p">,</span> <span class="ss">read_timeout: </span><span class="mi">10</span> <span class="p">})</span>
+    <span class="p">)</span>
   <span class="k">end</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -933,7 +945,7 @@
   <span class="k">end</span>
 
   <span class="k">def</span> <span class="nf">build_client</span>
-    <span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="nb">self</span><span class="p">.</span><span class="nf">class</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">api_key</span><span class="p">,</span> <span class="ss">base_url: </span><span class="nb">self</span><span class="p">.</span><span class="nf">class</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">base_url</span><span class="p">)</span>
+    <span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="nb">self</span><span class="p">.</span><span class="nf">class</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">api_key</span><span class="p">,</span> <span class="ss">base_url: </span><span class="nb">self</span><span class="p">.</span><span class="nf">class</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">base_url</span><span class="p">)</span>
   <span class="k">end</span>
 <span class="k">end</span>
 
