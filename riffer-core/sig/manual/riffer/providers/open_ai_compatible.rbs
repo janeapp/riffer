@@ -1,0 +1,9 @@
+module Riffer::Providers::OpenAICompatible
+  # What the OpenAI-compatible base classes call on their client: riffer's
+  # HTTP clients, or a gem transport while a provider's future flag is off.
+  interface _Transport
+    def post: (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+
+    def post_stream: (String, Hash[Symbol, untyped]) { (String) -> void } -> void
+  end
+end

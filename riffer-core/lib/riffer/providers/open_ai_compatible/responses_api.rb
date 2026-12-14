@@ -59,12 +59,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
-  def request_body(params, stream:)
-    stream ? params.merge(stream: true) : params
-  end
-
-  #--
   #: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   def build_request_params(messages, model, options)
     reject_native_deferred_tools!(options) unless native_deferred_tools?

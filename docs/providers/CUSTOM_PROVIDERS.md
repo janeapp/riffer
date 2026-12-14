@@ -237,7 +237,7 @@ Riffer::Providers::Repository.register(:acme) { AcmeGPT }
 
 ## OpenAI Chat Completions-Compatible Endpoints
 
-For a service that speaks the OpenAI Chat Completions API, subclass `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI` instead of `Base`. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter's own request fields. It sends requests through the `openai` gem, so add it to your Gemfile; you supply the client:
+For a service that speaks the OpenAI Chat Completions API, subclass `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI` instead of `Base`. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter's own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
 
 ```ruby
 class Groq < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
@@ -246,14 +246,18 @@ class Groq < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
   private
 
   def build_client
-    ::OpenAI::Client.new(api_key: ENV.fetch("GROQ_API_KEY"), base_url: "https://api.groq.com/openai/v1")
+    Riffer::Providers::OpenAI::Client.new(api_key: ENV.fetch("GROQ_API_KEY"), base_url: "https://api.groq.com/openai/v1")
   end
+
+  # Only when the endpoint differs from POST <base_url>/chat/completions with the standard body:
+  def chat_completions_path(model, stream:) = "deployments/#{model}/chat/completions"
+  def request_body(params, stream:) = super.except(:model)
 end
 
 Riffer::Providers::Repository.register(:groq) { Groq }
 ```
 
-Read credentials from your own configuration or environment in `build_client`, never from `OPENAI_API_KEY`, so an OpenAI key is never sent to another vendor. Override these hooks where the vendor differs from the spec:
+`chat_completions_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `OPENAI_API_KEY`, so an OpenAI key is never sent to another vendor. Override these hooks where the vendor differs from the spec:
 
 | Hook                                             | Default                                         | Override to                                                                      |
 | ------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -265,11 +269,11 @@ Read credentials from your own configuration or environment in `build_client`, n
 | `reasoning_replay_params(reasoning)`             | `{}`                                            | add a replayed assistant message's reasoning in the vendor's fields              |
 | `native_finish_reason(choice)`                   | `nil`                                           | return the upstream finish reason a vendor reports beside the normalized one     |
 
-The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The `openai` gem's models drop fields outside the spec, so the hooks read a vendor's fields from a model's raw data hash, `model.to_h`:
+The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor's own fields are there to read:
 
 ```ruby
 def extract_reasoning(response)
-  text = response.choices.first&.message&.to_h&.dig(:reasoning_content)
+  text = response.dig(:choices, 0, :message, :reasoning_content)
   text ? [Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text)] : []
 end
 ```

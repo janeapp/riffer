@@ -1,35 +1,41 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "openai"
 
 describe Riffer::Providers::OpenRouter do
   let(:api_key) { ENV.fetch("OPENROUTER_API_KEY", "test_api_key") }
 
-  before { Riffer.config.openrouter.api_key = api_key }
+  before do
+    Riffer.config.openrouter.api_key = api_key
+    Riffer.config.future.openrouter_http_client = true
+  end
 
   after do
     Riffer.config.openrouter.api_key = nil
     Riffer.config.openrouter.client = nil
+    Riffer.config.future.openrouter_http_client = false
   end
 
-  # +:reasoning_details+ is a member of delta_struct so
-  # +delta[:reasoning_details]+ returns nil (rather than raising NameError)
-  # for non-reasoning chunks.
-  let(:delta_struct) { Struct.new(:content, :reasoning_details, :tool_calls) }
-  let(:choice_struct) { Struct.new(:delta, :finish_reason) }
-  let(:chunk_struct) { Struct.new(:choices, :usage, :model) }
+  def fake_client(response = nil, sse: "", requests: [])
+    client = Object.new
+    client.define_singleton_method(:post) do |_path, body|
+      requests << body
+      response
+    end
+    client.define_singleton_method(:post_stream) do |_path, body, &block|
+      requests << body
+      block.call(sse)
+    end
+    client
+  end
 
-  def install_chunks(provider, chunks)
-    stream_double = Object.new
-    stream_double.define_singleton_method(:each) { |&block| chunks.each(&block) }
-    stream_double.define_singleton_method(:close) {}
-    completions_double = Object.new
-    completions_double.define_singleton_method(:stream_raw) { |**_kwargs| stream_double }
-    chat_double = Object.new
-    chat_double.define_singleton_method(:completions) { completions_double }
-    client_double = Object.new
-    client_double.define_singleton_method(:chat) { chat_double }
-    provider.instance_variable_set(:@client, client_double)
+  def sse_body(chunks)
+    [*chunks.map { |chunk| "data: #{chunk.to_json}\n\n" }, "data: [DONE]\n\n"].join
+  end
+
+  def install_chunks(provider, chunks, requests: [])
+    provider.instance_variable_set(:@client, fake_client(sse: sse_body(chunks), requests: requests))
   end
 
   describe ".semconv_provider_name" do
@@ -42,19 +48,19 @@ describe Riffer::Providers::OpenRouter do
     let(:provider) { Riffer::Providers::OpenRouter.new }
 
     it "normalizes stop" do
-      expect(provider.send(:build_finish_reason, :stop).reason).must_equal :stop
+      expect(provider.send(:build_finish_reason, "stop").reason).must_equal :stop
     end
 
     it "normalizes length" do
-      expect(provider.send(:build_finish_reason, :length).reason).must_equal :length
+      expect(provider.send(:build_finish_reason, "length").reason).must_equal :length
     end
 
     it "normalizes tool_calls" do
-      expect(provider.send(:build_finish_reason, :tool_calls).reason).must_equal :tool_calls
+      expect(provider.send(:build_finish_reason, "tool_calls").reason).must_equal :tool_calls
     end
 
     it "normalizes content_filter" do
-      expect(provider.send(:build_finish_reason, :content_filter).reason).must_equal :content_filter
+      expect(provider.send(:build_finish_reason, "content_filter").reason).must_equal :content_filter
     end
 
     it "normalizes error" do
@@ -68,20 +74,19 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "prefers the upstream native finish reason as raw" do
-      finish_reason = provider.send(:build_finish_reason, :tool_calls, native: "tool_use")
+      finish_reason = provider.send(:build_finish_reason, "tool_calls", native: "tool_use")
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:tool_calls, "tool_use"]
     end
 
     it "falls back to the normalized value as raw without a native finish reason" do
-      finish_reason = provider.send(:build_finish_reason, :stop, native: "")
+      finish_reason = provider.send(:build_finish_reason, "stop", native: "")
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:stop, "stop"]
     end
 
     it "reads native_finish_reason from the choice's raw data" do
-      choice = Struct.new(:finish_reason, :native_finish_reason).new(:stop, "end_turn")
-      response = Struct.new(:choices).new([choice])
+      response = { choices: [{ finish_reason: "stop", native_finish_reason: "end_turn" }] }
       finish_reason = provider.send(:extract_finish_reason, response)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:stop, "end_turn"]
@@ -92,7 +97,7 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "reads the model OpenRouter routed to from the response" do
-      response = Struct.new(:model).new("anthropic/claude-4.5-haiku-20251001")
+      response = { model: "anthropic/claude-4.5-haiku-20251001" }
 
       expect(provider.send(:extract_model, response)).must_equal "anthropic/claude-4.5-haiku-20251001"
     end
@@ -134,8 +139,23 @@ describe Riffer::Providers::OpenRouter do
   end
 
   describe "client resolution" do
-    it "builds a client from the configured api_key" do
-      expect(Riffer::Providers::OpenRouter.new.send(:client).api_key).must_equal api_key
+    it "builds an OpenRouter client from the configured api_key" do
+      stub = stub_request(:post, "#{Riffer::Providers::OpenRouter::BASE_URL}/chat/completions").
+        with(headers: { "authorization" => "Bearer #{api_key}" }).
+        to_return(status: 200, body: "{}")
+      client = Riffer::Providers::OpenRouter.new.send(:client)
+      client.post("chat/completions", {})
+
+      expect(client).must_be_instance_of Riffer::Providers::OpenRouter::Client
+      assert_requested stub
+    end
+
+    it "falls back to OPENROUTER_API_KEY" do
+      Riffer.config.openrouter.api_key = nil
+
+      with_env("OPENROUTER_API_KEY" => "env-key") do
+        expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_instance_of Riffer::Providers::OpenRouter::Client
+      end
     end
 
     it "uses the configured client" do
@@ -162,26 +182,109 @@ describe Riffer::Providers::OpenRouter do
       expect(provider.send(:client)).must_be_same_as provider.send(:client)
     end
 
-    it "prefers a configured client over configured credentials" do
-      configured = Object.new
-      Riffer.config.openrouter.client = configured
-
-      expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_same_as configured
-    end
-
-    # Guards the deliberate non-compacting in build_client: borrowing the
-    # OpenAI SDK must never send an OpenAI credential to OpenRouter.
     it "never falls back to OPENAI_API_KEY" do
-      original_openai = ENV.fetch("OPENAI_API_KEY", nil)
-      original_openrouter = ENV.fetch("OPENROUTER_API_KEY", nil)
-      ENV["OPENAI_API_KEY"] = "sk-openai-secret"
-      ENV["OPENROUTER_API_KEY"] = nil
       Riffer.config.openrouter.api_key = nil
 
-      expect { Riffer::Providers::OpenRouter.new.send(:client) }.must_raise ArgumentError
-    ensure
-      ENV["OPENAI_API_KEY"] = original_openai
-      ENV["OPENROUTER_API_KEY"] = original_openrouter
+      with_env("OPENAI_API_KEY" => "sk-openai-secret", "OPENROUTER_API_KEY" => nil) do
+        error = expect { Riffer::Providers::OpenRouter.new.send(:client) }.must_raise Riffer::ArgumentError
+        expect(error.message).must_include "OPENROUTER_API_KEY"
+      end
+    end
+
+    it "rejects an openai gem client" do
+      Riffer.config.openrouter.client = OpenAI::Client.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
+
+      error = expect { Riffer::Providers::OpenRouter.new.send(:client) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_include "config.future.openrouter_http_client"
+    end
+
+    describe "without config.future.openrouter_http_client" do
+      before { Riffer.config.future.openrouter_http_client = false }
+
+      it "reports the deprecation" do
+        error = expect { Riffer::Providers::OpenRouter.new.send(:client) }.must_raise Riffer::DeprecationError
+        expect(error.message).must_include "config.future.openrouter_http_client"
+      end
+
+      it "sends requests through the openai gem client it builds" do
+        provider = Riffer::Providers::OpenRouter.new
+
+        expect(allow_deprecations { provider.send(:client) }).must_be_instance_of Riffer::Providers::OpenRouter::GemTransport
+        expect(provider.send(:build_client).api_key).must_equal api_key
+      end
+
+      it "wraps a configured openai gem client" do
+        Riffer.config.openrouter.client = OpenAI::Client.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
+
+        transport = allow_deprecations { Riffer::Providers::OpenRouter.new.send(:client) }
+
+        expect(transport).must_be_instance_of Riffer::Providers::OpenRouter::GemTransport
+      end
+
+      it "uses a configured riffer client with no warning" do
+        configured = Riffer::Providers::OpenRouter::Client.new(api_key: "k")
+        Riffer.config.openrouter.client = configured
+
+        expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_same_as configured
+      end
+
+      # Borrowing the openai gem must never send an OpenAI credential to OpenRouter.
+      it "never falls back to OPENAI_API_KEY" do
+        Riffer.config.openrouter.api_key = nil
+
+        with_env("OPENAI_API_KEY" => "sk-openai-secret", "OPENROUTER_API_KEY" => nil) do
+          expect { Riffer::Providers::OpenRouter.new.send(:build_client) }.must_raise ArgumentError
+        end
+      end
+
+      it "generates through the gem" do
+        VCR.use_cassette(
+          "Riffer_Providers_OpenRouter/_generate_text/when_prompt_is_provided/returns_an_Assistant_message",
+        ) do
+          provider = Riffer::Providers::OpenRouter.new
+          result = allow_deprecations do
+            provider.generate_text(prompt: "Say hello", model: "anthropic/claude-haiku-4.5")
+          end
+
+          expect([result.content.empty?, result.finish_reason]).must_equal [false, :stop]
+        end
+      end
+
+      it "streams through the gem" do
+        VCR.use_cassette("Riffer_Providers_OpenRouter/_stream_text/when_prompt_is_provided/yields_stream_events") do
+          provider = Riffer::Providers::OpenRouter.new
+          events = allow_deprecations do
+            provider.stream_text(prompt: "Say hello", model: "anthropic/claude-haiku-4.5").to_a
+          end
+
+          expect(events.grep(Riffer::StreamEvents::TextDone)).wont_be_empty
+          expect(events.grep(Riffer::StreamEvents::TokenUsageDone)).wont_be_empty
+        end
+      end
+
+      it "raises the gem's APIStatusError for an error chunk sent mid-stream" do
+        chunk = { id: "gen-1", object: "chat.completion.chunk", created: 1, model: "meta-llama/llama-4-scout" }
+        events = [
+          chunk.merge(choices: [{ index: 0, delta: { role: "assistant", content: "Hel" }, finish_reason: nil }]),
+          chunk.merge(
+            error: { code: "server_error", message: "Provider disconnected unexpectedly" },
+            choices: [{ index: 0, delta: { content: "" }, finish_reason: "error" }],
+          ),
+        ]
+        stub_request(:post, "#{Riffer::Providers::OpenRouter::BASE_URL}/chat/completions").
+          to_return(status: 200, body: sse_body(events), headers: { "content-type" => "text/event-stream" })
+        received = []
+
+        error = expect do
+          allow_deprecations do
+            Riffer::Providers::OpenRouter.new.stream_text(prompt: "hi", model: "meta-llama/llama-4-scout").
+              each { |event| received << event }
+          end
+        end.must_raise OpenAI::Errors::APIStatusError
+
+        expect(error.message).must_equal "Provider disconnected unexpectedly"
+        expect(received.map(&:class)).must_equal [Riffer::StreamEvents::TextDelta]
+      end
     end
   end
 
@@ -529,14 +632,8 @@ describe Riffer::Providers::OpenRouter do
   describe "extract_token_usage" do
     let(:provider) { Riffer::Providers::OpenRouter.new }
 
-    # These cases build OpenAI::Models::* objects directly, but the openai gem
-    # is only required when the provider is constructed (depends_on "openai").
-    # Force construction first so the constants resolve regardless of test order.
-    before { provider }
-
     it "maps Chat Completions prompt_tokens/completion_tokens to Riffer's input/output naming" do
-      usage = OpenAI::Models::CompletionUsage.new(prompt_tokens: 42, completion_tokens: 17, total_tokens: 59)
-      response = OpenAI::Models::Chat::ChatCompletion.new(usage: usage)
+      response = { usage: { prompt_tokens: 42, completion_tokens: 17, total_tokens: 59 } }
 
       result = provider.send(:extract_token_usage, response)
 
@@ -545,7 +642,7 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "returns nil when usage is missing" do
-      response = OpenAI::Models::Chat::ChatCompletion.new
+      response = {}
 
       expect(provider.send(:extract_token_usage, response)).must_be_nil
     end
@@ -643,7 +740,7 @@ describe Riffer::Providers::OpenRouter do
       expect(JSON.parse(error.body, symbolize_names: true)[:error][:metadata]).must_equal(provider_name: "DeepInfra")
     end
 
-    it "raises the SDK's APIStatusError for an error chunk sent mid-stream" do
+    it "raises an APIError for an error chunk sent mid-stream" do
       chunk = { id: "gen-1", object: "chat.completion.chunk", created: 1, model: "meta-llama/llama-4-scout" }
       events = [
         chunk.merge(choices: [{ index: 0, delta: { role: "assistant", content: "Hel" }, finish_reason: nil }]),
@@ -652,16 +749,18 @@ describe Riffer::Providers::OpenRouter do
           choices: [{ index: 0, delta: { content: "" }, finish_reason: "error" }],
         ),
       ]
-      body = [*events.map { |event| "data: #{event.to_json}\n\n" }, "data: [DONE]\n\n"].join
       stub_request(:post, completions_url).
-        to_return(status: 200, body: body, headers: { "content-type" => "text/event-stream" })
+        to_return(status: 200, body: sse_body(events), headers: { "content-type" => "text/event-stream" })
       received = []
 
       error = expect do
         provider.stream_text(prompt: "hi", model: "meta-llama/llama-4-scout").each { |event| received << event }
-      end.must_raise OpenAI::Errors::APIStatusError
+      end.must_raise Riffer::APIError
 
-      expect(error.message).must_equal "Provider disconnected unexpectedly"
+      expect(error.message).must_equal(
+        "Chat Completions stream error (server_error): Provider disconnected unexpectedly",
+      )
+      expect(JSON.parse(error.body, symbolize_names: true)[:error][:code]).must_equal "server_error"
       expect(received.map(&:class)).must_equal [Riffer::StreamEvents::TextDelta]
     end
   end
@@ -991,17 +1090,8 @@ describe Riffer::Providers::OpenRouter do
     describe "capturing reasoning_details" do
       let(:provider) { Riffer::Providers::OpenRouter.new }
 
-      # OpenAI::Models::* only resolves once the provider is constructed (depends_on "openai").
-      before { provider }
-
       def completion_with(details)
-        message = OpenAI::Models::Chat::ChatCompletionMessage.new(
-          content: "42",
-          role: :assistant,
-          reasoning_details: details,
-        )
-        choice = OpenAI::Models::Chat::ChatCompletion::Choice.new(message: message)
-        OpenAI::Models::Chat::ChatCompletion.new(choices: [choice])
+        { choices: [{ message: { content: "42", role: "assistant", reasoning_details: details } }] }
       end
 
       it "maps each detail type onto a part, keeping every field" do
@@ -1035,10 +1125,7 @@ describe Riffer::Providers::OpenRouter do
       let(:provider) { Riffer::Providers::OpenRouter.new }
 
       def stream_details(*fragments)
-        chunks = fragments.map do |detail|
-          delta = delta_struct.new(content: nil, reasoning_details: [detail], tool_calls: nil)
-          chunk_struct.new(choices: [choice_struct.new(delta: delta, finish_reason: nil)], usage: nil)
-        end
+        chunks = fragments.map { |detail| { choices: [{ delta: { reasoning_details: [detail] } }] } }
         install_chunks(provider, chunks)
         provider.stream_text(prompt: "hi", model: "x/y").to_a
       end
@@ -1159,14 +1246,10 @@ describe Riffer::Providers::OpenRouter do
     describe "cache read tokens" do
       it "surfaces cached_tokens from prompt_tokens_details" do
         provider = Riffer::Providers::OpenRouter.new
-        response = OpenAI::Models::Chat::ChatCompletion.new(
-          usage: OpenAI::Models::CompletionUsage.new(
-            prompt_tokens: 580,
-            completion_tokens: 54,
-            total_tokens: 634,
-            prompt_tokens_details: OpenAI::Models::CompletionUsage::PromptTokensDetails.new(cached_tokens: 100),
-          ),
-        )
+        response = {
+          usage: { prompt_tokens: 580, completion_tokens: 54, total_tokens: 634,
+                   prompt_tokens_details: { cached_tokens: 100 }, },
+        }
         token_usage = provider.send(:extract_token_usage, response)
 
         expect(token_usage.cache_read_tokens).must_equal 100
@@ -1174,9 +1257,7 @@ describe Riffer::Providers::OpenRouter do
 
       it "leaves cache_read_tokens nil when details are absent" do
         provider = Riffer::Providers::OpenRouter.new
-        response = OpenAI::Models::Chat::ChatCompletion.new(
-          usage: OpenAI::Models::CompletionUsage.new(prompt_tokens: 580, completion_tokens: 54, total_tokens: 634),
-        )
+        response = { usage: { prompt_tokens: 580, completion_tokens: 54, total_tokens: 634 } }
         token_usage = provider.send(:extract_token_usage, response)
 
         expect(token_usage.cache_read_tokens).must_be_nil
@@ -1184,57 +1265,14 @@ describe Riffer::Providers::OpenRouter do
     end
   end
 
-  describe "#stream_text resource cleanup" do
-    let(:provider) { Riffer::Providers::OpenRouter.new }
-
-    def install_stream_double(provider, stream_double)
-      completions_double = Object.new
-      completions_double.define_singleton_method(:stream_raw) { |**_kwargs| stream_double }
-      chat_double = Object.new
-      chat_double.define_singleton_method(:completions) { completions_double }
-      client_double = Object.new
-      client_double.define_singleton_method(:chat) { chat_double }
-      provider.instance_variable_set(:@client, client_double)
-    end
-
-    it "calls stream.close when iteration raises mid-stream" do
-      close_count = 0
-      stream_double = Object.new
-      stream_double.define_singleton_method(:each) { |&_block| raise "kaboom" }
-      stream_double.define_singleton_method(:close) { close_count += 1 }
-      install_stream_double(provider, stream_double)
-
-      assert_raises(RuntimeError) do
-        provider.stream_text(prompt: "Hi", model: "openai/gpt-4o-mini").to_a
-      end
-      expect(close_count).must_equal 1
-    end
-
-    it "calls stream.close exactly once on happy path" do
-      close_count = 0
-      stream_double = Object.new
-      stream_double.define_singleton_method(:each) { |&_block| }
-      stream_double.define_singleton_method(:close) { close_count += 1 }
-      install_stream_double(provider, stream_double)
-
-      provider.stream_text(prompt: "Hi", model: "openai/gpt-4o-mini").to_a
-
-      expect(close_count).must_equal 1
-    end
-  end
-
   describe "#stream_text tool-call edge cases" do
     let(:provider) { Riffer::Providers::OpenRouter.new }
-    let(:fn_struct) { Struct.new(:name, :arguments) }
-    let(:tc_struct) { Struct.new(:index, :id, :function) }
 
     it "flushes accumulated tool calls when the stream ends with finish_reason other than tool_calls" do
       # Non-compliant upstreams can end a tool call with finish_reason: "stop".
-      fn = fn_struct.new(name: "get_weather", arguments: '{"city":"Toronto"}')
-      tc = tc_struct.new(index: 0, id: "call_abc", function: fn)
-      delta = delta_struct.new(content: nil, reasoning_details: nil, tool_calls: [tc])
-      tool_chunk = chunk_struct.new(choices: [choice_struct.new(delta: delta, finish_reason: nil)], usage: nil)
-      stop_chunk = chunk_struct.new(choices: [choice_struct.new(delta: nil, finish_reason: "stop")], usage: nil)
+      tc = { index: 0, id: "call_abc", function: { name: "get_weather", arguments: '{"city":"Toronto"}' } }
+      tool_chunk = { choices: [{ delta: { tool_calls: [tc] } }] }
+      stop_chunk = { choices: [{ finish_reason: "stop" }] }
       install_chunks(provider, [tool_chunk, stop_chunk])
 
       events = provider.stream_text(prompt: "weather?", model: "x/y").to_a
@@ -1247,8 +1285,7 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "carries the upstream native finish reason as raw on FinishReasonDone" do
-      native_choice_struct = Struct.new(:delta, :finish_reason, :native_finish_reason)
-      chunk = chunk_struct.new(choices: [native_choice_struct.new(nil, "stop", "end_turn")], usage: nil)
+      chunk = { choices: [{ finish_reason: "stop", native_finish_reason: "end_turn" }] }
       install_chunks(provider, [chunk])
 
       done = provider.stream_text(prompt: "hi", model: "x/y").to_a.find { |e| e.is_a?(Riffer::StreamEvents::FinishReasonDone) }
@@ -1257,12 +1294,9 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "assigns distinct fallback ids when multiple tool calls arrive without ids" do
-      fn0 = fn_struct.new(name: "tool_a", arguments: "{}")
-      fn1 = fn_struct.new(name: "tool_b", arguments: "{}")
-      tc0 = tc_struct.new(index: 0, id: nil, function: fn0)
-      tc1 = tc_struct.new(index: 1, id: nil, function: fn1)
-      delta = delta_struct.new(content: nil, reasoning_details: nil, tool_calls: [tc0, tc1])
-      chunk = chunk_struct.new(choices: [choice_struct.new(delta: delta, finish_reason: "tool_calls")], usage: nil)
+      tc0 = { index: 0, function: { name: "tool_a", arguments: "{}" } }
+      tc1 = { index: 1, function: { name: "tool_b", arguments: "{}" } }
+      chunk = { choices: [{ delta: { tool_calls: [tc0, tc1] }, finish_reason: "tool_calls" }] }
       install_chunks(provider, [chunk])
 
       events = provider.stream_text(prompt: "do things", model: "x/y").to_a
@@ -1279,20 +1313,8 @@ describe Riffer::Providers::OpenRouter do
     it "preserves caller-supplied stream_options while still opting into usage" do
       provider = Riffer::Providers::OpenRouter.new
 
-      captured = {}
-      stream_double = Object.new
-      stream_double.define_singleton_method(:each) { |&_block| }
-      stream_double.define_singleton_method(:close) {}
-      completions_double = Object.new
-      completions_double.define_singleton_method(:stream_raw) do |**kwargs|
-        captured.merge!(kwargs)
-        stream_double
-      end
-      chat_double = Object.new
-      chat_double.define_singleton_method(:completions) { completions_double }
-      client_double = Object.new
-      client_double.define_singleton_method(:chat) { chat_double }
-      provider.instance_variable_set(:@client, client_double)
+      requests = []
+      install_chunks(provider, [], requests: requests)
 
       provider.stream_text(
         prompt: "hi",
@@ -1300,8 +1322,8 @@ describe Riffer::Providers::OpenRouter do
         stream_options: { include_obfuscation: false },
       ).to_a
 
-      expect(captured[:stream_options][:include_usage]).must_equal true
-      expect(captured[:stream_options][:include_obfuscation]).must_equal false
+      expect(requests.first[:stream_options]).must_equal(include_obfuscation: false, include_usage: true)
+      expect(requests.first[:stream]).must_equal true
     end
   end
 
@@ -1328,29 +1350,13 @@ describe Riffer::Providers::OpenRouter do
     end
 
     def install_completion(provider, requests)
-      message = OpenAI::Models::Chat::ChatCompletionMessage.new(
-        role: :assistant,
-        content: nil,
-        tool_calls: [
-          OpenAI::Models::Chat::ChatCompletionMessageFunctionToolCall.new(
-            id: "call_2",
-            type: :function,
-            function: OpenAI::Models::Chat::ChatCompletionMessageFunctionToolCall::Function.new(
-              name: gateway_wire_name,
-              arguments: gateway_arguments,
-            ),
-          ),
-        ],
-      )
-      completion = OpenAI::Models::Chat::ChatCompletion.new(
-        choices: [OpenAI::Models::Chat::ChatCompletion::Choice.new(message: message, finish_reason: :tool_calls)],
-      )
-      completions_double = Object.new
-      completions_double.define_singleton_method(:create) do |**params|
-        requests << params
-        completion
-      end
-      provider.instance_variable_set(:@client, Struct.new(:chat).new(Struct.new(:completions).new(completions_double)))
+      tool_call = { id: "call_2", type: "function",
+                    function: { name: gateway_wire_name, arguments: gateway_arguments }, }
+      completion = {
+        choices: [{ message: { role: "assistant", content: nil, tool_calls: [tool_call] },
+                    finish_reason: "tool_calls", }],
+      }
+      provider.instance_variable_set(:@client, fake_client(completion, requests: requests))
     end
 
     def generate(provider, **options)

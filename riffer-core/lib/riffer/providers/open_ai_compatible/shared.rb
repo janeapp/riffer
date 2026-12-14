@@ -18,6 +18,12 @@ module Riffer::Providers::OpenAICompatible::Shared
   end
 
   #--
+  #: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  def request_body(params, stream:)
+    stream ? params.merge(stream: true) : params
+  end
+
+  #--
   #: (Symbol) -> Hash[Symbol, untyped]
   def default_reasoning_options(level)
     { reasoning: level == :off ? "none" : level.to_s }

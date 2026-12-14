@@ -35,6 +35,35 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
 
   #--
   #: () -> untyped
+  def client
+    # A configured client is unchecked until here: it can still be the openai gem's, or a proxy or fake shaped like
+    # it, so match the gem's interface rather than its class.
+    resolved = super #: untyped
+    return resolved unless resolved.respond_to?(:chat)
+
+    if http_client?
+      raise Riffer::ArgumentError,
+            "With config.future.openrouter_http_client on, #{self.class} takes a #{self.class}::Client, not the " \
+            "openai gem's OpenAI::Client; pass timeouts, retries and proxies through its connection: (see the " \
+            "provider docs)"
+    end
+
+    Riffer::Deprecation.warn(
+      id: :openrouter_gem_client,
+      message: "#{self.class} on the openai gem's OpenAI::Client is deprecated and will be removed; set " \
+               "config.future.openrouter_http_client = true or pass a #{self.class}::Client (see UPGRADING.md).",
+    )
+    GemTransport.new(resolved)
+  end
+
+  #--
+  #: () -> bool
+  def http_client?
+    Riffer.config.future.enabled?(:openrouter_http_client)
+  end
+
+  #--
+  #: () -> untyped
   def global_client
     Riffer.config.openrouter.client
   end
@@ -42,10 +71,34 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   #--
   #: () -> untyped
   def build_client
-    api_key = Riffer.config.openrouter.api_key || ENV.fetch("OPENROUTER_API_KEY", nil)
+    http_client? ? build_http_client : build_gem_client
+  end
+
+  #--
+  #: () -> Riffer::Providers::OpenRouter::Client
+  def build_http_client
+    key = api_key
+    unless key
+      raise Riffer::ArgumentError,
+            "OpenRouter requires an API key: set config.openrouter.api_key or OPENROUTER_API_KEY"
+    end
+
+    Client.new(api_key: key)
+  end
+
+  #--
+  #: () -> untyped
+  def build_gem_client
+    depends_on "openai"
     # Pass a nil api_key rather than omitting it: an omitted key lets the SDK
     # fall back to OPENAI_API_KEY and send an OpenAI credential to OpenRouter.
     ::OpenAI::Client.new(api_key: api_key, base_url: BASE_URL)
+  end
+
+  #--
+  #: () -> String?
+  def api_key
+    Riffer.config.openrouter.api_key || ENV.fetch("OPENROUTER_API_KEY", nil)
   end
 
   #--
@@ -63,7 +116,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> untyped
+  #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   def execute_generate(params)
     response = super
     error = response[:error] #: Hash[Symbol, untyped]?
@@ -73,26 +126,22 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: (untyped) -> untyped
+  #: (Hash[Symbol, untyped]) -> String?
   def native_finish_reason(choice)
-    choice.to_h[:native_finish_reason]
+    choice[:native_finish_reason]
   end
 
   #--
-  #: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning(response)
-    typed_response = response #: OpenAI::Models::Chat::ChatCompletion
-    message = typed_response.choices.first&.message
-    # The openai gem's typed models strip fields outside OpenAI's spec, so
-    # +reasoning_details+ is only reachable through the model's raw data hash.
-    details = message && message.to_h[:reasoning_details] #: Array[Hash[Symbol, untyped]]?
-    (details || []).filter_map { |detail| build_reasoning_part(detail) }
+    details = response.dig(:choices, 0, :message, :reasoning_details) || [] #: Array[Hash[Symbol, untyped]]
+    details.filter_map { |detail| build_reasoning_part(detail) }
   end
 
   #--
-  #: (untyped, Hash[untyped, untyped]) -> Array[String]
+  #: (Hash[Symbol, untyped], Hash[untyped, untyped]) -> Array[String]
   def accumulate_reasoning_delta(delta, accumulated)
-    details = delta.to_h[:reasoning_details] || []
+    details = delta[:reasoning_details] || [] #: Array[Hash[Symbol, untyped]]
     details.each { |detail| accumulate_reasoning_detail(accumulated, detail) }
     details.filter_map { |detail| detail[:text] || detail[:summary] }.reject(&:empty?)
   end

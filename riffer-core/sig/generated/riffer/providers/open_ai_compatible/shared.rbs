@@ -13,6 +13,10 @@ module Riffer::Providers::OpenAICompatible::Shared
   def user_id_params: (String) -> Hash[Symbol, untyped]
 
   # --
+  # : (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  def request_body: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+
+  # --
   # : (Symbol) -> Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol) -> Hash[Symbol, untyped]
 

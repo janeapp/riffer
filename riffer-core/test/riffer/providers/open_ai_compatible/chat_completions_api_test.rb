@@ -8,7 +8,7 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
       private
 
       def build_client
-        OpenAI::Client.new(api_key: "secret", base_url: "https://llm.example.test/v1")
+        Riffer::Providers::OpenAI::Client.new(api_key: "secret", base_url: "https://llm.example.test/v1")
       end
     end
   end
@@ -34,7 +34,7 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
       ],
     }
     stub = stub_request(:post, "https://llm.example.test/v1/chat/completions").
-      with(body: { model: "vendor-model", messages: [{ role: "user", content: "Hi" }] }).
+      with(body: '{"model":"vendor-model","messages":[{"role":"user","content":"Hi"}]}').
       to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: response.to_json)
 
     result = provider.generate_text(prompt: "Hi", model: "vendor-model")
@@ -46,18 +46,13 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
 
   it "streams through the subclass's client, opting into usage" do
     chunks = [
-      { id: "c1", object: "chat.completion.chunk", created: 0, model: "vendor-model-1",
-        choices: [{ index: 0, delta: { content: "Hello" } }], },
-      { id: "c1", object: "chat.completion.chunk", created: 0, model: "vendor-model-1",
-        choices: [{ index: 0, delta: {}, finish_reason: "stop" }], },
+      { model: "vendor-model-1", choices: [{ index: 0, delta: { content: "Hello" } }] },
+      { model: "vendor-model-1", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] },
     ]
     stub = stub_request(:post, "https://llm.example.test/v1/chat/completions").
-      with(body: hash_including(stream: true, stream_options: { include_usage: true })).
-      to_return(
-        status: 200,
-        headers: { "Content-Type" => "text/event-stream" },
-        body: [*chunks.map { |chunk| "data: #{chunk.to_json}\n\n" }, "data: [DONE]\n\n"].join,
-      )
+      with(body: '{"model":"vendor-model","messages":[{"role":"user","content":"Hi"}],' \
+                 '"stream_options":{"include_usage":true},"stream":true}').
+      to_return(status: 200, body: [*chunks.map { |chunk| "data: #{chunk.to_json}\n\n" }, "data: [DONE]\n\n"].join)
 
     stream_events = provider.stream_text(prompt: "Hi", model: "vendor-model").to_a
 

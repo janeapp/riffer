@@ -1,0 +1,27 @@
+# Generated from lib/riffer/providers/open_router/gem_transport.rb with RBS::Inline
+
+# Keeps the openai gem's retries, timeouts and error classes while config.future.openrouter_http_client is off.
+class Riffer::Providers::OpenRouter::GemTransport
+  @client: untyped
+
+  # --
+  # : (untyped) -> void
+  def initialize: (untyped) -> void
+
+  # The gem builds the URL from its own base_url, so the path is unused.
+  # --
+  # : (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  def post: (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+
+  # --
+  # : (String, Hash[Symbol, untyped]) { (String) -> void } -> void
+  def post_stream: (String, Hash[Symbol, untyped]) { (String) -> void } -> void
+
+  private
+
+  # The gem's models keep fields outside the spec in their raw data, and coerce enum values to Symbols, which JSON
+  # writes back as the wire's Strings.
+  # --
+  # : (untyped) -> String
+  def wire_json: (untyped) -> String
+end
