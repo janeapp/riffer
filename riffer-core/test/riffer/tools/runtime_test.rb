@@ -386,32 +386,6 @@ describe Riffer::Tools::Runtime do
 
         expect(fast_done_at - started_at).must_be :<, batch_ended_at - started_at - 0.1
       end
-
-      it "waits for the calls in flight when the consumer stops early on the #{runtime_name} runtime" do
-        finished = Thread::Queue.new
-        counting_tool_class = stub_tool("CountingTool") do
-          description "Sleeps, then records that it finished"
-
-          define_method(:call) do |context:|
-            sleep 0.05
-            finished << true
-            text("done")
-          end
-        end
-        calls = [make_tool_call(name: "counting_tool", call_id: "1"),
-                 make_tool_call(name: "counting_tool", call_id: "2"),]
-
-        catch(:stop_reading) do
-          runtime_class.new.execute(
-            calls,
-            tools: [counting_tool_class],
-            context: nil,
-            on_event: ->(_event) { throw :stop_reading },
-          )
-        end
-
-        expect(finished.size).must_equal 2
-      end
     end
   end
 

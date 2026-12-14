@@ -23,10 +23,6 @@ class Riffer::Tools::Runtime
   def relay_events: [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
 
   # --
-  # : (Thread) -> void
-  def settle: (Thread) -> void
-
-  # --
   # : (Riffer::Messages::Assistant::ToolCall, (^(Riffer::StreamEvents::Base) -> void)?) { () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response] } -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
   def announce_tool_call: (Riffer::Messages::Assistant::ToolCall, (^(Riffer::StreamEvents::Base) -> void)?) { () -> [ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ] } -> [ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]
 
