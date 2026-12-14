@@ -2,20 +2,14 @@
 
 The Azure OpenAI provider connects to OpenAI models hosted on Azure. It is a thin subclass of the OpenAI provider that configures the Azure-specific endpoint and API key — all request building, streaming, and extraction logic is inherited.
 
-## Installation
-
-Add the OpenAI gem to your Gemfile (same gem as the OpenAI provider):
-
-```ruby
-gem 'openai'
-```
-
 ## Configuration
 
 Credentials are resolved in order:
 
 1. Global config (`Riffer.config.azure_openai.api_key` / `.endpoint`)
 2. Environment variables (`AZURE_OPENAI_API_KEY` / `AZURE_OPENAI_ENDPOINT`)
+
+With no key or no endpoint, the provider raises `Riffer::ArgumentError`. It never reads `OPENAI_API_KEY` or `OPENAI_BASE_URL`, so an OpenAI key is never sent to Azure.
 
 ### Global config
 
@@ -28,15 +22,17 @@ end
 
 ### Custom client
 
-Azure AD token auth, timeouts, and retries are configured on your own `OpenAI::Client`. A `Proc` is the right shape for expiring AD tokens — it is resolved on every LLM call:
+The provider needs no OpenAI gem: it sends requests through `Riffer::Providers::AzureOpenAI::Client`, the [OpenAI client](OPENAI.md#http-client) with a required `base_url` and errors labelled `Azure OpenAI API error`. Azure AD token auth, timeouts, and retries are configured on your own client. A `Proc` is the right shape for expiring AD tokens — it is resolved on every LLM call:
 
 ```ruby
 Riffer.configure do |config|
   config.azure_openai.client = -> {
-    OpenAI::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
+    Riffer::Providers::AzureOpenAI::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
   }
 end
 ```
+
+The key or token is sent as `Authorization: Bearer`, and requests go to `<endpoint>/responses`. An `OpenAI::Client` from the openai gem is not accepted and raises `Riffer::ArgumentError`.
 
 See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
 

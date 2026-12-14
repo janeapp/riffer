@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "openai"
 
 describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
   let(:provider_class) do
@@ -9,7 +8,7 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
       private
 
       def build_client
-        OpenAI::Client.new(api_key: "secret", base_url: "https://llm.example.test/v1")
+        Riffer::Providers::OpenAI::Client.new(api_key: "secret", base_url: "https://llm.example.test/v1")
       end
 
       def reasoning_format = "vendor-v1"
@@ -49,6 +48,21 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
     expect([result.content, result.finish_reason, result.model]).must_equal ["Hello", :stop, "vendor-model-1"]
   end
 
+  it "streams through the subclass's client" do
+    events = [
+      { type: "response.output_text.delta", delta: "Hello" },
+      { type: "response.completed", response: { status: "completed", model: "vendor-model-1" } },
+    ]
+    stub = stub_request(:post, "https://llm.example.test/v1/responses").
+      with(body: '{"input":[{"role":"user","content":"Hi"}],"model":"vendor-model","stream":true}').
+      to_return(status: 200, body: events.map { |event| "event: #{event[:type]}\ndata: #{event.to_json}\n\n" }.join)
+
+    stream_events = provider.stream_text(prompt: "Hi", model: "vendor-model").to_a
+
+    assert_requested stub
+    expect(stream_events.grep(Riffer::StreamEvents::TextDone).map(&:content)).must_equal ["Hello"]
+  end
+
   it "sends tags only as metadata" do
     params = request(tags: { "team" => "growth", "user_id" => "u_1" })
 
@@ -72,7 +86,7 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
   end
 
   it "tags captured reasoning with the subclass's format" do
-    item = OpenAI::Models::Responses::ResponseReasoningItem.new(id: "rs_1", summary: [], encrypted_content: "enc")
+    item = { type: "reasoning", id: "rs_1", summary: [], encrypted_content: "enc" }
 
     expect(provider.send(:build_reasoning_parts, item).map(&:format)).must_equal ["vendor-v1"]
   end

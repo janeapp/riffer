@@ -10,10 +10,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # together with <tt>incomplete_details.reason</tt>.
   FINISH_REASONS: Hash[String, Symbol | Hash[String, Symbol]]
 
-  # --
-  # : () -> void
-  def initialize: () -> void
-
   private
 
   # Each vendor resolves and decrypts only the reasoning items it produced, so its parts carry its own format and
@@ -39,55 +35,68 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # : (untyped) -> Hash[Symbol, untyped]
   def web_search_tool: (untyped) -> Hash[Symbol, untyped]
 
+  # Relative to the client's base URL.
+  # --
+  # : (String?, stream: bool) -> String
+  def responses_path: (String?, stream: bool) -> String
+
+  # --
+  # : (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  def request_body: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+
   # --
   # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped]) -> untyped
-  def execute_generate: (Hash[Symbol, untyped]) -> untyped
+  # : (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
   # --
-  # : (untyped) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage: (untyped) -> Riffer::Providers::TokenUsage?
+  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
 
   # --
-  # : (untyped) -> Riffer::Providers::TokenUsage
-  def build_token_usage: (untyped) -> Riffer::Providers::TokenUsage
+  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
+  def build_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
 
   # --
-  # : (untyped) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
+  # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
 
   # --
-  # : (untyped) -> String?
-  def extract_model: (untyped) -> String?
+  # : (Hash[Symbol, untyped]) -> String?
+  def extract_model: (Hash[Symbol, untyped]) -> String?
 
   # --
-  # : (untyped) -> Riffer::Providers::FinishReason?
-  def build_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
+  # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  def build_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
 
   # --
-  # : (untyped, String) -> String?
-  def finish_detail: (untyped, String) -> String?
+  # : (Hash[Symbol, untyped], String) -> String?
+  def finish_detail: (Hash[Symbol, untyped], String) -> String?
 
   # --
-  # : (untyped) -> String
-  def extract_content: (untyped) -> String
+  # : (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
+  def output_items: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
 
   # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
+  # : (Hash[Symbol, untyped]) -> String
+  def extract_content: (Hash[Symbol, untyped]) -> String
 
   # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
+
+  # --
+  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # The trailing +:encrypted+ part is always present, even without a payload, so the item's id
   # survives for replay: with +store+ on, OpenAI resolves the item from the id alone.
   # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def build_reasoning_parts: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def build_reasoning_parts: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # --
   # : (type: Symbol, id: String, ?text: String?, ?data: String?) -> Riffer::Messages::Assistant::ReasoningPart
@@ -98,42 +107,38 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_added_function_call: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_stream_event: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_text_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped]) -> void
+  def handle_output_item_added_function_call: (Hash[Symbol, untyped], state: Hash[Symbol, untyped]) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_reasoning_summary_text_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_text_delta: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_function_call_arguments_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_function_call_arguments_delta: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+
+  # --
+  # : (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # Emitted from the finished item rather than function_call_arguments.done, because only the
   # item's status marks a call cut off by max_output_tokens, whose arguments can't be run.
   # --
-  # : (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_function_call: (untyped, yielder: Riffer::Providers::_EventSink) -> void
+  # : (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done_function_call: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_response_finished: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_response_finished: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, status: String, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_web_search_status: (untyped, status: String, yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_web_search: (untyped, yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_reasoning: (untyped, yielder: Riffer::Providers::_EventSink) -> void
+  # : (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done_web_search: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
   # : (Array[Riffer::Messages::Base], deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]

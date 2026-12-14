@@ -206,25 +206,27 @@ Riffer::Providers::Repository.register(:acme) { AcmeClaude }
 
 ## OpenAI Responses-Compatible Endpoints
 
-For a service that speaks the OpenAI Responses API, subclass `Riffer::Providers::OpenAICompatible::ResponsesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields; you supply an `openai` gem client and a reasoning format:
+For a service that speaks the OpenAI Responses API, subclass `Riffer::Providers::OpenAICompatible::ResponsesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
 
 ```ruby
 class AcmeGPT < Riffer::Providers::OpenAICompatible::ResponsesAPI
   private
 
   def build_client
-    # Pass api_key and base_url explicitly: an omitted one falls back to
-    # OPENAI_API_KEY / OPENAI_BASE_URL and sends an OpenAI key to Acme.
-    ::OpenAI::Client.new(api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1")
+    Riffer::Providers::OpenAI::Client.new(api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1")
   end
 
   def reasoning_format = "acme-responses-v1"
+
+  # Only when the endpoint differs from POST <base_url>/responses with the standard body:
+  def responses_path(model, stream:) = "deployments/#{model}/responses"
+  def request_body(params, stream:) = super.except(:model)
 end
 
 Riffer::Providers::Repository.register(:acme) { AcmeGPT }
 ```
 
-`reasoning_format` tags the reasoning parts the provider captures, and only parts carrying it are replayed, because a vendor resolves only the reasoning items it produced. Override these hooks where the vendor differs from the base:
+`responses_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `OPENAI_API_KEY`, so an OpenAI key is never sent to another vendor. `reasoning_format` tags the reasoning parts the provider captures, and only parts carrying it are replayed, because a vendor resolves only the reasoning items it produced. Override these hooks where the request differs from the base:
 
 | Hook                       | Default                                    | Override to                                                   |
 | -------------------------- | ------------------------------------------ | ------------------------------------------------------------- |

@@ -23,13 +23,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     "queued" => :other,
   }.freeze #: Hash[String, Symbol | Hash[String, Symbol]]
 
-  #--
-  #: () -> void
-  def initialize
-    super
-    depends_on "openai"
-  end
-
   private
 
   # Each vendor resolves and decrypts only the reasoning items it produced, so its parts carry its own format and
@@ -63,6 +56,19 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   #: (untyped) -> Hash[Symbol, untyped]
   def web_search_tool(_web_search)
     raise Riffer::ArgumentError, "#{self.class} does not support web search"
+  end
+
+  # Relative to the client's base URL.
+  #--
+  #: (String?, stream: bool) -> String
+  def responses_path(_model, stream:)
+    "responses"
+  end
+
+  #--
+  #: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  def request_body(params, stream:)
+    stream ? params.merge(stream: true) : params
   end
 
   #--
@@ -115,126 +121,120 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> untyped
+  #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   def execute_generate(params)
-    client.responses.create(params)
+    client.post(responses_path(params[:model], stream: false), request_body(params, stream: false))
   end
 
   #--
-  #: (untyped) -> Riffer::Providers::TokenUsage?
+  #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
   def extract_token_usage(response)
-    typed_response = response #: OpenAI::Models::Responses::Response
-    usage = typed_response.usage
+    usage = response[:usage]
     return nil unless usage
 
     build_token_usage(usage)
   end
 
   #--
-  #: (untyped) -> Riffer::Providers::TokenUsage
+  #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
   def build_token_usage(usage)
     apply_pricing(
       Riffer::Providers::TokenUsage.new(
-        input_tokens: usage.input_tokens,
-        output_tokens: usage.output_tokens,
-        cache_read_tokens: usage.input_tokens_details&.cached_tokens,
+        input_tokens: usage[:input_tokens],
+        output_tokens: usage[:output_tokens],
+        cache_read_tokens: usage.dig(:input_tokens_details, :cached_tokens),
       ),
     )
   end
 
   #--
-  #: (untyped) -> Riffer::Providers::FinishReason?
+  #: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
   def extract_finish_reason(response)
     build_finish_reason(response)
   end
 
   #--
-  #: (untyped) -> String?
+  #: (Hash[Symbol, untyped]) -> String?
   def extract_model(response)
-    typed_response = response #: OpenAI::Models::Responses::Response
-    typed_response.model&.to_s
+    response[:model]
   end
 
   #--
-  #: (untyped) -> Riffer::Providers::FinishReason?
+  #: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
   def build_finish_reason(response)
-    typed_response = response #: OpenAI::Models::Responses::Response
-    status = typed_response.status&.to_s
+    status = response[:status]
     return nil unless status
 
-    detail = finish_detail(typed_response, status)
+    detail = finish_detail(response, status)
     mapping = FINISH_REASONS.fetch(status, :other)
     reason = mapping.is_a?(Hash) ? mapping.fetch(detail.to_s, :other) : mapping
     # A completed response signals tool use only through its output items.
-    reason = :tool_calls if reason == :stop && !extract_tool_calls(typed_response).empty?
+    reason = :tool_calls if reason == :stop && !extract_tool_calls(response).empty?
 
     Riffer::Providers::FinishReason.new(reason: reason, raw: detail || status)
   end
 
   #--
-  #: (untyped, String) -> String?
+  #: (Hash[Symbol, untyped], String) -> String?
   def finish_detail(response, status)
-    typed_response = response #: OpenAI::Models::Responses::Response
-
     case status
-    when "incomplete" then typed_response.incomplete_details&.reason&.to_s
-    when "failed" then typed_response.error&.code&.to_s
+    when "incomplete" then response.dig(:incomplete_details, :reason)
+    when "failed" then response.dig(:error, :code)
     end
   end
 
   #--
-  #: (untyped) -> String
+  #: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
+  def output_items(response)
+    response[:output] || []
+  end
+
+  #--
+  #: (Hash[Symbol, untyped]) -> String
   def extract_content(response)
-    typed_response = response #: OpenAI::Models::Responses::Response
+    output_items(response).flat_map do |item|
+      next [] unless item[:type] == "message"
 
-    typed_response.output.flat_map do |item|
-      next [] unless item.is_a?(::OpenAI::Models::Responses::ResponseOutputMessage)
-
-      item.content.filter_map { |c| c.text if c.is_a?(::OpenAI::Models::Responses::ResponseOutputText) }
+      (item[:content] || []).filter_map { |content| content[:text] if content[:type] == "output_text" }
     end.join
   end
 
   #--
-  #: (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
+  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls(response)
-    typed_response = response #: OpenAI::Models::Responses::Response
-    tool_calls = [] #: Array[Riffer::Messages::Assistant::ToolCall]
-
-    typed_response.output.each do |item|
-      next unless item.is_a?(::OpenAI::Models::Responses::ResponseFunctionToolCall)
+    output_items(response).filter_map do |item|
+      next unless item[:type] == "function_call"
       # A call cut off by max_output_tokens has truncated arguments that can't be run.
-      next if item.status == :incomplete
+      next if item[:status] == "incomplete"
 
-      tool_calls << Riffer::Messages::Assistant::ToolCall.new(
-        call_id: item.call_id,
-        name: decode_tool_name(item.name, tools: @current_tools),
-        arguments: item.arguments,
+      Riffer::Messages::Assistant::ToolCall.new(
+        call_id: item[:call_id],
+        name: decode_tool_name(item[:name], tools: @current_tools),
+        arguments: item[:arguments],
       )
     end
-
-    tool_calls
   end
 
   #--
-  #: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning(response)
-    typed_response = response #: OpenAI::Models::Responses::Response
-    typed_response.output.
-      grep(::OpenAI::Models::Responses::ResponseReasoningItem).
+    output_items(response).
+      select { |item| item[:type] == "reasoning" }.
       flat_map { |item| build_reasoning_parts(item) }
   end
 
   # The trailing +:encrypted+ part is always present, even without a payload, so the item's id
   # survives for replay: with +store+ on, OpenAI resolves the item from the id alone.
   #--
-  #: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
   def build_reasoning_parts(item)
-    typed_item = item #: OpenAI::Models::Responses::ResponseReasoningItem
-    id = typed_item.id
-    summaries = typed_item.summary.map { |summary| build_reasoning_part(type: :summary, id: id, text: summary.text) }
-    texts = (typed_item.content || []).map { |content| build_reasoning_part(type: :text, id: id, text: content.text) }
+    id = item[:id]
+    summaries = (item[:summary] || []).map do |summary|
+      build_reasoning_part(type: :summary, id: id, text: summary[:text])
+    end
+    texts = (item[:content] || []).map { |content| build_reasoning_part(type: :text, id: id, text: content[:text]) }
 
-    [*summaries, *texts, build_reasoning_part(type: :encrypted, id: id, data: typed_item.encrypted_content)]
+    [*summaries, *texts, build_reasoning_part(type: :encrypted, id: id, data: item[:encrypted_content])]
   end
 
   #--
@@ -246,144 +246,133 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   #--
   #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
   def execute_stream(params, yielder)
-    current_state = {
-      text: nil,
-      tool_names: {},
-    } #: Hash[Symbol, untyped]
+    state = { text: nil, tool_names: {}, finished: false } #: Hash[Symbol, untyped]
+    decoder = Riffer::Wire::SSE.new
 
-    stream_completed = false
+    client.post_stream(responses_path(params[:model], stream: true), request_body(params, stream: true)) do |chunk|
+      decoder.feed(chunk) do |data, _event|
+        # Some Responses-compatible gateways end the stream with a non-JSON [DONE] sentinel.
+        next if data.start_with?("[DONE]")
 
-    stream = client.responses.stream(params)
-    begin
-      stream.each do |event|
-        case event.type
-        when :"response.output_item.added"
-          if event.item&.type == :function_call
-            handle_output_item_added_function_call(event, state: current_state, yielder: yielder)
-          end
-        when :"response.output_text.delta"
-          handle_output_text_delta(event, state: current_state, yielder: yielder)
-        when :"response.reasoning_summary_text.delta"
-          handle_reasoning_summary_text_delta(event, state: current_state, yielder: yielder)
-        when :"response.function_call_arguments.delta"
-          handle_function_call_arguments_delta(event, state: current_state, yielder: yielder)
-        when :"response.web_search_call.in_progress"
-          handle_web_search_status(event, status: "in_progress", yielder: yielder)
-        when :"response.web_search_call.searching"
-          handle_web_search_status(event, status: "searching", yielder: yielder)
-        when :"response.web_search_call.completed"
-          handle_web_search_status(event, status: "completed", yielder: yielder)
-        when :"response.output_item.done"
-          case event.item&.type
-          when :function_call then handle_output_item_done_function_call(event, yielder: yielder)
-          when :web_search_call then handle_output_item_done_web_search(event, yielder: yielder)
-          when :reasoning then handle_output_item_done_reasoning(event, yielder: yielder)
-          end
-        when :"response.completed", :"response.incomplete", :"response.failed"
-          stream_completed = true
-          handle_response_finished(event, state: current_state, yielder: yielder)
-        end
+        handle_stream_event(JSON.parse(data, symbolize_names: true), state: state, yielder: yielder)
       end
-    ensure
-      # The SDK doesn't close the SSE socket when iteration is interrupted (raise / fiber
-      # cancellation), so it leaks until GC. close is idempotent and a no-op after EOF.
-      stream.close
     end
 
-    return if stream_completed
+    return if state[:finished]
 
     raise Riffer::IncompleteStreamError,
-          "OpenAI Responses stream ended without a response.completed, response.incomplete, or response.failed event"
+          "Responses stream ended without a response.completed, response.incomplete, or response.failed event"
   end
 
   #--
-  #: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_added_function_call(event, state:, yielder:)
-    state[:tool_names][event.item.id] = decode_tool_name(event.item.name, tools: @current_tools)
+  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_stream_event(event, state:, yielder:)
+    case event[:type]
+    when "response.output_item.added"
+      handle_output_item_added_function_call(event, state: state) if event.dig(:item, :type) == "function_call"
+    when "response.output_text.delta"
+      handle_output_text_delta(event, state: state, yielder: yielder)
+    when "response.reasoning_summary_text.delta"
+      yielder << Riffer::StreamEvents::ReasoningDelta.new(event[:delta])
+    when "response.function_call_arguments.delta"
+      handle_function_call_arguments_delta(event, state: state, yielder: yielder)
+    when "response.web_search_call.in_progress"
+      yielder << Riffer::StreamEvents::WebSearchStatus.new("in_progress")
+    when "response.web_search_call.searching"
+      yielder << Riffer::StreamEvents::WebSearchStatus.new("searching")
+    when "response.web_search_call.completed"
+      yielder << Riffer::StreamEvents::WebSearchStatus.new("completed")
+    when "response.output_item.done"
+      handle_output_item_done(event[:item], yielder: yielder)
+    when "response.completed", "response.incomplete", "response.failed"
+      state[:finished] = true
+      handle_response_finished(event, state: state, yielder: yielder)
+    when "error"
+      raise Riffer::APIError.new("Responses stream error (#{event[:code]}): #{event[:message]}", body: event.to_json)
+    end
   end
 
   #--
-  #: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped]) -> void
+  def handle_output_item_added_function_call(event, state:)
+    item = event[:item]
+    state[:tool_names][item[:id]] = decode_tool_name(item[:name], tools: @current_tools)
+  end
+
+  #--
+  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
   def handle_output_text_delta(event, state:, yielder:)
     # << avoids += copying the whole buffer per delta (O(n^2)); safe because
     # nothing reads the buffer before the response finishes and TextDone takes it.
     state[:text] ||= +""
-    state[:text] << event.delta
-    yielder << Riffer::StreamEvents::TextDelta.new(event.delta)
+    state[:text] << event[:delta]
+    yielder << Riffer::StreamEvents::TextDelta.new(event[:delta])
   end
 
   #--
-  #: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_reasoning_summary_text_delta(event, state:, yielder:)
-    yielder << Riffer::StreamEvents::ReasoningDelta.new(event.delta)
-  end
-
-  #--
-  #: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
   def handle_function_call_arguments_delta(event, state:, yielder:)
     yielder << Riffer::StreamEvents::ToolCallDelta.new(
-      item_id: event.item_id,
-      name: state[:tool_names][event.item_id],
-      arguments_delta: event.delta,
+      item_id: event[:item_id],
+      name: state[:tool_names][event[:item_id]],
+      arguments_delta: event[:delta],
     )
+  end
+
+  #--
+  #: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done(item, yielder:)
+    case item[:type]
+    when "function_call" then handle_output_item_done_function_call(item, yielder: yielder)
+    when "web_search_call" then handle_output_item_done_web_search(item, yielder: yielder)
+    when "reasoning"
+      build_reasoning_parts(item).each { |part| yielder << Riffer::StreamEvents::ReasoningDone.new(part) }
+    end
   end
 
   # Emitted from the finished item rather than function_call_arguments.done, because only the
   # item's status marks a call cut off by max_output_tokens, whose arguments can't be run.
   #--
-  #: (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_function_call(event, yielder:)
-    item = event.item
-    return if item.status == :incomplete
+  #: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done_function_call(item, yielder:)
+    return if item[:status] == "incomplete"
 
     yielder << Riffer::StreamEvents::ToolCallDone.new(
-      item_id: item.id,
-      call_id: item.call_id,
-      name: decode_tool_name(item.name, tools: @current_tools),
-      arguments: item.arguments,
+      item_id: item[:id],
+      call_id: item[:call_id],
+      name: decode_tool_name(item[:name], tools: @current_tools),
+      arguments: item[:arguments],
     )
   end
 
   #--
-  #: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
   def handle_response_finished(event, state:, yielder:)
     yielder << Riffer::StreamEvents::TextDone.new(state[:text]) if state[:text]
 
-    response = event.response
+    response = event[:response]
     return unless response
 
     yield_finish_reason(yielder, build_finish_reason(response), model: extract_model(response))
 
-    usage = response.usage
+    usage = response[:usage]
     return unless usage
 
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage))
   end
 
   #--
-  #: (untyped, status: String, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_web_search_status(_event, status:, yielder:)
-    yielder << Riffer::StreamEvents::WebSearchStatus.new(status)
-  end
-
-  #--
-  #: (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_web_search(event, yielder:)
-    action = event.item.action
-    case action
-    when ::OpenAI::Models::Responses::ResponseFunctionWebSearch::Action::OpenPage
-      # OpenPage carries a url but no query or sources, so it doesn't fit WebSearchDone.
-      yielder << Riffer::StreamEvents::WebSearchStatus.new("open_page", url: action.url)
-    when ::OpenAI::Models::Responses::ResponseFunctionWebSearch::Action::Search
-      sources = (action.sources || []).map { |s| { title: nil, url: s.url } }
-      yielder << Riffer::StreamEvents::WebSearchDone.new(action.query || "", sources: sources)
+  #: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done_web_search(item, yielder:)
+    action = item[:action] || {}
+    case action[:type]
+    when "open_page"
+      # An open_page action carries a url but no query or sources, so it doesn't fit WebSearchDone.
+      yielder << Riffer::StreamEvents::WebSearchStatus.new("open_page", url: action[:url])
+    when "search"
+      sources = (action[:sources] || []).map { |source| { title: nil, url: source[:url] } }
+      yielder << Riffer::StreamEvents::WebSearchDone.new(action[:query] || "", sources: sources)
     end
-  end
-
-  #--
-  #: (untyped, yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_reasoning(event, yielder:)
-    build_reasoning_parts(event.item).each { |part| yielder << Riffer::StreamEvents::ReasoningDone.new(part) }
   end
 
   #--

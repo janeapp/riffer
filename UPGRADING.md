@@ -22,6 +22,24 @@ context[:pending_jobs]
 
 Drop `:context_deferred_tools_key` from `config.silenced_deprecations`; nothing reports it any more.
 
+### OpenAI and Azure OpenAI no longer use the openai gem
+
+The OpenAI and Azure OpenAI providers send requests through riffer's own Responses API transport, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::AzureOpenAI::Client`, built on `Riffer::HTTP::Client`. Request bodies are unchanged. The OpenRouter provider still uses the openai gem; if only these two providers needed it, drop `gem 'openai'` from your Gemfile.
+
+| Before                                                                          | After                                                                                                                                                         |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.openai.client = OpenAI::Client.new(...)`                                | `Riffer::Providers::OpenAI::Client.new(api_key:, base_url:, headers:, connection:)`. An `OpenAI::Client`, directly or from a Proc, raises `Riffer::ArgumentError`. |
+| `config.azure_openai.client = OpenAI::Client.new(api_key:, base_url: endpoint)` | `Riffer::Providers::AzureOpenAI::Client.new(api_key:, base_url: endpoint)`                                                                                    |
+| `rescue OpenAI::Errors::APIStatusError`                                         | `rescue Riffer::APIError`, which carries `status` and `body`; connection failures raise `Faraday::Error`. `rescue Riffer::Error` matches either way.          |
+| The SDK retried failed requests twice                                           | No retries by default. Add [faraday-retry](https://github.com/lostisland/faraday-retry) through `connection:`; see [Connections](https://riffer.ai/guides/configuration/#connections). |
+| `timeout:` / `max_retries:` on the client                                       | Set timeouts and retries on the Faraday `connection:`. The default is a 10-second open and 600-second read timeout.                                          |
+| `OPENAI_CUSTOM_HEADERS`                                                         | Not read; pass `headers:` to the client.                                                                                                                      |
+| An in-stream `error` event raised `Riffer::IncompleteStreamError`               | It raises `Riffer::APIError` (status `nil`) with the event as its body.                                                                                      |
+
+Riffer still reads `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID` for the OpenAI provider, and raises `Riffer::ArgumentError` when no key is set.
+
+A provider subclassing `Riffer::Providers::OpenAI` whose `build_client` returns an `OpenAI::Client` must return a `Riffer::Providers::OpenAI::Client` instead. Overrides of its private parsing methods now receive the parsed JSON response, a Hash with Symbol keys, instead of SDK objects.
+
 ## 0.64.0
 
 ### File downloads always go through the agent

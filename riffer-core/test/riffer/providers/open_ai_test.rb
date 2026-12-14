@@ -12,20 +12,27 @@ describe Riffer::Providers::OpenAI do
     Riffer.config.openai.client = nil
   end
 
-  def install_stream_double(provider, stream_double)
-    responses_double = Object.new
-    responses_double.define_singleton_method(:stream) { |_params| stream_double }
-    client_double = Object.new
-    client_double.define_singleton_method(:responses) { responses_double }
-    provider.instance_variable_set(:@client, client_double)
+  def with_env(vars)
+    original = vars.keys.to_h { |key| [key, ENV.fetch(key, nil)] }
+    vars.each { |key, value| ENV[key] = value }
+    yield
+  ensure
+    original.each { |key, value| ENV[key] = value }
   end
 
-  def stream_events(provider, events, **options)
-    events += [Struct.new(:type, :response).new(:"response.completed", nil)]
-    stream_double = Object.new
-    stream_double.define_singleton_method(:each) { |&block| events.each(&block) }
-    stream_double.define_singleton_method(:close) { nil }
-    install_stream_double(provider, stream_double)
+  def fake_client(response = nil, sse: nil)
+    client = Object.new
+    client.define_singleton_method(:post) { |_path, _body| response }
+    client.define_singleton_method(:post_stream) { |_path, _body, &block| block.call(sse) }
+    client
+  end
+
+  def sse_body(events)
+    events.map { |event| "event: #{event[:type]}\ndata: #{event.to_json}\n\n" }.join
+  end
+
+  def stream_events(provider, events, terminal: { type: "response.completed" }, **options)
+    provider.instance_variable_set(:@client, fake_client(sse: sse_body([*events, terminal].compact)))
     provider.stream_text(prompt: "Hi", model: "gpt-5-mini", **options).to_a
   end
 
@@ -37,18 +44,18 @@ describe Riffer::Providers::OpenAI do
 
   describe "response model" do
     let(:provider) { Riffer::Providers::OpenAI.new }
-    let(:response) { Struct.new(:status, :output, :usage, :model).new(:completed, [], nil, "gpt-5.4-mini-2026-03-17") }
+    let(:response) { { status: "completed", output: [], model: "gpt-5.4-mini-2026-03-17" } }
 
     it "reads the model from the response" do
       expect(provider.send(:extract_model, response)).must_equal "gpt-5.4-mini-2026-03-17"
     end
 
     it "reads no model from a response without one, so the requested model stands in" do
-      expect(provider.send(:extract_model, response.dup.tap { |r| r.model = nil })).must_be_nil
+      expect(provider.send(:extract_model, response.except(:model))).must_be_nil
     end
 
     it "streams the finished response's model on FinishReasonDone" do
-      events = stream_events(provider, [Struct.new(:type, :response).new(:"response.completed", response)])
+      events = stream_events(provider, [], terminal: { type: "response.completed", response: response })
 
       expect(events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:model)).must_equal ["gpt-5.4-mini-2026-03-17"]
     end
@@ -58,58 +65,55 @@ describe Riffer::Providers::OpenAI do
     let(:provider) { Riffer::Providers::OpenAI.new }
 
     it "derives stop from a completed response without tool calls" do
-      response = Struct.new(:status, :output).new(:completed, [])
+      response = { status: "completed", output: [] }
       finish_reason = provider.send(:build_finish_reason, response)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:stop, "completed"]
     end
 
     it "derives length from an incomplete response over max tokens" do
-      details = Struct.new(:reason).new(:max_output_tokens)
-      response = Struct.new(:status, :incomplete_details).new(:incomplete, details)
+      response = { status: "incomplete", incomplete_details: { reason: "max_output_tokens" } }
       finish_reason = provider.send(:build_finish_reason, response)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:length, "max_output_tokens"]
     end
 
     it "derives content_filter from a filtered incomplete response" do
-      details = Struct.new(:reason).new(:content_filter)
-      response = Struct.new(:status, :incomplete_details).new(:incomplete, details)
+      response = { status: "incomplete", incomplete_details: { reason: "content_filter" } }
 
       expect(provider.send(:build_finish_reason, response).reason).must_equal :content_filter
     end
 
     it "derives other from an incomplete response without details" do
-      response = Struct.new(:status, :incomplete_details).new(:incomplete, nil)
+      response = { status: "incomplete", incomplete_details: nil }
       finish_reason = provider.send(:build_finish_reason, response)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:other, "incomplete"]
     end
 
     it "derives error from a failed response and keeps the error code as raw" do
-      error = Struct.new(:code).new(:rate_limit_exceeded)
-      response = Struct.new(:status, :error).new(:failed, error)
+      response = { status: "failed", error: { code: "rate_limit_exceeded" } }
       finish_reason = provider.send(:build_finish_reason, response)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:error, "rate_limit_exceeded"]
     end
 
     it "falls back to failed as raw when a failed response carries no error code" do
-      response = Struct.new(:status, :error).new(:failed, nil)
+      response = { status: "failed", error: nil }
       finish_reason = provider.send(:build_finish_reason, response)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:error, "failed"]
     end
 
     it "returns nil without a status" do
-      response = Struct.new(:status).new(nil)
+      response = { status: nil }
 
       expect(provider.send(:build_finish_reason, response)).must_be_nil
     end
 
     it "maps each status without a nested detail, keeping the status as raw" do
       derived = %w[completed failed cancelled in_progress queued].to_h do |status|
-        response = Struct.new(:status, :output, :error).new(status.to_sym, [], nil)
+        response = { status: status, output: [] }
         finish_reason = provider.send(:build_finish_reason, response)
         [status, [finish_reason.reason, finish_reason.raw]]
       end
@@ -121,12 +125,6 @@ describe Riffer::Providers::OpenAI do
         "in_progress" => [:other, "in_progress"],
         "queued" => [:other, "queued"],
       )
-    end
-
-    it "covers every response status the SDK defines" do
-      statuses = OpenAI::Models::Responses::ResponseStatus.values.map(&:to_s)
-
-      expect(Riffer::Providers::OpenAI::FINISH_REASONS.keys.sort).must_equal statuses.sort
     end
   end
 
@@ -178,44 +176,94 @@ describe Riffer::Providers::OpenAI do
       expect(Riffer::Providers::OpenAI.new.send(:client)).must_be_same_as configured
     end
 
-    it "lets the built client pick up OPENAI_BASE_URL" do
-      original = ENV.fetch("OPENAI_BASE_URL", nil)
-      ENV["OPENAI_BASE_URL"] = "https://gateway.example/v1"
+    def stub_responses(url, key:, headers: {})
+      stub_request(:post, url).
+        with(headers: { "Authorization" => "Bearer #{key}", **headers }).
+        to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: '{"status":"completed"}')
+    end
 
-      expect(Riffer::Providers::OpenAI.new.send(:client).base_url.to_s).must_equal "https://gateway.example/v1"
-    ensure
-      ENV["OPENAI_BASE_URL"] = original
+    def generate = Riffer::Providers::OpenAI.new.generate_text(prompt: "Hi", model: "gpt-5-mini")
+
+    it "sends the configured api_key to the OpenAI API" do
+      with_env("OPENAI_BASE_URL" => nil) do
+        stub = stub_responses("https://api.openai.com/v1/responses", key: "test_api_key")
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "lets the built client pick up OPENAI_BASE_URL" do
+      with_env("OPENAI_BASE_URL" => "https://gateway.example/v1") do
+        stub = stub_responses("https://gateway.example/v1/responses", key: "test_api_key")
+        generate
+
+        assert_requested stub
+      end
     end
 
     it "prefers a configured base_url over OPENAI_BASE_URL" do
-      original = ENV.fetch("OPENAI_BASE_URL", nil)
-      ENV["OPENAI_BASE_URL"] = "https://gateway.example/v1"
-      Riffer.config.openai.base_url = "https://localhost:4000/v1"
+      Riffer.config.openai.base_url = "https://localhost:4000/v1/"
 
-      expect(Riffer::Providers::OpenAI.new.send(:client).base_url.to_s).must_equal "https://localhost:4000/v1"
-    ensure
-      ENV["OPENAI_BASE_URL"] = original
+      with_env("OPENAI_BASE_URL" => "https://gateway.example/v1") do
+        stub = stub_responses("https://localhost:4000/v1/responses", key: "test_api_key")
+        generate
+
+        assert_requested stub
+      end
     end
 
     it "lets the built client pick up OPENAI_API_KEY" do
-      original = ENV.fetch("OPENAI_API_KEY", nil)
-      ENV["OPENAI_API_KEY"] = "sk-from-env"
       Riffer.config.openai.api_key = nil
 
-      expect(Riffer::Providers::OpenAI.new.send(:client).api_key).must_equal "sk-from-env"
-    ensure
-      ENV["OPENAI_API_KEY"] = original
+      with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => nil) do
+        stub = stub_responses("https://api.openai.com/v1/responses", key: "sk-from-env")
+        generate
+
+        assert_requested stub
+      end
     end
 
     it "prefers a configured api_key over OPENAI_API_KEY" do
-      original = ENV.fetch("OPENAI_API_KEY", nil)
-      ENV["OPENAI_API_KEY"] = "sk-from-env"
       Riffer.config.openai.api_key = "sk-from-config"
 
-      expect(Riffer::Providers::OpenAI.new.send(:client).api_key).must_equal "sk-from-config"
-    ensure
-      ENV["OPENAI_API_KEY"] = original
+      with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => nil) do
+        stub = stub_responses("https://api.openai.com/v1/responses", key: "sk-from-config")
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "raises without an api_key" do
       Riffer.config.openai.api_key = nil
+
+      error = with_env("OPENAI_API_KEY" => nil) do
+        expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+      end
+
+      expect(error.message).must_include "OPENAI_API_KEY"
+    end
+
+    it "sends OPENAI_ORG_ID and OPENAI_PROJECT_ID as the organization and project headers" do
+      env = { "OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => "org-1", "OPENAI_PROJECT_ID" => "proj-1" }
+      with_env(env) do
+        stub = stub_responses(
+          "https://api.openai.com/v1/responses",
+          key: "test_api_key",
+          headers: { "OpenAI-Organization" => "org-1", "OpenAI-Project" => "proj-1" },
+        )
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "raises a migration error for a client from the openai gem" do
+      Riffer.config.openai.client = -> { OpenAI::Client.new(api_key: "sk") }
+
+      error = expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_include "Riffer::Providers::OpenAI::Client"
     end
   end
 
@@ -269,18 +317,17 @@ describe Riffer::Providers::OpenAI do
     let(:provider) { Riffer::Providers::OpenAI.new }
 
     def reasoning_item(id:, summary: [], content: nil, encrypted_content: nil)
-      OpenAI::Models::Responses::ResponseReasoningItem.new(
+      {
+        type: "reasoning",
         id: id,
-        summary: summary.map { |text| OpenAI::Models::Responses::ResponseReasoningItem::Summary.new(text: text) },
-        **{
-          content: content&.map { |text| OpenAI::Models::Responses::ResponseReasoningItem::Content.new(text: text) },
-          encrypted_content: encrypted_content,
-        }.compact,
-      )
+        summary: summary.map { |text| { type: "summary_text", text: text } },
+        content: content&.map { |text| { type: "reasoning_text", text: text } },
+        encrypted_content: encrypted_content,
+      }.compact
     end
 
     def response_with(output)
-      OpenAI::Models::Responses::Response.new(output: output)
+      { output: output }
     end
 
     def part(**attributes)
@@ -328,15 +375,12 @@ describe Riffer::Providers::OpenAI do
     end
 
     describe "streaming reasoning items" do
-      let(:event_struct) { Struct.new(:type, :item, :response) }
-
       it "yields one ReasoningDone per part when a reasoning item completes, in item order" do
         events = stream_events(
           provider,
           [
-            event_struct.new(type: :"response.output_item.done", item: reasoning_item(id: "rs_1", summary: ["Sum"])),
-            event_struct.new(type: :"response.output_item.done",
-                             item: reasoning_item(id: "rs_2", encrypted_content: "b3Bh"),),
+            { type: "response.output_item.done", item: reasoning_item(id: "rs_1", summary: ["Sum"]) },
+            { type: "response.output_item.done", item: reasoning_item(id: "rs_2", encrypted_content: "b3Bh") },
           ],
         )
 
@@ -348,12 +392,11 @@ describe Riffer::Providers::OpenAI do
       end
 
       it "yields a ReasoningDelta per reasoning summary delta" do
-        summary_delta = Struct.new(:type, :delta)
         events = stream_events(
           provider,
           [
-            summary_delta.new(:"response.reasoning_summary_text.delta", "Adding "),
-            summary_delta.new(:"response.reasoning_summary_text.delta", "it up."),
+            { type: "response.reasoning_summary_text.delta", delta: "Adding " },
+            { type: "response.reasoning_summary_text.delta", delta: "it up." },
           ],
         )
 
@@ -668,34 +711,38 @@ describe Riffer::Providers::OpenAI do
     end
 
     it "streams each search status ahead of the search's WebSearchDone" do
-      source = OpenAI::Models::Responses::ResponseFunctionWebSearch::Action::Search::Source.new(
-        type: :url,
-        url: "https://www.ruby-lang.org",
-      )
-      search = OpenAI::Models::Responses::ResponseFunctionWebSearch.new(
+      search = {
         id: "ws_1",
-        status: :completed,
-        type: :web_search_call,
-        action: OpenAI::Models::Responses::ResponseFunctionWebSearch::Action::Search.new(
-          type: :search,
-          query: "ruby",
-          sources: [source],
-        ),
-      )
-      status_event = Struct.new(:type)
+        status: "completed",
+        type: "web_search_call",
+        action: { type: "search", query: "ruby", sources: [{ type: "url", url: "https://www.ruby-lang.org" }] },
+      }
       events = stream_events(
         provider,
         [
-          status_event.new(:"response.web_search_call.in_progress"),
-          status_event.new(:"response.web_search_call.searching"),
-          status_event.new(:"response.web_search_call.completed"),
-          Struct.new(:type, :item).new(:"response.output_item.done", search),
+          { type: "response.web_search_call.in_progress" },
+          { type: "response.web_search_call.searching" },
+          { type: "response.web_search_call.completed" },
+          { type: "response.output_item.done", item: search },
         ],
       )
       statuses = events.grep(Riffer::StreamEvents::WebSearchStatus)
+      done = events.grep(Riffer::StreamEvents::WebSearchDone)
 
       expect(statuses.map(&:status)).must_equal %w[in_progress searching completed]
-      expect(events.index(statuses.last)).must_be :<, events.index(events.grep(Riffer::StreamEvents::WebSearchDone).first)
+      expect(done.map { |event| [event.query, event.sources] }).must_equal [
+        ["ruby", [{ title: nil, url: "https://www.ruby-lang.org" }]],
+      ]
+      expect(events.index(statuses.last)).must_be :<, events.index(done.first)
+    end
+
+    it "streams an open_page action as a status carrying its url" do
+      open_page = { type: "web_search_call", action: { type: "open_page", url: "https://www.ruby-lang.org" } }
+      events = stream_events(provider, [{ type: "response.output_item.done", item: open_page }])
+
+      expect(events.grep(Riffer::StreamEvents::WebSearchStatus).map { |event| [event.status, event.url] }).must_equal [
+        ["open_page", "https://www.ruby-lang.org"],
+      ]
     end
   end
 
@@ -721,29 +768,28 @@ describe Riffer::Providers::OpenAI do
   describe "tool calling" do
     let(:provider) { Riffer::Providers::OpenAI.new }
 
-    def function_call(number, status: :completed, arguments: '{"city":"Toronto"}')
-      OpenAI::Models::Responses::ResponseFunctionToolCall.new(
+    def function_call(number, status: "completed", arguments: '{"city":"Toronto"}')
+      {
+        type: "function_call",
         id: "fc_#{number}",
         call_id: "call_#{number}",
         name: "get_weather",
         arguments: arguments,
         status: status,
-        type: :function_call,
-      )
+      }
     end
 
     def output_item(type, item)
-      Struct.new(:type, :item).new(:"response.output_item.#{type}", item)
+      { type: "response.output_item.#{type}", item: item }
     end
 
     it "yields a ToolCallDelta per arguments delta, named from the added item" do
-      arguments_delta = Struct.new(:type, :item_id, :delta)
       events = stream_events(
         provider,
         [
-          output_item(:added, function_call(1, status: :in_progress, arguments: "")),
-          arguments_delta.new(:"response.function_call_arguments.delta", "fc_1", '{"city":'),
-          arguments_delta.new(:"response.function_call_arguments.delta", "fc_1", '"Toronto"}'),
+          output_item(:added, function_call(1, status: "in_progress", arguments: "")),
+          { type: "response.function_call_arguments.delta", item_id: "fc_1", delta: '{"city":' },
+          { type: "response.function_call_arguments.delta", item_id: "fc_1", delta: '"Toronto"}' },
         ],
       )
 
@@ -758,8 +804,8 @@ describe Riffer::Providers::OpenAI do
         provider,
         [
           output_item(:done, function_call(1)),
-          Struct.new(:type, :item_id, :arguments).new(:"response.function_call_arguments.done", "fc_2", '{"city":"Pa'),
-          output_item(:done, function_call(2, status: :incomplete, arguments: '{"city":"Pa')),
+          { type: "response.function_call_arguments.done", item_id: "fc_2", arguments: '{"city":"Pa' },
+          output_item(:done, function_call(2, status: "incomplete", arguments: '{"city":"Pa')),
         ],
       )
 
@@ -769,16 +815,12 @@ describe Riffer::Providers::OpenAI do
     end
 
     it "drops a function call cut off by max_output_tokens and keeps the completed one" do
-      response = OpenAI::Models::Responses::Response.new(
-        output: [function_call(1), function_call(2, status: :incomplete, arguments: '{"city":"Pa')],
-        status: :incomplete,
-        incomplete_details: OpenAI::Models::Responses::Response::IncompleteDetails.new(reason: :max_output_tokens),
-      )
-      responses_double = Object.new
-      responses_double.define_singleton_method(:create) { |_params| response }
-      client_double = Object.new
-      client_double.define_singleton_method(:responses) { responses_double }
-      Riffer.config.openai.client = client_double
+      response = {
+        output: [function_call(1), function_call(2, status: "incomplete", arguments: '{"city":"Pa')],
+        status: "incomplete",
+        incomplete_details: { reason: "max_output_tokens" },
+      }
+      Riffer.config.openai.client = fake_client(response)
 
       result = provider.generate_text(prompt: "Hi", model: "gpt-5-mini")
 
@@ -835,19 +877,20 @@ describe Riffer::Providers::OpenAI do
     end
 
     let(:function_response) do
-      OpenAI::Models::Responses::Response.new(
+      {
         output: [
-          OpenAI::Models::Responses::ResponseFunctionToolCall.new(
+          {
+            type: "function_call",
             id: "fc_1",
             call_id: "call_2",
             name: "calendar__list_events",
             namespace: "calendar__list_events",
             arguments: '{"date":"2026-11-06"}',
-            status: :completed,
-          ),
+            status: "completed",
+          },
         ],
-        status: :completed,
-      )
+        status: "completed",
+      }
     end
 
     it "leaves every deferred tool out of tools, loaded or not" do
@@ -951,10 +994,7 @@ describe Riffer::Providers::OpenAI do
     end
 
     it "returns a call to a loaded tool by its real name, without the namespace" do
-      responses_double = Object.new
-      response = function_response
-      responses_double.define_singleton_method(:create) { |_params| response }
-      Riffer.config.openai.client = Struct.new(:responses).new(responses_double)
+      Riffer.config.openai.client = fake_client(function_response)
 
       message = provider.generate_text(prompt: "Hi", model: "gpt-5.4-mini", deferred_tools: [list_events])
 
@@ -964,7 +1004,7 @@ describe Riffer::Providers::OpenAI do
     end
 
     it "streams a call to a loaded tool by its real name" do
-      done = Struct.new(:type, :item).new(:"response.output_item.done", function_response.output.first)
+      done = { type: "response.output_item.done", item: function_response[:output].first }
 
       streamed = stream_events(provider, [done], deferred_tools: [list_events])
 
@@ -976,33 +1016,24 @@ describe Riffer::Providers::OpenAI do
     let(:provider) { Riffer::Providers::OpenAI.new }
 
     def output_message(*texts)
-      OpenAI::Models::Responses::ResponseOutputMessage.new(
+      {
+        type: "message",
         id: "msg_1",
-        content: texts.map do |text|
-          OpenAI::Models::Responses::ResponseOutputText.new(text: text, annotations: [], type: :output_text)
-        end,
-        role: :assistant,
-        status: :completed,
-        type: :message,
-      )
+        role: "assistant",
+        status: "completed",
+        content: texts.map { |text| { type: "output_text", text: text, annotations: [] } },
+      }
     end
 
-    def text_delta(delta)
-      Struct.new(:type, :delta).new(:"response.output_text.delta", delta)
-    end
+    def text_delta(delta) = { type: "response.output_text.delta", delta: delta }
 
-    def text_done(text)
-      Struct.new(:type, :text).new(:"response.output_text.done", text)
-    end
+    def text_done(text) = { type: "response.output_text.done", text: text }
 
     it "keeps every output_text part of every message item, in order" do
-      refusal = OpenAI::Models::Responses::ResponseOutputRefusal.new(refusal: "no", type: :refusal)
       message_with_refusal = output_message("Let me ", "check. ")
-      message_with_refusal.content << refusal
-      tool_call = OpenAI::Models::Responses::ResponseFunctionToolCall.new(
-        arguments: "{}", call_id: "call_1", name: "get_weather", type: :function_call,
-      )
-      response = Struct.new(:output).new([message_with_refusal, tool_call, output_message("The answer is 42.")])
+      message_with_refusal[:content] << { type: "refusal", refusal: "no" }
+      tool_call = { type: "function_call", arguments: "{}", call_id: "call_1", name: "get_weather" }
+      response = { output: [message_with_refusal, tool_call, output_message("The answer is 42.")] }
 
       expect(provider.send(:extract_content, response)).must_equal "Let me check. The answer is 42."
     end
@@ -1028,46 +1059,29 @@ describe Riffer::Providers::OpenAI do
     end
   end
 
-  describe "#stream_text resource cleanup" do
+  describe "stream outcome" do
     let(:provider) { Riffer::Providers::OpenAI.new }
 
-    it "calls stream.close when iteration raises mid-stream" do
-      close_count = 0
-      stream_double = Object.new
-      stream_double.define_singleton_method(:each) { |&_block| raise "kaboom" }
-      stream_double.define_singleton_method(:close) { close_count += 1 }
-      install_stream_double(provider, stream_double)
+    it "raises IncompleteStreamError when the stream ends without a terminal event" do
+      text_delta = { type: "response.output_text.delta", delta: "Hi" }
 
-      assert_raises(RuntimeError) do
-        provider.stream_text(prompt: "Hi", model: "gpt-5-mini").to_a
-      end
-      expect(close_count).must_equal 1
+      expect { stream_events(provider, [text_delta], terminal: nil) }.must_raise Riffer::IncompleteStreamError
     end
 
-    it "calls stream.close exactly once when the stream ends without a terminal event" do
-      close_count = 0
-      stream_double = Object.new
-      stream_double.define_singleton_method(:each) { |&_block| }
-      stream_double.define_singleton_method(:close) { close_count += 1 }
-      install_stream_double(provider, stream_double)
+    it "skips a [DONE] sentinel after the terminal event" do
+      events = [{ type: "response.output_text.delta", delta: "Hi" }, { type: "response.completed" }]
+      provider.instance_variable_set(:@client, fake_client(sse: "#{sse_body(events)}data: [DONE]\n\n"))
+      text = provider.stream_text(prompt: "Hi", model: "gpt-5-mini").grep(Riffer::StreamEvents::TextDone).map(&:content)
 
-      assert_raises(Riffer::IncompleteStreamError) do
-        provider.stream_text(prompt: "Hi", model: "gpt-5-mini").to_a
-      end
-      expect(close_count).must_equal 1
+      expect(text).must_equal ["Hi"]
     end
 
-    it "calls stream.close exactly once on happy path" do
-      completed = Struct.new(:type, :response).new(:"response.completed", nil)
-      close_count = 0
-      stream_double = Object.new
-      stream_double.define_singleton_method(:each) { |&block| block.call(completed) }
-      stream_double.define_singleton_method(:close) { close_count += 1 }
-      install_stream_double(provider, stream_double)
+    it "raises Riffer::APIError on an error event" do
+      error_event = { type: "error", code: "server_error", message: "The server had an error" }
 
-      provider.stream_text(prompt: "Hi", model: "gpt-5-mini").to_a
-
-      expect(close_count).must_equal 1
+      error = expect { stream_events(provider, [error_event], terminal: nil) }.must_raise Riffer::APIError
+      expect([error.message,
+              error.status,]).must_equal ["Responses stream error (server_error): The server had an error", nil]
     end
   end
 

@@ -56,15 +56,20 @@ describe Riffer::Providers::AzureOpenAI do
     it "ignores a client configured for the plain OpenAI provider" do
       Riffer.config.openai.client = Object.new
 
-      expect(Riffer::Providers::AzureOpenAI.new.send(:client)).must_be_instance_of OpenAI::Client
+      expect(Riffer::Providers::AzureOpenAI.new.send(:client)).must_be_instance_of Riffer::Providers::AzureOpenAI::Client
     ensure
       Riffer.config.openai.client = nil
     end
 
     it "ignores credentials configured for the plain OpenAI provider" do
       Riffer.config.openai.base_url = "https://gateway.example/v1"
+      stub = stub_request(:post, "#{endpoint}responses").
+        with(headers: { "Authorization" => "Bearer #{api_key}" }).
+        to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: '{"status":"completed"}')
 
-      expect(Riffer::Providers::AzureOpenAI.new.send(:client).base_url.to_s).must_equal endpoint
+      Riffer::Providers::AzureOpenAI.new.generate_text(prompt: "Hi", model: "gpt-5-mini")
+
+      assert_requested stub
     ensure
       Riffer.config.openai.base_url = nil
     end
@@ -85,6 +90,17 @@ describe Riffer::Providers::AzureOpenAI do
       expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise ArgumentError
     ensure
       %w[OPENAI_API_KEY OPENAI_BASE_URL AZURE_OPENAI_API_KEY].each { |k| ENV[k] = originals[k] }
+    end
+
+    it "raises without an endpoint" do
+      original = ENV.fetch("AZURE_OPENAI_ENDPOINT", nil)
+      ENV["AZURE_OPENAI_ENDPOINT"] = nil
+      Riffer.config.azure_openai.endpoint = nil
+
+      error = expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_include "AZURE_OPENAI_ENDPOINT"
+    ensure
+      ENV["AZURE_OPENAI_ENDPOINT"] = original
     end
   end
 

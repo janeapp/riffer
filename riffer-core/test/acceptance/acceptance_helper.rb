@@ -161,7 +161,7 @@ ACCEPTANCE_PROVIDERS = {
     deferred_tools_strategies: %i[native gateway],
     web_search_options: { search_context_size: "low" },
     wire_tags: { "metadata" => ACCEPTANCE_TAGS, "safety_identifier" => "u_1" },
-    error_contract: { class: OpenAI::Errors::APIStatusError, status: :status.to_proc, detail: :message.to_proc },
+    error_contract: HTTP_ERROR_CONTRACT,
     configure: -> { Riffer.config.openai.api_key = ENV.fetch("OPENAI_API_KEY", "test_api_key") },
     break_credentials: -> { Riffer.config.openai.api_key = "invalid-api-key" },
     reset: -> { Riffer.config.openai.api_key = nil },

@@ -14,19 +14,45 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
   #--
   #: () -> untyped
+  def client
+    resolved = super
+    if defined?(::OpenAI::Client) && resolved.is_a?(::OpenAI::Client)
+      raise Riffer::ArgumentError,
+            "#{self.class} takes a #{self.class}::Client, not the openai gem's OpenAI::Client; pass timeouts, " \
+            "retries and proxies through its connection: (see the provider docs)"
+    end
+
+    resolved
+  end
+
+  #--
+  #: () -> untyped
   def global_client
     Riffer.config.openai.client
   end
 
   #--
-  #: () -> untyped
+  #: () -> Riffer::Providers::OpenAI::Client
   def build_client
-    # The SDK falls back to +OPENAI_API_KEY+ / +OPENAI_BASE_URL+ only for a missing argument; an
-    # explicit nil suppresses that fallback.
-    ::OpenAI::Client.new(**{
-      api_key: Riffer.config.openai.api_key,
-      base_url: Riffer.config.openai.base_url,
-    }.compact)
+    config = Riffer.config.openai
+    api_key = config.api_key || ENV.fetch("OPENAI_API_KEY", nil)
+    unless api_key
+      raise Riffer::ArgumentError,
+            "OpenAI requires an API key: set config.openai.api_key or OPENAI_API_KEY"
+    end
+
+    base_url = config.base_url || ENV.fetch("OPENAI_BASE_URL", nil) || Client::DEFAULT_BASE_URL
+    Client.new(api_key: api_key, base_url: base_url, headers: account_headers)
+  end
+
+  # A key with access to several organizations or projects bills its default one unless these name another.
+  #--
+  #: () -> Hash[String, String]
+  def account_headers
+    {
+      "openai-organization" => ENV.fetch("OPENAI_ORG_ID", nil),
+      "openai-project" => ENV.fetch("OPENAI_PROJECT_ID", nil),
+    }.compact
   end
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
@@ -52,8 +78,6 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   #--
   #: (untyped) -> Hash[Symbol, untyped]
   def web_search_tool(web_search)
-    tool = { type: WEB_SEARCH_TOOL_TYPE } #: Hash[Symbol, untyped]
-    tool.merge!(web_search) if web_search.is_a?(Hash)
-    tool
+    { type: WEB_SEARCH_TOOL_TYPE, **(web_search.is_a?(Hash) ? web_search : {}) }
   end
 end
