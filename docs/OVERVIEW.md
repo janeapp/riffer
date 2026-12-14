@@ -91,6 +91,7 @@ When streaming responses, Riffer emits typed events:
 - `TextDone` - Complete text
 - `ToolCallDelta` - Incremental tool call arguments
 - `ToolCallDone` - Complete tool call
+- `ToolExecutionStart` / `ToolExecutionDone` - A tool call starting and finishing, with its result and duration
 - `WebSearchStatus` - Web search progress updates
 - `WebSearchDone` - Web search completion with sources
 

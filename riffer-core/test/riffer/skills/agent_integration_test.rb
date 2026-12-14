@@ -500,6 +500,35 @@ describe "Agent skills integration" do
       assert_equal :system, events.first.role
     end
 
+    {
+      "Inline" => Riffer::Tools::Runtime::Inline,
+      "Threaded" => Riffer::Tools::Runtime::Threaded,
+      "Fibers" => Riffer::Tools::Runtime::Fibers,
+    }.each do |runtime_name, runtime|
+      it "streams the activation before the activating call's done on the #{runtime_name} runtime" do
+        agent_class = stub_agent("Agent") do
+          model "mock/riffer-1"
+          tool_runtime runtime
+          skills do
+            backend Riffer::Skills::FilesystemBackend.new(SKILLS_FIXTURES_PATH)
+          end
+        end
+
+        agent = agent_class.new
+        agent.provider.stub_response("", tool_calls: [{ name: "skill_activate", arguments: '{"name":"code-review"}' }])
+        agent.provider.stub_response("Here is my review.")
+
+        enumerator = agent.stream("Review this code")
+        events = []
+        loop { events << enumerator.next }
+        activation = events.index { |event| event.is_a?(Riffer::StreamEvents::SkillActivation) }
+        done = events.index { |event| event.is_a?(Riffer::StreamEvents::ToolExecutionDone) }
+
+        assert_equal ["code-review"], events.grep(Riffer::StreamEvents::SkillActivation).map(&:name)
+        assert_operator activation, :<, done
+      end
+    end
+
     it "does not emit duplicate events for re-activation of the same skill" do
       agent_class = stub_agent("Agent") do
         model "mock/riffer-1"
