@@ -204,6 +204,35 @@ Riffer::Providers::Repository.register(:acme) { AcmeClaude }
 
 `messages_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `ANTHROPIC_API_KEY`, so an Anthropic key is never sent to another vendor.
 
+## OpenAI Responses-Compatible Endpoints
+
+For a service that speaks the OpenAI Responses API, subclass `Riffer::Providers::OpenAICompatible::ResponsesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields; you supply an `openai` gem client and a reasoning format:
+
+```ruby
+class AcmeGPT < Riffer::Providers::OpenAICompatible::ResponsesAPI
+  private
+
+  def build_client
+    # Pass api_key and base_url explicitly: an omitted one falls back to
+    # OPENAI_API_KEY / OPENAI_BASE_URL and sends an OpenAI key to Acme.
+    ::OpenAI::Client.new(api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1")
+  end
+
+  def reasoning_format = "acme-responses-v1"
+end
+
+Riffer::Providers::Repository.register(:acme) { AcmeGPT }
+```
+
+`reasoning_format` tags the reasoning parts the provider captures, and only parts carrying it are replayed, because a vendor resolves only the reasoning items it produced. Override these hooks where the vendor differs from the base:
+
+| Hook                       | Default                                    | Override to                                                   |
+| -------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| `reasoning_params(effort)` | `{ reasoning: { effort:, summary: "auto" } }` | send the `reasoning` option in the vendor's own fields        |
+| `user_id_params(user_id)`  | `{}`: the `user_id` tag goes in `metadata` only | also send it in a vendor field (OpenAI: `safety_identifier`)  |
+| `web_search_tool(options)` | raises `Riffer::ArgumentError`             | return the vendor's web search tool (OpenAI: `web_search_preview`) |
+| `native_deferred_tools?`   | `false`: deferred tools need the gateway strategy | `true` when the vendor accepts `additional_tools` input items |
+
 ## Tool Support
 
 Tools are converted in `build_request_params` and passed through to both `execute_generate` and `execute_stream`:

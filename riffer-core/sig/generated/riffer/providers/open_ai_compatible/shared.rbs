@@ -1,0 +1,18 @@
+# Generated from lib/riffer/providers/open_ai_compatible/shared.rb with RBS::Inline
+
+module Riffer::Providers::OpenAICompatible::Shared
+  # --
+  # : (Riffer::Messages::User::FilePart) -> Symbol
+  def file_delivery: (Riffer::Messages::User::FilePart) -> Symbol
+
+  private
+
+  # --
+  # : (Symbol) -> Hash[Symbol, untyped]
+  def default_reasoning_options: (Symbol) -> Hash[Symbol, untyped]
+
+  # The API rejects file data without a filename.
+  # --
+  # : (Riffer::Messages::User::FilePart) -> String
+  def document_filename: (Riffer::Messages::User::FilePart) -> String
+end
