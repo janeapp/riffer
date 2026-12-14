@@ -15,9 +15,10 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   #--
   #: () -> untyped
   def client
-    # A configured client is unchecked until here: it can still be the openai gem's.
+    # A configured client is unchecked until here: it can still be the openai gem's, or a proxy or fake shaped like
+    # it, so match the gem's interface rather than its class.
     resolved = super #: untyped
-    return resolved unless defined?(::OpenAI::Client) && resolved.is_a?(::OpenAI::Client)
+    return resolved unless resolved.respond_to?(:responses)
 
     if http_client?
       raise Riffer::ArgumentError,

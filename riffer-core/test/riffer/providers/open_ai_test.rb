@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "delegate"
 require "openai"
 
 describe Riffer::Providers::OpenAI do
@@ -269,6 +270,12 @@ describe Riffer::Providers::OpenAI do
         error = expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
         expect(error.message).must_include "Riffer::Providers::OpenAI::Client"
       end
+
+      it "raises a migration error for a proxy around an openai gem client" do
+        Riffer.config.openai.client = SimpleDelegator.new(OpenAI::Client.new(api_key: "sk"))
+
+        expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+      end
     end
 
     describe "without config.future.openai_http_client" do
@@ -299,6 +306,13 @@ describe Riffer::Providers::OpenAI do
 
         expect { provider.send(:client) }.must_raise Riffer::DeprecationError
         expect(allow_deprecations { provider.send(:client) }).must_be_instance_of Riffer::Providers::OpenAI::GemTransport
+      end
+
+      it "wraps a proxy around an openai gem client" do
+        Riffer.config.openai.client = SimpleDelegator.new(OpenAI::Client.new(api_key: "sk"))
+        transport = allow_deprecations { Riffer::Providers::OpenAI.new.send(:client) }
+
+        expect(transport).must_be_instance_of Riffer::Providers::OpenAI::GemTransport
       end
 
       it "uses a configured riffer client without a deprecation" do
