@@ -2,6 +2,16 @@
 
 The OpenAI provider connects to OpenAI's API for GPT models.
 
+## Installation
+
+By default the provider sends requests through the openai gem, so add it to your Gemfile:
+
+```ruby
+gem 'openai'
+```
+
+That path is deprecated and prints a deprecation warning. Turn on [`config.future.openai_http_client`](#http-client) to use riffer's own client instead, which needs no gem.
+
 ## Configuration
 
 Set your API key globally:
@@ -12,11 +22,37 @@ Riffer.configure do |config|
 end
 ```
 
-When `config.openai.api_key` is unset, the provider reads `OPENAI_API_KEY`; with neither set it raises `Riffer::ArgumentError`. `config.openai.base_url` falls back to `OPENAI_BASE_URL`, then `https://api.openai.com/v1`. `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID`, when set, are sent as the `OpenAI-Organization` and `OpenAI-Project` headers. Riffer reads no other `OPENAI_*` variables; custom headers go in the client's `headers:` (see [HTTP Client](#http-client)).
+Both `api_key` and `base_url` fall back to `OPENAI_API_KEY` / `OPENAI_BASE_URL`, so an `OPENAI_BASE_URL` gateway is honored without any riffer configuration.
+
+On the openai gem, an unset `api_key` or `base_url` is left to the gem's own lookup, and anything beyond the API key (timeouts, retries, proxies) is set on your own `OpenAI::Client`:
+
+```ruby
+Riffer.configure do |config|
+  config.openai.client = OpenAI::Client.new(
+    api_key: ENV['OPENAI_API_KEY'],
+    timeout: 30,
+    max_retries: 4
+  )
+end
+```
+
+The setting accepts a client instance or a no-argument `Proc`, resolved on every LLM call — see [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
 
 ## HTTP Client
 
-The provider needs no OpenAI gem. Riffer ships its own Responses API transport, `Riffer::Providers::OpenAI::Client`, built on `Riffer::HTTP::Client`. The provider builds one from the configured credentials by default. To change timeouts, add retries or go through a proxy, build your own and assign it to `config.openai.client`:
+Riffer ships its own Responses API transport, `Riffer::Providers::OpenAI::Client`, built on `Riffer::HTTP::Client`. Turn it on with the `openai_http_client` [future flag](../CONFIGURATION.md#future-flags), which also covers [Azure OpenAI](AZURE_OPENAI.md):
+
+```ruby
+Riffer.configure do |config|
+  config.future.openai_http_client = true
+end
+```
+
+A later breaking release makes it the default and drops the openai gem; see [UPGRADING.md](https://github.com/janeapp/riffer/blob/main/UPGRADING.md) for what changes.
+
+With the flag on, the provider builds a client from the configured credentials. When `config.openai.api_key` is unset it reads `OPENAI_API_KEY`, and with neither set it raises `Riffer::ArgumentError`. `config.openai.base_url` falls back to `OPENAI_BASE_URL`, then `https://api.openai.com/v1`. `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID`, when set, are sent as the `OpenAI-Organization` and `OpenAI-Project` headers. No other `OPENAI_*` variables are read; custom headers go in the client's `headers:`.
+
+To change timeouts, add retries or go through a proxy, build your own client and assign it to `config.openai.client`. A riffer client you assign is used with or without the flag:
 
 ```ruby
 Riffer.configure do |config|
@@ -36,7 +72,7 @@ end
 
 Timeouts, retries, proxies and errors are covered in [Configuration → Connections][connections]. An API error becomes a `Riffer::APIError` carrying the HTTP status and body, e.g. `OpenAI API error (401): Incorrect API key provided`. No requests are retried unless your connection adds retries. A client you build yourself reads no environment variables, so pass organization or project headers in `headers:`.
 
-The setting accepts a client instance or a no-argument `Proc`, resolved on every LLM call — see [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients). An `OpenAI::Client` from the openai gem is not accepted and raises `Riffer::ArgumentError`.
+With the flag on, an `OpenAI::Client` from the openai gem is not accepted and raises `Riffer::ArgumentError`.
 
 [connections]: ../CONFIGURATION.md#connections
 

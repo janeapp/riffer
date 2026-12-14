@@ -15,6 +15,11 @@ class Riffer::HTTP::Client
   # : (?headers: Hash[String, String], ?connection: Faraday::Connection?) -> void
   def initialize: (?headers: Hash[String, String], ?connection: Faraday::Connection?) -> void
 
+  # Subclasses hold credentials in ivars, which the default inspect would print.
+  # --
+  # : () -> String
+  def inspect: () -> String
+
   # Raises Riffer::APIError on a non-success status.
   # --
   # : (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]

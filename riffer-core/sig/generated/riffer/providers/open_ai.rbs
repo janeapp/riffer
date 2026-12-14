@@ -14,12 +14,24 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   def client: () -> untyped
 
   # --
+  # : () -> bool
+  def http_client?: () -> bool
+
+  # --
   # : () -> untyped
   def global_client: () -> untyped
 
   # --
+  # : () -> untyped
+  def build_client: () -> untyped
+
+  # --
   # : () -> Riffer::Providers::OpenAI::Client
-  def build_client: () -> Riffer::Providers::OpenAI::Client
+  def build_http_client: () -> Riffer::Providers::OpenAI::Client
+
+  # --
+  # : () -> untyped
+  def build_gem_client: () -> untyped
 
   # A key with access to several organizations or projects bills its default one unless these name another.
   # --

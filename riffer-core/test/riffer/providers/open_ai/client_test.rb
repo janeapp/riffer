@@ -41,4 +41,8 @@ describe Riffer::Providers::OpenAI::Client do
     expect(error.message).must_equal "OpenAI API error (401): Incorrect API key provided"
     expect([error.status, error.body]).must_equal [401, body]
   end
+
+  it "keeps the API key out of inspect" do
+    expect(Riffer::Providers::OpenAI::Client.new(api_key: "sk-secret").inspect).wont_include "sk-secret"
+  end
 end

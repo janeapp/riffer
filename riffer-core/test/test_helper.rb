@@ -31,8 +31,8 @@ end
 ENV["AWS_EC2_METADATA_DISABLED"] = "true"
 
 # These identify the recording account (org, project and workspace ids, quota
-# tiers, the Cloudflare cookie). No client reads them on replay.
-ACCOUNT_RESPONSE_HEADERS = /
+# tiers, the Cloudflare cookie). Replay never matches or reads them.
+ACCOUNT_HEADERS = /
   \A(
     set-cookie |
     openai-(organization|project) |
@@ -68,7 +68,8 @@ VCR.configure do |config|
     interaction.request.headers.delete("X-Amz-Security-Token")
     # Azure puts the resource name in Host; the URI already carries it as a placeholder.
     interaction.request.headers.delete("Host")
-    interaction.response.headers.reject! { |name, _| name.match?(ACCOUNT_RESPONSE_HEADERS) }
+    interaction.request.headers.reject! { |name, _| name.match?(ACCOUNT_HEADERS) }
+    interaction.response.headers.reject! { |name, _| name.match?(ACCOUNT_HEADERS) }
     # OpenRouter error bodies name the recording account.
     interaction.response.body = interaction.response.body.gsub(/"user_id":"user_\w+"/,
                                                                '"user_id":"<OPENROUTER_USER_ID>"',)

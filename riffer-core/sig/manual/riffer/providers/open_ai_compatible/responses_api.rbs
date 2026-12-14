@@ -1,8 +1,14 @@
-# Narrows the private `client` to riffer's HTTP transport. It ships, since
-# consumers always have Riffer::HTTP::Client; rbs-inline can't generate it
-# because the class only inherits `client`.
+# Narrows the private `client` to the transport the base class calls: riffer's
+# HTTP clients, or OpenAI::GemTransport while config.future.openai_http_client
+# is off. rbs-inline can't generate it because the class only inherits `client`.
 class Riffer::Providers::OpenAICompatible::ResponsesAPI
+  interface _Transport
+    def post: (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+
+    def post_stream: (String, Hash[Symbol, untyped]) { (String) -> void } -> void
+  end
+
   private
 
-  def client: () -> Riffer::HTTP::Client
+  def client: () -> _Transport
 end
