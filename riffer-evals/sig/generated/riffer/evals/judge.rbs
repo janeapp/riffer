@@ -9,9 +9,11 @@ class Riffer::Evals::Judge
 
   attr_reader structured_output_strategy: Symbol
 
+  attr_reader tags: Hash[String | Symbol, untyped]
+
   # --
-  # : (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
-  def initialize: (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
+  # : (model: String, ?identifier: String, ?structured_output_strategy: Symbol, ?tags: Hash[(String | Symbol), untyped]) -> void
+  def initialize: (model: String, ?identifier: String, ?structured_output_strategy: Symbol, ?tags: Hash[String | Symbol, untyped]) -> void
 
   # --
   # : (instructions: String, input: String, output: String, ?ground_truth: String?) -> Hash[Symbol, untyped]

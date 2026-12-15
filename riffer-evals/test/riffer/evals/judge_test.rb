@@ -83,6 +83,30 @@ describe Riffer::Evals::Judge do
       expect(providers.last.calls.last[:tags]).must_equal({ "kind" => "judge", "agent" => "accuracy_evaluator" })
     end
 
+    it "adds its tags to the judge's own" do
+      providers = stub_judge(judge_response(score: 0.85, reason: "Good response."))
+      judge = Riffer::Evals::Judge.new(
+        model: JUDGE_MODEL,
+        identifier: "accuracy_evaluator",
+        tags: { session_id: "session-1" },
+      )
+
+      judge.evaluate(instructions: "Assess.", input: "What is Ruby?", output: "A language.")
+
+      expect(providers.last.calls.last[:tags]).must_equal(
+        { "session_id" => "session-1", "kind" => "judge", "agent" => "accuracy_evaluator" },
+      )
+    end
+
+    it "keeps the judge kind over a tag of the same name" do
+      providers = stub_judge(judge_response(score: 0.85, reason: "Good response."))
+      judge = Riffer::Evals::Judge.new(model: JUDGE_MODEL, tags: { kind: "subject" })
+
+      judge.evaluate(instructions: "Assess.", input: "What is Ruby?", output: "A language.")
+
+      expect(providers.last.calls.last[:tags]["kind"]).must_equal "judge"
+    end
+
     it "sends the score schema through the native structured output field by default" do
       providers = stub_judge(judge_response(score: 0.85, reason: "Good response."))
       judge = Riffer::Evals::Judge.new(model: JUDGE_MODEL)

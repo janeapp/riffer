@@ -13,6 +13,8 @@ class Riffer::Evals::Evaluator
 
   @judge: Riffer::Evals::Judge?
 
+  @judge_tags: Hash[String | Symbol, untyped]
+
   DEFAULT_IDENTIFIER: String
 
   # --
@@ -38,6 +40,10 @@ class Riffer::Evals::Evaluator
   # --
   # : () -> String
   private def self.derived_identifier: () -> String
+
+  # --
+  # : (?judge_tags: Hash[(String | Symbol), untyped]) -> void
+  def initialize: (?judge_tags: Hash[String | Symbol, untyped]) -> void
 
   # --
   # : (input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base], output: String, ?ground_truth: String?, ?messages: Array[Riffer::Messages::Base]) -> Riffer::Evals::Result

@@ -174,6 +174,24 @@ describe Riffer::Evals::Evaluator do
       expect(judge.identifier).must_equal "identifier_test_evaluator"
     end
 
+    it "tags the judge with the evaluator's judge tags" do
+      judge = IdentifierTestEvaluator.new(judge_tags: { session_id: "session-1" }).send(:judge)
+
+      expect(judge.tags).must_equal({ session_id: "session-1" })
+    end
+
+    it "gives the judge no tags when a subclass's initialize skips super" do
+      klass = evaluator_subclass do
+        judge_model JUDGE_MODEL
+
+        def initialize
+          @threshold = 0.5
+        end
+      end
+
+      expect(klass.new.send(:judge).tags).must_equal({})
+    end
+
     it "falls back to Riffer::Evals.config.judge_model" do
       Riffer::Evals.config.judge_model = JUDGE_MODEL
       klass = evaluator_subclass { instructions "Evaluate quality." }

@@ -11,13 +11,16 @@ class Riffer::Evals::Judge
   attr_reader :model #: String # @dynamic model
   attr_reader :identifier #: String # @dynamic identifier
   attr_reader :structured_output_strategy #: Symbol # @dynamic structured_output_strategy
+  attr_reader :tags #: Hash[(String | Symbol), untyped] # @dynamic tags
 
   #--
-  #: (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
-  def initialize(model:, identifier: Riffer::Evals::Evaluator::DEFAULT_IDENTIFIER, structured_output_strategy: :native)
+  #: (model: String, ?identifier: String, ?structured_output_strategy: Symbol, ?tags: Hash[(String | Symbol), untyped]) -> void
+  def initialize(model:, identifier: Riffer::Evals::Evaluator::DEFAULT_IDENTIFIER, structured_output_strategy: :native,
+                 tags: {})
     @model = model
     @identifier = identifier
     @structured_output_strategy = structured_output_strategy
+    @tags = tags
   end
 
   #--
@@ -32,7 +35,7 @@ class Riffer::Evals::Judge
     )
     response = Riffer::Agent.new(config: config).generate(
       build_user_message(input: input, output: output, ground_truth: ground_truth),
-      tags: { kind: "judge" },
+      tags: tags.merge(kind: "judge"),
     )
 
     evaluation = response.structured_output

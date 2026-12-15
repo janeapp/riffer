@@ -226,6 +226,17 @@ Instance methods:
 - `judge` - Returns a Judge instance for LLM-as-judge calls. Each call runs a `Riffer::Agent` with [structured output](AGENTS.md#structured_output) and carries the [tags](AGENTS.md#default-tags) `kind: "judge"` and `agent: <identifier>`
 - `result(score:, reason:, metadata:, token_usage:)` - Helper to build Result objects
 
+Constructor:
+
+- `new(judge_tags: {})` - Extra [tags](AGENTS.md#per-call-tags) for the judge's calls, such as the session being scored. The judge adds them to its own, and `kind: "judge"` always wins
+
+```ruby
+evaluator = MedicalAccuracyEvaluator.new(judge_tags: { session_id: "session-1" })
+evaluator.evaluate(input: "What are symptoms of flu?", output: "Fever, cough and fatigue.")
+```
+
+`EvaluatorRunner` builds its evaluators without arguments, so `judge_tags` applies when you instantiate the evaluator yourself.
+
 ### Advanced: Custom Evaluate Override
 
 For evaluators that need full control over the evaluation logic, override `evaluate` directly:

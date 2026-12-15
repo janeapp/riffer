@@ -8,6 +8,7 @@ class Riffer::Evals::Evaluator
   # @rbs self.@judge_structured_output_strategy: Symbol?
   # @rbs self.@identifier: String?
   # @rbs @judge: Riffer::Evals::Judge?
+  # @rbs @judge_tags: Hash[(String | Symbol), untyped]
 
   DEFAULT_IDENTIFIER = "riffer/judge" #: String
 
@@ -75,6 +76,12 @@ class Riffer::Evals::Evaluator
   end
 
   #--
+  #: (?judge_tags: Hash[(String | Symbol), untyped]) -> void
+  def initialize(judge_tags: {})
+    @judge_tags = judge_tags
+  end
+
+  #--
   #: (input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base], output: String, ?ground_truth: String?, ?messages: Array[Riffer::Messages::Base]) -> Riffer::Evals::Result
   def evaluate(input:, output:, ground_truth: nil, messages: [])
     instr = self.class.instructions
@@ -127,6 +134,8 @@ class Riffer::Evals::Evaluator
         identifier: self.class.identifier,
         structured_output_strategy: self.class.judge_structured_output_strategy ||
           Riffer::Evals.config.judge_structured_output_strategy,
+        # A subclass may define initialize without calling super.
+        tags: @judge_tags || {},
       )
     end
   end
