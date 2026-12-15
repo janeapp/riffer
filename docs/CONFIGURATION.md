@@ -18,7 +18,7 @@ end
 
 Providers take no constructor arguments — these settings are the only way to give a provider its credentials.
 
-Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure_openai.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `openai.api_key` / `.base_url`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
+Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure_openai.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
 
 ## Accessing Configuration
 
@@ -97,7 +97,7 @@ A credential you leave unset in riffer is omitted from the default client rather
 
 Two providers deliberately opt out: `OpenRouter` and `AzureOpenAI` borrow `OpenAI::Client` to reach a **different** vendor, so they always pass their credential and endpoint explicitly. Falling through would let the OpenAI SDK pick up `OPENAI_API_KEY` / `OPENAI_BASE_URL` and send an OpenAI credential to `openrouter.ai` or your Azure endpoint. With nothing configured they raise instead — set `config.openrouter.api_key` / `OPENROUTER_API_KEY`, or `config.azure_openai.api_key` and `.endpoint` / `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT`.
 
-With `config.future.openai_http_client` on, the OpenAI and Azure OpenAI providers use no vendor SDK. Riffer reads `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID` itself for the OpenAI provider, and only `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` for Azure, raising `Riffer::ArgumentError` when a required one is missing. Their clients, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::AzureOpenAI::Client`, take `headers:` and a `connection:` (see [Connections](#connections), [OpenAI](providers/OPENAI.md) and [Azure OpenAI](providers/AZURE_OPENAI.md)).
+With `config.future.openai_http_client` on, the OpenAI and Azure OpenAI providers use no vendor SDK. Riffer reads `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID` itself for the OpenAI provider when the matching `config.openai` setting is unset, and only `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` for Azure, raising `Riffer::ArgumentError` when a required one is missing. Their clients, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::AzureOpenAI::Client`, take `headers:` and a `connection:` (see [Connections](#connections), [OpenAI](providers/OPENAI.md) and [Azure OpenAI](providers/AZURE_OPENAI.md)).
 
 The Anthropic provider uses no vendor SDK. Riffer reads `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` itself when `config.anthropic.api_key` / `.base_url` are unset, and raises `Riffer::ArgumentError` when no key is found. Its client, `Riffer::Providers::Anthropic::Client`, takes `headers:` and a `connection:` (see [Connections](#connections) and [Anthropic](providers/ANTHROPIC.md)).
 

@@ -63,28 +63,31 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
     end
 
     base_url = config.base_url || ENV.fetch("OPENAI_BASE_URL", nil) || Client::DEFAULT_BASE_URL
-    Client.new(api_key: api_key, base_url: base_url, headers: account_headers)
+    Client.new(api_key: api_key, base_url: base_url, headers: account_headers(config))
   end
 
   #--
   #: () -> untyped
   def build_gem_client
     depends_on "openai"
-    # The gem falls back to +OPENAI_API_KEY+ / +OPENAI_BASE_URL+ only for a missing argument; an
-    # explicit nil suppresses that fallback.
+    config = Riffer.config.openai
+    # The gem falls back to its +OPENAI_*+ variables only for a missing argument; an explicit nil
+    # suppresses that fallback.
     ::OpenAI::Client.new(**{
-      api_key: Riffer.config.openai.api_key,
-      base_url: Riffer.config.openai.base_url,
+      api_key: config.api_key,
+      base_url: config.base_url,
+      organization: config.organization,
+      project: config.project,
     }.compact)
   end
 
   # A key with access to several organizations or projects bills its default one unless these name another.
   #--
-  #: () -> Hash[String, String]
-  def account_headers
+  #: (Riffer::Config::OpenAI) -> Hash[String, String]
+  def account_headers(config)
     {
-      "openai-organization" => ENV.fetch("OPENAI_ORG_ID", nil),
-      "openai-project" => ENV.fetch("OPENAI_PROJECT_ID", nil),
+      "openai-organization" => config.organization || ENV.fetch("OPENAI_ORG_ID", nil),
+      "openai-project" => config.project || ENV.fetch("OPENAI_PROJECT_ID", nil),
     }.compact
   end
 

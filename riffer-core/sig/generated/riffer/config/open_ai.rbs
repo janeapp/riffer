@@ -5,6 +5,10 @@ class Riffer::Config::OpenAI
 
   attr_reader base_url: String?
 
+  attr_reader organization: String?
+
+  attr_reader project: String?
+
   attr_accessor client: untyped
 
   # --
@@ -18,4 +22,12 @@ class Riffer::Config::OpenAI
   # --
   # : (untyped) -> void
   def base_url=: (untyped) -> void
+
+  # --
+  # : (untyped) -> void
+  def organization=: (untyped) -> void
+
+  # --
+  # : (untyped) -> void
+  def project=: (untyped) -> void
 end

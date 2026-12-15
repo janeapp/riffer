@@ -6,6 +6,10 @@ class Riffer::Config::OpenAI
 
   attr_reader :base_url #: String? # @dynamic base_url
 
+  attr_reader :organization #: String? # @dynamic organization
+
+  attr_reader :project #: String? # @dynamic project
+
   attr_accessor :client #: untyped # @dynamic client, client=
 
   #--
@@ -13,6 +17,8 @@ class Riffer::Config::OpenAI
   def initialize
     @api_key = nil
     @base_url = nil
+    @organization = nil
+    @project = nil
     @client = nil
   end
 
@@ -26,5 +32,17 @@ class Riffer::Config::OpenAI
   #: (untyped) -> void
   def base_url=(value)
     @base_url = Riffer::Helpers::Validate.optional_string(value, attribute: "base_url")
+  end
+
+  #--
+  #: (untyped) -> void
+  def organization=(value)
+    @organization = Riffer::Helpers::Validate.optional_string(value, attribute: "organization")
+  end
+
+  #--
+  #: (untyped) -> void
+  def project=(value)
+    @project = Riffer::Helpers::Validate.optional_string(value, attribute: "project")
   end
 end
