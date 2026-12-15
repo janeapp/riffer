@@ -35,8 +35,8 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
   # A key with access to several organizations or projects bills its default one unless these name another.
   # --
-  # : () -> Hash[String, String]
-  def account_headers: () -> Hash[String, String]
+  # : (Riffer::Config::OpenAI) -> Hash[String, String]
+  def account_headers: (Riffer::Config::OpenAI) -> Hash[String, String]
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.

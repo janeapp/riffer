@@ -10,6 +10,8 @@ describe Riffer::Providers::OpenAI do
   after do
     Riffer.config.openai.api_key = nil
     Riffer.config.openai.base_url = nil
+    Riffer.config.openai.organization = nil
+    Riffer.config.openai.project = nil
     Riffer.config.openai.client = nil
   end
 
@@ -264,6 +266,33 @@ describe Riffer::Providers::OpenAI do
         end
       end
 
+      it "prefers a configured organization and project over OPENAI_ORG_ID and OPENAI_PROJECT_ID" do
+        Riffer.config.openai.organization = "org-config"
+        Riffer.config.openai.project = "proj-config"
+
+        env = { "OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => "org-env", "OPENAI_PROJECT_ID" => "proj-env" }
+        with_env(env) do
+          stub = stub_responses(
+            "https://api.openai.com/v1/responses",
+            key: "test_api_key",
+            headers: { "OpenAI-Organization" => "org-config", "OpenAI-Project" => "proj-config" },
+          )
+          generate
+
+          assert_requested stub
+        end
+      end
+
+      it "sends no organization or project headers when neither config nor env sets them" do
+        with_env("OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => nil, "OPENAI_PROJECT_ID" => nil) do
+          stub = stub_responses("https://api.openai.com/v1/responses", key: "test_api_key").
+            with { |request| !request.headers.keys.intersect?(%w[Openai-Organization Openai-Project]) }
+          generate
+
+          assert_requested stub
+        end
+      end
+
       it "raises a migration error for a client from the openai gem" do
         Riffer.config.openai.client = -> { OpenAI::Client.new(api_key: "sk") }
 
@@ -297,6 +326,21 @@ describe Riffer::Providers::OpenAI do
 
         with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => "https://gateway.example/v1") do
           expect([build_client.api_key, build_client.base_url.to_s]).must_equal ["sk-from-env", "https://gateway.example/v1"]
+        end
+      end
+
+      it "builds an openai gem client with the configured organization and project" do
+        Riffer.config.openai.organization = "org-config"
+        Riffer.config.openai.project = "proj-config"
+
+        with_env("OPENAI_ORG_ID" => "org-env", "OPENAI_PROJECT_ID" => "proj-env") do
+          expect([build_client.organization, build_client.project]).must_equal %w[org-config proj-config]
+        end
+      end
+
+      it "lets the gem client pick up OPENAI_ORG_ID and OPENAI_PROJECT_ID" do
+        with_env("OPENAI_ORG_ID" => "org-env", "OPENAI_PROJECT_ID" => "proj-env") do
+          expect([build_client.organization, build_client.project]).must_equal %w[org-env proj-env]
         end
       end
 
