@@ -44,20 +44,12 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   def execute_generate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
-
-  # --
   # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
   def build_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
 
   # --
   # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
   def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
-
-  # --
-  # : (Hash[Symbol, untyped]) -> String?
-  def extract_model: (Hash[Symbol, untyped]) -> String?
 
   # --
   # : (String?, ?native: String?) -> Riffer::Providers::FinishReason?

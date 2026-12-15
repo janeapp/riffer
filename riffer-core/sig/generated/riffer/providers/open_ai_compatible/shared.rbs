@@ -17,6 +17,18 @@ module Riffer::Providers::OpenAICompatible::Shared
   def request_body: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
 
   # --
+  # : (Hash[Symbol, untyped], Hash[String, untyped]) -> void
+  def apply_tags!: (Hash[Symbol, untyped], Hash[String, untyped]) -> void
+
+  # --
+  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
+
+  # --
+  # : (Hash[Symbol, untyped]) -> String?
+  def extract_model: (Hash[Symbol, untyped]) -> String?
+
+  # --
   # : (Symbol) -> Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol) -> Hash[Symbol, untyped]
 

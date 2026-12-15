@@ -242,14 +242,12 @@ Riffer::Providers::Repository.register(:acme) { AcmeGPT }
 For a service that speaks the OpenAI Chat Completions API, subclass `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI` instead of `Base`. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter's own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
 
 ```ruby
-class Groq < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
-  def self.semconv_provider_name = "groq"
-
+class AcmeChat < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
   private
 
   def build_client
     Riffer::Providers::OpenAI::Client.new(
-      api_key: ENV.fetch("GROQ_API_KEY"), base_url: "https://api.groq.com/openai/v1", label: "Groq"
+      api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1", label: "Acme"
     )
   end
 
@@ -258,7 +256,7 @@ class Groq < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
   def request_body(params, stream:) = super.except(:model)
 end
 
-Riffer::Providers::Repository.register(:groq) { Groq }
+Riffer::Providers::Repository.register(:acme) { AcmeChat }
 ```
 
 `chat_completions_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `OPENAI_API_KEY`, so an OpenAI key is never sent to another vendor. Override these hooks where the vendor differs from the spec:

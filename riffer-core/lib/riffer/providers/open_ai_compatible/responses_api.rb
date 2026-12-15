@@ -75,11 +75,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
       **options.except(:reasoning, :tools, :structured_output, :web_search, :tags, :deferred_tools),
     } #: Hash[Symbol, untyped]
 
-    unless tags.empty?
-      params[:metadata] = (params[:metadata] || {}).merge(tags)
-      user_id = tags["user_id"]
-      params.merge!(user_id_params(user_id)) if user_id
-    end
+    apply_tags!(params, tags)
 
     openai_tools = [] #: Array[Hash[Symbol, untyped]]
     openai_tools.concat(tools.map { |t| convert_tool_to_openai_format(t) }) if tools && !tools.empty?
@@ -114,15 +110,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage(response)
-    usage = response[:usage]
-    return nil unless usage
-
-    build_token_usage(usage)
-  end
-
-  #--
   #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
   def build_token_usage(usage)
     apply_pricing(
@@ -138,12 +125,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   #: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
   def extract_finish_reason(response)
     build_finish_reason(response)
-  end
-
-  #--
-  #: (Hash[Symbol, untyped]) -> String?
-  def extract_model(response)
-    response[:model]
   end
 
   #--

@@ -72,11 +72,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
       **options.except(:reasoning, :tools, :deferred_tools, :structured_output, :tags),
     } #: Hash[Symbol, untyped]
 
-    unless tags.empty?
-      params[:metadata] = (params[:metadata] || {}).merge(tags)
-      user_id = tags["user_id"]
-      params.merge!(user_id_params(user_id)) if user_id
-    end
+    apply_tags!(params, tags)
 
     params.merge!(reasoning_params(reasoning)) { |_key, explicit, _default| explicit } if reasoning
 
@@ -103,15 +99,6 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage(response)
-    usage = response[:usage]
-    return nil unless usage
-
-    build_token_usage(usage)
-  end
-
-  #--
   #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
   def build_token_usage(usage)
     apply_pricing(
@@ -128,12 +115,6 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   def extract_finish_reason(response)
     choice = response.dig(:choices, 0)
     build_finish_reason(choice && choice[:finish_reason], native: choice && native_finish_reason(choice))
-  end
-
-  #--
-  #: (Hash[Symbol, untyped]) -> String?
-  def extract_model(response)
-    response[:model]
   end
 
   #--
