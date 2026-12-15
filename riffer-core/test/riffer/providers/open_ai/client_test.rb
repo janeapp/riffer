@@ -42,6 +42,16 @@ describe Riffer::Providers::OpenAI::Client do
     expect([error.status, error.body]).must_equal [401, body]
   end
 
+  it "names the vendor it was given in error messages" do
+    base_url = "https://api.groq.com/openai/v1"
+    stub_request(:post, "#{base_url}/chat/completions").
+      to_return(status: 401, body: '{"error":{"message":"Invalid API Key"}}')
+    client = Riffer::Providers::OpenAI::Client.new(api_key: "secret", base_url: base_url, label: "Groq")
+    error = expect { client.post("chat/completions", {}) }.must_raise Riffer::APIError
+
+    expect(error.message).must_equal "Groq API error (401): Invalid API Key"
+  end
+
   it "keeps the API key out of inspect" do
     expect(Riffer::Providers::OpenAI::Client.new(api_key: "sk-secret").inspect).wont_include "sk-secret"
   end

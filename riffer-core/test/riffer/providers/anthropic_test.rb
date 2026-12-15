@@ -13,14 +13,6 @@ describe Riffer::Providers::Anthropic do
     Riffer.config.anthropic.client = nil
   end
 
-  def with_env(vars)
-    original = vars.keys.to_h { |key| [key, ENV.fetch(key, nil)] }
-    vars.each { |key, value| ENV[key] = value }
-    yield
-  ensure
-    original.each { |key, value| ENV[key] = value }
-  end
-
   def block_start(index, block) = { type: "content_block_start", index: index, content_block: block }
   def delta(index, delta) = { type: "content_block_delta", index: index, delta: delta }
   def block_stop(index) = { type: "content_block_stop", index: index }

@@ -26,11 +26,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # : (String) -> Hash[Symbol, untyped]
   def reasoning_params: (String) -> Hash[Symbol, untyped]
 
-  # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
-  # --
-  # : (String) -> Hash[Symbol, untyped]
-  def user_id_params: (String) -> Hash[Symbol, untyped]
-
   # --
   # : (untyped) -> Hash[Symbol, untyped]
   def web_search_tool: (untyped) -> Hash[Symbol, untyped]
@@ -41,10 +36,6 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   def responses_path: (String?, stream: bool) -> String
 
   # --
-  # : (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
-  def request_body: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
-
-  # --
   # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
@@ -53,20 +44,12 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   def execute_generate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
-
-  # --
   # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
   def build_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
 
   # --
   # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
   def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
-
-  # --
-  # : (Hash[Symbol, untyped]) -> String?
-  def extract_model: (Hash[Symbol, untyped]) -> String?
 
   # --
   # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?

@@ -96,6 +96,14 @@ end
 
 reset_riffer_config!
 
+def with_env(vars)
+  original = vars.keys.to_h { |key| [key, ENV.fetch(key, nil)] }
+  vars.each { |key, value| ENV[key] = value }
+  yield
+ensure
+  original.each { |key, value| ENV[key] = value }
+end
+
 def assert_round_trips(object, omitted: [])
   hash = object.to_h
   parameters = object.class.instance_method(:initialize).parameters

@@ -18,6 +18,10 @@ describe Riffer::Config::Future do
     expect(Riffer::Config::Future.new.enabled?(:openai_http_client)).must_equal false
   end
 
+  it "ships openrouter_http_client as an opt-in flag" do
+    expect(Riffer::Config::Future.new.enabled?(:openrouter_http_client)).must_equal false
+  end
+
   describe "file_downloads" do
     it "is enabled by default" do
       expect(Riffer::Config::Future.new.enabled?(:file_downloads)).must_equal true

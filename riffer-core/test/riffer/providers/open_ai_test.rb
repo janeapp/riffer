@@ -15,14 +15,6 @@ describe Riffer::Providers::OpenAI do
     Riffer.config.openai.client = nil
   end
 
-  def with_env(vars)
-    original = vars.keys.to_h { |key| [key, ENV.fetch(key, nil)] }
-    vars.each { |key, value| ENV[key] = value }
-    yield
-  ensure
-    original.each { |key, value| ENV[key] = value }
-  end
-
   def fake_client(response = nil, sse: nil)
     client = Object.new
     client.define_singleton_method(:post) { |_path, _body| response }

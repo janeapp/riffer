@@ -206,14 +206,16 @@ Riffer::Providers::Repository.register(:acme) { AcmeClaude }
 
 ## OpenAI Responses-Compatible Endpoints
 
-For a service that speaks the OpenAI Responses API, subclass `Riffer::Providers::OpenAICompatible::ResponsesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
+For a service that speaks the OpenAI Responses API, subclass `Riffer::Providers::OpenAICompatible::ResponsesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
 
 ```ruby
 class AcmeGPT < Riffer::Providers::OpenAICompatible::ResponsesAPI
   private
 
   def build_client
-    Riffer::Providers::OpenAI::Client.new(api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1")
+    Riffer::Providers::OpenAI::Client.new(
+      api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1", label: "Acme"
+    )
   end
 
   def reasoning_format = "acme-responses-v1"
@@ -234,6 +236,49 @@ Riffer::Providers::Repository.register(:acme) { AcmeGPT }
 | `user_id_params(user_id)`  | `{}`: the `user_id` tag goes in `metadata` only   | also send it in a vendor field (OpenAI: `safety_identifier`)       |
 | `web_search_tool(options)` | raises `Riffer::ArgumentError`                    | return the vendor's web search tool (OpenAI: `web_search_preview`) |
 | `native_deferred_tools?`   | `false`: deferred tools need the gateway strategy | `true` when the vendor accepts `additional_tools` input items      |
+
+## OpenAI Chat Completions-Compatible Endpoints
+
+For a service that speaks the OpenAI Chat Completions API, subclass `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI` instead of `Base`. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter's own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
+
+```ruby
+class AcmeChat < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
+  private
+
+  def build_client
+    Riffer::Providers::OpenAI::Client.new(
+      api_key: ENV.fetch("ACME_API_KEY"), base_url: "https://llm.acme.example/v1", label: "Acme"
+    )
+  end
+
+  # Only when the endpoint differs from POST <base_url>/chat/completions with the standard body:
+  def chat_completions_path(model, stream:) = "deployments/#{model}/chat/completions"
+  def request_body(params, stream:) = super.except(:model)
+end
+
+Riffer::Providers::Repository.register(:acme) { AcmeChat }
+```
+
+`chat_completions_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `OPENAI_API_KEY`, so an OpenAI key is never sent to another vendor. Override these hooks where the vendor differs from the spec:
+
+| Hook                                             | Default                                         | Override to                                                                      |
+| ------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| `reasoning_params(reasoning)`                    | `{ reasoning_effort: reasoning }`               | send the `reasoning` option in the vendor's own fields (OpenRouter: `reasoning`) |
+| `user_id_params(user_id)`                        | `{}`: the `user_id` tag goes in `metadata` only | also send it in a vendor field (OpenRouter: `user`)                              |
+| `extract_reasoning(response)`                    | `[]`                                            | return the reasoning parts a response carries                                    |
+| `accumulate_reasoning_delta(delta, accumulated)` | `[]`                                            | fold a stream delta's reasoning into `accumulated`; return its text fragments    |
+| `streamed_reasoning(accumulated)`                | `[]`                                            | return the reasoning parts accumulated over a stream                             |
+| `reasoning_replay_params(reasoning)`             | `{}`                                            | add a replayed assistant message's reasoning in the vendor's fields              |
+| `native_finish_reason(choice)`                   | `nil`                                           | return the upstream finish reason a vendor reports beside the normalized one     |
+
+The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor's own fields are there to read:
+
+```ruby
+def extract_reasoning(response)
+  text = response.dig(:choices, 0, :message, :reasoning_content)
+  text ? [Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text)] : []
+end
+```
 
 ## Tool Support
 

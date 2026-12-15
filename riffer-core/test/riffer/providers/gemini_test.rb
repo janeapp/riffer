@@ -13,14 +13,6 @@ describe Riffer::Providers::Gemini do
     Riffer.config.gemini.base_url = nil
   end
 
-  def with_env(vars)
-    original = vars.keys.to_h { |key| [key, ENV.fetch(key, nil)] }
-    vars.each { |key, value| ENV[key] = value }
-    yield
-  ensure
-    original.each { |key, value| ENV[key] = value }
-  end
-
   describe ".semconv_provider_name" do
     it "returns the semconv well-known value" do
       expect(Riffer::Providers::Gemini.semconv_provider_name).must_equal "gcp.gemini"

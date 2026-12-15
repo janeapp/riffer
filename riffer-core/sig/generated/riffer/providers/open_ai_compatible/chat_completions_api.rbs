@@ -1,0 +1,105 @@
+# Generated from lib/riffer/providers/open_ai_compatible/chat_completions_api.rb with RBS::Inline
+
+class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Providers::Base
+  include Riffer::Providers::OpenAICompatible::Shared
+
+  FINISH_REASONS: Hash[String, Symbol]
+
+  private
+
+  # --
+  # : (untyped) -> Hash[Symbol, untyped]
+  def reasoning_params: (untyped) -> Hash[Symbol, untyped]
+
+  # The spec has no reasoning field, so a vendor that streams reasoning overrides this and +streamed_reasoning+.
+  # +accumulated+ starts empty for each stream; return the text fragments to emit as they arrive.
+  # --
+  # : (Hash[Symbol, untyped], Hash[untyped, untyped]) -> Array[String]
+  def accumulate_reasoning_delta: (Hash[Symbol, untyped], Hash[untyped, untyped]) -> Array[String]
+
+  # --
+  # : (Hash[untyped, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def streamed_reasoning: (Hash[untyped, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+
+  # --
+  # : (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
+  def reasoning_replay_params: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
+
+  # The upstream model's own finish reason, for a vendor that reports one beside the normalized one.
+  # --
+  # : (Hash[Symbol, untyped]) -> String?
+  def native_finish_reason: (Hash[Symbol, untyped]) -> String?
+
+  # Relative to the client's base URL.
+  # --
+  # : (String?, stream: bool) -> String
+  def chat_completions_path: (String?, stream: bool) -> String
+
+  # --
+  # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+
+  # --
+  # : (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+
+  # --
+  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
+  def build_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
+
+  # --
+  # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+
+  # --
+  # : (String?, ?native: String?) -> Riffer::Providers::FinishReason?
+  def build_finish_reason: (String?, ?native: String?) -> Riffer::Providers::FinishReason?
+
+  # --
+  # : (Hash[Symbol, untyped]) -> String
+  def extract_content: (Hash[Symbol, untyped]) -> String
+
+  # --
+  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
+
+  # --
+  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+
+  # --
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_stream_chunk: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+
+  # --
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_text_delta: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+
+  # --
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_reasoning_delta: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+
+  # --
+  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_tool_call_deltas: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+
+  # --
+  # : (state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def emit_tool_call_done_events: (state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+
+  # --
+  # : (Array[Riffer::Messages::Base]) -> Array[Hash[Symbol, untyped]]
+  def convert_messages_to_chat_completions_format: (Array[Riffer::Messages::Base]) -> Array[Hash[Symbol, untyped]]
+
+  # --
+  # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
+  def convert_assistant_to_chat_completions_format: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
+
+  # --
+  # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  def convert_file_part_to_chat_completions_format: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+
+  # --
+  # : (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  def convert_tool_to_chat_completions_format: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+end

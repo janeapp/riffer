@@ -1,9 +1,7 @@
 # Generated from lib/riffer/providers/open_router.rb with RBS::Inline
 
-class Riffer::Providers::OpenRouter < Riffer::Providers::Base
+class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
   BASE_URL: String
-
-  FINISH_REASONS: Hash[String, Symbol]
 
   REASONING_TYPES: Hash[String, Symbol]
 
@@ -16,15 +14,15 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
   # : () -> String
   def self.semconv_provider_name: () -> String
 
-  # --
-  # : () -> void
-  def initialize: () -> void
-
-  # --
-  # : (Riffer::Messages::User::FilePart) -> Symbol
-  def file_delivery: (Riffer::Messages::User::FilePart) -> Symbol
-
   private
+
+  # --
+  # : () -> untyped
+  def client: () -> untyped
+
+  # --
+  # : () -> bool
+  def http_client?: () -> bool
 
   # --
   # : () -> untyped
@@ -35,121 +33,64 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::Base
   def build_client: () -> untyped
 
   # --
-  # : (Symbol) -> Hash[Symbol, untyped]
-  def default_reasoning_options: (Symbol) -> Hash[Symbol, untyped]
+  # : () -> Riffer::Providers::OpenAI::Client
+  def build_http_client: () -> Riffer::Providers::OpenAI::Client
 
   # --
-  # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # : () -> untyped
+  def build_gem_client: () -> untyped
 
   # --
-  # : (Hash[Symbol, untyped]) -> untyped
-  def execute_generate: (Hash[Symbol, untyped]) -> untyped
+  # : () -> String?
+  def api_key: () -> String?
 
   # --
-  # : (untyped) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage: (untyped) -> Riffer::Providers::TokenUsage?
+  # : (untyped) -> Hash[Symbol, untyped]
+  def reasoning_params: (untyped) -> Hash[Symbol, untyped]
+
+  # OpenRouter exposes the legacy Chat Completions user field rather than
+  # safety_identifier.
+  # --
+  # : (String) -> Hash[Symbol, untyped]
+  def user_id_params: (String) -> Hash[Symbol, untyped]
 
   # --
-  # : (untyped) -> Riffer::Providers::TokenUsage
-  def build_token_usage: (untyped) -> Riffer::Providers::TokenUsage
+  # : (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
   # --
-  # : (untyped) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
+  # : (Hash[Symbol, untyped]) -> String?
+  def native_finish_reason: (Hash[Symbol, untyped]) -> String?
 
   # --
-  # : (untyped) -> String?
-  def extract_model: (untyped) -> String?
+  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # --
-  # : (untyped, ?native: untyped) -> Riffer::Providers::FinishReason?
-  def build_finish_reason: (untyped, ?native: untyped) -> Riffer::Providers::FinishReason?
+  # : (Hash[Symbol, untyped], Hash[untyped, untyped]) -> Array[String]
+  def accumulate_reasoning_delta: (Hash[Symbol, untyped], Hash[untyped, untyped]) -> Array[String]
 
   # --
-  # : (untyped) -> untyped
-  def native_finish_reason: (untyped) -> untyped
+  # : (Hash[untyped, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def streamed_reasoning: (Hash[untyped, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # --
-  # : (untyped) -> String
-  def extract_content: (untyped) -> String
-
-  # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-
-  # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-
-  # The openai gem's typed models strip fields outside OpenAI's spec, so
-  # +reasoning_details+ is only reachable through the model's raw data hash.
-  # --
-  # : (untyped) -> Array[Hash[Symbol, untyped]]?
-  def reasoning_details: (untyped) -> Array[Hash[Symbol, untyped]]?
+  # : (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
+  def reasoning_replay_params: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
 
   # --
   # : (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ReasoningPart?
   def build_reasoning_part: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ReasoningPart?
-
-  # --
-  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
-  def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_stream_chunk: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_text_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_reasoning_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # OpenRouter streams one reasoning block as many fragments sharing an
   # +index+: prose and payload arrive in pieces to concatenate, while the
   # signature, id, and format arrive once, often on the last fragment. Keying
   # on +type+ as well keeps index-less fragments of different kinds apart.
   # --
-  # : (Hash[untyped, Hash[Symbol, untyped]], Hash[Symbol, untyped]) -> void
-  def accumulate_reasoning_detail: (Hash[untyped, Hash[Symbol, untyped]], Hash[Symbol, untyped]) -> void
-
-  # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_tool_call_deltas: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def emit_tool_call_done_events: (state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-
-  # --
-  # : (untyped) -> bool
-  def finish_reason_is_tool_calls?: (untyped) -> bool
-
-  # --
-  # : (Array[Riffer::Messages::Base]) -> Array[Hash[Symbol, untyped]]
-  def convert_messages_to_chat_completions_format: (Array[Riffer::Messages::Base]) -> Array[Hash[Symbol, untyped]]
-
-  # --
-  # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
-  def convert_assistant_to_chat_completions_format: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
+  # : (Hash[untyped, untyped], Hash[Symbol, untyped]) -> void
+  def accumulate_reasoning_detail: (Hash[untyped, untyped], Hash[Symbol, untyped]) -> void
 
   # --
   # : (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
   def convert_reasoning_part_to_detail: (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
-
-  # --
-  # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-  def convert_file_part_to_chat_completions_format: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-
-  # The API rejects file data without a filename.
-  # --
-  # : (Riffer::Messages::User::FilePart) -> String
-  def document_filename: (Riffer::Messages::User::FilePart) -> String
-
-  # --
-  # : (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
-  def convert_tool_to_chat_completions_format: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
 end

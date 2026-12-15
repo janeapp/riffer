@@ -78,6 +78,7 @@ end
 | ------------ | -------------------------------------- | ----------------------------------------------------------------- |
 | `api_key`    | required                               | Sent as `Authorization: Bearer <api_key>`                         |
 | `base_url`   | `https://api.openai.com/v1`            | API root; requests go to `<base_url>/responses`                   |
+| `label`      | `OpenAI`                               | Names the vendor in API error messages                            |
 | `headers`    | `{}`                                   | Sent on every request; replaces riffer's headers of the same name |
 | `connection` | Faraday defaults, 10s open / 600s read | Your own `Faraday::Connection`; see [Connections][connections]    |
 

@@ -1,0 +1,6 @@
+module Riffer::Providers::OpenAICompatible::Shared
+  private
+
+  # Each API names its usage fields differently, so every class that includes this defines its own.
+  def build_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
+end

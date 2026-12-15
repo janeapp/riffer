@@ -186,10 +186,17 @@ ACCEPTANCE_PROVIDERS = {
     cache_options: { provider: { order: ["coreweave"], allow_fallbacks: false } },
     deferred_tools_strategies: %i[gateway],
     wire_tags: { "metadata" => ACCEPTANCE_TAGS, "user" => "u_1" },
-    error_contract: { class: OpenAI::Errors::APIStatusError, status: :status.to_proc, detail: :message.to_proc },
-    configure: -> { Riffer.config.openrouter.api_key = ENV.fetch("OPENROUTER_API_KEY", "test_api_key") },
+    error_contract: HTTP_ERROR_CONTRACT,
+    # openrouter_gem_client_test.rb replays these cassettes through the openai gem.
+    configure: lambda do
+      Riffer.config.future.openrouter_http_client = true
+      Riffer.config.openrouter.api_key = ENV.fetch("OPENROUTER_API_KEY", "test_api_key")
+    end,
     break_credentials: -> { Riffer.config.openrouter.api_key = "invalid-api-key" },
-    reset: -> { Riffer.config.openrouter.api_key = nil },
+    reset: lambda do
+      Riffer.config.future.openrouter_http_client = false
+      Riffer.config.openrouter.api_key = nil
+    end,
   },
 }.freeze
 
