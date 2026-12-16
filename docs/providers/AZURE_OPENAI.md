@@ -4,13 +4,15 @@ The Azure OpenAI provider connects to OpenAI models hosted on Azure. It is a thi
 
 ## Installation
 
-By default the provider sends requests through the openai gem (the same gem as the OpenAI provider), so add it to your Gemfile:
+Turn on the `openai_http_client` [future flag](../CONFIGURATION.md#future-flags), the same flag as the [OpenAI provider](OPENAI.md#http-client), to send requests through riffer's own client, which needs no extra gem:
 
 ```ruby
-gem 'openai'
+Riffer.configure do |config|
+  config.future.openai_http_client = true
+end
 ```
 
-That path is deprecated and prints a deprecation warning. The [`openai_http_client` future flag](OPENAI.md#http-client) switches Azure, like OpenAI, to riffer's own client, which needs no gem.
+Without the flag, the provider uses the deprecated [openai gem](#the-openai-gem-deprecated).
 
 ## Configuration
 
@@ -42,17 +44,7 @@ Riffer.configure do |config|
 end
 ```
 
-The key or token is sent as `Authorization: Bearer`, and requests go to `<endpoint>/responses`. A riffer client you assign is used with or without the flag. On the deprecated openai gem path, assign an `OpenAI::Client` instead:
-
-```ruby
-Riffer.configure do |config|
-  config.azure_openai.client = -> {
-    OpenAI::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
-  }
-end
-```
-
-With the flag on, an `OpenAI::Client` raises `Riffer::ArgumentError`.
+The key or token is sent as `Authorization: Bearer`, and requests go to `<endpoint>/responses`. A riffer client you assign is used with or without the flag. With the flag on, an `OpenAI::Client` raises `Riffer::ArgumentError`.
 
 See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
 
@@ -189,4 +181,22 @@ response = provider.generate_text(
 )
 
 puts response.content
+```
+
+## The openai gem (deprecated)
+
+Without `config.future.openai_http_client`, the provider sends requests through the openai gem and reports the `openai_gem_client` deprecation. A later breaking release removes this path; see [Providers → The openai gem](PROVIDERS.md#the-openai-gem-deprecated). Until then, the path needs the gem in your Gemfile:
+
+```ruby
+gem 'openai'
+```
+
+On the gem, assign an `OpenAI::Client` with the Azure endpoint as its `base_url` for a custom client:
+
+```ruby
+Riffer.configure do |config|
+  config.azure_openai.client = -> {
+    OpenAI::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
+  }
+end
 ```
