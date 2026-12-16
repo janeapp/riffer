@@ -4,8 +4,8 @@
 class Riffer::Config::Future
   FLAGS = {
     file_downloads: { default: true },
-    openai_http_client: { default: false },
-    openrouter_http_client: { default: false },
+    openai_http_client: { default: true },
+    openrouter_http_client: { default: true },
   }.freeze #: Hash[Symbol, { default: bool }]
 
   # @rbs @flags: Hash[Symbol, { default: bool }]

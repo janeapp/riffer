@@ -14,23 +14,17 @@ describe Riffer::Config::Future do
     expect(defaults - [true, false]).must_be_empty
   end
 
-  it "ships openai_http_client as an opt-in flag" do
-    expect(Riffer::Config::Future.new.enabled?(:openai_http_client)).must_equal false
-  end
+  %i[file_downloads openai_http_client openrouter_http_client].each do |name|
+    describe name.to_s do
+      it "is enabled by default" do
+        expect(Riffer::Config::Future.new.enabled?(name)).must_equal true
+      end
 
-  it "ships openrouter_http_client as an opt-in flag" do
-    expect(Riffer::Config::Future.new.enabled?(:openrouter_http_client)).must_equal false
-  end
+      it "reports a deprecation when set" do
+        error = expect { Riffer::Config::Future.new.public_send(:"#{name}=", true) }.must_raise Riffer::DeprecationError
 
-  describe "file_downloads" do
-    it "is enabled by default" do
-      expect(Riffer::Config::Future.new.enabled?(:file_downloads)).must_equal true
-    end
-
-    it "reports a deprecation when set" do
-      error = expect { Riffer::Config::Future.new.file_downloads = true }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include "[future_file_downloads] config.future.file_downloads is now the default"
+        expect(error.message).must_include "[future_#{name}] config.future.#{name} is now the default"
+      end
     end
   end
 

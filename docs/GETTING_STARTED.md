@@ -35,7 +35,6 @@ require 'riffer'
 
 Riffer.configure do |config|
   config.openai.api_key = ENV['OPENAI_API_KEY']
-  config.future.openai_http_client = true # riffer's own OpenAI client; no extra gem needed
 end
 
 class GreetingAgent < Riffer::Agent

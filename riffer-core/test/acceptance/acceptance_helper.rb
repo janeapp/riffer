@@ -3,7 +3,6 @@
 require "test_helper"
 require "aws-sdk-bedrockruntime"
 require "googleauth"
-require "openai"
 
 # Acceptance cassettes only replay. To record against the live APIs, set
 # RIFFER_RECORD to a VCR record mode: "once" records missing cassettes, "all"
@@ -162,16 +161,9 @@ ACCEPTANCE_PROVIDERS = {
     web_search_options: { search_context_size: "low" },
     wire_tags: { "metadata" => ACCEPTANCE_TAGS, "safety_identifier" => "u_1" },
     error_contract: HTTP_ERROR_CONTRACT,
-    # openai_gem_client_test.rb replays these cassettes through the openai gem.
-    configure: lambda do
-      Riffer.config.future.openai_http_client = true
-      Riffer.config.openai.api_key = ENV.fetch("OPENAI_API_KEY", "test_api_key")
-    end,
+    configure: -> { Riffer.config.openai.api_key = ENV.fetch("OPENAI_API_KEY", "test_api_key") },
     break_credentials: -> { Riffer.config.openai.api_key = "invalid-api-key" },
-    reset: lambda do
-      Riffer.config.future.openai_http_client = false
-      Riffer.config.openai.api_key = nil
-    end,
+    reset: -> { Riffer.config.openai.api_key = nil },
   },
   openrouter: {
     model: "z-ai/glm-5.3-flash",
@@ -187,16 +179,9 @@ ACCEPTANCE_PROVIDERS = {
     deferred_tools_strategies: %i[gateway],
     wire_tags: { "metadata" => ACCEPTANCE_TAGS, "user" => "u_1" },
     error_contract: HTTP_ERROR_CONTRACT,
-    # openrouter_gem_client_test.rb replays these cassettes through the openai gem.
-    configure: lambda do
-      Riffer.config.future.openrouter_http_client = true
-      Riffer.config.openrouter.api_key = ENV.fetch("OPENROUTER_API_KEY", "test_api_key")
-    end,
+    configure: -> { Riffer.config.openrouter.api_key = ENV.fetch("OPENROUTER_API_KEY", "test_api_key") },
     break_credentials: -> { Riffer.config.openrouter.api_key = "invalid-api-key" },
-    reset: lambda do
-      Riffer.config.future.openrouter_http_client = false
-      Riffer.config.openrouter.api_key = nil
-    end,
+    reset: -> { Riffer.config.openrouter.api_key = nil },
   },
 }.freeze
 

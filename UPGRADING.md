@@ -2,6 +2,26 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.68.0
+
+### OpenAI, Azure OpenAI and OpenRouter no longer use the openai gem
+
+The `config.future.openai_http_client` behaviour from 0.66.0 and the `config.future.openrouter_http_client` behaviour from 0.67.0 are now the only ones. The OpenAI and Azure OpenAI providers send requests through `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::AzureOpenAI::Client`, and OpenRouter through `Riffer::Providers::OpenAI::Client` pointed at OpenRouter, all built on `Riffer::HTTP::Client`. Request bodies are unchanged.
+
+If you had both flags on, the providers behave the same. Either way, remove both flags from your config, whatever their value: setting either, even to `false`, now only reports the `future_openai_http_client` or `future_openrouter_http_client` deprecation. Riffer no longer loads the openai gem, so drop `gem 'openai'` from your Gemfile unless your own code uses it, and drop `:openai_gem_client` and `:openrouter_gem_client` from `config.silenced_deprecations`; nothing reports them any more.
+
+If you had a flag off, the "With the flag" columns of the [0.67.0](#openrouter-moves-off-the-openai-gem) and [0.66.0](#openai-and-azure-openai-move-off-the-openai-gem) tables now apply to you. In short:
+
+| Before                                                                                                    | Now                                                                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An `OpenAI::Client` in `config.openai.client`, `config.azure_openai.client` or `config.openrouter.client` | Raises `Riffer::ArgumentError`, directly or from a Proc. Assign `Riffer::Providers::OpenAI::Client` (or `Riffer::Providers::AzureOpenAI::Client` for Azure) and set timeouts, retries and proxies on its `connection:`. |
+| `rescue OpenAI::Errors::APIStatusError`                                                                   | `rescue Riffer::APIError`, which carries `status` and `body`; connection failures raise `Faraday::Error`.                                                                                                               |
+| The gem retried failed requests twice                                                                     | No retries by default. Add [faraday-retry](https://github.com/lostisland/faraday-retry) through `connection:`; see [Connections](https://riffer.ai/guides/configuration/#connections).                                  |
+| `OPENAI_CUSTOM_HEADERS`                                                                                   | Not read; pass `headers:` to the client.                                                                                                                                                                                |
+| An in-stream error event                                                                                  | Raises `Riffer::APIError` (status `nil`) with the event or chunk as its body.                                                                                                                                           |
+
+A provider subclassing `Riffer::Providers::OpenAI`, `Riffer::Providers::AzureOpenAI` or `Riffer::Providers::OpenRouter` overrides `build_client` and returns a riffer client; a `build_client` that returns an `OpenAI::Client` raises `Riffer::ArgumentError`. The private `build_http_client`, `build_gem_client` and `http_client?` methods are gone, so move an override of `build_http_client` to `build_client`. `Riffer::Providers::OpenAI::GemTransport` and `Riffer::Providers::OpenRouter::GemTransport` are removed.
+
 ## 0.67.0
 
 ### OpenRouter moves off the openai gem

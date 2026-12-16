@@ -6,18 +6,6 @@ OpenRouter is useful when you want one credential, one model-string format, and 
 
 > **Note:** OpenRouter exposes only the OpenAI **Chat Completions** API, not the Responses API. That's why this provider does not subclass `Riffer::Providers::OpenAI` (which uses Responses). It builds on `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI`, the base for Chat Completions vendors.
 
-## Installation
-
-Turn on the `openrouter_http_client` [future flag](../CONFIGURATION.md#future-flags) to send requests through riffer's own [HTTP client](#http-client), which needs no extra gem:
-
-```ruby
-Riffer.configure do |config|
-  config.future.openrouter_http_client = true
-end
-```
-
-Without the flag, the provider uses the deprecated [openai gem](#the-openai-gem-deprecated).
-
 ## Configuration
 
 Set your API key globally:
@@ -32,11 +20,9 @@ The `api_key` resolves in order: `Riffer.config.openrouter.api_key` → `ENV['OP
 
 ## HTTP Client
 
-Riffer can send OpenRouter requests through its own HTTP client instead of the openai gem: the [OpenAI client](OPENAI.md#http-client), `Riffer::Providers::OpenAI::Client`, pointed at OpenRouter's API. The `openrouter_http_client` flag (see [Installation](#installation)) turns it on. See [UPGRADING.md](https://github.com/janeapp/riffer/blob/main/UPGRADING.md) for what changes.
+The provider needs no OpenAI gem. It sends requests through riffer's own HTTP client, the [OpenAI client](OPENAI.md#http-client) `Riffer::Providers::OpenAI::Client` pointed at OpenRouter's API, and builds one from the configured credentials by default. When `config.openrouter.api_key` is unset it reads `OPENROUTER_API_KEY`, and with neither set it raises `Riffer::ArgumentError`. No `OPENAI_*` variables are read; custom headers go in the client's `headers:`.
 
-With the flag on, the provider builds a client from the configured credentials. When `config.openrouter.api_key` is unset it reads `OPENROUTER_API_KEY`, and with neither set it raises `Riffer::ArgumentError`. No `OPENAI_*` variables are read; custom headers go in the client's `headers:`.
-
-To change timeouts, add retries or go through a proxy, build your own client and assign it to `config.openrouter.client`. A riffer client you assign is used with or without the flag:
+To change timeouts, add retries or go through a proxy, build your own client and assign it to `config.openrouter.client`:
 
 ```ruby
 Riffer.configure do |config|
@@ -61,7 +47,7 @@ The setting accepts a client instance or a no-argument `Proc`, resolved on every
 
 Timeouts, retries, proxies and errors are covered in [Configuration → Connections][connections]. An API error becomes a `Riffer::APIError` carrying the HTTP status and body, e.g. `OpenRouter API error (401): No cookie auth credentials found` with `label: 'OpenRouter'`, and an error chunk mid-stream raises one with the chunk as its body. No requests are retried unless your connection adds retries.
 
-With the flag on, an `OpenAI::Client` from the openai gem is not accepted and raises `Riffer::ArgumentError`.
+An `OpenAI::Client` from the openai gem is not accepted and raises `Riffer::ArgumentError`; see [UPGRADING.md](https://github.com/janeapp/riffer/blob/main/UPGRADING.md) to move off it.
 
 [connections]: ../CONFIGURATION.md#connections
 
@@ -296,24 +282,4 @@ response = provider.generate_text(
 
 puts response.content
 puts response.token_usage.total_tokens
-```
-
-## The openai gem (deprecated)
-
-Without `config.future.openrouter_http_client`, the provider sends requests through the openai gem and reports the `openrouter_gem_client` deprecation. A later breaking release removes this path; see [Providers → The openai gem](PROVIDERS.md#the-openai-gem-deprecated). Until then, the path needs the gem in your Gemfile:
-
-```ruby
-gem 'openai'
-```
-
-On the gem, anything beyond the API key (timeouts, retries, proxies) is set on your own `OpenAI::Client` pinned to the OpenRouter endpoint:
-
-```ruby
-Riffer.configure do |config|
-  config.openrouter.client = OpenAI::Client.new(
-    api_key: ENV['OPENROUTER_API_KEY'],
-    base_url: 'https://openrouter.ai/api/v1',
-    timeout: 60
-  )
-end
 ```

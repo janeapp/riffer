@@ -4,32 +4,17 @@ Providers are adapters that connect Riffer to LLM services. They implement a com
 
 ## Available Providers
 
-| Provider              | Identifier         | Gem Required                                     |
-| --------------------- | ------------------ | ------------------------------------------------ |
-| OpenAI                | `openai`           | None with [its flag](#the-openai-gem-deprecated) |
-| Azure OpenAI          | `azure_openai`     | None with [its flag](#the-openai-gem-deprecated) |
-| Amazon Bedrock        | `amazon_bedrock`   | `aws-sdk-bedrockruntime`                         |
-| Anthropic             | `anthropic`        | None                                             |
-| Gemini                | `gemini`           | None                                             |
-| Google Cloud (Gemini) | `google_cloud`     | `googleauth`                                     |
-| Google Cloud (Claude) | `anthropic_vertex` | `googleauth`                                     |
-| OpenRouter            | `openrouter`       | None with [its flag](#the-openai-gem-deprecated) |
-| Mock                  | `mock`             | None                                             |
-
-## The openai gem (deprecated)
-
-The OpenAI, Azure OpenAI and OpenRouter providers can send requests through riffer's own HTTP client, which needs no gem. Turn it on with their [future flags](../CONFIGURATION.md#future-flags):
-
-```ruby
-Riffer.configure do |config|
-  config.future.openai_http_client = true     # OpenAI and Azure OpenAI
-  config.future.openrouter_http_client = true # OpenRouter
-end
-```
-
-Without the flags, these providers send requests through the openai gem, which then has to be in your Gemfile. That path is deprecated: it reports the `openai_gem_client` deprecation for OpenAI and Azure OpenAI, and `openrouter_gem_client` for OpenRouter. A later breaking release makes both flags the default and drops the gem.
-
-A riffer client you assign to a provider's `client` setting, `Riffer::Providers::OpenAI::Client` or, for Azure OpenAI, `Riffer::Providers::AzureOpenAI::Client`, is used with or without its flag, with no warning, so you can move one provider at a time. [UPGRADING.md](https://github.com/janeapp/riffer/blob/main/UPGRADING.md) lists what changes with each flag: 0.66.0 for OpenAI and Azure OpenAI, 0.67.0 for OpenRouter.
+| Provider              | Identifier         | Gem Required             |
+| --------------------- | ------------------ | ------------------------ |
+| OpenAI                | `openai`           | None                     |
+| Azure OpenAI          | `azure_openai`     | None                     |
+| Amazon Bedrock        | `amazon_bedrock`   | `aws-sdk-bedrockruntime` |
+| Anthropic             | `anthropic`        | None                     |
+| Gemini                | `gemini`           | None                     |
+| Google Cloud (Gemini) | `google_cloud`     | `googleauth`             |
+| Google Cloud (Claude) | `anthropic_vertex` | `googleauth`             |
+| OpenRouter            | `openrouter`       | None                     |
+| Mock                  | `mock`             | None                     |
 
 ## Model String Format
 

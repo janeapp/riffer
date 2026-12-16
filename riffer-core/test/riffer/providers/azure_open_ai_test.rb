@@ -7,13 +7,11 @@ describe Riffer::Providers::AzureOpenAI do
   let(:endpoint) { ENV.fetch("AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com/") }
 
   before do
-    Riffer.config.future.openai_http_client = true
     Riffer.config.azure_openai.api_key = api_key
     Riffer.config.azure_openai.endpoint = endpoint
   end
 
   after do
-    Riffer.config.future.openai_http_client = false
     Riffer.config.azure_openai.api_key = nil
     Riffer.config.azure_openai.endpoint = nil
     Riffer.config.azure_openai.client = nil
@@ -100,26 +98,13 @@ describe Riffer::Providers::AzureOpenAI do
         expect(error.message).must_include "AZURE_OPENAI_ENDPOINT"
       end
     end
-  end
 
-  describe "without config.future.openai_http_client" do
-    before { Riffer.config.future.openai_http_client = false }
+    # Shaped like the openai gem's OpenAI::Client; the gem isn't a test dependency.
+    it "raises a migration error naming its own client for an openai gem client" do
+      Riffer.config.azure_openai.client = Struct.new(:responses).new(nil)
 
-    def build_client = Riffer::Providers::AzureOpenAI.new.send(:build_client)
-
-    it "builds an openai gem client for the endpoint and reports the deprecation" do
-      expect([build_client.api_key, build_client.base_url.to_s]).must_equal [api_key, endpoint]
-
-      error = expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise Riffer::DeprecationError
+      error = expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
       expect(error.message).must_include "Riffer::Providers::AzureOpenAI::Client"
-    end
-
-    it "never lets the gem fall back to OPENAI_API_KEY or OPENAI_BASE_URL" do
-      Riffer.config.azure_openai.api_key = nil
-
-      with_env(openai_env.merge("AZURE_OPENAI_API_KEY" => nil, "OPENAI_ADMIN_KEY" => nil)) do
-        expect { build_client }.must_raise ArgumentError
-      end
     end
   end
 
