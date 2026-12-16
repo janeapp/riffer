@@ -5,7 +5,7 @@ gemspec path: "riffer-core"
 gemspec path: "riffer-evals"
 
 gem "async", "~> 2.46"
-gem "aws-sdk-bedrockruntime", "~> 1.85"
+gem "aws-sdk-bedrockruntime", "~> 1.99"
 gem "dotenv"
 gem "googleauth", "~> 1.17"
 gem "guard"
@@ -32,5 +32,5 @@ gem "webrick"
 # A Gemfile group (not a gemspec dev dep) so the no-OTEL CI lane can exclude it
 # with BUNDLE_WITHOUT and prove the Null fallback.
 group :opentelemetry do
-  gem "opentelemetry-sdk", "~> 1.13"
+  gem "opentelemetry-sdk", "~> 1.14"
 end
