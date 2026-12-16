@@ -142,7 +142,7 @@ With the `Threaded` or `Fibers` runtime the calls in a batch run concurrently, s
 
 The done event reports what the tool returned, before the agent checks it. A tool that loads a tool which isn't one of the agent's deferred tools reports success here, but the agent sends the model an `:invalid_tool_load` error instead (see [Tools — Loading Deferred Tools](TOOLS.md#loading-deferred-tools-experimental)); read the result the model saw from the `Riffer::Messages::Tool` in the session.
 
-If you stop reading the stream partway through a batch (with a `break`, say), the rest of the batch still runs before control returns to you, but none of that batch's results are added to the session: they look pending, so resuming the agent runs those calls again.
+If you stop reading the stream partway through a batch, none of that batch's results are added to the session: they look pending, so resuming the agent runs those calls again. See [Concurrent Runtimes and Streaming](TOOL_ADVANCED.md#concurrent-runtimes-and-streaming) for when the rest of the batch runs.
 
 Only `stream` emits these. A call that raises past the runtime (from host code in `around_tool_call`, say) gets no `ToolExecutionDone`, since the stream raises instead.
 

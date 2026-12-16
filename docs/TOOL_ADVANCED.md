@@ -229,7 +229,9 @@ The fibers runtime is safe to use inside an existing reactor. When called from p
 
 ### Concurrent Runtimes and Streaming
 
-Under `stream`, the agent reports each call as it starts and finishes with [`ToolExecutionStart` and `ToolExecutionDone`](STREAM_EVENTS.md#toolexecutionstart). The stream can only be written from its own fiber, which a concurrent runtime keeps waiting until the whole batch ends, so a non-`Inline` runtime runs the batch on a separate thread and hands each event to the stream as it arrives. The calls still run concurrently, but under the fibers runtime they then run in a reactor of their own on that thread rather than joining the caller's. If you leave the stream partway through a batch (with a `break`, say), the rest of the batch still runs before control returns to you. `generate` runs the batch where it always has.
+Under `stream`, the agent reports each call as it starts and finishes with [`ToolExecutionStart` and `ToolExecutionDone`](STREAM_EVENTS.md#toolexecutionstart). The stream can only be written from its own fiber, which a concurrent runtime keeps waiting until the whole batch ends, so a non-`Inline` runtime runs the batch on a separate thread and hands each event to the stream as it arrives. The calls still run concurrently, but under the fibers runtime they then run in a reactor of their own on that thread rather than joining the caller's, so they don't share the caller's thread-scoped state: thread variables, `CurrentAttributes` under thread isolation, or the caller's ActiveRecord connection. `generate` runs the batch where it always has.
+
+If you leave an `each` block partway through a batch (with a `break`, say), the rest of the batch still runs before control returns to you. If you read the stream with `next` and stop calling it, the stream stays suspended and the rest of the batch runs in the background. Either way, that batch's results aren't recorded, so resuming the agent runs those calls again.
 
 ### Custom Runtimes
 
