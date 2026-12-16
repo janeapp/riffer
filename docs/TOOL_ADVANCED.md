@@ -229,7 +229,7 @@ The fibers runtime is safe to use inside an existing reactor. When called from p
 
 ### Concurrent Runtimes and Streaming
 
-Under `stream`, the agent reports each call as it starts and finishes with [`ToolExecutionStart` and `ToolExecutionDone`](STREAM_EVENTS.md#toolexecutionstart). The stream can only be written from its own fiber, which a concurrent runtime keeps waiting until the whole batch ends, so a non-`Inline` runtime runs the batch on a separate thread and hands each event to the stream as it arrives. The calls still run concurrently, but under the fibers runtime they then run in a reactor of their own on that thread rather than joining the caller's. `generate` runs the batch where it always has.
+Under `stream`, the agent reports each call as it starts and finishes with [`ToolExecutionStart` and `ToolExecutionDone`](STREAM_EVENTS.md#toolexecutionstart). The stream can only be written from its own fiber, which a concurrent runtime keeps waiting until the whole batch ends, so a non-`Inline` runtime runs the batch on a separate thread and hands each event to the stream as it arrives. The calls still run concurrently, but under the fibers runtime they then run in a reactor of their own on that thread rather than joining the caller's. If you leave the stream partway through a batch (with a `break`, say), the rest of the batch still runs before control returns to you. `generate` runs the batch where it always has.
 
 ### Custom Runtimes
 

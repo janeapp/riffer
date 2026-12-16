@@ -61,10 +61,23 @@ class Riffer::Tools::Runtime
     ensure
       events.close
     end
-    while (event = events.pop)
-      on_event.call(event)
+    begin
+      while (event = events.pop)
+        on_event.call(event)
+      end
+      batch.value
+    ensure
+      # A consumer that stops reading mid-batch would otherwise leave the rest of it running unseen.
+      settle(batch)
     end
-    batch.value
+  end
+
+  #--
+  #: (Thread) -> void
+  def settle(thread)
+    thread.join
+  rescue StandardError
+    # +value+ has already raised it, or nobody is reading the stream any more.
   end
 
   #--
