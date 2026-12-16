@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.66.0</span>
+            <span class="version">v0.67.0</span>
           </div>
         </nav>
       </div>
@@ -232,7 +232,7 @@
 
 <p>Providers take no constructor arguments — these settings are the only way to give a provider its credentials.</p>
 
-<p>Credential and endpoint settings — <code>amazon_bedrock.api_token</code> / <code>.region</code>, <code>anthropic.api_key</code> / <code>.base_url</code>, <code>azure_openai.api_key</code> / <code>.endpoint</code>, <code>gemini.api_key</code> / <code>.base_url</code>, <code>google_cloud.project_id</code> / <code>.location</code>, <code>openai.api_key</code> / <code>.base_url</code>, <code>openrouter.api_key</code> — accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. <code>client</code> is not validated (see <a href="#provider-clients">Provider Clients</a>).</p>
+<p>Credential and endpoint settings — <code>amazon_bedrock.api_token</code> / <code>.region</code>, <code>anthropic.api_key</code> / <code>.base_url</code>, <code>azure_openai.api_key</code> / <code>.endpoint</code>, <code>gemini.api_key</code> / <code>.base_url</code>, <code>google_cloud.project_id</code> / <code>.location</code>, <code>openai.api_key</code> / <code>.base_url</code> / <code>.organization</code> / <code>.project</code>, <code>openrouter.api_key</code> — accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. <code>client</code> is not validated (see <a href="#provider-clients">Provider Clients</a>).</p>
 
 <h2 id="accessing-configuration">Accessing Configuration</h2>
 
@@ -312,7 +312,7 @@
     <tr>
       <td>OpenRouter</td>
       <td><code>config.openrouter.client</code></td>
-      <td><code>OpenAI::Client</code> (pinned to the OpenRouter endpoint)</td>
+      <td><code>OpenAI::Client</code> (pinned to the OpenRouter endpoint); <code>Riffer::Providers::OpenAI::Client</code> (with the OpenRouter endpoint as <code>base_url</code>) with <code>config.future.openrouter_http_client</code></td>
     </tr>
   </tbody>
 </table>
@@ -347,7 +347,9 @@
 
 <p>Two providers deliberately opt out: <code>OpenRouter</code> and <code>AzureOpenAI</code> borrow <code>OpenAI::Client</code> to reach a <strong>different</strong> vendor, so they always pass their credential and endpoint explicitly. Falling through would let the OpenAI SDK pick up <code>OPENAI_API_KEY</code> / <code>OPENAI_BASE_URL</code> and send an OpenAI credential to <code>openrouter.ai</code> or your Azure endpoint. With nothing configured they raise instead — set <code>config.openrouter.api_key</code> / <code>OPENROUTER_API_KEY</code>, or <code>config.azure_openai.api_key</code> and <code>.endpoint</code> / <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code>.</p>
 
-<p>With <code>config.future.openai_http_client</code> on, the OpenAI and Azure OpenAI providers use no vendor SDK. Riffer reads <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code> itself for the OpenAI provider, and only <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> for Azure, raising <code>Riffer::ArgumentError</code> when a required one is missing. Their clients, <code>Riffer::Providers::OpenAI::Client</code> and <code>Riffer::Providers::AzureOpenAI::Client</code>, take <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a>, <a href="/guides/providers/openai/">OpenAI</a> and <a href="/guides/providers/azure-openai/">Azure OpenAI</a>).</p>
+<p>With <code>config.future.openai_http_client</code> on, the OpenAI and Azure OpenAI providers use no vendor SDK. Riffer reads <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code> itself for the OpenAI provider when the matching <code>config.openai</code> setting is unset, and only <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> for Azure, raising <code>Riffer::ArgumentError</code> when a required one is missing. Their clients, <code>Riffer::Providers::OpenAI::Client</code> and <code>Riffer::Providers::AzureOpenAI::Client</code>, take <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a>, <a href="/guides/providers/openai/">OpenAI</a> and <a href="/guides/providers/azure-openai/">Azure OpenAI</a>).</p>
+
+<p>With <code>config.future.openrouter_http_client</code> on, the OpenRouter provider uses no vendor SDK. Riffer reads <code>OPENROUTER_API_KEY</code> itself when <code>config.openrouter.api_key</code> is unset, and raises <code>Riffer::ArgumentError</code> when neither is set. It builds a <code>Riffer::Providers::OpenAI::Client</code> pointed at OpenRouter, which takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/openrouter/">OpenRouter</a>).</p>
 
 <p>The Anthropic provider uses no vendor SDK. Riffer reads <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_BASE_URL</code> itself when <code>config.anthropic.api_key</code> / <code>.base_url</code> are unset, and raises <code>Riffer::ArgumentError</code> when no key is found. Its client, <code>Riffer::Providers::Anthropic::Client</code>, takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/anthropic/">Anthropic</a>).</p>
 
@@ -709,6 +711,11 @@
       <td><code>openai_http_client</code></td>
       <td>Opt-in</td>
       <td>OpenAI and Azure OpenAI send requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openai/#http-client">OpenAI → HTTP Client</a>.</td>
+    </tr>
+    <tr>
+      <td><code>openrouter_http_client</code></td>
+      <td>Opt-in</td>
+      <td>OpenRouter sends requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openrouter/#http-client">OpenRouter → HTTP Client</a>.</td>
     </tr>
   </tbody>
 </table>

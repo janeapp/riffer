@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.66.0</span>
+            <span class="version">v0.67.0</span>
           </div>
         </nav>
       </div>
@@ -212,6 +212,7 @@
               <li><a href="#using-your-provider">Using Your Provider</a></li>
               <li><a href="#anthropic-compatible-endpoints">Anthropic-Compatible Endpoints</a></li>
               <li><a href="#openai-responses-compatible-endpoints">OpenAI Responses-Compatible Endpoints</a></li>
+              <li><a href="#openai-chat-completions-compatible-endpoints">OpenAI Chat Completions-Compatible Endpoints</a></li>
               <li><a href="#tool-support">Tool Support</a></li>
               <li><a href="#stream-events">Stream Events</a></li>
               <li><a href="#token-usage-semantics">Token Usage Semantics</a></li>
@@ -431,13 +432,15 @@
 
 <h2 id="openai-responses-compatible-endpoints">OpenAI Responses-Compatible Endpoints</h2>
 
-<p>For a service that speaks the OpenAI Responses API, subclass <code>Riffer::Providers::OpenAICompatible::ResponsesAPI</code> instead of <code>Base</code>. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI’s own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use <code>Riffer::Providers::OpenAI::Client</code> with its own <code>base_url</code>. For other auth, subclass <code>Riffer::HTTP::Client</code>, as in the <a href="#anthropic-compatible-endpoints">Anthropic example</a>:</p>
+<p>For a service that speaks the OpenAI Responses API, subclass <code>Riffer::Providers::OpenAICompatible::ResponsesAPI</code> instead of <code>Base</code>. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI’s own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use <code>Riffer::Providers::OpenAI::Client</code> with its own <code>base_url</code>, and a <code>label</code> so its errors name the vendor. For other auth, subclass <code>Riffer::HTTP::Client</code>, as in the <a href="#anthropic-compatible-endpoints">Anthropic example</a>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">AcmeGPT</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAICompatible</span><span class="o">::</span><span class="no">ResponsesAPI</span>
   <span class="kp">private</span>
 
   <span class="k">def</span> <span class="nf">build_client</span>
-    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s2">"ACME_API_KEY"</span><span class="p">),</span> <span class="ss">base_url: </span><span class="s2">"https://llm.acme.example/v1"</span><span class="p">)</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+      <span class="ss">api_key: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s2">"ACME_API_KEY"</span><span class="p">),</span> <span class="ss">base_url: </span><span class="s2">"https://llm.acme.example/v1"</span><span class="p">,</span> <span class="ss">label: </span><span class="s2">"Acme"</span>
+    <span class="p">)</span>
   <span class="k">end</span>
 
   <span class="k">def</span> <span class="nf">reasoning_format</span> <span class="o">=</span> <span class="s2">"acme-responses-v1"</span>
@@ -483,6 +486,84 @@
     </tr>
   </tbody>
 </table>
+
+<h2 id="openai-chat-completions-compatible-endpoints">OpenAI Chat Completions-Compatible Endpoints</h2>
+
+<p>For a service that speaks the OpenAI Chat Completions API, subclass <code>Riffer::Providers::OpenAICompatible::ChatCompletionsAPI</code> instead of <code>Base</code>. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter’s own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use <code>Riffer::Providers::OpenAI::Client</code> with its own <code>base_url</code>, and a <code>label</code> so its errors name the vendor. For other auth, subclass <code>Riffer::HTTP::Client</code>, as in the <a href="#anthropic-compatible-endpoints">Anthropic example</a>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">AcmeChat</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAICompatible</span><span class="o">::</span><span class="no">ChatCompletionsAPI</span>
+  <span class="kp">private</span>
+
+  <span class="k">def</span> <span class="nf">build_client</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+      <span class="ss">api_key: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s2">"ACME_API_KEY"</span><span class="p">),</span> <span class="ss">base_url: </span><span class="s2">"https://llm.acme.example/v1"</span><span class="p">,</span> <span class="ss">label: </span><span class="s2">"Acme"</span>
+    <span class="p">)</span>
+  <span class="k">end</span>
+
+  <span class="c1"># Only when the endpoint differs from POST &lt;base_url&gt;/chat/completions with the standard body:</span>
+  <span class="k">def</span> <span class="nf">chat_completions_path</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">stream</span><span class="p">:)</span> <span class="o">=</span> <span class="s2">"deployments/</span><span class="si">#{</span><span class="n">model</span><span class="si">}</span><span class="s2">/chat/completions"</span>
+  <span class="k">def</span> <span class="nf">request_body</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">stream</span><span class="p">:)</span> <span class="o">=</span> <span class="k">super</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:model</span><span class="p">)</span>
+<span class="k">end</span>
+
+<span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">register</span><span class="p">(</span><span class="ss">:acme</span><span class="p">)</span> <span class="p">{</span> <span class="no">AcmeChat</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p><code>chat_completions_path</code> returns the path relative to the client’s base URL; <code>request_body</code> returns the JSON body actually sent, and by default adds <code>stream: true</code> when streaming. Read credentials from your own configuration or environment in <code>build_client</code>, never from <code>OPENAI_API_KEY</code>, so an OpenAI key is never sent to another vendor. Override these hooks where the vendor differs from the spec:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hook</th>
+      <th>Default</th>
+      <th>Override to</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>reasoning_params(reasoning)</code></td>
+      <td><code>{ reasoning_effort: reasoning }</code></td>
+      <td>send the <code>reasoning</code> option in the vendor’s own fields (OpenRouter: <code>reasoning</code>)</td>
+    </tr>
+    <tr>
+      <td><code>user_id_params(user_id)</code></td>
+      <td><code>{}</code>: the <code>user_id</code> tag goes in <code>metadata</code> only</td>
+      <td>also send it in a vendor field (OpenRouter: <code>user</code>)</td>
+    </tr>
+    <tr>
+      <td><code>extract_reasoning(response)</code></td>
+      <td><code>[]</code></td>
+      <td>return the reasoning parts a response carries</td>
+    </tr>
+    <tr>
+      <td><code>accumulate_reasoning_delta(delta, accumulated)</code></td>
+      <td><code>[]</code></td>
+      <td>fold a stream delta’s reasoning into <code>accumulated</code>; return its text fragments</td>
+    </tr>
+    <tr>
+      <td><code>streamed_reasoning(accumulated)</code></td>
+      <td><code>[]</code></td>
+      <td>return the reasoning parts accumulated over a stream</td>
+    </tr>
+    <tr>
+      <td><code>reasoning_replay_params(reasoning)</code></td>
+      <td><code>{}</code></td>
+      <td>add a replayed assistant message’s reasoning in the vendor’s fields</td>
+    </tr>
+    <tr>
+      <td><code>native_finish_reason(choice)</code></td>
+      <td><code>nil</code></td>
+      <td>return the upstream finish reason a vendor reports beside the normalized one</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor’s own fields are there to read:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_reasoning</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="n">text</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">dig</span><span class="p">(</span><span class="ss">:choices</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="ss">:message</span><span class="p">,</span> <span class="ss">:reasoning_content</span><span class="p">)</span>
+  <span class="n">text</span> <span class="p">?</span> <span class="p">[</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ReasoningPart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">type: :text</span><span class="p">,</span> <span class="ss">text: </span><span class="n">text</span><span class="p">)]</span> <span class="p">:</span> <span class="p">[]</span>
+<span class="k">end</span>
+</code></pre></div></div>
 
 <h2 id="tool-support">Tool Support</h2>
 

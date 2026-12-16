@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.66.0</span>
+            <span class="version">v0.67.0</span>
           </div>
         </nav>
       </div>
@@ -207,6 +207,7 @@
             <ul>
               <li><a href="#installation">Installation</a></li>
               <li><a href="#configuration">Configuration</a></li>
+              <li><a href="#http-client">HTTP Client</a></li>
               <li><a href="#supported-models">Supported Models</a></li>
               <li><a href="#model-options">Model Options</a></li>
               <li><a href="#example">Example</a></li>
@@ -226,15 +227,17 @@
 <p>OpenRouter is useful when you want one credential, one model-string format, and access to models Riffer doesn’t have a direct provider for. It also offers built-in routing, fallback, and prompt transforms.</p>
 
 <blockquote>
-  <p><strong>Note:</strong> OpenRouter exposes only the OpenAI <strong>Chat Completions</strong> API, not the Responses API. That’s why this provider does not subclass <code>Riffer::Providers::OpenAI</code> (which uses Responses). It implements the five hook methods independently against Chat Completions while still sharing the <code>openai</code> Ruby gem.</p>
+  <p><strong>Note:</strong> OpenRouter exposes only the OpenAI <strong>Chat Completions</strong> API, not the Responses API. That’s why this provider does not subclass <code>Riffer::Providers::OpenAI</code> (which uses Responses). It builds on <code>Riffer::Providers::OpenAICompatible::ChatCompletionsAPI</code>, the base for Chat Completions vendors.</p>
 </blockquote>
 
 <h2 id="installation">Installation</h2>
 
-<p>Add the OpenAI gem to your Gemfile — OpenRouter reuses it:</p>
+<p>By default the provider sends requests through the openai gem, so add it to your Gemfile:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gem</span> <span class="s1">'openai'</span>
 </code></pre></div></div>
+
+<p>That path is deprecated and prints a deprecation warning. Turn on <a href="#http-client"><code>config.future.openrouter_http_client</code></a> to use riffer’s own client instead, which needs no gem.</p>
 
 <h2 id="configuration">Configuration</h2>
 
@@ -247,7 +250,7 @@
 
 <p>The <code>api_key</code> resolves in order: <code>Riffer.config.openrouter.api_key</code> → <code>ENV['OPENROUTER_API_KEY']</code>.</p>
 
-<p>For anything beyond the API key — timeouts, retries, proxies — supply your own <code>OpenAI::Client</code> pinned to the OpenRouter endpoint:</p>
+<p>On the openai gem, anything beyond the API key (timeouts, retries, proxies) is set on your own <code>OpenAI::Client</code> pinned to the OpenRouter endpoint:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">openrouter</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
@@ -259,6 +262,72 @@
 </code></pre></div></div>
 
 <p>The setting accepts a client instance or a no-argument <code>Proc</code>, resolved on every LLM call — see <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
+
+<h2 id="http-client">HTTP Client</h2>
+
+<p>Riffer can send OpenRouter requests through its own HTTP client instead of the openai gem: the <a href="/guides/providers/openai/#http-client">OpenAI client</a>, <code>Riffer::Providers::OpenAI::Client</code>, pointed at OpenRouter’s API. Turn it on with the <code>openrouter_http_client</code> <a href="/guides/configuration/#future-flags">future flag</a>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">future</span><span class="p">.</span><span class="nf">openrouter_http_client</span> <span class="o">=</span> <span class="kp">true</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>A later breaking release makes it the default and drops the openai gem; see <a href="https://github.com/janeapp/riffer/blob/main/UPGRADING.md">UPGRADING.md</a> for what changes.</p>
+
+<p>With the flag on, the provider builds a client from the configured credentials. When <code>config.openrouter.api_key</code> is unset it reads <code>OPENROUTER_API_KEY</code>, and with neither set it raises <code>Riffer::ArgumentError</code>. No <code>OPENAI_*</code> variables are read; custom headers go in the client’s <code>headers:</code>.</p>
+
+<p>To change timeouts, add retries or go through a proxy, build your own client and assign it to <code>config.openrouter.client</code>. A riffer client you assign is used with or without the flag:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">openrouter</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+    <span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'OPENROUTER_API_KEY'</span><span class="p">],</span>
+    <span class="ss">base_url: </span><span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenRouter</span><span class="o">::</span><span class="no">BASE_URL</span><span class="p">,</span>
+    <span class="ss">label: </span><span class="s1">'OpenRouter'</span><span class="p">,</span>
+    <span class="ss">connection: </span><span class="no">Faraday</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">request: </span><span class="p">{</span> <span class="ss">open_timeout: </span><span class="mi">10</span><span class="p">,</span> <span class="ss">read_timeout: </span><span class="mi">120</span> <span class="p">})</span>
+  <span class="p">)</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>api_key</code></td>
+      <td>required</td>
+      <td>Sent as <code>Authorization: Bearer &lt;api_key&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>base_url</code></td>
+      <td><code>https://api.openai.com/v1</code></td>
+      <td>API root; set it to <code>Riffer::Providers::OpenRouter::BASE_URL</code> (<code>https://openrouter.ai/api/v1</code>). Requests go to <code>&lt;base_url&gt;/chat/completions</code></td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>OpenAI</code></td>
+      <td>Names the vendor in API error messages; set it to <code>OpenRouter</code></td>
+    </tr>
+    <tr>
+      <td><code>headers</code></td>
+      <td><code>{}</code></td>
+      <td>Sent on every request; replaces riffer’s headers of the same name</td>
+    </tr>
+    <tr>
+      <td><code>connection</code></td>
+      <td>Faraday defaults, 10s open / 600s read</td>
+      <td>Your own <code>Faraday::Connection</code>; see <a href="/guides/configuration/#connections">Connections</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Timeouts, retries, proxies and errors are covered in <a href="/guides/configuration/#connections">Configuration → Connections</a>. An API error becomes a <code>Riffer::APIError</code> carrying the HTTP status and body, e.g. <code>OpenRouter API error (401): No cookie auth credentials found</code> with <code>label: 'OpenRouter'</code>, and an error chunk mid-stream raises one with the chunk as its body. No requests are retried unless your connection adds retries.</p>
+
+<p>With the flag on, an <code>OpenAI::Client</code> from the openai gem is not accepted and raises <code>Riffer::ArgumentError</code>.</p>
 
 <h2 id="supported-models">Supported Models</h2>
 

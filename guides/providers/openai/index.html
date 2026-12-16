@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.66.0</span>
+            <span class="version">v0.67.0</span>
           </div>
         </nav>
       </div>
@@ -242,7 +242,17 @@
 
 <p>Both <code>api_key</code> and <code>base_url</code> fall back to <code>OPENAI_API_KEY</code> / <code>OPENAI_BASE_URL</code>, so an <code>OPENAI_BASE_URL</code> gateway is honored without any riffer configuration.</p>
 
-<p>On the openai gem, an unset <code>api_key</code> or <code>base_url</code> is left to the gem’s own lookup, and anything beyond the API key (timeouts, retries, proxies) is set on your own <code>OpenAI::Client</code>:</p>
+<p>A key with access to several organizations or projects bills its default one. To bill another, set <code>organization</code> and <code>project</code>, sent as the <code>OpenAI-Organization</code> and <code>OpenAI-Project</code> headers:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">organization</span> <span class="o">=</span> <span class="no">Rails</span><span class="p">.</span><span class="nf">application</span><span class="p">.</span><span class="nf">credentials</span><span class="p">.</span><span class="nf">openai_organization</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">project</span> <span class="o">=</span> <span class="no">Rails</span><span class="p">.</span><span class="nf">application</span><span class="p">.</span><span class="nf">credentials</span><span class="p">.</span><span class="nf">openai_project</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>Each falls back to <code>OPENAI_ORG_ID</code> / <code>OPENAI_PROJECT_ID</code>, and with neither set no header is sent. The settings apply to the OpenAI provider only; <a href="/guides/providers/azure-openai/">Azure OpenAI</a> doesn’t read them.</p>
+
+<p>On the openai gem, an unset <code>api_key</code>, <code>base_url</code>, <code>organization</code> or <code>project</code> is left to the gem’s own lookup, and anything beyond the API key (timeouts, retries, proxies) is set on your own <code>OpenAI::Client</code>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
@@ -266,7 +276,7 @@
 
 <p>A later breaking release makes it the default and drops the openai gem; see <a href="https://github.com/janeapp/riffer/blob/main/UPGRADING.md">UPGRADING.md</a> for what changes.</p>
 
-<p>With the flag on, the provider builds a client from the configured credentials. When <code>config.openai.api_key</code> is unset it reads <code>OPENAI_API_KEY</code>, and with neither set it raises <code>Riffer::ArgumentError</code>. <code>config.openai.base_url</code> falls back to <code>OPENAI_BASE_URL</code>, then <code>https://api.openai.com/v1</code>. <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code>, when set, are sent as the <code>OpenAI-Organization</code> and <code>OpenAI-Project</code> headers. No other <code>OPENAI_*</code> variables are read; custom headers go in the client’s <code>headers:</code>.</p>
+<p>With the flag on, the provider builds a client from the configured credentials. When <code>config.openai.api_key</code> is unset it reads <code>OPENAI_API_KEY</code>, and with neither set it raises <code>Riffer::ArgumentError</code>. <code>config.openai.base_url</code> falls back to <code>OPENAI_BASE_URL</code>, then <code>https://api.openai.com/v1</code>. <code>config.openai.organization</code> and <code>config.openai.project</code> fall back to <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code>, and whichever is set is sent as the <code>OpenAI-Organization</code> or <code>OpenAI-Project</code> header. No other <code>OPENAI_*</code> variables are read; custom headers go in the client’s <code>headers:</code>.</p>
 
 <p>To change timeouts, add retries or go through a proxy, build your own client and assign it to <code>config.openai.client</code>. A riffer client you assign is used with or without the flag:</p>
 
@@ -298,6 +308,11 @@
       <td>API root; requests go to <code>&lt;base_url&gt;/responses</code></td>
     </tr>
     <tr>
+      <td><code>label</code></td>
+      <td><code>OpenAI</code></td>
+      <td>Names the vendor in API error messages</td>
+    </tr>
+    <tr>
       <td><code>headers</code></td>
       <td><code>{}</code></td>
       <td>Sent on every request; replaces riffer’s headers of the same name</td>
@@ -310,7 +325,7 @@
   </tbody>
 </table>
 
-<p>Timeouts, retries, proxies and errors are covered in <a href="/guides/configuration/#connections">Configuration → Connections</a>. An API error becomes a <code>Riffer::APIError</code> carrying the HTTP status and body, e.g. <code>OpenAI API error (401): Incorrect API key provided</code>. No requests are retried unless your connection adds retries. A client you build yourself reads no environment variables, so pass organization or project headers in <code>headers:</code>.</p>
+<p>Timeouts, retries, proxies and errors are covered in <a href="/guides/configuration/#connections">Configuration → Connections</a>. An API error becomes a <code>Riffer::APIError</code> carrying the HTTP status and body, e.g. <code>OpenAI API error (401): Incorrect API key provided</code>. No requests are retried unless your connection adds retries. A client you build yourself reads neither those settings nor environment variables, so pass organization or project headers in <code>headers:</code>.</p>
 
 <p>With the flag on, an <code>OpenAI::Client</code> from the openai gem is not accepted and raises <code>Riffer::ArgumentError</code>.</p>
 
