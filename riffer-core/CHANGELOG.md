@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.67.0](https://github.com/janeapp/riffer/compare/riffer/v0.66.0...riffer/v0.67.0) (2026-12-15)
+
+
+### Features
+
+* **openai:** configure the organization and project ([#681](https://github.com/janeapp/riffer/issues/681)) ([64f7bfc](https://github.com/janeapp/riffer/commit/64f7bfc63c177f7764b1d0d6bcefddb2ef12756b)), refs [#678](https://github.com/janeapp/riffer/issues/678)
+* **openrouter:** ChatCompletionsAPI base, opt-in riffer HTTP client ([#680](https://github.com/janeapp/riffer/issues/680)) ([73974c6](https://github.com/janeapp/riffer/commit/73974c61f48fccd701804cacfa0c4f0374caa14f))
+
 ## [0.66.0](https://github.com/janeapp/riffer/compare/riffer/v0.65.0...riffer/v0.66.0) (2026-12-14)
 
 
