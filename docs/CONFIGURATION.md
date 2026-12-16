@@ -58,15 +58,15 @@ end
 
 Every provider accepts a client instance or a `Proc` returning one:
 
-| Provider       | Setting                        | Default client built from credentials                                                                                                                                              |
-| -------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenAI         | `config.openai.client`         | `OpenAI::Client`; `Riffer::Providers::OpenAI::Client` with `config.future.openai_http_client`                                                                                      |
-| Azure OpenAI   | `config.azure_openai.client`   | `OpenAI::Client` (with the Azure endpoint as `base_url`); `Riffer::Providers::AzureOpenAI::Client` with `config.future.openai_http_client`                                         |
-| Anthropic      | `config.anthropic.client`      | `Riffer::Providers::Anthropic::Client` (riffer-owned)                                                                                                                              |
-| Amazon Bedrock | `config.amazon_bedrock.client` | `Aws::BedrockRuntime::Client`                                                                                                                                                      |
-| Gemini         | `config.gemini.client`         | `Riffer::Providers::Gemini::Client` (riffer-owned, see below)                                                                                                                      |
-| Google Cloud   | `config.google_cloud.client`   | `Riffer::Providers::GoogleCloud::Client` (riffer-owned, see below)                                                                                                                 |
-| OpenRouter     | `config.openrouter.client`     | `OpenAI::Client` (pinned to the OpenRouter endpoint); `Riffer::Providers::OpenAI::Client` (with the OpenRouter endpoint as `base_url`) with `config.future.openrouter_http_client` |
+| Provider       | Setting                        | Default client built from credentials                                                                                                                                                          |
+| -------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenAI         | `config.openai.client`         | `OpenAI::Client` (deprecated); `Riffer::Providers::OpenAI::Client` with `config.future.openai_http_client`                                                                                     |
+| Azure OpenAI   | `config.azure_openai.client`   | `OpenAI::Client` (with the Azure endpoint as `base_url`, deprecated); `Riffer::Providers::AzureOpenAI::Client` with `config.future.openai_http_client`                                         |
+| Anthropic      | `config.anthropic.client`      | `Riffer::Providers::Anthropic::Client` (riffer-owned)                                                                                                                                          |
+| Amazon Bedrock | `config.amazon_bedrock.client` | `Aws::BedrockRuntime::Client`                                                                                                                                                                  |
+| Gemini         | `config.gemini.client`         | `Riffer::Providers::Gemini::Client` (riffer-owned, see below)                                                                                                                                  |
+| Google Cloud   | `config.google_cloud.client`   | `Riffer::Providers::GoogleCloud::Client` (riffer-owned, see below)                                                                                                                             |
+| OpenRouter     | `config.openrouter.client`     | `OpenAI::Client` (pinned to the OpenRouter endpoint, deprecated); `Riffer::Providers::OpenAI::Client` (with the OpenRouter endpoint as `base_url`) with `config.future.openrouter_http_client` |
 
 A `Proc` takes **no arguments** and is resolved on **every LLM call**, never cached by riffer — memoize inside the Proc when construction is expensive. This makes the Proc the right tool for:
 
