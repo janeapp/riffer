@@ -4,7 +4,7 @@ You can create custom providers to connect Riffer to other LLM services.
 
 ## Basic Structure
 
-Extend `Riffer::Providers::Base` and implement the five required hook methods:
+Extend `Riffer::Providers::Base`, implement `build_client` and the six required hook methods:
 
 ```ruby
 class Riffer::Providers::MyProvider < Riffer::Providers::Base
@@ -66,15 +66,20 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     )
   end
 
-  def extract_assistant_message(response, token_usage = nil)
-    text = response.text
-    tool_calls = extract_tool_calls(response)
+  def extract_content(response)
+    response.text || ""
+  end
 
-    Riffer::Messages::Assistant.new(
-      text,
-      tool_calls: tool_calls,
-      token_usage: token_usage
-    )
+  def extract_tool_calls(response)
+    return [] unless response.tool_calls
+
+    response.tool_calls.map do |tc|
+      Riffer::Messages::Assistant::ToolCall.new(
+        call_id: tc.id,
+        name: tc.name,
+        arguments: tc.arguments
+      )
+    end
   end
 
   # Helper methods (provider-specific)
@@ -105,21 +110,10 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
       parameters: tool.parameters_schema
     }
   end
-
-  def extract_tool_calls(response)
-    return [] unless response.tool_calls
-
-    response.tool_calls.map do |tc|
-      Riffer::Messages::Assistant::ToolCall.new(
-        id: tc.id,
-        call_id: tc.id,
-        name: tc.name,
-        arguments: tc.arguments
-      )
-    end
-  end
 end
 ```
+
+The base class builds the assistant message from the response: `extract_content` returns its text, `extract_tool_calls` its tool calls, and `extract_token_usage` its token usage. Optional hooks fill in the rest: [finish reason](#finish-reasons), [reasoning](#reasoning), [response model](#response-model) and [provider metadata](#provider-metadata). To return the response's blocks in the order they came, override [`extract_parts`](#ordered-parts) instead of `extract_content` and `extract_tool_calls`.
 
 ## Client resolution
 
@@ -129,6 +123,8 @@ Riffer constructs providers with `provider_class.new`, so `initialize` takes no 
 2. **A memoized client** from `build_client` — implement this hook to build your SDK client from configured credentials.
 
 This gives your provider the same "works out of the box, bring your own client in production" behavior as the built-ins. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
+
+Client and credential setup is changing. A coming breaking release builds providers from constructor arguments instead, and `build_client` and `global_client` change with it ([#532](https://github.com/janeapp/riffer/issues/532)). Its upgrade guide covers updating a custom provider.
 
 ## Using depends_on
 
@@ -204,9 +200,16 @@ Riffer::Providers::Repository.register(:acme) { AcmeClaude }
 
 `messages_path` returns the path relative to the client's base URL; `request_body` returns the JSON body actually sent, and by default adds `stream: true` when streaming. Read credentials from your own configuration or environment in `build_client`, never from `ANTHROPIC_API_KEY`, so an Anthropic key is never sent to another vendor.
 
-## OpenAI Responses-Compatible Endpoints
+## OpenAI-Compatible Endpoints
 
-For a service that speaks the OpenAI Responses API, subclass `Riffer::Providers::OpenAICompatible::ResponsesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
+For a service that speaks an OpenAI API, subclass one of two bases instead of `Base`, one per API:
+
+- **`Riffer::Providers::OpenAICompatible::ResponsesAPI`** for the Responses API. It's the API the OpenAI provider uses, and it brings encrypted reasoning that's replayed across turns, native [deferred tool](#deferred-tools-experimental) loading and web search, where the vendor supports them. Pick it when the vendor offers a stable Responses API.
+- **`Riffer::Providers::OpenAICompatible::ChatCompletionsAPI`** for the Chat Completions API. It's the API most OpenAI-compatible vendors offer, and the one OpenRouter uses. Pick it where a vendor's Responses API is missing or in beta.
+
+### Responses API
+
+`ResponsesAPI` brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI's own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
 
 ```ruby
 class AcmeGPT < Riffer::Providers::OpenAICompatible::ResponsesAPI
@@ -237,9 +240,9 @@ Riffer::Providers::Repository.register(:acme) { AcmeGPT }
 | `web_search_tool(options)` | raises `Riffer::ArgumentError`                    | return the vendor's web search tool (OpenAI: `web_search_preview`) |
 | `native_deferred_tools?`   | `false`: deferred tools need the gateway strategy | `true` when the vendor accepts `additional_tools` input items      |
 
-## OpenAI Chat Completions-Compatible Endpoints
+### Chat Completions API
 
-For a service that speaks the OpenAI Chat Completions API, subclass `Riffer::Providers::OpenAICompatible::ChatCompletionsAPI` instead of `Base`. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter's own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
+`ChatCompletionsAPI` brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter's own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use `Riffer::Providers::OpenAI::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`, as in the [Anthropic example](#anthropic-compatible-endpoints):
 
 ```ruby
 class AcmeChat < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
@@ -279,6 +282,16 @@ def extract_reasoning(response)
   text ? [Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text)] : []
 end
 ```
+
+## Overriding the Compatible Bases
+
+The request and response hooks of the three compatible bases are [public API](../STABILITY.md#public-api): override them, and they change only through deprecation. They are:
+
+- `AnthropicCompatible::MessagesAPI`: `messages_path` and `request_body`.
+- `OpenAICompatible::ResponsesAPI`: `responses_path`, `request_body`, `reasoning_format` and the hooks in [its table](#responses-api).
+- `OpenAICompatible::ChatCompletionsAPI`: `chat_completions_path`, `request_body` and the hooks in [its table](#chat-completions-api).
+
+The hooks every provider has, documented on the rest of this page, apply to all three as well, such as [`extract_provider_metadata`](#provider-metadata) and [`default_reasoning_options`](#reasoning-level). Everything else in a base is internal, even though a subclass can reach it.
 
 ## Tool Support
 
@@ -570,18 +583,17 @@ end
 
 ## Error Handling
 
-Raise appropriate Riffer errors:
+Turn your SDK's errors into Riffer errors, so callers rescue the same classes whatever the provider. An API failure becomes a `Riffer::APIError` carrying the HTTP status and body, like the built-in providers raise:
 
 ```ruby
-def extract_assistant_message(response, token_usage = nil)
-  content = response.content
-  raise Riffer::Error, "No content returned from provider" if content.nil? || content.empty?
-
-  Riffer::Messages::Assistant.new(content, token_usage: token_usage)
-rescue MyProviderGem::AuthError => e
-  raise Riffer::ArgumentError, "Authentication failed: #{e.message}"
+def execute_generate(params)
+  client.generate(**params)
+rescue MyProviderGem::APIError => e
+  raise Riffer::APIError.new("MyProvider API error (#{e.status}): #{e.message}", status: e.status, body: e.body)
 end
 ```
+
+Raise `Riffer::ArgumentError` for a request your provider can't send, such as an option it doesn't support.
 
 ## Complete Example
 
@@ -657,27 +669,18 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     )
   end
 
-  def extract_assistant_message(response, token_usage = nil)
-    text = ""
-    tool_calls = []
+  def extract_content(response)
+    response.content.select { |block| block.type == "text" }.map(&:text).join
+  end
 
-    response.content.each do |block|
-      case block.type
-      when "text"
-        text = block.text
-      when "tool_use"
-        tool_calls << Riffer::Messages::Assistant::ToolCall.new(
-          id: block.id,
-          call_id: block.id,
-          name: block.name,
-          arguments: block.input.to_json
-        )
-      end
+  def extract_tool_calls(response)
+    response.content.select { |block| block.type == "tool_use" }.map do |block|
+      Riffer::Messages::Assistant::ToolCall.new(
+        call_id: block.id,
+        name: block.name,
+        arguments: block.input.to_json
+      )
     end
-
-    raise Riffer::Error, "No content returned from provider" if text.empty? && tool_calls.empty?
-
-    Riffer::Messages::Assistant.new(text, tool_calls: tool_calls, token_usage: token_usage)
   end
 
   # Helper methods
