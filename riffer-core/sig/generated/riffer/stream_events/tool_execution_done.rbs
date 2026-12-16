@@ -1,0 +1,26 @@
+# Generated from lib/riffer/stream_events/tool_execution_done.rb with RBS::Inline
+
+class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
+  attr_reader call_id: String
+
+  attr_reader name: String
+
+  attr_reader arguments: String
+
+  attr_reader content: String
+
+  attr_reader error: String?
+
+  attr_reader error_type: Symbol?
+
+  # In seconds.
+  attr_reader duration: Float
+
+  # --
+  # : (call_id: String, name: String, arguments: String, content: String, error: String?, error_type: Symbol?, duration: Float, ?role: Symbol) -> void
+  def initialize: (call_id: String, name: String, arguments: String, content: String, error: String?, error_type: Symbol?, duration: Float, ?role: Symbol) -> void
+
+  # --
+  # : () -> Hash[Symbol, untyped]
+  def to_h: () -> Hash[Symbol, untyped]
+end

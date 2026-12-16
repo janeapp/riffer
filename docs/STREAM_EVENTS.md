@@ -19,6 +19,8 @@ agent.stream("Tell me a story").each do |event|
     # Tool call being built
   when Riffer::StreamEvents::ToolCallDone
     puts "[Tool: #{event.name}]"
+  when Riffer::StreamEvents::ToolExecutionDone
+    puts "[Tool #{event.name} finished in #{event.duration.round(2)}s]"
   when Riffer::StreamEvents::WebSearchStatus
     puts "[Searching: #{event.status}]"
   when Riffer::StreamEvents::WebSearchDone
@@ -93,7 +95,56 @@ event.name       # => "weather_tool"
 event.arguments  # => '{"city":"Tokyo"}'
 ```
 
-Contains the complete tool call information.
+Contains the complete tool call information. The model has finished writing the call, but the tool has not run yet: `ToolExecutionStart` and `ToolExecutionDone` follow when it does.
+
+### ToolExecutionStart
+
+Emitted by the agent loop when a tool call starts running:
+
+```ruby
+event = Riffer::StreamEvents::ToolExecutionStart.new(
+  call_id: "call_456",
+  name: "weather_tool",
+  arguments: '{"city":"Tokyo"}'
+)
+event.role       # => :tool
+event.call_id    # => "call_456"
+event.name       # => "weather_tool"
+event.arguments  # => '{"city":"Tokyo"}'
+event.to_h       # => {role: :tool, call_id: "call_456", name: "weather_tool", arguments: '{"city":"Tokyo"}'}
+```
+
+### ToolExecutionDone
+
+Emitted by the agent loop when a tool call finishes running, with its result and how long it took:
+
+```ruby
+event = Riffer::StreamEvents::ToolExecutionDone.new(
+  call_id: "call_456",
+  name: "weather_tool",
+  arguments: '{"city":"Tokyo"}',
+  content: "Sunny, 22°C",
+  error: nil,
+  error_type: nil,
+  duration: 0.84
+)
+event.role        # => :tool
+event.call_id     # => "call_456"
+event.content     # => "Sunny, 22°C" (what the tool returned)
+event.error       # => nil (the error message when the call failed)
+event.error_type  # => nil (the error type when the call failed, e.g. :timeout_error)
+event.duration    # => 0.84 (seconds)
+```
+
+Every call gets one `ToolExecutionStart` and one `ToolExecutionDone`, matched by `call_id`, including calls riffer refuses itself: an unknown tool comes back with `error_type: :unknown_tool` and a deferred tool that hasn't been loaded with `:tool_not_loaded` (see [Tools — Error Handling](TOOL_ADVANCED.md#error-handling)). `duration` measures the call in the [tool runtime](TOOL_ADVANCED.md#tool-runtime), including any `around_tool_call` hook.
+
+With the `Threaded` or `Fibers` runtime the calls in a batch run concurrently, so their events interleave and each `ToolExecutionDone` arrives when that call finishes: a fast call's done event comes before a slow call's, whatever order the model made them in. With `Inline`, each call's pair arrives before the next call starts.
+
+The done event reports what the tool returned, before the agent checks it. A tool that loads a tool which isn't one of the agent's deferred tools reports success here, but the agent sends the model an `:invalid_tool_load` error instead (see [Tools — Loading Deferred Tools](TOOLS.md#loading-deferred-tools-experimental)); read the result the model saw from the `Riffer::Messages::Tool` in the session.
+
+If you stop reading the stream partway through a batch, none of that batch's results are added to the session: they look pending, so resuming the agent runs those calls again. See [Concurrent Runtimes and Streaming](TOOL_ADVANCED.md#concurrent-runtimes-and-streaming) for when the rest of the batch runs.
+
+Only `stream` emits these. A call that raises past the runtime (from host code in `around_tool_call`, say) gets no `ToolExecutionDone`, since the stream raises instead.
 
 ### ReasoningDelta
 
@@ -335,7 +386,7 @@ When an agent uses tools during streaming, the flow is:
 
 1. `TextDelta`, `ToolCallDelta` and `ToolCallDone` events stream in, in whatever order the model produces them. Text can come before, between or after tool calls.
 2. If the response contained any text, one `TextDone` follows with the full text. A response that only calls tools has no `TextDone`.
-3. Agent executes tools internally
+3. Agent executes the tools: a `ToolExecutionStart` and a `ToolExecutionDone` per call, as each one starts and finishes
 4. Agent sends results back to LLM
 5. More text events stream in
 6. Repeat until no more tool calls
@@ -348,12 +399,18 @@ agent.stream("What's the weather in Tokyo?").each do |event|
   when Riffer::StreamEvents::TextDelta
     print event.content
   when Riffer::StreamEvents::ToolCallDone
-    puts "\n[Calling #{event.name}...]"
+    puts "\n[#{event.name} requested]"
+  when Riffer::StreamEvents::ToolExecutionStart
+    ui.spinner(event.call_id, event.name)
+  when Riffer::StreamEvents::ToolExecutionDone
+    ui.finish(event.call_id, failed: !event.error.nil?, seconds: event.duration)
   when Riffer::StreamEvents::TextDone
     puts "\n"
   end
 end
 ```
+
+Tool results reach `session.on_message` only once the whole batch has run, so use the execution events to show which tools are still running.
 
 ## Complete Example
 

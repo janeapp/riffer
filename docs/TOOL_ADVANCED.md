@@ -227,6 +227,12 @@ Fibers use cooperative scheduling — they yield control at I/O boundaries (netw
 
 The fibers runtime is safe to use inside an existing reactor. When called from plain Ruby it starts its own reactor and blocks until every tool call finishes. When the process is already inside an Async task — for example under Falcon, or inside an `Async do ... end` block — it joins the current task instead of starting a nested reactor, so it is safe to call from request handlers.
 
+### Concurrent Runtimes and Streaming
+
+Under `stream`, the agent reports each call as it starts and finishes with [`ToolExecutionStart` and `ToolExecutionDone`](STREAM_EVENTS.md#toolexecutionstart). The stream can only be written from its own fiber, which a concurrent runtime keeps waiting until the whole batch ends, so a non-`Inline` runtime runs the batch on a separate thread and hands each event to the stream as it arrives. The calls still run concurrently, but under the fibers runtime they then run in a reactor of their own on that thread rather than joining the caller's, so they don't share the caller's thread-scoped state: thread variables, `CurrentAttributes` under thread isolation, or the caller's ActiveRecord connection. `generate` runs the batch where it always has.
+
+If you leave an `each` block partway through a batch (with a `break`, say), the rest of the batch still runs before control returns to you. If you read the stream with `next` and stop calling it, the stream stays suspended and the rest of the batch runs in the background. Either way, that batch's results aren't recorded, so resuming the agent runs those calls again.
+
 ### Custom Runtimes
 
 Create a custom runtime by subclassing `Riffer::Tools::Runtime` and overriding the private `dispatch_tool_call` method:
@@ -255,21 +261,30 @@ Anything that escapes `dispatch_tool_call` propagates out of the run — rescue 
 
 ### Around-Call Hook
 
-Each tool call is wrapped by the `around_tool_call` method, which yields by default. Override it in a subclass to add instrumentation, logging, or other cross-cutting concerns:
+Each tool call is wrapped by the `around_tool_call` method, which yields by default. Override it in a subclass to add cross-cutting concerns such as setting up per-call state or enforcing a policy:
 
 ```ruby
-class InstrumentedRuntime < Riffer::Tools::Runtime::Inline
+class TenantScopedRuntime < Riffer::Tools::Runtime::Threaded
   private
 
   def around_tool_call(tool_call, context:, assistant_message: nil)
-    start = Time.now
-    result = yield
-    duration = Time.now - start
-    Rails.logger.info("Tool #{tool_call.name} took #{duration}s")
-    result
+    Tenant.with(context[:tenant_id]) { yield }
   end
 end
 ```
+
+To log or time tool calls while streaming, you don't need a custom runtime: every call gets a [`ToolExecutionStart` and a `ToolExecutionDone`](STREAM_EVENTS.md#toolexecutionstart) event, and the done event carries the result and the call's `duration` in seconds:
+
+```ruby
+agent.stream("What's on today?").each do |event|
+  case event
+  when Riffer::StreamEvents::ToolExecutionDone
+    Rails.logger.info("Tool #{event.name} took #{event.duration.round(3)}s#{" (#{event.error_type})" if event.error}")
+  end
+end
+```
+
+For timing in `generate` as well, use [tracing](TRACING.md): each call gets an `execute_tool` span.
 
 Subclasses inherit the hook and can override it further.
 

@@ -74,6 +74,7 @@ module Riffer::Agent::Run
 
     skills = agent.context.skills
     consumer_on_activate = skills&.on_activate
+    on_tool_event = stream_yielder && ->(event) { stream_yielder << event }
 
     if stream_yielder && skills
       skills.on_activate = lambda { |name|
@@ -86,7 +87,7 @@ module Riffer::Agent::Run
       step = agent.session.steps_since_last_user_message
 
       reason = catch(:riffer_interrupt) do
-        execute_pending_tool_calls(agent, tags)
+        execute_pending_tool_calls(agent, on_tool_event, tags)
 
         loop do
           response = stream_yielder ? accumulate_streamed_response(agent, stream_yielder, tags) : call_llm(agent, tags)
@@ -119,7 +120,7 @@ module Riffer::Agent::Run
           max_steps = agent.config.max_steps
           throw :riffer_interrupt, Riffer::Agent::INTERRUPT_MAX_STEPS if max_steps && step >= max_steps
 
-          execute_tool_calls(agent, processed_response, tags: tags)
+          execute_tool_calls(agent, processed_response, on_event: on_tool_event, tags: tags)
         end
 
         return final_response(agent, all_modifications, token_usage: run_usage, steps: run_steps)
@@ -296,8 +297,8 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Riffer::Messages::Assistant, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?tags: Hash[String, String]) -> void
-  def execute_tool_calls(agent, assistant_message, tool_calls: assistant_message.tool_calls, tags: {})
+  #: (Riffer::Agent, Riffer::Messages::Assistant, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?, ?tags: Hash[String, String]) -> void
+  def execute_tool_calls(agent, assistant_message, tool_calls: assistant_message.tool_calls, on_event: nil, tags: {})
     return if tool_calls.empty?
 
     # Only from earlier turns: the model made every call in this one before seeing any of its loads, even when a
@@ -311,6 +312,7 @@ module Riffer::Agent::Run
       context: agent.context,
       assistant_message: assistant_message,
       tags: tags,
+      on_event: on_event,
     ).to_h { |tool_call, result| [tool_call, reject_invalid_load(agent, result)] }
 
     tool_messages = tool_calls.filter_map do |tool_call|
@@ -367,10 +369,13 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, ?Hash[String, String]) -> void
-  def execute_pending_tool_calls(agent, tags = {})
+  #: (Riffer::Agent, (^(Riffer::StreamEvents::Base) -> void)?, ?Hash[String, String]) -> void
+  def execute_pending_tool_calls(agent, on_event, tags = {})
     assistant_message, pending = agent.session.pending_tool_calls
-    execute_tool_calls(agent, assistant_message, tool_calls: pending, tags: tags) if assistant_message
+    return unless assistant_message
+
+    execute_tool_calls(agent, assistant_message, tool_calls: pending, on_event: on_event,
+                                                 tags: tags,)
   end
 
   #--

@@ -18,17 +18,21 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String]) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
-  def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {})
+  #: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
+  def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {}, on_event: nil)
     # Each Runner worker runs in its own thread/fiber, where the OTEL context
     # starts empty — capture here so the execute_tool span parents correctly.
     trace_context = Riffer::Tracing.current_context
-    @runner.map(tool_calls, context: context) do |tool_call|
-      Riffer::Tracing.with_context(trace_context) do
-        # Outside around_tool_call so host enrichment spans nest beneath it.
-        instrument_tool_call(tool_call, tags) do
-          around_tool_call(tool_call, context: context, assistant_message: assistant_message) do
-            dispatch_tool_call(tool_call, tools: tools, context: context, assistant_message: assistant_message)
+    relay_events(on_event) do |emit|
+      @runner.map(tool_calls, context: context) do |tool_call|
+        Riffer::Tracing.with_context(trace_context) do
+          announce_tool_call(tool_call, emit) do
+            # Outside around_tool_call so host enrichment spans nest beneath it.
+            instrument_tool_call(tool_call, tags) do
+              around_tool_call(tool_call, context: context, assistant_message: assistant_message) do
+                dispatch_tool_call(tool_call, tools: tools, context: context, assistant_message: assistant_message)
+              end
+            end
           end
         end
       end
@@ -43,6 +47,64 @@ class Riffer::Tools::Runtime
   end
 
   private
+
+  #--
+  #: [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
+  def relay_events(on_event)
+    return yield(on_event) if on_event.nil? || @runner.is_a?(Riffer::Runner::Sequential)
+
+    events = Thread::Queue.new
+    # A stream only accepts events from its own fiber, which the runner would otherwise hold until the batch ends.
+    batch = Thread.new do
+      Thread.current.report_on_exception = false
+      yield ->(event) { events << event }
+    ensure
+      events.close
+    end
+    begin
+      while (event = events.pop)
+        on_event.call(event)
+      end
+      batch.value
+    ensure
+      # A consumer that stops reading mid-batch would otherwise leave the rest of it running unseen.
+      settle(batch)
+    end
+  end
+
+  #--
+  #: (Thread) -> void
+  def settle(thread)
+    thread.join
+  rescue StandardError
+    # +value+ has already raised it, or nobody is reading the stream any more.
+  end
+
+  #--
+  #: (Riffer::Messages::Assistant::ToolCall, (^(Riffer::StreamEvents::Base) -> void)?) { () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response] } -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  def announce_tool_call(tool_call, on_event)
+    return yield unless on_event
+
+    call_id = tool_call.call_id
+    name = tool_call.name
+    arguments = tool_call.arguments
+    on_event.call(Riffer::StreamEvents::ToolExecutionStart.new(call_id: call_id, name: name, arguments: arguments))
+    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    outcome = yield
+    response = outcome[1]
+    on_event.call(
+      Riffer::StreamEvents::ToolExecutionDone.new(
+        call_id: call_id,
+        name: name,
+        arguments: arguments,
+        content: response.content,
+        error: response.error_message,
+        error_type: response.error_type,
+        duration: Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at,
+      ),
+    )
+    outcome
+  end
 
   #--
   #: (Riffer::Messages::Assistant::ToolCall, ?Hash[String, String]) { () -> Riffer::Tools::Response } -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]

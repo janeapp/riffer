@@ -1,0 +1,17 @@
+# Generated from lib/riffer/stream_events/tool_execution_start.rb with RBS::Inline
+
+class Riffer::StreamEvents::ToolExecutionStart < Riffer::StreamEvents::Base
+  attr_reader call_id: String
+
+  attr_reader name: String
+
+  attr_reader arguments: String
+
+  # --
+  # : (call_id: String, name: String, arguments: String, ?role: Symbol) -> void
+  def initialize: (call_id: String, name: String, arguments: String, ?role: Symbol) -> void
+
+  # --
+  # : () -> Hash[Symbol, untyped]
+  def to_h: () -> Hash[Symbol, untyped]
+end

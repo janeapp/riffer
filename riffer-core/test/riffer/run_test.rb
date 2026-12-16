@@ -1619,6 +1619,115 @@ describe Riffer::Agent::Run do
 
         expect(tool_messages.first.content).must_equal "12345"
       end
+
+      describe "tool execution events" do
+        let(:paced_tool_class) do
+          stub_tool("PacedTool") do
+            description "Sleeps for the given seconds"
+
+            params do
+              required :seconds, :number
+            end
+
+            def call(context:, seconds:)
+              sleep seconds
+              text("slept #{seconds}")
+            end
+          end
+        end
+
+        def paced_agent(runtime)
+          tool_class = paced_tool_class
+          agent = stub_agent("Agent") do
+            model "mock/riffer-1"
+            uses_tools [tool_class]
+            tool_runtime runtime
+          end.new
+          agent.provider.stub_response(
+            "",
+            tool_calls: [
+              { call_id: "slow", name: "paced_tool", arguments: '{"seconds":0.1}' },
+              { call_id: "fast", name: "paced_tool", arguments: '{"seconds":0}' },
+            ],
+          )
+          agent.provider.stub_response("Both done.")
+          agent
+        end
+
+        # External iteration runs the stream in its own fiber, which a worker thread or fiber cannot write to.
+        def stream_events(agent, prompt)
+          enumerator = agent.stream(prompt)
+          events = []
+          loop { events << enumerator.next }
+          events
+        end
+
+        {
+          "Inline" => Riffer::Tools::Runtime::Inline,
+          "Threaded" => Riffer::Tools::Runtime::Threaded,
+          "Fibers" => Riffer::Tools::Runtime::Fibers,
+        }.each do |runtime_name, runtime|
+          it "streams each call's start before its done on the #{runtime_name} runtime" do
+            events = stream_events(paced_agent(runtime), "Run both")
+
+            ordered = events.grep(Riffer::StreamEvents::ToolCallDone).map(&:call_id).map do |call_id|
+              call_done = events.index { |e| e.is_a?(Riffer::StreamEvents::ToolCallDone) && e.call_id == call_id }
+              start = events.index { |e| e.is_a?(Riffer::StreamEvents::ToolExecutionStart) && e.call_id == call_id }
+              done = events.index { |e| e.is_a?(Riffer::StreamEvents::ToolExecutionDone) && e.call_id == call_id }
+              call_done < start && start < done
+            end
+
+            expect(ordered).must_equal [true, true]
+          end
+
+          it "streams every done event before the next model response on the #{runtime_name} runtime" do
+            events = stream_events(paced_agent(runtime), "Run both")
+            last_done = events.rindex { |e| e.is_a?(Riffer::StreamEvents::ToolExecutionDone) }
+
+            expect(events.grep(Riffer::StreamEvents::ToolExecutionDone).map(&:call_id)).
+              must_equal(runtime == Riffer::Tools::Runtime::Inline ? %w[slow fast] : %w[fast slow])
+            expect(last_done).must_be(:<, events.index { |e| e.is_a?(Riffer::StreamEvents::TextDelta) })
+          end
+        end
+
+        it "streams the pair for an unknown tool" do
+          agent = stub_agent("Agent") { model "mock/riffer-1" }.new
+          agent.provider.stub_response("", tool_calls: [{ call_id: "c1", name: "missing_tool", arguments: "{}" }])
+          agent.provider.stub_response("No such tool.")
+
+          events = agent.stream("Use it").to_a
+          done = events.grep(Riffer::StreamEvents::ToolExecutionDone).first
+
+          expect(events.grep(Riffer::StreamEvents::ToolExecutionStart).map(&:call_id)).must_equal ["c1"]
+          expect([done.call_id, done.error_type]).must_equal ["c1", :unknown_tool]
+        end
+
+        it "streams the pair for a pending call run on resume" do
+          tool_class = weather_tool_class
+          agent = stub_agent("Agent") do
+            model "mock/riffer-1"
+            uses_tools [tool_class]
+          end.new
+          agent.provider.stub_response(
+            "",
+            tool_calls: [{ call_id: "pending_1", name: "weather_tool", arguments: '{"city":"Toronto"}' }],
+          )
+          agent.provider.stub_response("It is 20 degrees.")
+          interrupted = false
+          agent.session.on_message do |message|
+            next if interrupted || !message.is_a?(Riffer::Messages::Assistant)
+
+            interrupted = true
+            throw :riffer_interrupt
+          end
+
+          first_events = agent.stream("Weather?").to_a
+          resumed_events = agent.stream.to_a
+
+          expect(first_events.grep(Riffer::StreamEvents::ToolExecutionStart)).must_be_empty
+          expect(resumed_events.grep(Riffer::StreamEvents::ToolExecutionDone).map(&:call_id)).must_equal ["pending_1"]
+        end
+      end
     end
 
     describe "tool timeouts" do

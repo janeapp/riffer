@@ -8,8 +8,8 @@ class Riffer::Tools::Runtime
   def initialize: (runner: Riffer::Runner) -> void
 
   # --
-  # : (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String]) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
-  def execute: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String]) -> Array[[ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]]
+  # : (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
+  def execute: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]]
 
   # Overrides must +yield+ and return its Response.
   # --
@@ -17,6 +17,18 @@ class Riffer::Tools::Runtime
   def around_tool_call: (Riffer::Messages::Assistant::ToolCall, context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) { () -> Riffer::Tools::Response } -> Riffer::Tools::Response
 
   private
+
+  # --
+  # : [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
+  def relay_events: [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
+
+  # --
+  # : (Thread) -> void
+  def settle: (Thread) -> void
+
+  # --
+  # : (Riffer::Messages::Assistant::ToolCall, (^(Riffer::StreamEvents::Base) -> void)?) { () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response] } -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  def announce_tool_call: (Riffer::Messages::Assistant::ToolCall, (^(Riffer::StreamEvents::Base) -> void)?) { () -> [ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ] } -> [ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]
 
   # --
   # : (Riffer::Messages::Assistant::ToolCall, ?Hash[String, String]) { () -> Riffer::Tools::Response } -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
