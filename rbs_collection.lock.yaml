@@ -57,14 +57,6 @@ gems:
     revision: 3913b7dffb65bdffdfe5cb9095108f932e85433b
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
-- name: connection_pool
-  version: '2.4'
-  source:
-    type: git
-    name: ruby/gem_rbs_collection
-    revision: 3913b7dffb65bdffdfe5cb9095108f932e85433b
-    remote: https://github.com/ruby/gem_rbs_collection.git
-    repo_dir: gems
 - name: csv
   version: '3.3'
   source:
@@ -189,10 +181,6 @@ gems:
   version: '0'
   source:
     type: stdlib
-- name: openai
-  version: 0.97.0
-  source:
-    type: rubygems
 - name: openssl
   version: '0'
   source:

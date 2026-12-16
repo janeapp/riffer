@@ -6,14 +6,14 @@ Providers are adapters that connect Riffer to LLM services. They implement a com
 
 | Provider              | Identifier         | Gem Required             |
 | --------------------- | ------------------ | ------------------------ |
-| OpenAI                | `openai`           | `openai`                 |
-| Azure OpenAI          | `azure_openai`     | `openai`                 |
+| OpenAI                | `openai`           | None                     |
+| Azure OpenAI          | `azure_openai`     | None                     |
 | Amazon Bedrock        | `amazon_bedrock`   | `aws-sdk-bedrockruntime` |
 | Anthropic             | `anthropic`        | None                     |
 | Gemini                | `gemini`           | None                     |
 | Google Cloud (Gemini) | `google_cloud`     | `googleauth`             |
 | Google Cloud (Claude) | `anthropic_vertex` | `googleauth`             |
-| OpenRouter            | `openrouter`       | `openai`                 |
+| OpenRouter            | `openrouter`       | None                     |
 | Mock                  | `mock`             | None                     |
 
 ## Model String Format

@@ -41,26 +41,9 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     resolved = super #: untyped
     return resolved unless resolved.respond_to?(:chat)
 
-    if http_client?
-      raise Riffer::ArgumentError,
-            "With config.future.openrouter_http_client on, #{self.class} takes a Riffer::Providers::OpenAI::Client, " \
-            "not the openai gem's OpenAI::Client; pass timeouts, retries and proxies through its connection: (see " \
-            "the provider docs)"
-    end
-
-    Riffer::Deprecation.warn(
-      id: :openrouter_gem_client,
-      message: "#{self.class} on the openai gem's OpenAI::Client is deprecated and will be removed; set " \
-               "config.future.openrouter_http_client = true or pass a Riffer::Providers::OpenAI::Client (see " \
-               "UPGRADING.md).",
-    )
-    GemTransport.new(resolved)
-  end
-
-  #--
-  #: () -> bool
-  def http_client?
-    Riffer.config.future.enabled?(:openrouter_http_client)
+    raise Riffer::ArgumentError,
+          "#{self.class} takes a Riffer::Providers::OpenAI::Client, not the openai gem's OpenAI::Client; pass " \
+          "timeouts, retries and proxies through its connection: (see UPGRADING.md)"
   end
 
   #--
@@ -70,14 +53,8 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: () -> untyped
-  def build_client
-    http_client? ? build_http_client : build_gem_client
-  end
-
-  #--
   #: () -> Riffer::Providers::OpenAI::Client
-  def build_http_client
+  def build_client
     key = api_key
     unless key
       raise Riffer::ArgumentError,
@@ -85,15 +62,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     end
 
     Riffer::Providers::OpenAI::Client.new(api_key: key, base_url: BASE_URL, label: "OpenRouter")
-  end
-
-  #--
-  #: () -> untyped
-  def build_gem_client
-    depends_on "openai"
-    # Pass a nil api_key rather than omitting it: an omitted key lets the SDK
-    # fall back to OPENAI_API_KEY and send an OpenAI credential to OpenRouter.
-    ::OpenAI::Client.new(api_key: api_key, base_url: BASE_URL)
   end
 
   #--

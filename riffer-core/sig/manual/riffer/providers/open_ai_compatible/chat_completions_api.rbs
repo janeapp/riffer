@@ -1,7 +1,5 @@
-# Narrows the private `client` to the transport the base class calls: riffer's
-# HTTP clients, or OpenRouter::GemTransport while
-# config.future.openrouter_http_client is off. rbs-inline can't generate it
-# because the class only inherits `client`.
+# Narrows the private `client` to the transport the base class calls.
+# rbs-inline can't generate it because the class only inherits `client`.
 class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
   private
 

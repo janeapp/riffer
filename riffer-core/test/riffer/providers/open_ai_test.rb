@@ -2,7 +2,6 @@
 
 require "test_helper"
 require "delegate"
-require "openai"
 
 describe Riffer::Providers::OpenAI do
   before { Riffer.config.openai.api_key = "test_api_key" }
@@ -171,203 +170,137 @@ describe Riffer::Providers::OpenAI do
         to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: '{"status":"completed"}')
     end
 
-    describe "with config.future.openai_http_client" do
-      before { Riffer.config.future.openai_http_client = true }
-      after { Riffer.config.future.openai_http_client = false }
+    it "memoizes the client it builds" do
+      provider = Riffer::Providers::OpenAI.new
 
-      it "memoizes the client it builds" do
-        provider = Riffer::Providers::OpenAI.new
+      expect(provider.send(:client)).must_be_same_as provider.send(:client)
+    end
 
-        expect(provider.send(:client)).must_be_same_as provider.send(:client)
-      end
+    def generate = Riffer::Providers::OpenAI.new.generate_text(prompt: "Hi", model: "gpt-5-mini")
 
-      def generate = Riffer::Providers::OpenAI.new.generate_text(prompt: "Hi", model: "gpt-5-mini")
+    it "sends the configured api_key to the OpenAI API" do
+      with_env("OPENAI_BASE_URL" => nil) do
+        stub = stub_responses("https://api.openai.com/v1/responses", key: "test_api_key")
+        generate
 
-      it "sends the configured api_key to the OpenAI API" do
-        with_env("OPENAI_BASE_URL" => nil) do
-          stub = stub_responses("https://api.openai.com/v1/responses", key: "test_api_key")
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "lets the built client pick up OPENAI_BASE_URL" do
-        with_env("OPENAI_BASE_URL" => "https://gateway.example/v1") do
-          stub = stub_responses("https://gateway.example/v1/responses", key: "test_api_key")
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "prefers a configured base_url over OPENAI_BASE_URL" do
-        Riffer.config.openai.base_url = "https://localhost:4000/v1/"
-
-        with_env("OPENAI_BASE_URL" => "https://gateway.example/v1") do
-          stub = stub_responses("https://localhost:4000/v1/responses", key: "test_api_key")
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "lets the built client pick up OPENAI_API_KEY" do
-        Riffer.config.openai.api_key = nil
-
-        with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => nil) do
-          stub = stub_responses("https://api.openai.com/v1/responses", key: "sk-from-env")
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "prefers a configured api_key over OPENAI_API_KEY" do
-        Riffer.config.openai.api_key = "sk-from-config"
-
-        with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => nil) do
-          stub = stub_responses("https://api.openai.com/v1/responses", key: "sk-from-config")
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "raises without an api_key" do
-        Riffer.config.openai.api_key = nil
-
-        error = with_env("OPENAI_API_KEY" => nil) do
-          expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
-        end
-
-        expect(error.message).must_include "OPENAI_API_KEY"
-      end
-
-      it "sends OPENAI_ORG_ID and OPENAI_PROJECT_ID as the organization and project headers" do
-        env = { "OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => "org-1", "OPENAI_PROJECT_ID" => "proj-1" }
-        with_env(env) do
-          stub = stub_responses(
-            "https://api.openai.com/v1/responses",
-            key: "test_api_key",
-            headers: { "OpenAI-Organization" => "org-1", "OpenAI-Project" => "proj-1" },
-          )
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "prefers a configured organization and project over OPENAI_ORG_ID and OPENAI_PROJECT_ID" do
-        Riffer.config.openai.organization = "org-config"
-        Riffer.config.openai.project = "proj-config"
-
-        env = { "OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => "org-env", "OPENAI_PROJECT_ID" => "proj-env" }
-        with_env(env) do
-          stub = stub_responses(
-            "https://api.openai.com/v1/responses",
-            key: "test_api_key",
-            headers: { "OpenAI-Organization" => "org-config", "OpenAI-Project" => "proj-config" },
-          )
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "sends no organization or project headers when neither config nor env sets them" do
-        with_env("OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => nil, "OPENAI_PROJECT_ID" => nil) do
-          stub = stub_responses("https://api.openai.com/v1/responses", key: "test_api_key").
-            with { |request| !request.headers.keys.intersect?(%w[Openai-Organization Openai-Project]) }
-          generate
-
-          assert_requested stub
-        end
-      end
-
-      it "raises a migration error for a client from the openai gem" do
-        Riffer.config.openai.client = -> { OpenAI::Client.new(api_key: "sk") }
-
-        error = expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
-        expect(error.message).must_include "Riffer::Providers::OpenAI::Client"
-      end
-
-      it "raises a migration error for a proxy around an openai gem client" do
-        Riffer.config.openai.client = SimpleDelegator.new(OpenAI::Client.new(api_key: "sk"))
-
-        expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+        assert_requested stub
       end
     end
 
-    describe "without config.future.openai_http_client" do
-      def build_client = Riffer::Providers::OpenAI.new.send(:build_client)
+    it "lets the built client pick up OPENAI_BASE_URL" do
+      with_env("OPENAI_BASE_URL" => "https://gateway.example/v1") do
+        stub = stub_responses("https://gateway.example/v1/responses", key: "test_api_key")
+        generate
 
-      it "reports a deprecation for the openai gem client it builds" do
-        error = expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::DeprecationError
-        expect(error.message).must_include "config.future.openai_http_client"
-      end
-
-      it "builds an openai gem client from the configured credentials" do
-        Riffer.config.openai.base_url = "https://localhost:4000/v1"
-
-        expect([build_client.api_key, build_client.base_url.to_s]).must_equal ["test_api_key", "https://localhost:4000/v1"]
-      end
-
-      it "lets the gem client pick up OPENAI_API_KEY and OPENAI_BASE_URL" do
-        Riffer.config.openai.api_key = nil
-
-        with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => "https://gateway.example/v1") do
-          expect([build_client.api_key, build_client.base_url.to_s]).must_equal ["sk-from-env", "https://gateway.example/v1"]
-        end
-      end
-
-      it "builds an openai gem client with the configured organization and project" do
-        Riffer.config.openai.organization = "org-config"
-        Riffer.config.openai.project = "proj-config"
-
-        with_env("OPENAI_ORG_ID" => "org-env", "OPENAI_PROJECT_ID" => "proj-env") do
-          expect([build_client.organization, build_client.project]).must_equal %w[org-config proj-config]
-        end
-      end
-
-      it "lets the gem client pick up OPENAI_ORG_ID and OPENAI_PROJECT_ID" do
-        with_env("OPENAI_ORG_ID" => "org-env", "OPENAI_PROJECT_ID" => "proj-env") do
-          expect([build_client.organization, build_client.project]).must_equal %w[org-env proj-env]
-        end
-      end
-
-      it "wraps a configured openai gem client and reports the deprecation" do
-        Riffer.config.openai.client = -> { OpenAI::Client.new(api_key: "sk") }
-        provider = Riffer::Providers::OpenAI.new
-
-        expect { provider.send(:client) }.must_raise Riffer::DeprecationError
-        expect(allow_deprecations { provider.send(:client) }).must_be_instance_of Riffer::Providers::OpenAI::GemTransport
-      end
-
-      it "wraps a proxy around an openai gem client" do
-        Riffer.config.openai.client = SimpleDelegator.new(OpenAI::Client.new(api_key: "sk"))
-        transport = allow_deprecations { Riffer::Providers::OpenAI.new.send(:client) }
-
-        expect(transport).must_be_instance_of Riffer::Providers::OpenAI::GemTransport
-      end
-
-      it "uses a configured riffer client without a deprecation" do
-        configured = Riffer::Providers::OpenAI::Client.new(api_key: "sk")
-        Riffer.config.openai.client = configured
-
-        expect(Riffer::Providers::OpenAI.new.send(:client)).must_be_same_as configured
-      end
-
-      it "generates through the openai gem client" do
-        stub = stub_responses("https://api.openai.com/v1/responses", key: "test_api_key")
-
-        with_env("OPENAI_BASE_URL" => nil) do
-          message = allow_deprecations { Riffer::Providers::OpenAI.new.generate_text(prompt: "Hi", model: "gpt-5-mini") }
-
-          expect(message.finish_reason).must_equal :stop
-        end
         assert_requested stub
       end
+    end
+
+    it "prefers a configured base_url over OPENAI_BASE_URL" do
+      Riffer.config.openai.base_url = "https://localhost:4000/v1/"
+
+      with_env("OPENAI_BASE_URL" => "https://gateway.example/v1") do
+        stub = stub_responses("https://localhost:4000/v1/responses", key: "test_api_key")
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "lets the built client pick up OPENAI_API_KEY" do
+      Riffer.config.openai.api_key = nil
+
+      with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => nil) do
+        stub = stub_responses("https://api.openai.com/v1/responses", key: "sk-from-env")
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "prefers a configured api_key over OPENAI_API_KEY" do
+      Riffer.config.openai.api_key = "sk-from-config"
+
+      with_env("OPENAI_API_KEY" => "sk-from-env", "OPENAI_BASE_URL" => nil) do
+        stub = stub_responses("https://api.openai.com/v1/responses", key: "sk-from-config")
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "raises without an api_key" do
+      Riffer.config.openai.api_key = nil
+
+      error = with_env("OPENAI_API_KEY" => nil) do
+        expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+      end
+
+      expect(error.message).must_include "OPENAI_API_KEY"
+    end
+
+    it "sends OPENAI_ORG_ID and OPENAI_PROJECT_ID as the organization and project headers" do
+      env = { "OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => "org-1", "OPENAI_PROJECT_ID" => "proj-1" }
+      with_env(env) do
+        stub = stub_responses(
+          "https://api.openai.com/v1/responses",
+          key: "test_api_key",
+          headers: { "OpenAI-Organization" => "org-1", "OpenAI-Project" => "proj-1" },
+        )
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "prefers a configured organization and project over OPENAI_ORG_ID and OPENAI_PROJECT_ID" do
+      Riffer.config.openai.organization = "org-config"
+      Riffer.config.openai.project = "proj-config"
+
+      env = { "OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => "org-env", "OPENAI_PROJECT_ID" => "proj-env" }
+      with_env(env) do
+        stub = stub_responses(
+          "https://api.openai.com/v1/responses",
+          key: "test_api_key",
+          headers: { "OpenAI-Organization" => "org-config", "OpenAI-Project" => "proj-config" },
+        )
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    it "sends no organization or project headers when neither config nor env sets them" do
+      with_env("OPENAI_BASE_URL" => nil, "OPENAI_ORG_ID" => nil, "OPENAI_PROJECT_ID" => nil) do
+        stub = stub_responses("https://api.openai.com/v1/responses", key: "test_api_key").
+          with { |request| !request.headers.keys.intersect?(%w[Openai-Organization Openai-Project]) }
+        generate
+
+        assert_requested stub
+      end
+    end
+
+    # Shaped like the openai gem's OpenAI::Client; the gem isn't a test dependency.
+    def gem_client = Struct.new(:responses).new(nil)
+
+    it "raises a migration error for a client from the openai gem" do
+      Riffer.config.openai.client = -> { gem_client }
+
+      error = expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_include "Riffer::Providers::OpenAI::Client"
+    end
+
+    it "raises a migration error for a proxy around an openai gem client" do
+      Riffer.config.openai.client = SimpleDelegator.new(gem_client)
+
+      expect { Riffer::Providers::OpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+    end
+
+    it "uses a configured riffer client" do
+      configured = Riffer::Providers::OpenAI::Client.new(api_key: "sk")
+      Riffer.config.openai.client = configured
+
+      expect(Riffer::Providers::OpenAI.new.send(:client)).must_be_same_as configured
     end
   end
 

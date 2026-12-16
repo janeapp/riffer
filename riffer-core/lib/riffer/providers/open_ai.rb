@@ -20,24 +20,9 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
     resolved = super #: untyped
     return resolved unless resolved.respond_to?(:responses)
 
-    if http_client?
-      raise Riffer::ArgumentError,
-            "With config.future.openai_http_client on, #{self.class} takes a #{self.class}::Client, not the openai " \
-            "gem's OpenAI::Client; pass timeouts, retries and proxies through its connection: (see the provider docs)"
-    end
-
-    Riffer::Deprecation.warn(
-      id: :openai_gem_client,
-      message: "#{self.class} on the openai gem's OpenAI::Client is deprecated and will be removed; set " \
-               "config.future.openai_http_client = true or pass a #{self.class}::Client (see UPGRADING.md).",
-    )
-    GemTransport.new(resolved)
-  end
-
-  #--
-  #: () -> bool
-  def http_client?
-    Riffer.config.future.enabled?(:openai_http_client)
+    raise Riffer::ArgumentError,
+          "#{self.class} takes a #{self.class}::Client, not the openai gem's OpenAI::Client; pass timeouts, retries " \
+          "and proxies through its connection: (see UPGRADING.md)"
   end
 
   #--
@@ -47,14 +32,8 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   end
 
   #--
-  #: () -> untyped
-  def build_client
-    http_client? ? build_http_client : build_gem_client
-  end
-
-  #--
   #: () -> Riffer::Providers::OpenAI::Client
-  def build_http_client
+  def build_client
     config = Riffer.config.openai
     api_key = config.api_key || ENV.fetch("OPENAI_API_KEY", nil)
     unless api_key
@@ -64,21 +43,6 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
     base_url = config.base_url || ENV.fetch("OPENAI_BASE_URL", nil) || Client::DEFAULT_BASE_URL
     Client.new(api_key: api_key, base_url: base_url, headers: account_headers(config))
-  end
-
-  #--
-  #: () -> untyped
-  def build_gem_client
-    depends_on "openai"
-    config = Riffer.config.openai
-    # The gem falls back to its +OPENAI_*+ variables only for a missing argument; an explicit nil
-    # suppresses that fallback.
-    ::OpenAI::Client.new(**{
-      api_key: config.api_key,
-      base_url: config.base_url,
-      organization: config.organization,
-      project: config.project,
-    }.compact)
   end
 
   # A key with access to several organizations or projects bills its default one unless these name another.

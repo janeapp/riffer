@@ -1,20 +1,17 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "openai"
 
 describe Riffer::Providers::OpenRouter do
   let(:api_key) { ENV.fetch("OPENROUTER_API_KEY", "test_api_key") }
 
   before do
     Riffer.config.openrouter.api_key = api_key
-    Riffer.config.future.openrouter_http_client = true
   end
 
   after do
     Riffer.config.openrouter.api_key = nil
     Riffer.config.openrouter.client = nil
-    Riffer.config.future.openrouter_http_client = false
   end
 
   def fake_client(response = nil, sse: "", requests: [])
@@ -201,100 +198,19 @@ describe Riffer::Providers::OpenRouter do
       end
     end
 
-    it "rejects an openai gem client" do
-      Riffer.config.openrouter.client = OpenAI::Client.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
+    it "uses a configured riffer client" do
+      configured = Riffer::Providers::OpenAI::Client.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
+      Riffer.config.openrouter.client = configured
 
-      error = expect { Riffer::Providers::OpenRouter.new.send(:client) }.must_raise Riffer::ArgumentError
-      expect(error.message).must_include "config.future.openrouter_http_client"
+      expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_same_as configured
     end
 
-    describe "without config.future.openrouter_http_client" do
-      before { Riffer.config.future.openrouter_http_client = false }
+    # Shaped like the openai gem's OpenAI::Client; the gem isn't a test dependency.
+    it "rejects an openai gem client" do
+      Riffer.config.openrouter.client = Struct.new(:chat).new(nil)
 
-      it "reports the deprecation" do
-        error = expect { Riffer::Providers::OpenRouter.new.send(:client) }.must_raise Riffer::DeprecationError
-        expect(error.message).must_include "config.future.openrouter_http_client"
-      end
-
-      it "sends requests through the openai gem client it builds" do
-        provider = Riffer::Providers::OpenRouter.new
-
-        expect(allow_deprecations { provider.send(:client) }).must_be_instance_of Riffer::Providers::OpenRouter::GemTransport
-        expect(provider.send(:build_client).api_key).must_equal api_key
-      end
-
-      it "wraps a configured openai gem client" do
-        Riffer.config.openrouter.client = OpenAI::Client.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
-
-        transport = allow_deprecations { Riffer::Providers::OpenRouter.new.send(:client) }
-
-        expect(transport).must_be_instance_of Riffer::Providers::OpenRouter::GemTransport
-      end
-
-      it "uses a configured riffer client with no warning" do
-        configured = Riffer::Providers::OpenAI::Client.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
-        Riffer.config.openrouter.client = configured
-
-        expect(Riffer::Providers::OpenRouter.new.send(:client)).must_be_same_as configured
-      end
-
-      # Borrowing the openai gem must never send an OpenAI credential to OpenRouter.
-      it "never falls back to OPENAI_API_KEY" do
-        Riffer.config.openrouter.api_key = nil
-
-        with_env("OPENAI_API_KEY" => "sk-openai-secret", "OPENROUTER_API_KEY" => nil) do
-          expect { Riffer::Providers::OpenRouter.new.send(:build_client) }.must_raise ArgumentError
-        end
-      end
-
-      it "generates through the gem" do
-        VCR.use_cassette(
-          "Riffer_Providers_OpenRouter/_generate_text/when_prompt_is_provided/returns_an_Assistant_message",
-        ) do
-          provider = Riffer::Providers::OpenRouter.new
-          result = allow_deprecations do
-            provider.generate_text(prompt: "Say hello", model: "anthropic/claude-haiku-4.5")
-          end
-
-          expect([result.content.empty?, result.finish_reason]).must_equal [false, :stop]
-        end
-      end
-
-      it "streams through the gem" do
-        VCR.use_cassette("Riffer_Providers_OpenRouter/_stream_text/when_prompt_is_provided/yields_stream_events") do
-          provider = Riffer::Providers::OpenRouter.new
-          events = allow_deprecations do
-            provider.stream_text(prompt: "Say hello", model: "anthropic/claude-haiku-4.5").to_a
-          end
-
-          expect(events.grep(Riffer::StreamEvents::TextDone)).wont_be_empty
-          expect(events.grep(Riffer::StreamEvents::TokenUsageDone)).wont_be_empty
-        end
-      end
-
-      it "raises the gem's APIStatusError for an error chunk sent mid-stream" do
-        chunk = { id: "gen-1", object: "chat.completion.chunk", created: 1, model: "meta-llama/llama-4-scout" }
-        events = [
-          chunk.merge(choices: [{ index: 0, delta: { role: "assistant", content: "Hel" }, finish_reason: nil }]),
-          chunk.merge(
-            error: { code: "server_error", message: "Provider disconnected unexpectedly" },
-            choices: [{ index: 0, delta: { content: "" }, finish_reason: "error" }],
-          ),
-        ]
-        stub_request(:post, "#{Riffer::Providers::OpenRouter::BASE_URL}/chat/completions").
-          to_return(status: 200, body: sse_body(events), headers: { "content-type" => "text/event-stream" })
-        received = []
-
-        error = expect do
-          allow_deprecations do
-            Riffer::Providers::OpenRouter.new.stream_text(prompt: "hi", model: "meta-llama/llama-4-scout").
-              each { |event| received << event }
-          end
-        end.must_raise OpenAI::Errors::APIStatusError
-
-        expect(error.message).must_equal "Provider disconnected unexpectedly"
-        expect(received.map(&:class)).must_equal [Riffer::StreamEvents::TextDelta]
-      end
+      error = expect { Riffer::Providers::OpenRouter.new.send(:client) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_include "Riffer::Providers::OpenAI::Client"
     end
   end
 
