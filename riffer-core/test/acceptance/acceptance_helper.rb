@@ -98,10 +98,16 @@ ACCEPTANCE_PROVIDERS = {
         Riffer.config.amazon_bedrock.api_token = ENV.fetch("AWS_BEDROCK_API_TOKEN", "test_api_token")
       end
     end,
-    break_credentials: -> { Riffer.config.amazon_bedrock.api_token = "invalid-api-token" },
+    # The SDK retries a request rejected for invalid credentials, and the
+    # cassette holds a single attempt.
+    break_credentials: lambda do
+      Riffer.config.amazon_bedrock.api_token = "invalid-api-token"
+      Aws.config[:max_attempts] = 1
+    end,
     reset: lambda do
       Riffer.config.amazon_bedrock.region = nil
       Riffer.config.amazon_bedrock.api_token = nil
+      Aws.config.delete(:max_attempts)
     end,
   },
   anthropic: {

@@ -26,11 +26,11 @@ gems:
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: aws-sdk-bedrockruntime
-  version: 1.85.0
+  version: 1.99.0
   source:
     type: rubygems
 - name: aws-sdk-core
-  version: 3.257.0
+  version: 3.276.0
   source:
     type: rubygems
 - name: base64
@@ -38,7 +38,7 @@ gems:
   source:
     type: rubygems
 - name: bigdecimal
-  version: 4.1.3
+  version: 4.1.4
   source:
     type: rubygems
 - name: cgi
@@ -174,9 +174,9 @@ gems:
   source:
     type: stdlib
 - name: net-http
-  version: '0'
+  version: 0.11.0
   source:
-    type: stdlib
+    type: rubygems
 - name: net-protocol
   version: '0'
   source:
