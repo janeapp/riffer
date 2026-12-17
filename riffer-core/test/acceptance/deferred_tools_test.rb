@@ -3,6 +3,10 @@
 require "acceptance/acceptance_helper"
 
 describe "Acceptance: deferred tools" do
+  cache_after_load_providers = acceptance_providers(
+    except: { anthropic_vertex: VERTEX_PREFIX_CACHE_REASON },
+  )
+
   acceptance_providers.each do |provider_name|
     acceptance_setting(provider_name, :deferred_tools_strategies).each do |strategy|
       describe "#{provider_name} (#{strategy})" do
@@ -99,6 +103,8 @@ describe "Acceptance: deferred tools" do
             expect(response.content).must_match(/dentist/i)
           end
         end
+
+        next unless cache_after_load_providers.include?(provider_name)
 
         it "reads the prompt cache on the turn after a load" do
           rules = (1..400).map { |n| "Rule #{n}: product PX-#{n} ships in box size #{n % 7}." }.join("\n")

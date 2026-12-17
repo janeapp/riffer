@@ -94,6 +94,16 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
+  # Top-level cache_control places one breakpoint, on the last block, and a
+  # request reads cache only where an earlier request placed one. A breakpoint
+  # at the end of the system prompt, or without one at the end of the client
+  # tools, lets a request with a new tail read the shared prefix. Reusing the
+  # caller's value keeps both breakpoints on one ttl, as the API requires.
+  # Deferred tools reject cache_control.
+  # --
+  # : (Array[Hash[Symbol, untyped]]?, Array[Hash[Symbol, untyped]], untyped) -> void
+  def apply_prefix_cache_breakpoint: (Array[Hash[Symbol, untyped]]?, Array[Hash[Symbol, untyped]], untyped) -> void
+
   # --
   # : (Hash[String, untyped]) -> Hash[Symbol, untyped]?
   def request_metadata: (Hash[String, untyped]) -> Hash[Symbol, untyped]?

@@ -227,8 +227,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     metadata = request_metadata(tags)
     params[:metadata] = metadata if metadata
 
-    api_tools = [] #: Array[Hash[Symbol, untyped]]
-    api_tools.concat(tools.map { |t| convert_tool(t) }) if tools && !tools.empty?
+    client_tools = (tools || []).map { |t| convert_tool(t) }
+    api_tools = [*client_tools]
     api_tools << web_search_tool(web_search) if web_search
     # The API answers a request whose tools are all deferred with a 400.
     if api_tools.empty? && !deferred_tools.empty?
@@ -248,7 +248,23 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
     params[:tools] = api_tools unless api_tools.empty?
 
+    cache_control = options[:cache_control]
+    apply_prefix_cache_breakpoint(params[:system], client_tools, cache_control) if cache_control
+
     params
+  end
+
+  # Top-level cache_control places one breakpoint, on the last block, and a
+  # request reads cache only where an earlier request placed one. A breakpoint
+  # at the end of the system prompt, or without one at the end of the client
+  # tools, lets a request with a new tail read the shared prefix. Reusing the
+  # caller's value keeps both breakpoints on one ttl, as the API requires.
+  # Deferred tools reject cache_control.
+  #--
+  #: (Array[Hash[Symbol, untyped]]?, Array[Hash[Symbol, untyped]], untyped) -> void
+  def apply_prefix_cache_breakpoint(system, client_tools, cache_control)
+    last_prefix_block = system&.last || client_tools.last
+    last_prefix_block[:cache_control] = cache_control if last_prefix_block
   end
 
   #--

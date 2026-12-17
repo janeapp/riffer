@@ -257,6 +257,67 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     end
   end
 
+  describe "cache_control" do
+    let(:find_tools) { stub_tool("FindTools") { description "Find more tools" } }
+    let(:list_events) { stub_tool("ListEvents") { description "List calendar events" } }
+    let(:send_invoice) { stub_tool("SendInvoice") { description "Send an invoice" } }
+    let(:ephemeral) { { type: "ephemeral" } }
+
+    def request(messages, **options)
+      provider.send(:build_request_params, messages, "claude-x", options)
+    end
+
+    def conversation(*system_prompts)
+      [*system_prompts.map { |text| Riffer::Messages::System.new(text) }, Riffer::Messages::User.new("Hi")]
+    end
+
+    it "marks the last system block and keeps the top-level field" do
+      params = request(conversation("Instructions", "Skills"), tools: [find_tools], cache_control: ephemeral)
+
+      expect(params[:system]).must_equal [
+        { type: "text", text: "Instructions" },
+        { type: "text", text: "Skills", cache_control: ephemeral },
+      ]
+      expect(params[:tools].map { |tool| tool[:cache_control] }).must_equal [nil]
+      expect(params[:cache_control]).must_equal ephemeral
+    end
+
+    it "marks the last client tool when there is no system prompt" do
+      params = request(conversation, tools: [find_tools, send_invoice], deferred_tools: [list_events],
+                                     web_search: true, cache_control: ephemeral,)
+
+      expect(params[:tools].map { |tool| [tool[:name], tool[:cache_control]] }).must_equal [
+        ["find_tools", nil],
+        ["send_invoice", ephemeral],
+        ["web_search", nil],
+        ["list_events", nil],
+      ]
+    end
+
+    it "marks nothing but the top-level field with only web search and no system prompt" do
+      params = request(conversation, web_search: true, cache_control: ephemeral)
+
+      expect(params[:tools].map { |tool| tool[:cache_control] }).must_equal [nil]
+      expect(params[:cache_control]).must_equal ephemeral
+    end
+
+    it "gives the marker the caller's ttl" do
+      one_hour = { type: "ephemeral", ttl: "1h" }
+      params = request(conversation("Instructions"), cache_control: one_hour)
+
+      expect(params[:system].last[:cache_control]).must_equal one_hour
+      expect(params[:cache_control]).must_equal one_hour
+    end
+
+    it "marks nothing without cache_control" do
+      params = request(conversation("Instructions"), tools: [find_tools])
+
+      expect(params[:system].last.key?(:cache_control)).must_equal false
+      expect(params[:tools].last.key?(:cache_control)).must_equal false
+      expect(params.key?(:cache_control)).must_equal false
+    end
+  end
+
   describe "file conversion" do
     it "sends a raw bytes file as a base64 source" do
       file = Riffer::Messages::User::FilePart.new(bytes: "png-bytes", media_type: "image/png")

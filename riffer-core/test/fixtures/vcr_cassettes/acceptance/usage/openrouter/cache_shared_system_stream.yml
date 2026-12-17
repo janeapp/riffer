@@ -1,0 +1,857 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"You
+        answer questions about this handbook.\n\nRule 1: staff member 1 closes the
+        stream clinic on day 1.\nRule 2: staff member 2 closes the stream clinic on
+        day 2.\nRule 3: staff member 3 closes the stream clinic on day 3.\nRule 4:
+        staff member 4 closes the stream clinic on day 4.\nRule 5: staff member 5
+        closes the stream clinic on day 5.\nRule 6: staff member 6 closes the stream
+        clinic on day 6.\nRule 7: staff member 7 closes the stream clinic on day 0.\nRule
+        8: staff member 8 closes the stream clinic on day 1.\nRule 9: staff member
+        9 closes the stream clinic on day 2.\nRule 10: staff member 10 closes the
+        stream clinic on day 3.\nRule 11: staff member 11 closes the stream clinic
+        on day 4.\nRule 12: staff member 12 closes the stream clinic on day 5.\nRule
+        13: staff member 13 closes the stream clinic on day 6.\nRule 14: staff member
+        14 closes the stream clinic on day 0.\nRule 15: staff member 15 closes the
+        stream clinic on day 1.\nRule 16: staff member 16 closes the stream clinic
+        on day 2.\nRule 17: staff member 17 closes the stream clinic on day 3.\nRule
+        18: staff member 18 closes the stream clinic on day 4.\nRule 19: staff member
+        19 closes the stream clinic on day 5.\nRule 20: staff member 20 closes the
+        stream clinic on day 6.\nRule 21: staff member 21 closes the stream clinic
+        on day 0.\nRule 22: staff member 22 closes the stream clinic on day 1.\nRule
+        23: staff member 23 closes the stream clinic on day 2.\nRule 24: staff member
+        24 closes the stream clinic on day 3.\nRule 25: staff member 25 closes the
+        stream clinic on day 4.\nRule 26: staff member 26 closes the stream clinic
+        on day 5.\nRule 27: staff member 27 closes the stream clinic on day 6.\nRule
+        28: staff member 28 closes the stream clinic on day 0.\nRule 29: staff member
+        29 closes the stream clinic on day 1.\nRule 30: staff member 30 closes the
+        stream clinic on day 2.\nRule 31: staff member 31 closes the stream clinic
+        on day 3.\nRule 32: staff member 32 closes the stream clinic on day 4.\nRule
+        33: staff member 33 closes the stream clinic on day 5.\nRule 34: staff member
+        34 closes the stream clinic on day 6.\nRule 35: staff member 35 closes the
+        stream clinic on day 0.\nRule 36: staff member 36 closes the stream clinic
+        on day 1.\nRule 37: staff member 37 closes the stream clinic on day 2.\nRule
+        38: staff member 38 closes the stream clinic on day 3.\nRule 39: staff member
+        39 closes the stream clinic on day 4.\nRule 40: staff member 40 closes the
+        stream clinic on day 5.\nRule 41: staff member 41 closes the stream clinic
+        on day 6.\nRule 42: staff member 42 closes the stream clinic on day 0.\nRule
+        43: staff member 43 closes the stream clinic on day 1.\nRule 44: staff member
+        44 closes the stream clinic on day 2.\nRule 45: staff member 45 closes the
+        stream clinic on day 3.\nRule 46: staff member 46 closes the stream clinic
+        on day 4.\nRule 47: staff member 47 closes the stream clinic on day 5.\nRule
+        48: staff member 48 closes the stream clinic on day 6.\nRule 49: staff member
+        49 closes the stream clinic on day 0.\nRule 50: staff member 50 closes the
+        stream clinic on day 1.\nRule 51: staff member 51 closes the stream clinic
+        on day 2.\nRule 52: staff member 52 closes the stream clinic on day 3.\nRule
+        53: staff member 53 closes the stream clinic on day 4.\nRule 54: staff member
+        54 closes the stream clinic on day 5.\nRule 55: staff member 55 closes the
+        stream clinic on day 6.\nRule 56: staff member 56 closes the stream clinic
+        on day 0.\nRule 57: staff member 57 closes the stream clinic on day 1.\nRule
+        58: staff member 58 closes the stream clinic on day 2.\nRule 59: staff member
+        59 closes the stream clinic on day 3.\nRule 60: staff member 60 closes the
+        stream clinic on day 4.\nRule 61: staff member 61 closes the stream clinic
+        on day 5.\nRule 62: staff member 62 closes the stream clinic on day 6.\nRule
+        63: staff member 63 closes the stream clinic on day 0.\nRule 64: staff member
+        64 closes the stream clinic on day 1.\nRule 65: staff member 65 closes the
+        stream clinic on day 2.\nRule 66: staff member 66 closes the stream clinic
+        on day 3.\nRule 67: staff member 67 closes the stream clinic on day 4.\nRule
+        68: staff member 68 closes the stream clinic on day 5.\nRule 69: staff member
+        69 closes the stream clinic on day 6.\nRule 70: staff member 70 closes the
+        stream clinic on day 0.\nRule 71: staff member 71 closes the stream clinic
+        on day 1.\nRule 72: staff member 72 closes the stream clinic on day 2.\nRule
+        73: staff member 73 closes the stream clinic on day 3.\nRule 74: staff member
+        74 closes the stream clinic on day 4.\nRule 75: staff member 75 closes the
+        stream clinic on day 5.\nRule 76: staff member 76 closes the stream clinic
+        on day 6.\nRule 77: staff member 77 closes the stream clinic on day 0.\nRule
+        78: staff member 78 closes the stream clinic on day 1.\nRule 79: staff member
+        79 closes the stream clinic on day 2.\nRule 80: staff member 80 closes the
+        stream clinic on day 3.\nRule 81: staff member 81 closes the stream clinic
+        on day 4.\nRule 82: staff member 82 closes the stream clinic on day 5.\nRule
+        83: staff member 83 closes the stream clinic on day 6.\nRule 84: staff member
+        84 closes the stream clinic on day 0.\nRule 85: staff member 85 closes the
+        stream clinic on day 1.\nRule 86: staff member 86 closes the stream clinic
+        on day 2.\nRule 87: staff member 87 closes the stream clinic on day 3.\nRule
+        88: staff member 88 closes the stream clinic on day 4.\nRule 89: staff member
+        89 closes the stream clinic on day 5.\nRule 90: staff member 90 closes the
+        stream clinic on day 6.\nRule 91: staff member 91 closes the stream clinic
+        on day 0.\nRule 92: staff member 92 closes the stream clinic on day 1.\nRule
+        93: staff member 93 closes the stream clinic on day 2.\nRule 94: staff member
+        94 closes the stream clinic on day 3.\nRule 95: staff member 95 closes the
+        stream clinic on day 4.\nRule 96: staff member 96 closes the stream clinic
+        on day 5.\nRule 97: staff member 97 closes the stream clinic on day 6.\nRule
+        98: staff member 98 closes the stream clinic on day 0.\nRule 99: staff member
+        99 closes the stream clinic on day 1.\nRule 100: staff member 100 closes the
+        stream clinic on day 2.\nRule 101: staff member 101 closes the stream clinic
+        on day 3.\nRule 102: staff member 102 closes the stream clinic on day 4.\nRule
+        103: staff member 103 closes the stream clinic on day 5.\nRule 104: staff
+        member 104 closes the stream clinic on day 6.\nRule 105: staff member 105
+        closes the stream clinic on day 0.\nRule 106: staff member 106 closes the
+        stream clinic on day 1.\nRule 107: staff member 107 closes the stream clinic
+        on day 2.\nRule 108: staff member 108 closes the stream clinic on day 3.\nRule
+        109: staff member 109 closes the stream clinic on day 4.\nRule 110: staff
+        member 110 closes the stream clinic on day 5.\nRule 111: staff member 111
+        closes the stream clinic on day 6.\nRule 112: staff member 112 closes the
+        stream clinic on day 0.\nRule 113: staff member 113 closes the stream clinic
+        on day 1.\nRule 114: staff member 114 closes the stream clinic on day 2.\nRule
+        115: staff member 115 closes the stream clinic on day 3.\nRule 116: staff
+        member 116 closes the stream clinic on day 4.\nRule 117: staff member 117
+        closes the stream clinic on day 5.\nRule 118: staff member 118 closes the
+        stream clinic on day 6.\nRule 119: staff member 119 closes the stream clinic
+        on day 0.\nRule 120: staff member 120 closes the stream clinic on day 1.\nRule
+        121: staff member 121 closes the stream clinic on day 2.\nRule 122: staff
+        member 122 closes the stream clinic on day 3.\nRule 123: staff member 123
+        closes the stream clinic on day 4.\nRule 124: staff member 124 closes the
+        stream clinic on day 5.\nRule 125: staff member 125 closes the stream clinic
+        on day 6.\nRule 126: staff member 126 closes the stream clinic on day 0.\nRule
+        127: staff member 127 closes the stream clinic on day 1.\nRule 128: staff
+        member 128 closes the stream clinic on day 2.\nRule 129: staff member 129
+        closes the stream clinic on day 3.\nRule 130: staff member 130 closes the
+        stream clinic on day 4.\nRule 131: staff member 131 closes the stream clinic
+        on day 5.\nRule 132: staff member 132 closes the stream clinic on day 6.\nRule
+        133: staff member 133 closes the stream clinic on day 0.\nRule 134: staff
+        member 134 closes the stream clinic on day 1.\nRule 135: staff member 135
+        closes the stream clinic on day 2.\nRule 136: staff member 136 closes the
+        stream clinic on day 3.\nRule 137: staff member 137 closes the stream clinic
+        on day 4.\nRule 138: staff member 138 closes the stream clinic on day 5.\nRule
+        139: staff member 139 closes the stream clinic on day 6.\nRule 140: staff
+        member 140 closes the stream clinic on day 0.\nRule 141: staff member 141
+        closes the stream clinic on day 1.\nRule 142: staff member 142 closes the
+        stream clinic on day 2.\nRule 143: staff member 143 closes the stream clinic
+        on day 3.\nRule 144: staff member 144 closes the stream clinic on day 4.\nRule
+        145: staff member 145 closes the stream clinic on day 5.\nRule 146: staff
+        member 146 closes the stream clinic on day 6.\nRule 147: staff member 147
+        closes the stream clinic on day 0.\nRule 148: staff member 148 closes the
+        stream clinic on day 1.\nRule 149: staff member 149 closes the stream clinic
+        on day 2.\nRule 150: staff member 150 closes the stream clinic on day 3.\nRule
+        151: staff member 151 closes the stream clinic on day 4.\nRule 152: staff
+        member 152 closes the stream clinic on day 5.\nRule 153: staff member 153
+        closes the stream clinic on day 6.\nRule 154: staff member 154 closes the
+        stream clinic on day 0.\nRule 155: staff member 155 closes the stream clinic
+        on day 1.\nRule 156: staff member 156 closes the stream clinic on day 2.\nRule
+        157: staff member 157 closes the stream clinic on day 3.\nRule 158: staff
+        member 158 closes the stream clinic on day 4.\nRule 159: staff member 159
+        closes the stream clinic on day 5.\nRule 160: staff member 160 closes the
+        stream clinic on day 6.\nRule 161: staff member 161 closes the stream clinic
+        on day 0.\nRule 162: staff member 162 closes the stream clinic on day 1.\nRule
+        163: staff member 163 closes the stream clinic on day 2.\nRule 164: staff
+        member 164 closes the stream clinic on day 3.\nRule 165: staff member 165
+        closes the stream clinic on day 4.\nRule 166: staff member 166 closes the
+        stream clinic on day 5.\nRule 167: staff member 167 closes the stream clinic
+        on day 6.\nRule 168: staff member 168 closes the stream clinic on day 0.\nRule
+        169: staff member 169 closes the stream clinic on day 1.\nRule 170: staff
+        member 170 closes the stream clinic on day 2.\nRule 171: staff member 171
+        closes the stream clinic on day 3.\nRule 172: staff member 172 closes the
+        stream clinic on day 4.\nRule 173: staff member 173 closes the stream clinic
+        on day 5.\nRule 174: staff member 174 closes the stream clinic on day 6.\nRule
+        175: staff member 175 closes the stream clinic on day 0.\nRule 176: staff
+        member 176 closes the stream clinic on day 1.\nRule 177: staff member 177
+        closes the stream clinic on day 2.\nRule 178: staff member 178 closes the
+        stream clinic on day 3.\nRule 179: staff member 179 closes the stream clinic
+        on day 4.\nRule 180: staff member 180 closes the stream clinic on day 5.\nRule
+        181: staff member 181 closes the stream clinic on day 6.\nRule 182: staff
+        member 182 closes the stream clinic on day 0.\nRule 183: staff member 183
+        closes the stream clinic on day 1.\nRule 184: staff member 184 closes the
+        stream clinic on day 2.\nRule 185: staff member 185 closes the stream clinic
+        on day 3.\nRule 186: staff member 186 closes the stream clinic on day 4.\nRule
+        187: staff member 187 closes the stream clinic on day 5.\nRule 188: staff
+        member 188 closes the stream clinic on day 6.\nRule 189: staff member 189
+        closes the stream clinic on day 0.\nRule 190: staff member 190 closes the
+        stream clinic on day 1.\nRule 191: staff member 191 closes the stream clinic
+        on day 2.\nRule 192: staff member 192 closes the stream clinic on day 3.\nRule
+        193: staff member 193 closes the stream clinic on day 4.\nRule 194: staff
+        member 194 closes the stream clinic on day 5.\nRule 195: staff member 195
+        closes the stream clinic on day 6.\nRule 196: staff member 196 closes the
+        stream clinic on day 0.\nRule 197: staff member 197 closes the stream clinic
+        on day 1.\nRule 198: staff member 198 closes the stream clinic on day 2.\nRule
+        199: staff member 199 closes the stream clinic on day 3.\nRule 200: staff
+        member 200 closes the stream clinic on day 4.\nRule 201: staff member 201
+        closes the stream clinic on day 5.\nRule 202: staff member 202 closes the
+        stream clinic on day 6.\nRule 203: staff member 203 closes the stream clinic
+        on day 0.\nRule 204: staff member 204 closes the stream clinic on day 1.\nRule
+        205: staff member 205 closes the stream clinic on day 2.\nRule 206: staff
+        member 206 closes the stream clinic on day 3.\nRule 207: staff member 207
+        closes the stream clinic on day 4.\nRule 208: staff member 208 closes the
+        stream clinic on day 5.\nRule 209: staff member 209 closes the stream clinic
+        on day 6.\nRule 210: staff member 210 closes the stream clinic on day 0.\nRule
+        211: staff member 211 closes the stream clinic on day 1.\nRule 212: staff
+        member 212 closes the stream clinic on day 2.\nRule 213: staff member 213
+        closes the stream clinic on day 3.\nRule 214: staff member 214 closes the
+        stream clinic on day 4.\nRule 215: staff member 215 closes the stream clinic
+        on day 5.\nRule 216: staff member 216 closes the stream clinic on day 6.\nRule
+        217: staff member 217 closes the stream clinic on day 0.\nRule 218: staff
+        member 218 closes the stream clinic on day 1.\nRule 219: staff member 219
+        closes the stream clinic on day 2.\nRule 220: staff member 220 closes the
+        stream clinic on day 3.\nRule 221: staff member 221 closes the stream clinic
+        on day 4.\nRule 222: staff member 222 closes the stream clinic on day 5.\nRule
+        223: staff member 223 closes the stream clinic on day 6.\nRule 224: staff
+        member 224 closes the stream clinic on day 0.\nRule 225: staff member 225
+        closes the stream clinic on day 1.\nRule 226: staff member 226 closes the
+        stream clinic on day 2.\nRule 227: staff member 227 closes the stream clinic
+        on day 3.\nRule 228: staff member 228 closes the stream clinic on day 4.\nRule
+        229: staff member 229 closes the stream clinic on day 5.\nRule 230: staff
+        member 230 closes the stream clinic on day 6.\nRule 231: staff member 231
+        closes the stream clinic on day 0.\nRule 232: staff member 232 closes the
+        stream clinic on day 1.\nRule 233: staff member 233 closes the stream clinic
+        on day 2.\nRule 234: staff member 234 closes the stream clinic on day 3.\nRule
+        235: staff member 235 closes the stream clinic on day 4.\nRule 236: staff
+        member 236 closes the stream clinic on day 5.\nRule 237: staff member 237
+        closes the stream clinic on day 6.\nRule 238: staff member 238 closes the
+        stream clinic on day 0.\nRule 239: staff member 239 closes the stream clinic
+        on day 1.\nRule 240: staff member 240 closes the stream clinic on day 2.\nRule
+        241: staff member 241 closes the stream clinic on day 3.\nRule 242: staff
+        member 242 closes the stream clinic on day 4.\nRule 243: staff member 243
+        closes the stream clinic on day 5.\nRule 244: staff member 244 closes the
+        stream clinic on day 6.\nRule 245: staff member 245 closes the stream clinic
+        on day 0.\nRule 246: staff member 246 closes the stream clinic on day 1.\nRule
+        247: staff member 247 closes the stream clinic on day 2.\nRule 248: staff
+        member 248 closes the stream clinic on day 3.\nRule 249: staff member 249
+        closes the stream clinic on day 4.\nRule 250: staff member 250 closes the
+        stream clinic on day 5.\nRule 251: staff member 251 closes the stream clinic
+        on day 6.\nRule 252: staff member 252 closes the stream clinic on day 0.\nRule
+        253: staff member 253 closes the stream clinic on day 1.\nRule 254: staff
+        member 254 closes the stream clinic on day 2.\nRule 255: staff member 255
+        closes the stream clinic on day 3.\nRule 256: staff member 256 closes the
+        stream clinic on day 4.\nRule 257: staff member 257 closes the stream clinic
+        on day 5.\nRule 258: staff member 258 closes the stream clinic on day 6.\nRule
+        259: staff member 259 closes the stream clinic on day 0.\nRule 260: staff
+        member 260 closes the stream clinic on day 1.\nRule 261: staff member 261
+        closes the stream clinic on day 2.\nRule 262: staff member 262 closes the
+        stream clinic on day 3.\nRule 263: staff member 263 closes the stream clinic
+        on day 4.\nRule 264: staff member 264 closes the stream clinic on day 5.\nRule
+        265: staff member 265 closes the stream clinic on day 6.\nRule 266: staff
+        member 266 closes the stream clinic on day 0.\nRule 267: staff member 267
+        closes the stream clinic on day 1.\nRule 268: staff member 268 closes the
+        stream clinic on day 2.\nRule 269: staff member 269 closes the stream clinic
+        on day 3.\nRule 270: staff member 270 closes the stream clinic on day 4.\nRule
+        271: staff member 271 closes the stream clinic on day 5.\nRule 272: staff
+        member 272 closes the stream clinic on day 6.\nRule 273: staff member 273
+        closes the stream clinic on day 0.\nRule 274: staff member 274 closes the
+        stream clinic on day 1.\nRule 275: staff member 275 closes the stream clinic
+        on day 2.\nRule 276: staff member 276 closes the stream clinic on day 3.\nRule
+        277: staff member 277 closes the stream clinic on day 4.\nRule 278: staff
+        member 278 closes the stream clinic on day 5.\nRule 279: staff member 279
+        closes the stream clinic on day 6.\nRule 280: staff member 280 closes the
+        stream clinic on day 0.\nRule 281: staff member 281 closes the stream clinic
+        on day 1.\nRule 282: staff member 282 closes the stream clinic on day 2.\nRule
+        283: staff member 283 closes the stream clinic on day 3.\nRule 284: staff
+        member 284 closes the stream clinic on day 4.\nRule 285: staff member 285
+        closes the stream clinic on day 5.\nRule 286: staff member 286 closes the
+        stream clinic on day 6.\nRule 287: staff member 287 closes the stream clinic
+        on day 0.\nRule 288: staff member 288 closes the stream clinic on day 1.\nRule
+        289: staff member 289 closes the stream clinic on day 2.\nRule 290: staff
+        member 290 closes the stream clinic on day 3.\nRule 291: staff member 291
+        closes the stream clinic on day 4.\nRule 292: staff member 292 closes the
+        stream clinic on day 5.\nRule 293: staff member 293 closes the stream clinic
+        on day 6.\nRule 294: staff member 294 closes the stream clinic on day 0.\nRule
+        295: staff member 295 closes the stream clinic on day 1.\nRule 296: staff
+        member 296 closes the stream clinic on day 2.\nRule 297: staff member 297
+        closes the stream clinic on day 3.\nRule 298: staff member 298 closes the
+        stream clinic on day 4.\nRule 299: staff member 299 closes the stream clinic
+        on day 5.\nRule 300: staff member 300 closes the stream clinic on day 6.\nRule
+        301: staff member 301 closes the stream clinic on day 0.\nRule 302: staff
+        member 302 closes the stream clinic on day 1.\nRule 303: staff member 303
+        closes the stream clinic on day 2.\nRule 304: staff member 304 closes the
+        stream clinic on day 3.\nRule 305: staff member 305 closes the stream clinic
+        on day 4.\nRule 306: staff member 306 closes the stream clinic on day 5.\nRule
+        307: staff member 307 closes the stream clinic on day 6.\nRule 308: staff
+        member 308 closes the stream clinic on day 0.\nRule 309: staff member 309
+        closes the stream clinic on day 1.\nRule 310: staff member 310 closes the
+        stream clinic on day 2.\nRule 311: staff member 311 closes the stream clinic
+        on day 3.\nRule 312: staff member 312 closes the stream clinic on day 4.\nRule
+        313: staff member 313 closes the stream clinic on day 5.\nRule 314: staff
+        member 314 closes the stream clinic on day 6.\nRule 315: staff member 315
+        closes the stream clinic on day 0.\nRule 316: staff member 316 closes the
+        stream clinic on day 1.\nRule 317: staff member 317 closes the stream clinic
+        on day 2.\nRule 318: staff member 318 closes the stream clinic on day 3.\nRule
+        319: staff member 319 closes the stream clinic on day 4.\nRule 320: staff
+        member 320 closes the stream clinic on day 5.\nRule 321: staff member 321
+        closes the stream clinic on day 6.\nRule 322: staff member 322 closes the
+        stream clinic on day 0.\nRule 323: staff member 323 closes the stream clinic
+        on day 1.\nRule 324: staff member 324 closes the stream clinic on day 2.\nRule
+        325: staff member 325 closes the stream clinic on day 3.\nRule 326: staff
+        member 326 closes the stream clinic on day 4.\nRule 327: staff member 327
+        closes the stream clinic on day 5.\nRule 328: staff member 328 closes the
+        stream clinic on day 6.\nRule 329: staff member 329 closes the stream clinic
+        on day 0.\nRule 330: staff member 330 closes the stream clinic on day 1.\nRule
+        331: staff member 331 closes the stream clinic on day 2.\nRule 332: staff
+        member 332 closes the stream clinic on day 3.\nRule 333: staff member 333
+        closes the stream clinic on day 4.\nRule 334: staff member 334 closes the
+        stream clinic on day 5.\nRule 335: staff member 335 closes the stream clinic
+        on day 6.\nRule 336: staff member 336 closes the stream clinic on day 0.\nRule
+        337: staff member 337 closes the stream clinic on day 1.\nRule 338: staff
+        member 338 closes the stream clinic on day 2.\nRule 339: staff member 339
+        closes the stream clinic on day 3.\nRule 340: staff member 340 closes the
+        stream clinic on day 4.\nRule 341: staff member 341 closes the stream clinic
+        on day 5.\nRule 342: staff member 342 closes the stream clinic on day 6.\nRule
+        343: staff member 343 closes the stream clinic on day 0.\nRule 344: staff
+        member 344 closes the stream clinic on day 1.\nRule 345: staff member 345
+        closes the stream clinic on day 2.\nRule 346: staff member 346 closes the
+        stream clinic on day 3.\nRule 347: staff member 347 closes the stream clinic
+        on day 4.\nRule 348: staff member 348 closes the stream clinic on day 5.\nRule
+        349: staff member 349 closes the stream clinic on day 6.\nRule 350: staff
+        member 350 closes the stream clinic on day 0.\nRule 351: staff member 351
+        closes the stream clinic on day 1.\nRule 352: staff member 352 closes the
+        stream clinic on day 2.\nRule 353: staff member 353 closes the stream clinic
+        on day 3.\nRule 354: staff member 354 closes the stream clinic on day 4.\nRule
+        355: staff member 355 closes the stream clinic on day 5.\nRule 356: staff
+        member 356 closes the stream clinic on day 6.\nRule 357: staff member 357
+        closes the stream clinic on day 0.\nRule 358: staff member 358 closes the
+        stream clinic on day 1.\nRule 359: staff member 359 closes the stream clinic
+        on day 2.\nRule 360: staff member 360 closes the stream clinic on day 3.\nRule
+        361: staff member 361 closes the stream clinic on day 4.\nRule 362: staff
+        member 362 closes the stream clinic on day 5.\nRule 363: staff member 363
+        closes the stream clinic on day 6.\nRule 364: staff member 364 closes the
+        stream clinic on day 0.\nRule 365: staff member 365 closes the stream clinic
+        on day 1.\nRule 366: staff member 366 closes the stream clinic on day 2.\nRule
+        367: staff member 367 closes the stream clinic on day 3.\nRule 368: staff
+        member 368 closes the stream clinic on day 4.\nRule 369: staff member 369
+        closes the stream clinic on day 5.\nRule 370: staff member 370 closes the
+        stream clinic on day 6.\nRule 371: staff member 371 closes the stream clinic
+        on day 0.\nRule 372: staff member 372 closes the stream clinic on day 1.\nRule
+        373: staff member 373 closes the stream clinic on day 2.\nRule 374: staff
+        member 374 closes the stream clinic on day 3.\nRule 375: staff member 375
+        closes the stream clinic on day 4.\nRule 376: staff member 376 closes the
+        stream clinic on day 5.\nRule 377: staff member 377 closes the stream clinic
+        on day 6.\nRule 378: staff member 378 closes the stream clinic on day 0.\nRule
+        379: staff member 379 closes the stream clinic on day 1.\nRule 380: staff
+        member 380 closes the stream clinic on day 2.\nRule 381: staff member 381
+        closes the stream clinic on day 3.\nRule 382: staff member 382 closes the
+        stream clinic on day 4.\nRule 383: staff member 383 closes the stream clinic
+        on day 5.\nRule 384: staff member 384 closes the stream clinic on day 6.\nRule
+        385: staff member 385 closes the stream clinic on day 0.\nRule 386: staff
+        member 386 closes the stream clinic on day 1.\nRule 387: staff member 387
+        closes the stream clinic on day 2.\nRule 388: staff member 388 closes the
+        stream clinic on day 3.\nRule 389: staff member 389 closes the stream clinic
+        on day 4.\nRule 390: staff member 390 closes the stream clinic on day 5.\nRule
+        391: staff member 391 closes the stream clinic on day 6.\nRule 392: staff
+        member 392 closes the stream clinic on day 0.\nRule 393: staff member 393
+        closes the stream clinic on day 1.\nRule 394: staff member 394 closes the
+        stream clinic on day 2.\nRule 395: staff member 395 closes the stream clinic
+        on day 3.\nRule 396: staff member 396 closes the stream clinic on day 4.\nRule
+        397: staff member 397 closes the stream clinic on day 5.\nRule 398: staff
+        member 398 closes the stream clinic on day 6.\nRule 399: staff member 399
+        closes the stream clinic on day 0.\nRule 400: staff member 400 closes the
+        stream clinic on day 1."},{"role":"user","content":"Who closes on day 2? Name
+        one."}],"provider":{"order":["coreweave"],"allow_fallbacks":false},"stream_options":{"include_usage":true},"stream":true}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Content-Type:
+      - application/json
+      Accept:
+      - text/event-stream
+      Accept-Encoding:
+      - identity
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 17:50:54 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Allow-Origin:
+      - "*"
+      Cache-Control:
+      - no-cache
+      X-Generation-Id:
+      - gen-1797529854-jujOwE6a6otD1mJyWLaE
+      Access-Control-Expose-Headers:
+      - WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray,Accept-Ranges,Content-Range
+      X-Openrouter-Release:
+      - api;3685baba-c274-4a83-92a2-a925382afae7
+      Permissions-Policy:
+      - payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com"
+        "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+      Referrer-Policy:
+      - no-referrer, strict-origin-when-cross-origin
+      X-Content-Type-Options:
+      - nosniff
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a6b7c5d49f5eb646-YVR
+      Alt-Svc:
+      - h3=":443"; ma=86400
+      Server-Timing:
+      - cfReqDur;dur=265.521
+      Cf-Team:
+      - 3326b9f8d90003f56f56048400000001
+    body:
+      encoding: ASCII-8BIT
+      string: !binary |-
+        ZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IlRoZSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiVGhlIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiB1c2VyIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgdXNlciIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgaXMiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBpcyIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgYXNraW5nIHdobyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIGFza2luZyB3aG8iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIGNsb3NlcyB0aGUgc3RyZWFtIGNsaW5pYyBvbiBkYXkiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBjbG9zZXMgdGhlIHN0cmVhbSBjbGluaWMgb24gZGF5IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiAyLiBJIG5lZWQgdG8iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiAyLiBJIG5lZWQgdG8iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIGxvb2sgYXQiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBsb29rIGF0IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiB0aGUgcnVsZXMgdG8iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiB0aGUgcnVsZXMgdG8iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIGZpbmQgd2hpY2ggc3RhZmYgbWVtYmVycyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIGZpbmQgd2hpY2ggc3RhZmYgbWVtYmVycyIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgY2xvc2Ugb24gZGF5IDIuXG5cbiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIGNsb3NlIG9uIGRheSAyLlxuXG4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiTG9va2luZyBhdCB0aGUgcGF0dGVybiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiTG9va2luZyBhdCB0aGUgcGF0dGVybiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiI6XG4tIFJ1bGUiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6Ijpcbi0gUnVsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgMTogc3RhZmYgbWVtYmVyICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDE6IHN0YWZmIG1lbWJlciAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiMSBjbG9zZXMgb24gZGF5IDEiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IjEgY2xvc2VzIG9uIGRheSAxIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IlxuLSBSdWxlIDI6IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiJcbi0gUnVsZSAyOiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgc3RhZmYgbWVtYmVyIDIgY2xvc2VzIG9uIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RhZmYgbWVtYmVyIDIgY2xvc2VzIG9uIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBkYXkgMlxuLSBSdWxlIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgZGF5IDJcbi0gUnVsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgMzogc3RhZmYgbWVtYmVyICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDM6IHN0YWZmIG1lbWJlciAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiMyBjbG9zZXMgb24gZGF5IDMiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IjMgY2xvc2VzIG9uIGRheSAzIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IlxuLSBSdWxlIDQ6IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiJcbi0gUnVsZSA0OiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgc3RhZmYgbWVtYmVyIDQgY2xvc2VzIG9uIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RhZmYgbWVtYmVyIDQgY2xvc2VzIG9uIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBkYXkgNFxuLSBSdWxlIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgZGF5IDRcbi0gUnVsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgNTogc3RhZmYgbWVtYmVyICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDU6IHN0YWZmIG1lbWJlciAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiNSBjbG9zZXMgb24gZGF5IDUiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IjUgY2xvc2VzIG9uIGRheSA1IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IlxuLSBSdWxlIDY6IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiJcbi0gUnVsZSA2OiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgc3RhZmYgbWVtYmVyIDYgY2xvc2VzIG9uIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RhZmYgbWVtYmVyIDYgY2xvc2VzIG9uIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBkYXkgNlxuLSBSdWxlIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgZGF5IDZcbi0gUnVsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgNzogc3RhZmYgbWVtYmVyICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDc6IHN0YWZmIG1lbWJlciAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiNyBjbG9zZXMgb24gZGF5IDAiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IjcgY2xvc2VzIG9uIGRheSAwIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IlxuLSBSdWxlIDg6IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiJcbi0gUnVsZSA4OiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgc3RhZmYgbWVtYmVyIDggY2xvc2VzIG9uIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RhZmYgbWVtYmVyIDggY2xvc2VzIG9uIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBkYXkgMVxuLSBSdWxlIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgZGF5IDFcbi0gUnVsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgOTogc3RhZmYgbWVtYmVyICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDk6IHN0YWZmIG1lbWJlciAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiOSBjbG9zZXMgb24gZGF5IDIiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IjkgY2xvc2VzIG9uIGRheSAyIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IlxuLSAuLi5cblxuIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiJcbi0gLi4uXG5cbiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiJTbyB0aGUgcGF0dGVybiBpczogc3RhZmYiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IlNvIHRoZSBwYXR0ZXJuIGlzOiBzdGFmZiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgbWVtYmVyIE4iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBtZW1iZXIgTiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgY2xvc2VzIG9uIGRheSAoTiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIGNsb3NlcyBvbiBkYXkgKE4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiLSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiLSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIxKSBtb2QgNy4uLiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiMSkgbW9kIDcuLi4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHdhaXQsIGxldCBtZSBjaGVjay5cblxuIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgd2FpdCwgbGV0IG1lIGNoZWNrLlxuXG4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiUnVsZSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiUnVsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgMTogZGF5IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgMTogZGF5IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiAxLiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDEuIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiAiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiMSBtb2QgNyA9ICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiMSBtb2QgNyA9ICIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIxPyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiMT8iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIE5vIHdhaXQiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBObyB3YWl0IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6Ii4iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6Ii4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIExldCBtZSBzZWUiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBMZXQgbWUgc2VlIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6Ijogc3RhZmYgbWVtYmVyIDEg4oaSIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiI6IHN0YWZmIG1lbWJlciAxIOKGkiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgZGF5IDEsIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgZGF5IDEsIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBzdGFmZiBtZW1iZXIgMiDihpIgZGF5IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RhZmYgbWVtYmVyIDIg4oaSIGRheSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgMiwgLi4uLCIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDIsIC4uLiwiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHN0YWZmIG1lbWJlciA3IOKGkiBkYXkiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBzdGFmZiBtZW1iZXIgNyDihpIgZGF5IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiAwLlxuXG4iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiAwLlxuXG4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiSG1tLCBzbyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiSG1tLCBzbyIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgc3RhZmYgbWVtYmVyIE4iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBzdGFmZiBtZW1iZXIgTiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgY2xvc2VzIG9uIGRheSAoTiBtb2QiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBjbG9zZXMgb24gZGF5IChOIG1vZCIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgNyksIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgNyksIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBidXQiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBidXQiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHN0YWZmIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RhZmYiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIG1lbWJlciA3IOKGkiBkYXkgIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgbWVtYmVyIDcg4oaSIGRheSAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiMCAoNyBtb2QgNyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiMCAoNyBtb2QgNyIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgPSAwKSwgc3RhZmYiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiA9IDApLCBzdGFmZiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgbWVtYmVyIDEg4oaSIGRheSAiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBtZW1iZXIgMSDihpIgZGF5ICIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIxICgxIG1vZCA3IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIxICgxIG1vZCA3IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiA9IDEpLiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiID0gMSkuIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBZZXMsIHN0YWZmIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgWWVzLCBzdGFmZiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgbWVtYmVyIE4gY2xvc2VzIG9uIGRheSBOIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgbWVtYmVyIE4gY2xvc2VzIG9uIGRheSBOIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBtb2QgNy5cblxuV2FpdCIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIG1vZCA3LlxuXG5XYWl0IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiwgbGV0IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIsIGxldCIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgbWUgdmVyaWZ5IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgbWUgdmVyaWZ5IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6Ijogc3RhZmYgbWVtYmVyIDciLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6Ijogc3RhZmYgbWVtYmVyIDciLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIOKGkiAiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiDihpIgIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IjcgbW9kIDcgPSAiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IjcgbW9kIDcgPSAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiMC4iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IjAuIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBZZXMiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBZZXMiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiLCBkYXkiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiwgZGF5IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiAwIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgMCIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIuIOKckyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiLiDinJMiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiXG5TdGFmZiBtZW1iZXIgOCDihpIiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IlxuU3RhZmYgbWVtYmVyIDgg4oaSIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiA4IG1vZCA3ID0iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiA4IG1vZCA3ID0iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIDEuIFJ1bGUiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiAxLiBSdWxlIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiA4IHNheXMgZGF5IDEiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiA4IHNheXMgZGF5IDEiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiLiDinJNcblN0YWZmIG1lbWJlciAiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6Ii4g4pyTXG5TdGFmZiBtZW1iZXIgIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6Ijkg4oaSIDkgbW9kICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiOSDihpIgOSBtb2QgIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IjcgPSAyLiBSdWxlIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiI3ID0gMi4gUnVsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgOSBzYXlzIGRheSAyIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgOSBzYXlzIGRheSAyIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6Ii4g4pyTXG5TdGFmZiBtZW1iZXIgIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIuIOKck1xuU3RhZmYgbWVtYmVyICIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIxNCIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiMTQiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIOKGkiAxNCIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIOKGkiAxNCIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgbW9kIDcgPSAwIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgbW9kIDcgPSAwIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6Ii4gUnVsZSAxNCBzYXlzIGRheSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiLiBSdWxlIDE0IHNheXMgZGF5IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiAwLiDinJNcblN0YWZmIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgMC4g4pyTXG5TdGFmZiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgbWVtYmVyIDEwMCDihpIgMTAwIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgbWVtYmVyIDEwMCDihpIgMTAwIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBtb2QgNyA9IDIiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBtb2QgNyA9IDIiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIChzaW5jZSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIChzaW5jZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgOTggPSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDk4ID0iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIDE0KiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIDE0KiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiI3LCIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiNywiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiICIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiICIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIxMDAgLSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiMTAwIC0iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIDk4ID0gMikuIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgOTggPSAyKS4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIFJ1bGUgMTAwIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgUnVsZSAxMDAiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHNheXMgZGF5IDIuIOKckyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIHNheXMgZGF5IDIuIOKckyIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiJcblxuU28gc3RhZmYgbWVtYmVycyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiXG5cblNvIHN0YWZmIG1lbWJlcnMiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHdobyBjbG9zZSBvbiBkYXkgMiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIHdobyBjbG9zZSBvbiBkYXkgMiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgYXJlIHRob3NlIHdpdGggTiBtb2QgIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgYXJlIHRob3NlIHdpdGggTiBtb2QgIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IjcgPSAyOiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiNyA9IDI6IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBzdGFmZiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIHN0YWZmIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBtZW1iZXJzIDIsIDkiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBtZW1iZXJzIDIsIDkiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiLCAxNiwgMjMiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiwgMTYsIDIzIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiwgMzAsIDM3IiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIsIDMwLCAzNyIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIsIC4uLiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiLCAuLi4iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIGFuZCIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIGFuZCIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgdXAiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiB1cCIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgdG8gNDAwLlxuXG5UaGUgcXVlc3Rpb24iLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiB0byA0MDAuXG5cblRoZSBxdWVzdGlvbiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgYXNrcyB0byIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIGFza3MgdG8iLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIG5hbWUgb25lLiBTbyIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIG5hbWUgb25lLiBTbyIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgSSIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIEkiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIGNhbiBzYXkiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBjYW4gc2F5IiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBzdGFmZiBtZW1iZXIgMiwgb3IiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBzdGFmZiBtZW1iZXIgMiwgb3IiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHN0YWZmIG1lbWJlciA5LCBldGMiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBzdGFmZiBtZW1iZXIgOSwgZXRjIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6Ii5cblxuU2ltcGxlIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIuXG5cblNpbXBsZSIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgYW5zd2VyOiBzdGFmZiBtZW1iZXIgMiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIGFuc3dlcjogc3RhZmYgbWVtYmVyIDIiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIGNsb3NlcyB0aGUiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBjbG9zZXMgdGhlIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IiBzdHJlYW0gY2xpbmljIG9uIGRheSAyIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RyZWFtIGNsaW5pYyBvbiBkYXkgMiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOiIgKHBlciIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiIChwZXIiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIFJ1bGUgMikuIE9yIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgUnVsZSAyKS4gT3IiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHN0YWZmIG1lbWJlciA5ICgiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IiBzdGFmZiBtZW1iZXIgOSAoIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IlJ1bGUgOSkuXG5cbiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiUnVsZSA5KS5cblxuIiwiZm9ybWF0IjoidW5rbm93biIsImluZGV4IjowfV19LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCIsInJlYXNvbmluZyI6IkknbGwgYW5zd2VyIHdpdGgiLCJyZWFzb25pbmdfZGV0YWlscyI6W3sidHlwZSI6InJlYXNvbmluZy50ZXh0IiwidGV4dCI6IkknbGwgYW5zd2VyIHdpdGgiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHN0YWZmIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgc3RhZmYiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIG1lbWJlciAyIGFzIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgbWVtYmVyIDIgYXMiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiIHRoZSBzaW1wbGVzdCBleGFtcGxlIiwicmVhc29uaW5nX2RldGFpbHMiOlt7InR5cGUiOiJyZWFzb25pbmcudGV4dCIsInRleHQiOiIgdGhlIHNpbXBsZXN0IGV4YW1wbGUiLCJmb3JtYXQiOiJ1bmtub3duIiwiaW5kZXgiOjB9XX0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIiLCJyb2xlIjoiYXNzaXN0YW50IiwicmVhc29uaW5nIjoiLiIsInJlYXNvbmluZ19kZXRhaWxzIjpbeyJ0eXBlIjoicmVhc29uaW5nLnRleHQiLCJ0ZXh0IjoiLiIsImZvcm1hdCI6InVua25vd24iLCJpbmRleCI6MH1dfSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IioqIiwicm9sZSI6ImFzc2lzdGFudCJ9LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiU3RhZmYgbWVtYmVyIDIqKiBjbG9zZXMiLCJyb2xlIjoiYXNzaXN0YW50In0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIgdGhlIHN0cmVhbSBjbGluaWMgb24gZGF5ICIsInJvbGUiOiJhc3Npc3RhbnQifSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IjIgKFJ1bGUgMikuXG5cbiIsInJvbGUiOiJhc3Npc3RhbnQifSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6Ik90aGVyIHN0YWZmIG1lbWJlcnMgd2hvIiwicm9sZSI6ImFzc2lzdGFudCJ9LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIGFsc28gY2xvc2Ugb24gZGF5IDIiLCJyb2xlIjoiYXNzaXN0YW50In0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIgaW5jbHVkZSBzdGFmZiBtZW1iZXIiLCJyb2xlIjoiYXNzaXN0YW50In0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIgOSwgMTYsIiwicm9sZSI6ImFzc2lzdGFudCJ9LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIDIzLCAzMCwiLCJyb2xlIjoiYXNzaXN0YW50In0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIgYW5kIHNvIG9uIOKAlCIsInJvbGUiOiJhc3Npc3RhbnQifSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiBhbnkgc3RhZmYgbWVtYmVyIHdob3NlIG51bWJlciBsZWF2ZXMiLCJyb2xlIjoiYXNzaXN0YW50In0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIgYSByZW1haW5kZXIgb2YgMiB3aGVuIiwicm9sZSI6ImFzc2lzdGFudCJ9LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIGRpdmlkZWQgYnkgNyAoIiwicm9sZSI6ImFzc2lzdGFudCJ9LCJmaW5pc2hfcmVhc29uIjpudWxsLCJuYXRpdmVfZmluaXNoX3JlYXNvbiI6bnVsbH1dfQoKZGF0YTogeyJpZCI6Imdlbi0xNzk3NTI5ODU0LWp1ak93RTZhNm90RDFtSnlXTGFFIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rIiwiY3JlYXRlZCI6MTc5NzUyOTg1NCwibW9kZWwiOiJ6LWFpL2dsbS01LjMtZmxhc2giLCJwcm92aWRlciI6IkNvcmVXZWF2ZSIsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiTiIsInJvbGUiOiJhc3Npc3RhbnQifSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiBtb2QgNyA9IDIiLCJyb2xlIjoiYXNzaXN0YW50In0sImZpbmlzaF9yZWFzb24iOm51bGwsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjpudWxsfV19CgpkYXRhOiB7ImlkIjoiZ2VuLTE3OTc1Mjk4NTQtanVqT3dFNmE2b3REMW1KeVdMYUUiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24uY2h1bmsiLCJjcmVhdGVkIjoxNzk3NTI5ODU0LCJtb2RlbCI6InotYWkvZ2xtLTUuMy1mbGFzaCIsInByb3ZpZGVyIjoiQ29yZVdlYXZlIiwiY2hvaWNlcyI6W3siaW5kZXgiOjAsImRlbHRhIjp7ImNvbnRlbnQiOiIpLiIsInJvbGUiOiJhc3Npc3RhbnQifSwiZmluaXNoX3JlYXNvbiI6bnVsbCwibmF0aXZlX2ZpbmlzaF9yZWFzb24iOm51bGx9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwiZGVsdGEiOnsiY29udGVudCI6IiIsInJvbGUiOiJhc3Npc3RhbnQiLCJyZWFzb25pbmciOm51bGx9LCJmaW5pc2hfcmVhc29uIjoic3RvcCIsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjoic3RvcCJ9XX0KCmRhdGE6IHsiaWQiOiJnZW4tMTc5NzUyOTg1NC1qdWpPd0U2YTZvdEQxbUp5V0xhRSIsIm9iamVjdCI6ImNoYXQuY29tcGxldGlvbi5jaHVuayIsImNyZWF0ZWQiOjE3OTc1Mjk4NTQsIm1vZGVsIjoiei1haS9nbG0tNS4zLWZsYXNoIiwicHJvdmlkZXIiOiJDb3JlV2VhdmUiLCJzZXJ2aWNlX3RpZXIiOm51bGwsImNob2ljZXMiOlt7ImluZGV4IjowLCJkZWx0YSI6eyJjb250ZW50IjoiIiwicm9sZSI6ImFzc2lzdGFudCJ9LCJmaW5pc2hfcmVhc29uIjoic3RvcCIsIm5hdGl2ZV9maW5pc2hfcmVhc29uIjoic3RvcCJ9XSwidXNhZ2UiOnsicHJvbXB0X3Rva2VucyI6NzEzMCwiY29tcGxldGlvbl90b2tlbnMiOjY0NywidG90YWxfdG9rZW5zIjo3Nzc3LCJjb3N0IjowLjAwMTEwMTQ2LCJpc19ieW9rIjpmYWxzZSwicHJvbXB0X3Rva2Vuc19kZXRhaWxzIjp7ImNhY2hlZF90b2tlbnMiOjAsImNhY2hlX3dyaXRlX3Rva2VucyI6MCwiYXVkaW9fdG9rZW5zIjowLCJ2aWRlb190b2tlbnMiOjB9LCJjb3N0X2RldGFpbHMiOnsidXBzdHJlYW1faW5mZXJlbmNlX2Nvc3QiOjAuMDAxMTAxNDYsInVwc3RyZWFtX2luZmVyZW5jZV9wcm9tcHRfY29zdCI6MC4wMDA4NTU2LCJ1cHN0cmVhbV9pbmZlcmVuY2VfY29tcGxldGlvbnNfY29zdCI6MC4wMDAyNDU4Nn0sImNvbXBsZXRpb25fdG9rZW5zX2RldGFpbHMiOnsicmVhc29uaW5nX3Rva2VucyI6NTczLCJpbWFnZV90b2tlbnMiOjAsImF1ZGlvX3Rva2VucyI6MH19fQoKZGF0YTogW0RPTkVdCgo=
+  recorded_at: Thu, 17 Dec 2026 17:50:56 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"z-ai/glm-5.3-flash","messages":[{"role":"system","content":"You
+        answer questions about this handbook.\n\nRule 1: staff member 1 closes the
+        stream clinic on day 1.\nRule 2: staff member 2 closes the stream clinic on
+        day 2.\nRule 3: staff member 3 closes the stream clinic on day 3.\nRule 4:
+        staff member 4 closes the stream clinic on day 4.\nRule 5: staff member 5
+        closes the stream clinic on day 5.\nRule 6: staff member 6 closes the stream
+        clinic on day 6.\nRule 7: staff member 7 closes the stream clinic on day 0.\nRule
+        8: staff member 8 closes the stream clinic on day 1.\nRule 9: staff member
+        9 closes the stream clinic on day 2.\nRule 10: staff member 10 closes the
+        stream clinic on day 3.\nRule 11: staff member 11 closes the stream clinic
+        on day 4.\nRule 12: staff member 12 closes the stream clinic on day 5.\nRule
+        13: staff member 13 closes the stream clinic on day 6.\nRule 14: staff member
+        14 closes the stream clinic on day 0.\nRule 15: staff member 15 closes the
+        stream clinic on day 1.\nRule 16: staff member 16 closes the stream clinic
+        on day 2.\nRule 17: staff member 17 closes the stream clinic on day 3.\nRule
+        18: staff member 18 closes the stream clinic on day 4.\nRule 19: staff member
+        19 closes the stream clinic on day 5.\nRule 20: staff member 20 closes the
+        stream clinic on day 6.\nRule 21: staff member 21 closes the stream clinic
+        on day 0.\nRule 22: staff member 22 closes the stream clinic on day 1.\nRule
+        23: staff member 23 closes the stream clinic on day 2.\nRule 24: staff member
+        24 closes the stream clinic on day 3.\nRule 25: staff member 25 closes the
+        stream clinic on day 4.\nRule 26: staff member 26 closes the stream clinic
+        on day 5.\nRule 27: staff member 27 closes the stream clinic on day 6.\nRule
+        28: staff member 28 closes the stream clinic on day 0.\nRule 29: staff member
+        29 closes the stream clinic on day 1.\nRule 30: staff member 30 closes the
+        stream clinic on day 2.\nRule 31: staff member 31 closes the stream clinic
+        on day 3.\nRule 32: staff member 32 closes the stream clinic on day 4.\nRule
+        33: staff member 33 closes the stream clinic on day 5.\nRule 34: staff member
+        34 closes the stream clinic on day 6.\nRule 35: staff member 35 closes the
+        stream clinic on day 0.\nRule 36: staff member 36 closes the stream clinic
+        on day 1.\nRule 37: staff member 37 closes the stream clinic on day 2.\nRule
+        38: staff member 38 closes the stream clinic on day 3.\nRule 39: staff member
+        39 closes the stream clinic on day 4.\nRule 40: staff member 40 closes the
+        stream clinic on day 5.\nRule 41: staff member 41 closes the stream clinic
+        on day 6.\nRule 42: staff member 42 closes the stream clinic on day 0.\nRule
+        43: staff member 43 closes the stream clinic on day 1.\nRule 44: staff member
+        44 closes the stream clinic on day 2.\nRule 45: staff member 45 closes the
+        stream clinic on day 3.\nRule 46: staff member 46 closes the stream clinic
+        on day 4.\nRule 47: staff member 47 closes the stream clinic on day 5.\nRule
+        48: staff member 48 closes the stream clinic on day 6.\nRule 49: staff member
+        49 closes the stream clinic on day 0.\nRule 50: staff member 50 closes the
+        stream clinic on day 1.\nRule 51: staff member 51 closes the stream clinic
+        on day 2.\nRule 52: staff member 52 closes the stream clinic on day 3.\nRule
+        53: staff member 53 closes the stream clinic on day 4.\nRule 54: staff member
+        54 closes the stream clinic on day 5.\nRule 55: staff member 55 closes the
+        stream clinic on day 6.\nRule 56: staff member 56 closes the stream clinic
+        on day 0.\nRule 57: staff member 57 closes the stream clinic on day 1.\nRule
+        58: staff member 58 closes the stream clinic on day 2.\nRule 59: staff member
+        59 closes the stream clinic on day 3.\nRule 60: staff member 60 closes the
+        stream clinic on day 4.\nRule 61: staff member 61 closes the stream clinic
+        on day 5.\nRule 62: staff member 62 closes the stream clinic on day 6.\nRule
+        63: staff member 63 closes the stream clinic on day 0.\nRule 64: staff member
+        64 closes the stream clinic on day 1.\nRule 65: staff member 65 closes the
+        stream clinic on day 2.\nRule 66: staff member 66 closes the stream clinic
+        on day 3.\nRule 67: staff member 67 closes the stream clinic on day 4.\nRule
+        68: staff member 68 closes the stream clinic on day 5.\nRule 69: staff member
+        69 closes the stream clinic on day 6.\nRule 70: staff member 70 closes the
+        stream clinic on day 0.\nRule 71: staff member 71 closes the stream clinic
+        on day 1.\nRule 72: staff member 72 closes the stream clinic on day 2.\nRule
+        73: staff member 73 closes the stream clinic on day 3.\nRule 74: staff member
+        74 closes the stream clinic on day 4.\nRule 75: staff member 75 closes the
+        stream clinic on day 5.\nRule 76: staff member 76 closes the stream clinic
+        on day 6.\nRule 77: staff member 77 closes the stream clinic on day 0.\nRule
+        78: staff member 78 closes the stream clinic on day 1.\nRule 79: staff member
+        79 closes the stream clinic on day 2.\nRule 80: staff member 80 closes the
+        stream clinic on day 3.\nRule 81: staff member 81 closes the stream clinic
+        on day 4.\nRule 82: staff member 82 closes the stream clinic on day 5.\nRule
+        83: staff member 83 closes the stream clinic on day 6.\nRule 84: staff member
+        84 closes the stream clinic on day 0.\nRule 85: staff member 85 closes the
+        stream clinic on day 1.\nRule 86: staff member 86 closes the stream clinic
+        on day 2.\nRule 87: staff member 87 closes the stream clinic on day 3.\nRule
+        88: staff member 88 closes the stream clinic on day 4.\nRule 89: staff member
+        89 closes the stream clinic on day 5.\nRule 90: staff member 90 closes the
+        stream clinic on day 6.\nRule 91: staff member 91 closes the stream clinic
+        on day 0.\nRule 92: staff member 92 closes the stream clinic on day 1.\nRule
+        93: staff member 93 closes the stream clinic on day 2.\nRule 94: staff member
+        94 closes the stream clinic on day 3.\nRule 95: staff member 95 closes the
+        stream clinic on day 4.\nRule 96: staff member 96 closes the stream clinic
+        on day 5.\nRule 97: staff member 97 closes the stream clinic on day 6.\nRule
+        98: staff member 98 closes the stream clinic on day 0.\nRule 99: staff member
+        99 closes the stream clinic on day 1.\nRule 100: staff member 100 closes the
+        stream clinic on day 2.\nRule 101: staff member 101 closes the stream clinic
+        on day 3.\nRule 102: staff member 102 closes the stream clinic on day 4.\nRule
+        103: staff member 103 closes the stream clinic on day 5.\nRule 104: staff
+        member 104 closes the stream clinic on day 6.\nRule 105: staff member 105
+        closes the stream clinic on day 0.\nRule 106: staff member 106 closes the
+        stream clinic on day 1.\nRule 107: staff member 107 closes the stream clinic
+        on day 2.\nRule 108: staff member 108 closes the stream clinic on day 3.\nRule
+        109: staff member 109 closes the stream clinic on day 4.\nRule 110: staff
+        member 110 closes the stream clinic on day 5.\nRule 111: staff member 111
+        closes the stream clinic on day 6.\nRule 112: staff member 112 closes the
+        stream clinic on day 0.\nRule 113: staff member 113 closes the stream clinic
+        on day 1.\nRule 114: staff member 114 closes the stream clinic on day 2.\nRule
+        115: staff member 115 closes the stream clinic on day 3.\nRule 116: staff
+        member 116 closes the stream clinic on day 4.\nRule 117: staff member 117
+        closes the stream clinic on day 5.\nRule 118: staff member 118 closes the
+        stream clinic on day 6.\nRule 119: staff member 119 closes the stream clinic
+        on day 0.\nRule 120: staff member 120 closes the stream clinic on day 1.\nRule
+        121: staff member 121 closes the stream clinic on day 2.\nRule 122: staff
+        member 122 closes the stream clinic on day 3.\nRule 123: staff member 123
+        closes the stream clinic on day 4.\nRule 124: staff member 124 closes the
+        stream clinic on day 5.\nRule 125: staff member 125 closes the stream clinic
+        on day 6.\nRule 126: staff member 126 closes the stream clinic on day 0.\nRule
+        127: staff member 127 closes the stream clinic on day 1.\nRule 128: staff
+        member 128 closes the stream clinic on day 2.\nRule 129: staff member 129
+        closes the stream clinic on day 3.\nRule 130: staff member 130 closes the
+        stream clinic on day 4.\nRule 131: staff member 131 closes the stream clinic
+        on day 5.\nRule 132: staff member 132 closes the stream clinic on day 6.\nRule
+        133: staff member 133 closes the stream clinic on day 0.\nRule 134: staff
+        member 134 closes the stream clinic on day 1.\nRule 135: staff member 135
+        closes the stream clinic on day 2.\nRule 136: staff member 136 closes the
+        stream clinic on day 3.\nRule 137: staff member 137 closes the stream clinic
+        on day 4.\nRule 138: staff member 138 closes the stream clinic on day 5.\nRule
+        139: staff member 139 closes the stream clinic on day 6.\nRule 140: staff
+        member 140 closes the stream clinic on day 0.\nRule 141: staff member 141
+        closes the stream clinic on day 1.\nRule 142: staff member 142 closes the
+        stream clinic on day 2.\nRule 143: staff member 143 closes the stream clinic
+        on day 3.\nRule 144: staff member 144 closes the stream clinic on day 4.\nRule
+        145: staff member 145 closes the stream clinic on day 5.\nRule 146: staff
+        member 146 closes the stream clinic on day 6.\nRule 147: staff member 147
+        closes the stream clinic on day 0.\nRule 148: staff member 148 closes the
+        stream clinic on day 1.\nRule 149: staff member 149 closes the stream clinic
+        on day 2.\nRule 150: staff member 150 closes the stream clinic on day 3.\nRule
+        151: staff member 151 closes the stream clinic on day 4.\nRule 152: staff
+        member 152 closes the stream clinic on day 5.\nRule 153: staff member 153
+        closes the stream clinic on day 6.\nRule 154: staff member 154 closes the
+        stream clinic on day 0.\nRule 155: staff member 155 closes the stream clinic
+        on day 1.\nRule 156: staff member 156 closes the stream clinic on day 2.\nRule
+        157: staff member 157 closes the stream clinic on day 3.\nRule 158: staff
+        member 158 closes the stream clinic on day 4.\nRule 159: staff member 159
+        closes the stream clinic on day 5.\nRule 160: staff member 160 closes the
+        stream clinic on day 6.\nRule 161: staff member 161 closes the stream clinic
+        on day 0.\nRule 162: staff member 162 closes the stream clinic on day 1.\nRule
+        163: staff member 163 closes the stream clinic on day 2.\nRule 164: staff
+        member 164 closes the stream clinic on day 3.\nRule 165: staff member 165
+        closes the stream clinic on day 4.\nRule 166: staff member 166 closes the
+        stream clinic on day 5.\nRule 167: staff member 167 closes the stream clinic
+        on day 6.\nRule 168: staff member 168 closes the stream clinic on day 0.\nRule
+        169: staff member 169 closes the stream clinic on day 1.\nRule 170: staff
+        member 170 closes the stream clinic on day 2.\nRule 171: staff member 171
+        closes the stream clinic on day 3.\nRule 172: staff member 172 closes the
+        stream clinic on day 4.\nRule 173: staff member 173 closes the stream clinic
+        on day 5.\nRule 174: staff member 174 closes the stream clinic on day 6.\nRule
+        175: staff member 175 closes the stream clinic on day 0.\nRule 176: staff
+        member 176 closes the stream clinic on day 1.\nRule 177: staff member 177
+        closes the stream clinic on day 2.\nRule 178: staff member 178 closes the
+        stream clinic on day 3.\nRule 179: staff member 179 closes the stream clinic
+        on day 4.\nRule 180: staff member 180 closes the stream clinic on day 5.\nRule
+        181: staff member 181 closes the stream clinic on day 6.\nRule 182: staff
+        member 182 closes the stream clinic on day 0.\nRule 183: staff member 183
+        closes the stream clinic on day 1.\nRule 184: staff member 184 closes the
+        stream clinic on day 2.\nRule 185: staff member 185 closes the stream clinic
+        on day 3.\nRule 186: staff member 186 closes the stream clinic on day 4.\nRule
+        187: staff member 187 closes the stream clinic on day 5.\nRule 188: staff
+        member 188 closes the stream clinic on day 6.\nRule 189: staff member 189
+        closes the stream clinic on day 0.\nRule 190: staff member 190 closes the
+        stream clinic on day 1.\nRule 191: staff member 191 closes the stream clinic
+        on day 2.\nRule 192: staff member 192 closes the stream clinic on day 3.\nRule
+        193: staff member 193 closes the stream clinic on day 4.\nRule 194: staff
+        member 194 closes the stream clinic on day 5.\nRule 195: staff member 195
+        closes the stream clinic on day 6.\nRule 196: staff member 196 closes the
+        stream clinic on day 0.\nRule 197: staff member 197 closes the stream clinic
+        on day 1.\nRule 198: staff member 198 closes the stream clinic on day 2.\nRule
+        199: staff member 199 closes the stream clinic on day 3.\nRule 200: staff
+        member 200 closes the stream clinic on day 4.\nRule 201: staff member 201
+        closes the stream clinic on day 5.\nRule 202: staff member 202 closes the
+        stream clinic on day 6.\nRule 203: staff member 203 closes the stream clinic
+        on day 0.\nRule 204: staff member 204 closes the stream clinic on day 1.\nRule
+        205: staff member 205 closes the stream clinic on day 2.\nRule 206: staff
+        member 206 closes the stream clinic on day 3.\nRule 207: staff member 207
+        closes the stream clinic on day 4.\nRule 208: staff member 208 closes the
+        stream clinic on day 5.\nRule 209: staff member 209 closes the stream clinic
+        on day 6.\nRule 210: staff member 210 closes the stream clinic on day 0.\nRule
+        211: staff member 211 closes the stream clinic on day 1.\nRule 212: staff
+        member 212 closes the stream clinic on day 2.\nRule 213: staff member 213
+        closes the stream clinic on day 3.\nRule 214: staff member 214 closes the
+        stream clinic on day 4.\nRule 215: staff member 215 closes the stream clinic
+        on day 5.\nRule 216: staff member 216 closes the stream clinic on day 6.\nRule
+        217: staff member 217 closes the stream clinic on day 0.\nRule 218: staff
+        member 218 closes the stream clinic on day 1.\nRule 219: staff member 219
+        closes the stream clinic on day 2.\nRule 220: staff member 220 closes the
+        stream clinic on day 3.\nRule 221: staff member 221 closes the stream clinic
+        on day 4.\nRule 222: staff member 222 closes the stream clinic on day 5.\nRule
+        223: staff member 223 closes the stream clinic on day 6.\nRule 224: staff
+        member 224 closes the stream clinic on day 0.\nRule 225: staff member 225
+        closes the stream clinic on day 1.\nRule 226: staff member 226 closes the
+        stream clinic on day 2.\nRule 227: staff member 227 closes the stream clinic
+        on day 3.\nRule 228: staff member 228 closes the stream clinic on day 4.\nRule
+        229: staff member 229 closes the stream clinic on day 5.\nRule 230: staff
+        member 230 closes the stream clinic on day 6.\nRule 231: staff member 231
+        closes the stream clinic on day 0.\nRule 232: staff member 232 closes the
+        stream clinic on day 1.\nRule 233: staff member 233 closes the stream clinic
+        on day 2.\nRule 234: staff member 234 closes the stream clinic on day 3.\nRule
+        235: staff member 235 closes the stream clinic on day 4.\nRule 236: staff
+        member 236 closes the stream clinic on day 5.\nRule 237: staff member 237
+        closes the stream clinic on day 6.\nRule 238: staff member 238 closes the
+        stream clinic on day 0.\nRule 239: staff member 239 closes the stream clinic
+        on day 1.\nRule 240: staff member 240 closes the stream clinic on day 2.\nRule
+        241: staff member 241 closes the stream clinic on day 3.\nRule 242: staff
+        member 242 closes the stream clinic on day 4.\nRule 243: staff member 243
+        closes the stream clinic on day 5.\nRule 244: staff member 244 closes the
+        stream clinic on day 6.\nRule 245: staff member 245 closes the stream clinic
+        on day 0.\nRule 246: staff member 246 closes the stream clinic on day 1.\nRule
+        247: staff member 247 closes the stream clinic on day 2.\nRule 248: staff
+        member 248 closes the stream clinic on day 3.\nRule 249: staff member 249
+        closes the stream clinic on day 4.\nRule 250: staff member 250 closes the
+        stream clinic on day 5.\nRule 251: staff member 251 closes the stream clinic
+        on day 6.\nRule 252: staff member 252 closes the stream clinic on day 0.\nRule
+        253: staff member 253 closes the stream clinic on day 1.\nRule 254: staff
+        member 254 closes the stream clinic on day 2.\nRule 255: staff member 255
+        closes the stream clinic on day 3.\nRule 256: staff member 256 closes the
+        stream clinic on day 4.\nRule 257: staff member 257 closes the stream clinic
+        on day 5.\nRule 258: staff member 258 closes the stream clinic on day 6.\nRule
+        259: staff member 259 closes the stream clinic on day 0.\nRule 260: staff
+        member 260 closes the stream clinic on day 1.\nRule 261: staff member 261
+        closes the stream clinic on day 2.\nRule 262: staff member 262 closes the
+        stream clinic on day 3.\nRule 263: staff member 263 closes the stream clinic
+        on day 4.\nRule 264: staff member 264 closes the stream clinic on day 5.\nRule
+        265: staff member 265 closes the stream clinic on day 6.\nRule 266: staff
+        member 266 closes the stream clinic on day 0.\nRule 267: staff member 267
+        closes the stream clinic on day 1.\nRule 268: staff member 268 closes the
+        stream clinic on day 2.\nRule 269: staff member 269 closes the stream clinic
+        on day 3.\nRule 270: staff member 270 closes the stream clinic on day 4.\nRule
+        271: staff member 271 closes the stream clinic on day 5.\nRule 272: staff
+        member 272 closes the stream clinic on day 6.\nRule 273: staff member 273
+        closes the stream clinic on day 0.\nRule 274: staff member 274 closes the
+        stream clinic on day 1.\nRule 275: staff member 275 closes the stream clinic
+        on day 2.\nRule 276: staff member 276 closes the stream clinic on day 3.\nRule
+        277: staff member 277 closes the stream clinic on day 4.\nRule 278: staff
+        member 278 closes the stream clinic on day 5.\nRule 279: staff member 279
+        closes the stream clinic on day 6.\nRule 280: staff member 280 closes the
+        stream clinic on day 0.\nRule 281: staff member 281 closes the stream clinic
+        on day 1.\nRule 282: staff member 282 closes the stream clinic on day 2.\nRule
+        283: staff member 283 closes the stream clinic on day 3.\nRule 284: staff
+        member 284 closes the stream clinic on day 4.\nRule 285: staff member 285
+        closes the stream clinic on day 5.\nRule 286: staff member 286 closes the
+        stream clinic on day 6.\nRule 287: staff member 287 closes the stream clinic
+        on day 0.\nRule 288: staff member 288 closes the stream clinic on day 1.\nRule
+        289: staff member 289 closes the stream clinic on day 2.\nRule 290: staff
+        member 290 closes the stream clinic on day 3.\nRule 291: staff member 291
+        closes the stream clinic on day 4.\nRule 292: staff member 292 closes the
+        stream clinic on day 5.\nRule 293: staff member 293 closes the stream clinic
+        on day 6.\nRule 294: staff member 294 closes the stream clinic on day 0.\nRule
+        295: staff member 295 closes the stream clinic on day 1.\nRule 296: staff
+        member 296 closes the stream clinic on day 2.\nRule 297: staff member 297
+        closes the stream clinic on day 3.\nRule 298: staff member 298 closes the
+        stream clinic on day 4.\nRule 299: staff member 299 closes the stream clinic
+        on day 5.\nRule 300: staff member 300 closes the stream clinic on day 6.\nRule
+        301: staff member 301 closes the stream clinic on day 0.\nRule 302: staff
+        member 302 closes the stream clinic on day 1.\nRule 303: staff member 303
+        closes the stream clinic on day 2.\nRule 304: staff member 304 closes the
+        stream clinic on day 3.\nRule 305: staff member 305 closes the stream clinic
+        on day 4.\nRule 306: staff member 306 closes the stream clinic on day 5.\nRule
+        307: staff member 307 closes the stream clinic on day 6.\nRule 308: staff
+        member 308 closes the stream clinic on day 0.\nRule 309: staff member 309
+        closes the stream clinic on day 1.\nRule 310: staff member 310 closes the
+        stream clinic on day 2.\nRule 311: staff member 311 closes the stream clinic
+        on day 3.\nRule 312: staff member 312 closes the stream clinic on day 4.\nRule
+        313: staff member 313 closes the stream clinic on day 5.\nRule 314: staff
+        member 314 closes the stream clinic on day 6.\nRule 315: staff member 315
+        closes the stream clinic on day 0.\nRule 316: staff member 316 closes the
+        stream clinic on day 1.\nRule 317: staff member 317 closes the stream clinic
+        on day 2.\nRule 318: staff member 318 closes the stream clinic on day 3.\nRule
+        319: staff member 319 closes the stream clinic on day 4.\nRule 320: staff
+        member 320 closes the stream clinic on day 5.\nRule 321: staff member 321
+        closes the stream clinic on day 6.\nRule 322: staff member 322 closes the
+        stream clinic on day 0.\nRule 323: staff member 323 closes the stream clinic
+        on day 1.\nRule 324: staff member 324 closes the stream clinic on day 2.\nRule
+        325: staff member 325 closes the stream clinic on day 3.\nRule 326: staff
+        member 326 closes the stream clinic on day 4.\nRule 327: staff member 327
+        closes the stream clinic on day 5.\nRule 328: staff member 328 closes the
+        stream clinic on day 6.\nRule 329: staff member 329 closes the stream clinic
+        on day 0.\nRule 330: staff member 330 closes the stream clinic on day 1.\nRule
+        331: staff member 331 closes the stream clinic on day 2.\nRule 332: staff
+        member 332 closes the stream clinic on day 3.\nRule 333: staff member 333
+        closes the stream clinic on day 4.\nRule 334: staff member 334 closes the
+        stream clinic on day 5.\nRule 335: staff member 335 closes the stream clinic
+        on day 6.\nRule 336: staff member 336 closes the stream clinic on day 0.\nRule
+        337: staff member 337 closes the stream clinic on day 1.\nRule 338: staff
+        member 338 closes the stream clinic on day 2.\nRule 339: staff member 339
+        closes the stream clinic on day 3.\nRule 340: staff member 340 closes the
+        stream clinic on day 4.\nRule 341: staff member 341 closes the stream clinic
+        on day 5.\nRule 342: staff member 342 closes the stream clinic on day 6.\nRule
+        343: staff member 343 closes the stream clinic on day 0.\nRule 344: staff
+        member 344 closes the stream clinic on day 1.\nRule 345: staff member 345
+        closes the stream clinic on day 2.\nRule 346: staff member 346 closes the
+        stream clinic on day 3.\nRule 347: staff member 347 closes the stream clinic
+        on day 4.\nRule 348: staff member 348 closes the stream clinic on day 5.\nRule
+        349: staff member 349 closes the stream clinic on day 6.\nRule 350: staff
+        member 350 closes the stream clinic on day 0.\nRule 351: staff member 351
+        closes the stream clinic on day 1.\nRule 352: staff member 352 closes the
+        stream clinic on day 2.\nRule 353: staff member 353 closes the stream clinic
+        on day 3.\nRule 354: staff member 354 closes the stream clinic on day 4.\nRule
+        355: staff member 355 closes the stream clinic on day 5.\nRule 356: staff
+        member 356 closes the stream clinic on day 6.\nRule 357: staff member 357
+        closes the stream clinic on day 0.\nRule 358: staff member 358 closes the
+        stream clinic on day 1.\nRule 359: staff member 359 closes the stream clinic
+        on day 2.\nRule 360: staff member 360 closes the stream clinic on day 3.\nRule
+        361: staff member 361 closes the stream clinic on day 4.\nRule 362: staff
+        member 362 closes the stream clinic on day 5.\nRule 363: staff member 363
+        closes the stream clinic on day 6.\nRule 364: staff member 364 closes the
+        stream clinic on day 0.\nRule 365: staff member 365 closes the stream clinic
+        on day 1.\nRule 366: staff member 366 closes the stream clinic on day 2.\nRule
+        367: staff member 367 closes the stream clinic on day 3.\nRule 368: staff
+        member 368 closes the stream clinic on day 4.\nRule 369: staff member 369
+        closes the stream clinic on day 5.\nRule 370: staff member 370 closes the
+        stream clinic on day 6.\nRule 371: staff member 371 closes the stream clinic
+        on day 0.\nRule 372: staff member 372 closes the stream clinic on day 1.\nRule
+        373: staff member 373 closes the stream clinic on day 2.\nRule 374: staff
+        member 374 closes the stream clinic on day 3.\nRule 375: staff member 375
+        closes the stream clinic on day 4.\nRule 376: staff member 376 closes the
+        stream clinic on day 5.\nRule 377: staff member 377 closes the stream clinic
+        on day 6.\nRule 378: staff member 378 closes the stream clinic on day 0.\nRule
+        379: staff member 379 closes the stream clinic on day 1.\nRule 380: staff
+        member 380 closes the stream clinic on day 2.\nRule 381: staff member 381
+        closes the stream clinic on day 3.\nRule 382: staff member 382 closes the
+        stream clinic on day 4.\nRule 383: staff member 383 closes the stream clinic
+        on day 5.\nRule 384: staff member 384 closes the stream clinic on day 6.\nRule
+        385: staff member 385 closes the stream clinic on day 0.\nRule 386: staff
+        member 386 closes the stream clinic on day 1.\nRule 387: staff member 387
+        closes the stream clinic on day 2.\nRule 388: staff member 388 closes the
+        stream clinic on day 3.\nRule 389: staff member 389 closes the stream clinic
+        on day 4.\nRule 390: staff member 390 closes the stream clinic on day 5.\nRule
+        391: staff member 391 closes the stream clinic on day 6.\nRule 392: staff
+        member 392 closes the stream clinic on day 0.\nRule 393: staff member 393
+        closes the stream clinic on day 1.\nRule 394: staff member 394 closes the
+        stream clinic on day 2.\nRule 395: staff member 395 closes the stream clinic
+        on day 3.\nRule 396: staff member 396 closes the stream clinic on day 4.\nRule
+        397: staff member 397 closes the stream clinic on day 5.\nRule 398: staff
+        member 398 closes the stream clinic on day 6.\nRule 399: staff member 399
+        closes the stream clinic on day 0.\nRule 400: staff member 400 closes the
+        stream clinic on day 1."},{"role":"user","content":"Who closes on day 5? Name
+        one."}],"provider":{"order":["coreweave"],"allow_fallbacks":false},"stream_options":{"include_usage":true},"stream":true}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Content-Type:
+      - application/json
+      Accept:
+      - text/event-stream
+      Accept-Encoding:
+      - identity
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 17:50:56 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Allow-Origin:
+      - "*"
+      Cache-Control:
+      - no-cache
+      X-Generation-Id:
+      - gen-1797529856-C9WEq3CFbgjV8UCgk7I2
+      Access-Control-Expose-Headers:
+      - WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray,Accept-Ranges,Content-Range
+      X-Openrouter-Release:
+      - api;3685baba-c274-4a83-92a2-a925382afae7
+      Permissions-Policy:
+      - payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com"
+        "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+      Referrer-Policy:
+      - no-referrer, strict-origin-when-cross-origin
+      X-Content-Type-Options:
+      - nosniff
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a6b7c5e19c95b646-YVR
+      Alt-Svc:
+      - h3=":443"; ma=86400
+      Server-Timing:
+      - cfReqDur;dur=301.441
+      Cf-Team:
+      - 3326ba00fd0003f56f5615b400000001
+    body:
+      encoding: UTF-8
+      string: |+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"Looking","reasoning_details":[{"type":"reasoning.text","text":"Looking","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" at the rules, I","reasoning_details":[{"type":"reasoning.text","text":" at the rules, I","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" need to find who","reasoning_details":[{"type":"reasoning.text","text":" need to find who","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" closes the","reasoning_details":[{"type":"reasoning.text","text":" closes the","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" stream clinic on day 5","reasoning_details":[{"type":"reasoning.text","text":" stream clinic on day 5","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":".\n\nRule","reasoning_details":[{"type":"reasoning.text","text":".\n\nRule","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" 5","reasoning_details":[{"type":"reasoning.text","text":" 5","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":": staff member 5","reasoning_details":[{"type":"reasoning.text","text":": staff member 5","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" closes the stream clinic on day","reasoning_details":[{"type":"reasoning.text","text":" closes the stream clinic on day","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" 5.\nRule 12","reasoning_details":[{"type":"reasoning.text","text":" 5.\nRule 12","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":": staff member 12","reasoning_details":[{"type":"reasoning.text","text":": staff member 12","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" closes the stream clinic on day","reasoning_details":[{"type":"reasoning.text","text":" closes the stream clinic on day","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" 5.\nRule 19","reasoning_details":[{"type":"reasoning.text","text":" 5.\nRule 19","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":": staff member 19","reasoning_details":[{"type":"reasoning.text","text":": staff member 19","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" closes the stream clinic on day","reasoning_details":[{"type":"reasoning.text","text":" closes the stream clinic on day","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" 5.\n\n","reasoning_details":[{"type":"reasoning.text","text":" 5.\n\n","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":"So","reasoning_details":[{"type":"reasoning.text","text":"So","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" any","reasoning_details":[{"type":"reasoning.text","text":" any","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" of","reasoning_details":[{"type":"reasoning.text","text":" of","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" these","reasoning_details":[{"type":"reasoning.text","text":" these","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" could","reasoning_details":[{"type":"reasoning.text","text":" could","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" be","reasoning_details":[{"type":"reasoning.text","text":" be","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" the answer. The question asks","reasoning_details":[{"type":"reasoning.text","text":" the answer. The question asks","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" to name one,","reasoning_details":[{"type":"reasoning.text","text":" to name one,","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" so I'll pick","reasoning_details":[{"type":"reasoning.text","text":" so I'll pick","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":" staff member 5.","reasoning_details":[{"type":"reasoning.text","text":" staff member 5.","format":"unknown","index":0}]},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"**","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"Staff member 5** closes","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":" the stream clinic on day ","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"5 (Rule 5).","role":"assistant"},"finish_reason":null,"native_finish_reason":null}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","choices":[{"index":0,"delta":{"content":"","role":"assistant","reasoning":null},"finish_reason":"stop","native_finish_reason":"stop"}]}
+
+        data: {"id":"gen-1797529856-C9WEq3CFbgjV8UCgk7I2","object":"chat.completion.chunk","created":1797529856,"model":"z-ai/glm-5.3-flash","provider":"CoreWeave","service_tier":null,"choices":[{"index":0,"delta":{"content":"","role":"assistant"},"finish_reason":"stop","native_finish_reason":"stop"}],"usage":{"prompt_tokens":7130,"completion_tokens":116,"total_tokens":7246,"cost":0.00018928,"is_byok":false,"prompt_tokens_details":{"cached_tokens":7104,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0.00018928,"upstream_inference_prompt_cost":0.0001452,"upstream_inference_completions_cost":0.00004408},"completion_tokens_details":{"reasoning_tokens":96,"image_tokens":0,"audio_tokens":0}}}
+
+        data: [DONE]
+
+  recorded_at: Thu, 17 Dec 2026 17:50:57 GMT
+recorded_with: VCR 6.4.0
+...

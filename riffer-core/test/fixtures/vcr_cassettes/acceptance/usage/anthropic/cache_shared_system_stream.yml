@@ -1,0 +1,874 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.anthropic.com/v1/messages
+    body:
+      encoding: UTF-8
+      string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Who
+        closes on day 2? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        answer questions about this handbook.\n\nRule 1: staff member 1 closes the
+        stream clinic on day 1.\nRule 2: staff member 2 closes the stream clinic on
+        day 2.\nRule 3: staff member 3 closes the stream clinic on day 3.\nRule 4:
+        staff member 4 closes the stream clinic on day 4.\nRule 5: staff member 5
+        closes the stream clinic on day 5.\nRule 6: staff member 6 closes the stream
+        clinic on day 6.\nRule 7: staff member 7 closes the stream clinic on day 0.\nRule
+        8: staff member 8 closes the stream clinic on day 1.\nRule 9: staff member
+        9 closes the stream clinic on day 2.\nRule 10: staff member 10 closes the
+        stream clinic on day 3.\nRule 11: staff member 11 closes the stream clinic
+        on day 4.\nRule 12: staff member 12 closes the stream clinic on day 5.\nRule
+        13: staff member 13 closes the stream clinic on day 6.\nRule 14: staff member
+        14 closes the stream clinic on day 0.\nRule 15: staff member 15 closes the
+        stream clinic on day 1.\nRule 16: staff member 16 closes the stream clinic
+        on day 2.\nRule 17: staff member 17 closes the stream clinic on day 3.\nRule
+        18: staff member 18 closes the stream clinic on day 4.\nRule 19: staff member
+        19 closes the stream clinic on day 5.\nRule 20: staff member 20 closes the
+        stream clinic on day 6.\nRule 21: staff member 21 closes the stream clinic
+        on day 0.\nRule 22: staff member 22 closes the stream clinic on day 1.\nRule
+        23: staff member 23 closes the stream clinic on day 2.\nRule 24: staff member
+        24 closes the stream clinic on day 3.\nRule 25: staff member 25 closes the
+        stream clinic on day 4.\nRule 26: staff member 26 closes the stream clinic
+        on day 5.\nRule 27: staff member 27 closes the stream clinic on day 6.\nRule
+        28: staff member 28 closes the stream clinic on day 0.\nRule 29: staff member
+        29 closes the stream clinic on day 1.\nRule 30: staff member 30 closes the
+        stream clinic on day 2.\nRule 31: staff member 31 closes the stream clinic
+        on day 3.\nRule 32: staff member 32 closes the stream clinic on day 4.\nRule
+        33: staff member 33 closes the stream clinic on day 5.\nRule 34: staff member
+        34 closes the stream clinic on day 6.\nRule 35: staff member 35 closes the
+        stream clinic on day 0.\nRule 36: staff member 36 closes the stream clinic
+        on day 1.\nRule 37: staff member 37 closes the stream clinic on day 2.\nRule
+        38: staff member 38 closes the stream clinic on day 3.\nRule 39: staff member
+        39 closes the stream clinic on day 4.\nRule 40: staff member 40 closes the
+        stream clinic on day 5.\nRule 41: staff member 41 closes the stream clinic
+        on day 6.\nRule 42: staff member 42 closes the stream clinic on day 0.\nRule
+        43: staff member 43 closes the stream clinic on day 1.\nRule 44: staff member
+        44 closes the stream clinic on day 2.\nRule 45: staff member 45 closes the
+        stream clinic on day 3.\nRule 46: staff member 46 closes the stream clinic
+        on day 4.\nRule 47: staff member 47 closes the stream clinic on day 5.\nRule
+        48: staff member 48 closes the stream clinic on day 6.\nRule 49: staff member
+        49 closes the stream clinic on day 0.\nRule 50: staff member 50 closes the
+        stream clinic on day 1.\nRule 51: staff member 51 closes the stream clinic
+        on day 2.\nRule 52: staff member 52 closes the stream clinic on day 3.\nRule
+        53: staff member 53 closes the stream clinic on day 4.\nRule 54: staff member
+        54 closes the stream clinic on day 5.\nRule 55: staff member 55 closes the
+        stream clinic on day 6.\nRule 56: staff member 56 closes the stream clinic
+        on day 0.\nRule 57: staff member 57 closes the stream clinic on day 1.\nRule
+        58: staff member 58 closes the stream clinic on day 2.\nRule 59: staff member
+        59 closes the stream clinic on day 3.\nRule 60: staff member 60 closes the
+        stream clinic on day 4.\nRule 61: staff member 61 closes the stream clinic
+        on day 5.\nRule 62: staff member 62 closes the stream clinic on day 6.\nRule
+        63: staff member 63 closes the stream clinic on day 0.\nRule 64: staff member
+        64 closes the stream clinic on day 1.\nRule 65: staff member 65 closes the
+        stream clinic on day 2.\nRule 66: staff member 66 closes the stream clinic
+        on day 3.\nRule 67: staff member 67 closes the stream clinic on day 4.\nRule
+        68: staff member 68 closes the stream clinic on day 5.\nRule 69: staff member
+        69 closes the stream clinic on day 6.\nRule 70: staff member 70 closes the
+        stream clinic on day 0.\nRule 71: staff member 71 closes the stream clinic
+        on day 1.\nRule 72: staff member 72 closes the stream clinic on day 2.\nRule
+        73: staff member 73 closes the stream clinic on day 3.\nRule 74: staff member
+        74 closes the stream clinic on day 4.\nRule 75: staff member 75 closes the
+        stream clinic on day 5.\nRule 76: staff member 76 closes the stream clinic
+        on day 6.\nRule 77: staff member 77 closes the stream clinic on day 0.\nRule
+        78: staff member 78 closes the stream clinic on day 1.\nRule 79: staff member
+        79 closes the stream clinic on day 2.\nRule 80: staff member 80 closes the
+        stream clinic on day 3.\nRule 81: staff member 81 closes the stream clinic
+        on day 4.\nRule 82: staff member 82 closes the stream clinic on day 5.\nRule
+        83: staff member 83 closes the stream clinic on day 6.\nRule 84: staff member
+        84 closes the stream clinic on day 0.\nRule 85: staff member 85 closes the
+        stream clinic on day 1.\nRule 86: staff member 86 closes the stream clinic
+        on day 2.\nRule 87: staff member 87 closes the stream clinic on day 3.\nRule
+        88: staff member 88 closes the stream clinic on day 4.\nRule 89: staff member
+        89 closes the stream clinic on day 5.\nRule 90: staff member 90 closes the
+        stream clinic on day 6.\nRule 91: staff member 91 closes the stream clinic
+        on day 0.\nRule 92: staff member 92 closes the stream clinic on day 1.\nRule
+        93: staff member 93 closes the stream clinic on day 2.\nRule 94: staff member
+        94 closes the stream clinic on day 3.\nRule 95: staff member 95 closes the
+        stream clinic on day 4.\nRule 96: staff member 96 closes the stream clinic
+        on day 5.\nRule 97: staff member 97 closes the stream clinic on day 6.\nRule
+        98: staff member 98 closes the stream clinic on day 0.\nRule 99: staff member
+        99 closes the stream clinic on day 1.\nRule 100: staff member 100 closes the
+        stream clinic on day 2.\nRule 101: staff member 101 closes the stream clinic
+        on day 3.\nRule 102: staff member 102 closes the stream clinic on day 4.\nRule
+        103: staff member 103 closes the stream clinic on day 5.\nRule 104: staff
+        member 104 closes the stream clinic on day 6.\nRule 105: staff member 105
+        closes the stream clinic on day 0.\nRule 106: staff member 106 closes the
+        stream clinic on day 1.\nRule 107: staff member 107 closes the stream clinic
+        on day 2.\nRule 108: staff member 108 closes the stream clinic on day 3.\nRule
+        109: staff member 109 closes the stream clinic on day 4.\nRule 110: staff
+        member 110 closes the stream clinic on day 5.\nRule 111: staff member 111
+        closes the stream clinic on day 6.\nRule 112: staff member 112 closes the
+        stream clinic on day 0.\nRule 113: staff member 113 closes the stream clinic
+        on day 1.\nRule 114: staff member 114 closes the stream clinic on day 2.\nRule
+        115: staff member 115 closes the stream clinic on day 3.\nRule 116: staff
+        member 116 closes the stream clinic on day 4.\nRule 117: staff member 117
+        closes the stream clinic on day 5.\nRule 118: staff member 118 closes the
+        stream clinic on day 6.\nRule 119: staff member 119 closes the stream clinic
+        on day 0.\nRule 120: staff member 120 closes the stream clinic on day 1.\nRule
+        121: staff member 121 closes the stream clinic on day 2.\nRule 122: staff
+        member 122 closes the stream clinic on day 3.\nRule 123: staff member 123
+        closes the stream clinic on day 4.\nRule 124: staff member 124 closes the
+        stream clinic on day 5.\nRule 125: staff member 125 closes the stream clinic
+        on day 6.\nRule 126: staff member 126 closes the stream clinic on day 0.\nRule
+        127: staff member 127 closes the stream clinic on day 1.\nRule 128: staff
+        member 128 closes the stream clinic on day 2.\nRule 129: staff member 129
+        closes the stream clinic on day 3.\nRule 130: staff member 130 closes the
+        stream clinic on day 4.\nRule 131: staff member 131 closes the stream clinic
+        on day 5.\nRule 132: staff member 132 closes the stream clinic on day 6.\nRule
+        133: staff member 133 closes the stream clinic on day 0.\nRule 134: staff
+        member 134 closes the stream clinic on day 1.\nRule 135: staff member 135
+        closes the stream clinic on day 2.\nRule 136: staff member 136 closes the
+        stream clinic on day 3.\nRule 137: staff member 137 closes the stream clinic
+        on day 4.\nRule 138: staff member 138 closes the stream clinic on day 5.\nRule
+        139: staff member 139 closes the stream clinic on day 6.\nRule 140: staff
+        member 140 closes the stream clinic on day 0.\nRule 141: staff member 141
+        closes the stream clinic on day 1.\nRule 142: staff member 142 closes the
+        stream clinic on day 2.\nRule 143: staff member 143 closes the stream clinic
+        on day 3.\nRule 144: staff member 144 closes the stream clinic on day 4.\nRule
+        145: staff member 145 closes the stream clinic on day 5.\nRule 146: staff
+        member 146 closes the stream clinic on day 6.\nRule 147: staff member 147
+        closes the stream clinic on day 0.\nRule 148: staff member 148 closes the
+        stream clinic on day 1.\nRule 149: staff member 149 closes the stream clinic
+        on day 2.\nRule 150: staff member 150 closes the stream clinic on day 3.\nRule
+        151: staff member 151 closes the stream clinic on day 4.\nRule 152: staff
+        member 152 closes the stream clinic on day 5.\nRule 153: staff member 153
+        closes the stream clinic on day 6.\nRule 154: staff member 154 closes the
+        stream clinic on day 0.\nRule 155: staff member 155 closes the stream clinic
+        on day 1.\nRule 156: staff member 156 closes the stream clinic on day 2.\nRule
+        157: staff member 157 closes the stream clinic on day 3.\nRule 158: staff
+        member 158 closes the stream clinic on day 4.\nRule 159: staff member 159
+        closes the stream clinic on day 5.\nRule 160: staff member 160 closes the
+        stream clinic on day 6.\nRule 161: staff member 161 closes the stream clinic
+        on day 0.\nRule 162: staff member 162 closes the stream clinic on day 1.\nRule
+        163: staff member 163 closes the stream clinic on day 2.\nRule 164: staff
+        member 164 closes the stream clinic on day 3.\nRule 165: staff member 165
+        closes the stream clinic on day 4.\nRule 166: staff member 166 closes the
+        stream clinic on day 5.\nRule 167: staff member 167 closes the stream clinic
+        on day 6.\nRule 168: staff member 168 closes the stream clinic on day 0.\nRule
+        169: staff member 169 closes the stream clinic on day 1.\nRule 170: staff
+        member 170 closes the stream clinic on day 2.\nRule 171: staff member 171
+        closes the stream clinic on day 3.\nRule 172: staff member 172 closes the
+        stream clinic on day 4.\nRule 173: staff member 173 closes the stream clinic
+        on day 5.\nRule 174: staff member 174 closes the stream clinic on day 6.\nRule
+        175: staff member 175 closes the stream clinic on day 0.\nRule 176: staff
+        member 176 closes the stream clinic on day 1.\nRule 177: staff member 177
+        closes the stream clinic on day 2.\nRule 178: staff member 178 closes the
+        stream clinic on day 3.\nRule 179: staff member 179 closes the stream clinic
+        on day 4.\nRule 180: staff member 180 closes the stream clinic on day 5.\nRule
+        181: staff member 181 closes the stream clinic on day 6.\nRule 182: staff
+        member 182 closes the stream clinic on day 0.\nRule 183: staff member 183
+        closes the stream clinic on day 1.\nRule 184: staff member 184 closes the
+        stream clinic on day 2.\nRule 185: staff member 185 closes the stream clinic
+        on day 3.\nRule 186: staff member 186 closes the stream clinic on day 4.\nRule
+        187: staff member 187 closes the stream clinic on day 5.\nRule 188: staff
+        member 188 closes the stream clinic on day 6.\nRule 189: staff member 189
+        closes the stream clinic on day 0.\nRule 190: staff member 190 closes the
+        stream clinic on day 1.\nRule 191: staff member 191 closes the stream clinic
+        on day 2.\nRule 192: staff member 192 closes the stream clinic on day 3.\nRule
+        193: staff member 193 closes the stream clinic on day 4.\nRule 194: staff
+        member 194 closes the stream clinic on day 5.\nRule 195: staff member 195
+        closes the stream clinic on day 6.\nRule 196: staff member 196 closes the
+        stream clinic on day 0.\nRule 197: staff member 197 closes the stream clinic
+        on day 1.\nRule 198: staff member 198 closes the stream clinic on day 2.\nRule
+        199: staff member 199 closes the stream clinic on day 3.\nRule 200: staff
+        member 200 closes the stream clinic on day 4.\nRule 201: staff member 201
+        closes the stream clinic on day 5.\nRule 202: staff member 202 closes the
+        stream clinic on day 6.\nRule 203: staff member 203 closes the stream clinic
+        on day 0.\nRule 204: staff member 204 closes the stream clinic on day 1.\nRule
+        205: staff member 205 closes the stream clinic on day 2.\nRule 206: staff
+        member 206 closes the stream clinic on day 3.\nRule 207: staff member 207
+        closes the stream clinic on day 4.\nRule 208: staff member 208 closes the
+        stream clinic on day 5.\nRule 209: staff member 209 closes the stream clinic
+        on day 6.\nRule 210: staff member 210 closes the stream clinic on day 0.\nRule
+        211: staff member 211 closes the stream clinic on day 1.\nRule 212: staff
+        member 212 closes the stream clinic on day 2.\nRule 213: staff member 213
+        closes the stream clinic on day 3.\nRule 214: staff member 214 closes the
+        stream clinic on day 4.\nRule 215: staff member 215 closes the stream clinic
+        on day 5.\nRule 216: staff member 216 closes the stream clinic on day 6.\nRule
+        217: staff member 217 closes the stream clinic on day 0.\nRule 218: staff
+        member 218 closes the stream clinic on day 1.\nRule 219: staff member 219
+        closes the stream clinic on day 2.\nRule 220: staff member 220 closes the
+        stream clinic on day 3.\nRule 221: staff member 221 closes the stream clinic
+        on day 4.\nRule 222: staff member 222 closes the stream clinic on day 5.\nRule
+        223: staff member 223 closes the stream clinic on day 6.\nRule 224: staff
+        member 224 closes the stream clinic on day 0.\nRule 225: staff member 225
+        closes the stream clinic on day 1.\nRule 226: staff member 226 closes the
+        stream clinic on day 2.\nRule 227: staff member 227 closes the stream clinic
+        on day 3.\nRule 228: staff member 228 closes the stream clinic on day 4.\nRule
+        229: staff member 229 closes the stream clinic on day 5.\nRule 230: staff
+        member 230 closes the stream clinic on day 6.\nRule 231: staff member 231
+        closes the stream clinic on day 0.\nRule 232: staff member 232 closes the
+        stream clinic on day 1.\nRule 233: staff member 233 closes the stream clinic
+        on day 2.\nRule 234: staff member 234 closes the stream clinic on day 3.\nRule
+        235: staff member 235 closes the stream clinic on day 4.\nRule 236: staff
+        member 236 closes the stream clinic on day 5.\nRule 237: staff member 237
+        closes the stream clinic on day 6.\nRule 238: staff member 238 closes the
+        stream clinic on day 0.\nRule 239: staff member 239 closes the stream clinic
+        on day 1.\nRule 240: staff member 240 closes the stream clinic on day 2.\nRule
+        241: staff member 241 closes the stream clinic on day 3.\nRule 242: staff
+        member 242 closes the stream clinic on day 4.\nRule 243: staff member 243
+        closes the stream clinic on day 5.\nRule 244: staff member 244 closes the
+        stream clinic on day 6.\nRule 245: staff member 245 closes the stream clinic
+        on day 0.\nRule 246: staff member 246 closes the stream clinic on day 1.\nRule
+        247: staff member 247 closes the stream clinic on day 2.\nRule 248: staff
+        member 248 closes the stream clinic on day 3.\nRule 249: staff member 249
+        closes the stream clinic on day 4.\nRule 250: staff member 250 closes the
+        stream clinic on day 5.\nRule 251: staff member 251 closes the stream clinic
+        on day 6.\nRule 252: staff member 252 closes the stream clinic on day 0.\nRule
+        253: staff member 253 closes the stream clinic on day 1.\nRule 254: staff
+        member 254 closes the stream clinic on day 2.\nRule 255: staff member 255
+        closes the stream clinic on day 3.\nRule 256: staff member 256 closes the
+        stream clinic on day 4.\nRule 257: staff member 257 closes the stream clinic
+        on day 5.\nRule 258: staff member 258 closes the stream clinic on day 6.\nRule
+        259: staff member 259 closes the stream clinic on day 0.\nRule 260: staff
+        member 260 closes the stream clinic on day 1.\nRule 261: staff member 261
+        closes the stream clinic on day 2.\nRule 262: staff member 262 closes the
+        stream clinic on day 3.\nRule 263: staff member 263 closes the stream clinic
+        on day 4.\nRule 264: staff member 264 closes the stream clinic on day 5.\nRule
+        265: staff member 265 closes the stream clinic on day 6.\nRule 266: staff
+        member 266 closes the stream clinic on day 0.\nRule 267: staff member 267
+        closes the stream clinic on day 1.\nRule 268: staff member 268 closes the
+        stream clinic on day 2.\nRule 269: staff member 269 closes the stream clinic
+        on day 3.\nRule 270: staff member 270 closes the stream clinic on day 4.\nRule
+        271: staff member 271 closes the stream clinic on day 5.\nRule 272: staff
+        member 272 closes the stream clinic on day 6.\nRule 273: staff member 273
+        closes the stream clinic on day 0.\nRule 274: staff member 274 closes the
+        stream clinic on day 1.\nRule 275: staff member 275 closes the stream clinic
+        on day 2.\nRule 276: staff member 276 closes the stream clinic on day 3.\nRule
+        277: staff member 277 closes the stream clinic on day 4.\nRule 278: staff
+        member 278 closes the stream clinic on day 5.\nRule 279: staff member 279
+        closes the stream clinic on day 6.\nRule 280: staff member 280 closes the
+        stream clinic on day 0.\nRule 281: staff member 281 closes the stream clinic
+        on day 1.\nRule 282: staff member 282 closes the stream clinic on day 2.\nRule
+        283: staff member 283 closes the stream clinic on day 3.\nRule 284: staff
+        member 284 closes the stream clinic on day 4.\nRule 285: staff member 285
+        closes the stream clinic on day 5.\nRule 286: staff member 286 closes the
+        stream clinic on day 6.\nRule 287: staff member 287 closes the stream clinic
+        on day 0.\nRule 288: staff member 288 closes the stream clinic on day 1.\nRule
+        289: staff member 289 closes the stream clinic on day 2.\nRule 290: staff
+        member 290 closes the stream clinic on day 3.\nRule 291: staff member 291
+        closes the stream clinic on day 4.\nRule 292: staff member 292 closes the
+        stream clinic on day 5.\nRule 293: staff member 293 closes the stream clinic
+        on day 6.\nRule 294: staff member 294 closes the stream clinic on day 0.\nRule
+        295: staff member 295 closes the stream clinic on day 1.\nRule 296: staff
+        member 296 closes the stream clinic on day 2.\nRule 297: staff member 297
+        closes the stream clinic on day 3.\nRule 298: staff member 298 closes the
+        stream clinic on day 4.\nRule 299: staff member 299 closes the stream clinic
+        on day 5.\nRule 300: staff member 300 closes the stream clinic on day 6.\nRule
+        301: staff member 301 closes the stream clinic on day 0.\nRule 302: staff
+        member 302 closes the stream clinic on day 1.\nRule 303: staff member 303
+        closes the stream clinic on day 2.\nRule 304: staff member 304 closes the
+        stream clinic on day 3.\nRule 305: staff member 305 closes the stream clinic
+        on day 4.\nRule 306: staff member 306 closes the stream clinic on day 5.\nRule
+        307: staff member 307 closes the stream clinic on day 6.\nRule 308: staff
+        member 308 closes the stream clinic on day 0.\nRule 309: staff member 309
+        closes the stream clinic on day 1.\nRule 310: staff member 310 closes the
+        stream clinic on day 2.\nRule 311: staff member 311 closes the stream clinic
+        on day 3.\nRule 312: staff member 312 closes the stream clinic on day 4.\nRule
+        313: staff member 313 closes the stream clinic on day 5.\nRule 314: staff
+        member 314 closes the stream clinic on day 6.\nRule 315: staff member 315
+        closes the stream clinic on day 0.\nRule 316: staff member 316 closes the
+        stream clinic on day 1.\nRule 317: staff member 317 closes the stream clinic
+        on day 2.\nRule 318: staff member 318 closes the stream clinic on day 3.\nRule
+        319: staff member 319 closes the stream clinic on day 4.\nRule 320: staff
+        member 320 closes the stream clinic on day 5.\nRule 321: staff member 321
+        closes the stream clinic on day 6.\nRule 322: staff member 322 closes the
+        stream clinic on day 0.\nRule 323: staff member 323 closes the stream clinic
+        on day 1.\nRule 324: staff member 324 closes the stream clinic on day 2.\nRule
+        325: staff member 325 closes the stream clinic on day 3.\nRule 326: staff
+        member 326 closes the stream clinic on day 4.\nRule 327: staff member 327
+        closes the stream clinic on day 5.\nRule 328: staff member 328 closes the
+        stream clinic on day 6.\nRule 329: staff member 329 closes the stream clinic
+        on day 0.\nRule 330: staff member 330 closes the stream clinic on day 1.\nRule
+        331: staff member 331 closes the stream clinic on day 2.\nRule 332: staff
+        member 332 closes the stream clinic on day 3.\nRule 333: staff member 333
+        closes the stream clinic on day 4.\nRule 334: staff member 334 closes the
+        stream clinic on day 5.\nRule 335: staff member 335 closes the stream clinic
+        on day 6.\nRule 336: staff member 336 closes the stream clinic on day 0.\nRule
+        337: staff member 337 closes the stream clinic on day 1.\nRule 338: staff
+        member 338 closes the stream clinic on day 2.\nRule 339: staff member 339
+        closes the stream clinic on day 3.\nRule 340: staff member 340 closes the
+        stream clinic on day 4.\nRule 341: staff member 341 closes the stream clinic
+        on day 5.\nRule 342: staff member 342 closes the stream clinic on day 6.\nRule
+        343: staff member 343 closes the stream clinic on day 0.\nRule 344: staff
+        member 344 closes the stream clinic on day 1.\nRule 345: staff member 345
+        closes the stream clinic on day 2.\nRule 346: staff member 346 closes the
+        stream clinic on day 3.\nRule 347: staff member 347 closes the stream clinic
+        on day 4.\nRule 348: staff member 348 closes the stream clinic on day 5.\nRule
+        349: staff member 349 closes the stream clinic on day 6.\nRule 350: staff
+        member 350 closes the stream clinic on day 0.\nRule 351: staff member 351
+        closes the stream clinic on day 1.\nRule 352: staff member 352 closes the
+        stream clinic on day 2.\nRule 353: staff member 353 closes the stream clinic
+        on day 3.\nRule 354: staff member 354 closes the stream clinic on day 4.\nRule
+        355: staff member 355 closes the stream clinic on day 5.\nRule 356: staff
+        member 356 closes the stream clinic on day 6.\nRule 357: staff member 357
+        closes the stream clinic on day 0.\nRule 358: staff member 358 closes the
+        stream clinic on day 1.\nRule 359: staff member 359 closes the stream clinic
+        on day 2.\nRule 360: staff member 360 closes the stream clinic on day 3.\nRule
+        361: staff member 361 closes the stream clinic on day 4.\nRule 362: staff
+        member 362 closes the stream clinic on day 5.\nRule 363: staff member 363
+        closes the stream clinic on day 6.\nRule 364: staff member 364 closes the
+        stream clinic on day 0.\nRule 365: staff member 365 closes the stream clinic
+        on day 1.\nRule 366: staff member 366 closes the stream clinic on day 2.\nRule
+        367: staff member 367 closes the stream clinic on day 3.\nRule 368: staff
+        member 368 closes the stream clinic on day 4.\nRule 369: staff member 369
+        closes the stream clinic on day 5.\nRule 370: staff member 370 closes the
+        stream clinic on day 6.\nRule 371: staff member 371 closes the stream clinic
+        on day 0.\nRule 372: staff member 372 closes the stream clinic on day 1.\nRule
+        373: staff member 373 closes the stream clinic on day 2.\nRule 374: staff
+        member 374 closes the stream clinic on day 3.\nRule 375: staff member 375
+        closes the stream clinic on day 4.\nRule 376: staff member 376 closes the
+        stream clinic on day 5.\nRule 377: staff member 377 closes the stream clinic
+        on day 6.\nRule 378: staff member 378 closes the stream clinic on day 0.\nRule
+        379: staff member 379 closes the stream clinic on day 1.\nRule 380: staff
+        member 380 closes the stream clinic on day 2.\nRule 381: staff member 381
+        closes the stream clinic on day 3.\nRule 382: staff member 382 closes the
+        stream clinic on day 4.\nRule 383: staff member 383 closes the stream clinic
+        on day 5.\nRule 384: staff member 384 closes the stream clinic on day 6.\nRule
+        385: staff member 385 closes the stream clinic on day 0.\nRule 386: staff
+        member 386 closes the stream clinic on day 1.\nRule 387: staff member 387
+        closes the stream clinic on day 2.\nRule 388: staff member 388 closes the
+        stream clinic on day 3.\nRule 389: staff member 389 closes the stream clinic
+        on day 4.\nRule 390: staff member 390 closes the stream clinic on day 5.\nRule
+        391: staff member 391 closes the stream clinic on day 6.\nRule 392: staff
+        member 392 closes the stream clinic on day 0.\nRule 393: staff member 393
+        closes the stream clinic on day 1.\nRule 394: staff member 394 closes the
+        stream clinic on day 2.\nRule 395: staff member 395 closes the stream clinic
+        on day 3.\nRule 396: staff member 396 closes the stream clinic on day 4.\nRule
+        397: staff member 397 closes the stream clinic on day 5.\nRule 398: staff
+        member 398 closes the stream clinic on day 6.\nRule 399: staff member 399
+        closes the stream clinic on day 0.\nRule 400: staff member 400 closes the
+        stream clinic on day 1.","cache_control":{"type":"ephemeral"}}],"stream":true}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Anthropic-Version:
+      - '2026-10-21'
+      Content-Type:
+      - application/json
+      Accept:
+      - text/event-stream
+      Accept-Encoding:
+      - identity
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 17:57:49 GMT
+      Content-Type:
+      - text/event-stream; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cache-Control:
+      - no-cache
+      Accept-Encoding:
+      - gzip, identity
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Request-Id:
+      - req_011Ci7jMftLBTnwmxsZsib96
+      Traceresponse:
+      - 00-2e4303b27d8d9e86ac45ba1b07cddb48-17a5ed2e2bf1db56-01
+      Vary:
+      - Accept-Encoding
+      Server-Timing:
+      - cfReqDur;dur=524.745
+      - x-originResponse;dur=87
+      Server:
+      - cloudflare
+      X-Robots-Tag:
+      - none
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Cf-Cache-Status:
+      - DYNAMIC
+      Cf-Ray:
+      - a6b7cff5af31b646-YVR
+      Cf-Team:
+      - 3326c04d880003f56f67d19400000001
+    body:
+      encoding: UTF-8
+      string: |+
+        event: message_start
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011Ci7jMg41NkjVvc21ttBmp","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":10429,"ephemeral_1h_input_tokens":0},"output_tokens":8,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}            }
+
+        event: content_block_start
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}        }
+
+        event: ping
+        data: {"type": "ping"}
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}}
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQSnwYKEAgkGAI4AUIIdGhpbmtpbmcSDHa3Afy697+zDN2xvhoMvCqgypCUAGq2/IucIjBWZeeObbC/vpx45VZSf9RUEzDLFtwSiVWw/jPu5Mnymdkjb9oc18LGAwvLY38dbNYqvAXJyFJ3362/SQwgfBs1qERVVKcAjD/0XPWxI72uyDRhFDRpD1CH5lZgj0DS4ZfqCgvFv91MeeveIpC9Ct79X5tcYIQ41oJZyfcuBhMA48++sKfGET2RDEVg45QWTgcPpFOneyn5XRSq25zP2argZIU7p1aXwEIuRrGYsItPl0I1N13cZbOIZejafNrHTtm+qeiNOCIje4tbuHkZL3nNKqTUOJgU+yD+ZOObzQppZd/JwCgRlPMMdmMbaOwSOCB+CVdkc70uVGrcNT4gSu+b6Z1QQtuim9BupgJNKTI9ia7G6a0VmDx3aAxr5hAn5M9ySNTczCZVlqocHiFGVXiMRxE41Fe9YTeu5WDW04Ja8EoSAV7sTWIiyzqgpqRzyasZ9H7IsekIgHkdLESaqvt1c//o+S2GpDgB43P/eaeY3Chx/QCCu3/Yu3Ik3U4e7m8tIC0FWSS95ugP1dG51NXBiS5nBCdNeIqZOuOZ/el0ulfincODy5J1x2qJaYBQyeGYt9yy4z23tTlXOQiM/GmcHKLoOqxvVIvFBoAJTtXL3zd0rgnWiEx9ZbdDk4WxqAKRT9ywEfQdZSdVrZ0sZlyCoQUfbGXUwCJiEuQIw1eVUrjdKjfsSjUlg35rx4VXk4NEDsMN4GBAm8O6wfm36qsLpquLQGS+5YsU05kYBSuFbJlexb5jZoiwPwzl8zygZodOffwbglUZhFMsbVIaxFLqFU0CtSgdf0payaCfY1mijg/jlpCGXT7FEu+SQgrlmkepFIR6Smn6frTrXTugQlhJYtpt7neuwxKmLoQYyVhM9XIIgIf59Z7nc0yzwYRwRwyHeLLYIj92cZYGy8o3zYXol+oGCeTu+CS8KN59WVjPdJFLbbK02lGrO2Pw4WOtuZj1ue7sKJGrAq/Bc69Cxds4bvAmxWerNqW4v2khstrXGAE="}       }
+
+        event: content_block_stop
+        data: {"type":"content_block_stop","index":0        }
+
+        event: content_block_start
+        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"**"} }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 2** clos"}     }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"es the stream clinic on"}          }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" day 2 (Rule"}     }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" 2)."}            }
+
+        event: content_block_stop
+        data: {"type":"content_block_stop","index":1            }
+
+        event: message_delta
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"output_tokens":99,"output_tokens_details":{"thinking_tokens":69}} }
+
+        event: message_stop
+        data: {"type":"message_stop"            }
+
+  recorded_at: Thu, 17 Dec 2026 17:57:49 GMT
+- request:
+    method: post
+    uri: https://api.anthropic.com/v1/messages
+    body:
+      encoding: UTF-8
+      string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Who
+        closes on day 5? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        answer questions about this handbook.\n\nRule 1: staff member 1 closes the
+        stream clinic on day 1.\nRule 2: staff member 2 closes the stream clinic on
+        day 2.\nRule 3: staff member 3 closes the stream clinic on day 3.\nRule 4:
+        staff member 4 closes the stream clinic on day 4.\nRule 5: staff member 5
+        closes the stream clinic on day 5.\nRule 6: staff member 6 closes the stream
+        clinic on day 6.\nRule 7: staff member 7 closes the stream clinic on day 0.\nRule
+        8: staff member 8 closes the stream clinic on day 1.\nRule 9: staff member
+        9 closes the stream clinic on day 2.\nRule 10: staff member 10 closes the
+        stream clinic on day 3.\nRule 11: staff member 11 closes the stream clinic
+        on day 4.\nRule 12: staff member 12 closes the stream clinic on day 5.\nRule
+        13: staff member 13 closes the stream clinic on day 6.\nRule 14: staff member
+        14 closes the stream clinic on day 0.\nRule 15: staff member 15 closes the
+        stream clinic on day 1.\nRule 16: staff member 16 closes the stream clinic
+        on day 2.\nRule 17: staff member 17 closes the stream clinic on day 3.\nRule
+        18: staff member 18 closes the stream clinic on day 4.\nRule 19: staff member
+        19 closes the stream clinic on day 5.\nRule 20: staff member 20 closes the
+        stream clinic on day 6.\nRule 21: staff member 21 closes the stream clinic
+        on day 0.\nRule 22: staff member 22 closes the stream clinic on day 1.\nRule
+        23: staff member 23 closes the stream clinic on day 2.\nRule 24: staff member
+        24 closes the stream clinic on day 3.\nRule 25: staff member 25 closes the
+        stream clinic on day 4.\nRule 26: staff member 26 closes the stream clinic
+        on day 5.\nRule 27: staff member 27 closes the stream clinic on day 6.\nRule
+        28: staff member 28 closes the stream clinic on day 0.\nRule 29: staff member
+        29 closes the stream clinic on day 1.\nRule 30: staff member 30 closes the
+        stream clinic on day 2.\nRule 31: staff member 31 closes the stream clinic
+        on day 3.\nRule 32: staff member 32 closes the stream clinic on day 4.\nRule
+        33: staff member 33 closes the stream clinic on day 5.\nRule 34: staff member
+        34 closes the stream clinic on day 6.\nRule 35: staff member 35 closes the
+        stream clinic on day 0.\nRule 36: staff member 36 closes the stream clinic
+        on day 1.\nRule 37: staff member 37 closes the stream clinic on day 2.\nRule
+        38: staff member 38 closes the stream clinic on day 3.\nRule 39: staff member
+        39 closes the stream clinic on day 4.\nRule 40: staff member 40 closes the
+        stream clinic on day 5.\nRule 41: staff member 41 closes the stream clinic
+        on day 6.\nRule 42: staff member 42 closes the stream clinic on day 0.\nRule
+        43: staff member 43 closes the stream clinic on day 1.\nRule 44: staff member
+        44 closes the stream clinic on day 2.\nRule 45: staff member 45 closes the
+        stream clinic on day 3.\nRule 46: staff member 46 closes the stream clinic
+        on day 4.\nRule 47: staff member 47 closes the stream clinic on day 5.\nRule
+        48: staff member 48 closes the stream clinic on day 6.\nRule 49: staff member
+        49 closes the stream clinic on day 0.\nRule 50: staff member 50 closes the
+        stream clinic on day 1.\nRule 51: staff member 51 closes the stream clinic
+        on day 2.\nRule 52: staff member 52 closes the stream clinic on day 3.\nRule
+        53: staff member 53 closes the stream clinic on day 4.\nRule 54: staff member
+        54 closes the stream clinic on day 5.\nRule 55: staff member 55 closes the
+        stream clinic on day 6.\nRule 56: staff member 56 closes the stream clinic
+        on day 0.\nRule 57: staff member 57 closes the stream clinic on day 1.\nRule
+        58: staff member 58 closes the stream clinic on day 2.\nRule 59: staff member
+        59 closes the stream clinic on day 3.\nRule 60: staff member 60 closes the
+        stream clinic on day 4.\nRule 61: staff member 61 closes the stream clinic
+        on day 5.\nRule 62: staff member 62 closes the stream clinic on day 6.\nRule
+        63: staff member 63 closes the stream clinic on day 0.\nRule 64: staff member
+        64 closes the stream clinic on day 1.\nRule 65: staff member 65 closes the
+        stream clinic on day 2.\nRule 66: staff member 66 closes the stream clinic
+        on day 3.\nRule 67: staff member 67 closes the stream clinic on day 4.\nRule
+        68: staff member 68 closes the stream clinic on day 5.\nRule 69: staff member
+        69 closes the stream clinic on day 6.\nRule 70: staff member 70 closes the
+        stream clinic on day 0.\nRule 71: staff member 71 closes the stream clinic
+        on day 1.\nRule 72: staff member 72 closes the stream clinic on day 2.\nRule
+        73: staff member 73 closes the stream clinic on day 3.\nRule 74: staff member
+        74 closes the stream clinic on day 4.\nRule 75: staff member 75 closes the
+        stream clinic on day 5.\nRule 76: staff member 76 closes the stream clinic
+        on day 6.\nRule 77: staff member 77 closes the stream clinic on day 0.\nRule
+        78: staff member 78 closes the stream clinic on day 1.\nRule 79: staff member
+        79 closes the stream clinic on day 2.\nRule 80: staff member 80 closes the
+        stream clinic on day 3.\nRule 81: staff member 81 closes the stream clinic
+        on day 4.\nRule 82: staff member 82 closes the stream clinic on day 5.\nRule
+        83: staff member 83 closes the stream clinic on day 6.\nRule 84: staff member
+        84 closes the stream clinic on day 0.\nRule 85: staff member 85 closes the
+        stream clinic on day 1.\nRule 86: staff member 86 closes the stream clinic
+        on day 2.\nRule 87: staff member 87 closes the stream clinic on day 3.\nRule
+        88: staff member 88 closes the stream clinic on day 4.\nRule 89: staff member
+        89 closes the stream clinic on day 5.\nRule 90: staff member 90 closes the
+        stream clinic on day 6.\nRule 91: staff member 91 closes the stream clinic
+        on day 0.\nRule 92: staff member 92 closes the stream clinic on day 1.\nRule
+        93: staff member 93 closes the stream clinic on day 2.\nRule 94: staff member
+        94 closes the stream clinic on day 3.\nRule 95: staff member 95 closes the
+        stream clinic on day 4.\nRule 96: staff member 96 closes the stream clinic
+        on day 5.\nRule 97: staff member 97 closes the stream clinic on day 6.\nRule
+        98: staff member 98 closes the stream clinic on day 0.\nRule 99: staff member
+        99 closes the stream clinic on day 1.\nRule 100: staff member 100 closes the
+        stream clinic on day 2.\nRule 101: staff member 101 closes the stream clinic
+        on day 3.\nRule 102: staff member 102 closes the stream clinic on day 4.\nRule
+        103: staff member 103 closes the stream clinic on day 5.\nRule 104: staff
+        member 104 closes the stream clinic on day 6.\nRule 105: staff member 105
+        closes the stream clinic on day 0.\nRule 106: staff member 106 closes the
+        stream clinic on day 1.\nRule 107: staff member 107 closes the stream clinic
+        on day 2.\nRule 108: staff member 108 closes the stream clinic on day 3.\nRule
+        109: staff member 109 closes the stream clinic on day 4.\nRule 110: staff
+        member 110 closes the stream clinic on day 5.\nRule 111: staff member 111
+        closes the stream clinic on day 6.\nRule 112: staff member 112 closes the
+        stream clinic on day 0.\nRule 113: staff member 113 closes the stream clinic
+        on day 1.\nRule 114: staff member 114 closes the stream clinic on day 2.\nRule
+        115: staff member 115 closes the stream clinic on day 3.\nRule 116: staff
+        member 116 closes the stream clinic on day 4.\nRule 117: staff member 117
+        closes the stream clinic on day 5.\nRule 118: staff member 118 closes the
+        stream clinic on day 6.\nRule 119: staff member 119 closes the stream clinic
+        on day 0.\nRule 120: staff member 120 closes the stream clinic on day 1.\nRule
+        121: staff member 121 closes the stream clinic on day 2.\nRule 122: staff
+        member 122 closes the stream clinic on day 3.\nRule 123: staff member 123
+        closes the stream clinic on day 4.\nRule 124: staff member 124 closes the
+        stream clinic on day 5.\nRule 125: staff member 125 closes the stream clinic
+        on day 6.\nRule 126: staff member 126 closes the stream clinic on day 0.\nRule
+        127: staff member 127 closes the stream clinic on day 1.\nRule 128: staff
+        member 128 closes the stream clinic on day 2.\nRule 129: staff member 129
+        closes the stream clinic on day 3.\nRule 130: staff member 130 closes the
+        stream clinic on day 4.\nRule 131: staff member 131 closes the stream clinic
+        on day 5.\nRule 132: staff member 132 closes the stream clinic on day 6.\nRule
+        133: staff member 133 closes the stream clinic on day 0.\nRule 134: staff
+        member 134 closes the stream clinic on day 1.\nRule 135: staff member 135
+        closes the stream clinic on day 2.\nRule 136: staff member 136 closes the
+        stream clinic on day 3.\nRule 137: staff member 137 closes the stream clinic
+        on day 4.\nRule 138: staff member 138 closes the stream clinic on day 5.\nRule
+        139: staff member 139 closes the stream clinic on day 6.\nRule 140: staff
+        member 140 closes the stream clinic on day 0.\nRule 141: staff member 141
+        closes the stream clinic on day 1.\nRule 142: staff member 142 closes the
+        stream clinic on day 2.\nRule 143: staff member 143 closes the stream clinic
+        on day 3.\nRule 144: staff member 144 closes the stream clinic on day 4.\nRule
+        145: staff member 145 closes the stream clinic on day 5.\nRule 146: staff
+        member 146 closes the stream clinic on day 6.\nRule 147: staff member 147
+        closes the stream clinic on day 0.\nRule 148: staff member 148 closes the
+        stream clinic on day 1.\nRule 149: staff member 149 closes the stream clinic
+        on day 2.\nRule 150: staff member 150 closes the stream clinic on day 3.\nRule
+        151: staff member 151 closes the stream clinic on day 4.\nRule 152: staff
+        member 152 closes the stream clinic on day 5.\nRule 153: staff member 153
+        closes the stream clinic on day 6.\nRule 154: staff member 154 closes the
+        stream clinic on day 0.\nRule 155: staff member 155 closes the stream clinic
+        on day 1.\nRule 156: staff member 156 closes the stream clinic on day 2.\nRule
+        157: staff member 157 closes the stream clinic on day 3.\nRule 158: staff
+        member 158 closes the stream clinic on day 4.\nRule 159: staff member 159
+        closes the stream clinic on day 5.\nRule 160: staff member 160 closes the
+        stream clinic on day 6.\nRule 161: staff member 161 closes the stream clinic
+        on day 0.\nRule 162: staff member 162 closes the stream clinic on day 1.\nRule
+        163: staff member 163 closes the stream clinic on day 2.\nRule 164: staff
+        member 164 closes the stream clinic on day 3.\nRule 165: staff member 165
+        closes the stream clinic on day 4.\nRule 166: staff member 166 closes the
+        stream clinic on day 5.\nRule 167: staff member 167 closes the stream clinic
+        on day 6.\nRule 168: staff member 168 closes the stream clinic on day 0.\nRule
+        169: staff member 169 closes the stream clinic on day 1.\nRule 170: staff
+        member 170 closes the stream clinic on day 2.\nRule 171: staff member 171
+        closes the stream clinic on day 3.\nRule 172: staff member 172 closes the
+        stream clinic on day 4.\nRule 173: staff member 173 closes the stream clinic
+        on day 5.\nRule 174: staff member 174 closes the stream clinic on day 6.\nRule
+        175: staff member 175 closes the stream clinic on day 0.\nRule 176: staff
+        member 176 closes the stream clinic on day 1.\nRule 177: staff member 177
+        closes the stream clinic on day 2.\nRule 178: staff member 178 closes the
+        stream clinic on day 3.\nRule 179: staff member 179 closes the stream clinic
+        on day 4.\nRule 180: staff member 180 closes the stream clinic on day 5.\nRule
+        181: staff member 181 closes the stream clinic on day 6.\nRule 182: staff
+        member 182 closes the stream clinic on day 0.\nRule 183: staff member 183
+        closes the stream clinic on day 1.\nRule 184: staff member 184 closes the
+        stream clinic on day 2.\nRule 185: staff member 185 closes the stream clinic
+        on day 3.\nRule 186: staff member 186 closes the stream clinic on day 4.\nRule
+        187: staff member 187 closes the stream clinic on day 5.\nRule 188: staff
+        member 188 closes the stream clinic on day 6.\nRule 189: staff member 189
+        closes the stream clinic on day 0.\nRule 190: staff member 190 closes the
+        stream clinic on day 1.\nRule 191: staff member 191 closes the stream clinic
+        on day 2.\nRule 192: staff member 192 closes the stream clinic on day 3.\nRule
+        193: staff member 193 closes the stream clinic on day 4.\nRule 194: staff
+        member 194 closes the stream clinic on day 5.\nRule 195: staff member 195
+        closes the stream clinic on day 6.\nRule 196: staff member 196 closes the
+        stream clinic on day 0.\nRule 197: staff member 197 closes the stream clinic
+        on day 1.\nRule 198: staff member 198 closes the stream clinic on day 2.\nRule
+        199: staff member 199 closes the stream clinic on day 3.\nRule 200: staff
+        member 200 closes the stream clinic on day 4.\nRule 201: staff member 201
+        closes the stream clinic on day 5.\nRule 202: staff member 202 closes the
+        stream clinic on day 6.\nRule 203: staff member 203 closes the stream clinic
+        on day 0.\nRule 204: staff member 204 closes the stream clinic on day 1.\nRule
+        205: staff member 205 closes the stream clinic on day 2.\nRule 206: staff
+        member 206 closes the stream clinic on day 3.\nRule 207: staff member 207
+        closes the stream clinic on day 4.\nRule 208: staff member 208 closes the
+        stream clinic on day 5.\nRule 209: staff member 209 closes the stream clinic
+        on day 6.\nRule 210: staff member 210 closes the stream clinic on day 0.\nRule
+        211: staff member 211 closes the stream clinic on day 1.\nRule 212: staff
+        member 212 closes the stream clinic on day 2.\nRule 213: staff member 213
+        closes the stream clinic on day 3.\nRule 214: staff member 214 closes the
+        stream clinic on day 4.\nRule 215: staff member 215 closes the stream clinic
+        on day 5.\nRule 216: staff member 216 closes the stream clinic on day 6.\nRule
+        217: staff member 217 closes the stream clinic on day 0.\nRule 218: staff
+        member 218 closes the stream clinic on day 1.\nRule 219: staff member 219
+        closes the stream clinic on day 2.\nRule 220: staff member 220 closes the
+        stream clinic on day 3.\nRule 221: staff member 221 closes the stream clinic
+        on day 4.\nRule 222: staff member 222 closes the stream clinic on day 5.\nRule
+        223: staff member 223 closes the stream clinic on day 6.\nRule 224: staff
+        member 224 closes the stream clinic on day 0.\nRule 225: staff member 225
+        closes the stream clinic on day 1.\nRule 226: staff member 226 closes the
+        stream clinic on day 2.\nRule 227: staff member 227 closes the stream clinic
+        on day 3.\nRule 228: staff member 228 closes the stream clinic on day 4.\nRule
+        229: staff member 229 closes the stream clinic on day 5.\nRule 230: staff
+        member 230 closes the stream clinic on day 6.\nRule 231: staff member 231
+        closes the stream clinic on day 0.\nRule 232: staff member 232 closes the
+        stream clinic on day 1.\nRule 233: staff member 233 closes the stream clinic
+        on day 2.\nRule 234: staff member 234 closes the stream clinic on day 3.\nRule
+        235: staff member 235 closes the stream clinic on day 4.\nRule 236: staff
+        member 236 closes the stream clinic on day 5.\nRule 237: staff member 237
+        closes the stream clinic on day 6.\nRule 238: staff member 238 closes the
+        stream clinic on day 0.\nRule 239: staff member 239 closes the stream clinic
+        on day 1.\nRule 240: staff member 240 closes the stream clinic on day 2.\nRule
+        241: staff member 241 closes the stream clinic on day 3.\nRule 242: staff
+        member 242 closes the stream clinic on day 4.\nRule 243: staff member 243
+        closes the stream clinic on day 5.\nRule 244: staff member 244 closes the
+        stream clinic on day 6.\nRule 245: staff member 245 closes the stream clinic
+        on day 0.\nRule 246: staff member 246 closes the stream clinic on day 1.\nRule
+        247: staff member 247 closes the stream clinic on day 2.\nRule 248: staff
+        member 248 closes the stream clinic on day 3.\nRule 249: staff member 249
+        closes the stream clinic on day 4.\nRule 250: staff member 250 closes the
+        stream clinic on day 5.\nRule 251: staff member 251 closes the stream clinic
+        on day 6.\nRule 252: staff member 252 closes the stream clinic on day 0.\nRule
+        253: staff member 253 closes the stream clinic on day 1.\nRule 254: staff
+        member 254 closes the stream clinic on day 2.\nRule 255: staff member 255
+        closes the stream clinic on day 3.\nRule 256: staff member 256 closes the
+        stream clinic on day 4.\nRule 257: staff member 257 closes the stream clinic
+        on day 5.\nRule 258: staff member 258 closes the stream clinic on day 6.\nRule
+        259: staff member 259 closes the stream clinic on day 0.\nRule 260: staff
+        member 260 closes the stream clinic on day 1.\nRule 261: staff member 261
+        closes the stream clinic on day 2.\nRule 262: staff member 262 closes the
+        stream clinic on day 3.\nRule 263: staff member 263 closes the stream clinic
+        on day 4.\nRule 264: staff member 264 closes the stream clinic on day 5.\nRule
+        265: staff member 265 closes the stream clinic on day 6.\nRule 266: staff
+        member 266 closes the stream clinic on day 0.\nRule 267: staff member 267
+        closes the stream clinic on day 1.\nRule 268: staff member 268 closes the
+        stream clinic on day 2.\nRule 269: staff member 269 closes the stream clinic
+        on day 3.\nRule 270: staff member 270 closes the stream clinic on day 4.\nRule
+        271: staff member 271 closes the stream clinic on day 5.\nRule 272: staff
+        member 272 closes the stream clinic on day 6.\nRule 273: staff member 273
+        closes the stream clinic on day 0.\nRule 274: staff member 274 closes the
+        stream clinic on day 1.\nRule 275: staff member 275 closes the stream clinic
+        on day 2.\nRule 276: staff member 276 closes the stream clinic on day 3.\nRule
+        277: staff member 277 closes the stream clinic on day 4.\nRule 278: staff
+        member 278 closes the stream clinic on day 5.\nRule 279: staff member 279
+        closes the stream clinic on day 6.\nRule 280: staff member 280 closes the
+        stream clinic on day 0.\nRule 281: staff member 281 closes the stream clinic
+        on day 1.\nRule 282: staff member 282 closes the stream clinic on day 2.\nRule
+        283: staff member 283 closes the stream clinic on day 3.\nRule 284: staff
+        member 284 closes the stream clinic on day 4.\nRule 285: staff member 285
+        closes the stream clinic on day 5.\nRule 286: staff member 286 closes the
+        stream clinic on day 6.\nRule 287: staff member 287 closes the stream clinic
+        on day 0.\nRule 288: staff member 288 closes the stream clinic on day 1.\nRule
+        289: staff member 289 closes the stream clinic on day 2.\nRule 290: staff
+        member 290 closes the stream clinic on day 3.\nRule 291: staff member 291
+        closes the stream clinic on day 4.\nRule 292: staff member 292 closes the
+        stream clinic on day 5.\nRule 293: staff member 293 closes the stream clinic
+        on day 6.\nRule 294: staff member 294 closes the stream clinic on day 0.\nRule
+        295: staff member 295 closes the stream clinic on day 1.\nRule 296: staff
+        member 296 closes the stream clinic on day 2.\nRule 297: staff member 297
+        closes the stream clinic on day 3.\nRule 298: staff member 298 closes the
+        stream clinic on day 4.\nRule 299: staff member 299 closes the stream clinic
+        on day 5.\nRule 300: staff member 300 closes the stream clinic on day 6.\nRule
+        301: staff member 301 closes the stream clinic on day 0.\nRule 302: staff
+        member 302 closes the stream clinic on day 1.\nRule 303: staff member 303
+        closes the stream clinic on day 2.\nRule 304: staff member 304 closes the
+        stream clinic on day 3.\nRule 305: staff member 305 closes the stream clinic
+        on day 4.\nRule 306: staff member 306 closes the stream clinic on day 5.\nRule
+        307: staff member 307 closes the stream clinic on day 6.\nRule 308: staff
+        member 308 closes the stream clinic on day 0.\nRule 309: staff member 309
+        closes the stream clinic on day 1.\nRule 310: staff member 310 closes the
+        stream clinic on day 2.\nRule 311: staff member 311 closes the stream clinic
+        on day 3.\nRule 312: staff member 312 closes the stream clinic on day 4.\nRule
+        313: staff member 313 closes the stream clinic on day 5.\nRule 314: staff
+        member 314 closes the stream clinic on day 6.\nRule 315: staff member 315
+        closes the stream clinic on day 0.\nRule 316: staff member 316 closes the
+        stream clinic on day 1.\nRule 317: staff member 317 closes the stream clinic
+        on day 2.\nRule 318: staff member 318 closes the stream clinic on day 3.\nRule
+        319: staff member 319 closes the stream clinic on day 4.\nRule 320: staff
+        member 320 closes the stream clinic on day 5.\nRule 321: staff member 321
+        closes the stream clinic on day 6.\nRule 322: staff member 322 closes the
+        stream clinic on day 0.\nRule 323: staff member 323 closes the stream clinic
+        on day 1.\nRule 324: staff member 324 closes the stream clinic on day 2.\nRule
+        325: staff member 325 closes the stream clinic on day 3.\nRule 326: staff
+        member 326 closes the stream clinic on day 4.\nRule 327: staff member 327
+        closes the stream clinic on day 5.\nRule 328: staff member 328 closes the
+        stream clinic on day 6.\nRule 329: staff member 329 closes the stream clinic
+        on day 0.\nRule 330: staff member 330 closes the stream clinic on day 1.\nRule
+        331: staff member 331 closes the stream clinic on day 2.\nRule 332: staff
+        member 332 closes the stream clinic on day 3.\nRule 333: staff member 333
+        closes the stream clinic on day 4.\nRule 334: staff member 334 closes the
+        stream clinic on day 5.\nRule 335: staff member 335 closes the stream clinic
+        on day 6.\nRule 336: staff member 336 closes the stream clinic on day 0.\nRule
+        337: staff member 337 closes the stream clinic on day 1.\nRule 338: staff
+        member 338 closes the stream clinic on day 2.\nRule 339: staff member 339
+        closes the stream clinic on day 3.\nRule 340: staff member 340 closes the
+        stream clinic on day 4.\nRule 341: staff member 341 closes the stream clinic
+        on day 5.\nRule 342: staff member 342 closes the stream clinic on day 6.\nRule
+        343: staff member 343 closes the stream clinic on day 0.\nRule 344: staff
+        member 344 closes the stream clinic on day 1.\nRule 345: staff member 345
+        closes the stream clinic on day 2.\nRule 346: staff member 346 closes the
+        stream clinic on day 3.\nRule 347: staff member 347 closes the stream clinic
+        on day 4.\nRule 348: staff member 348 closes the stream clinic on day 5.\nRule
+        349: staff member 349 closes the stream clinic on day 6.\nRule 350: staff
+        member 350 closes the stream clinic on day 0.\nRule 351: staff member 351
+        closes the stream clinic on day 1.\nRule 352: staff member 352 closes the
+        stream clinic on day 2.\nRule 353: staff member 353 closes the stream clinic
+        on day 3.\nRule 354: staff member 354 closes the stream clinic on day 4.\nRule
+        355: staff member 355 closes the stream clinic on day 5.\nRule 356: staff
+        member 356 closes the stream clinic on day 6.\nRule 357: staff member 357
+        closes the stream clinic on day 0.\nRule 358: staff member 358 closes the
+        stream clinic on day 1.\nRule 359: staff member 359 closes the stream clinic
+        on day 2.\nRule 360: staff member 360 closes the stream clinic on day 3.\nRule
+        361: staff member 361 closes the stream clinic on day 4.\nRule 362: staff
+        member 362 closes the stream clinic on day 5.\nRule 363: staff member 363
+        closes the stream clinic on day 6.\nRule 364: staff member 364 closes the
+        stream clinic on day 0.\nRule 365: staff member 365 closes the stream clinic
+        on day 1.\nRule 366: staff member 366 closes the stream clinic on day 2.\nRule
+        367: staff member 367 closes the stream clinic on day 3.\nRule 368: staff
+        member 368 closes the stream clinic on day 4.\nRule 369: staff member 369
+        closes the stream clinic on day 5.\nRule 370: staff member 370 closes the
+        stream clinic on day 6.\nRule 371: staff member 371 closes the stream clinic
+        on day 0.\nRule 372: staff member 372 closes the stream clinic on day 1.\nRule
+        373: staff member 373 closes the stream clinic on day 2.\nRule 374: staff
+        member 374 closes the stream clinic on day 3.\nRule 375: staff member 375
+        closes the stream clinic on day 4.\nRule 376: staff member 376 closes the
+        stream clinic on day 5.\nRule 377: staff member 377 closes the stream clinic
+        on day 6.\nRule 378: staff member 378 closes the stream clinic on day 0.\nRule
+        379: staff member 379 closes the stream clinic on day 1.\nRule 380: staff
+        member 380 closes the stream clinic on day 2.\nRule 381: staff member 381
+        closes the stream clinic on day 3.\nRule 382: staff member 382 closes the
+        stream clinic on day 4.\nRule 383: staff member 383 closes the stream clinic
+        on day 5.\nRule 384: staff member 384 closes the stream clinic on day 6.\nRule
+        385: staff member 385 closes the stream clinic on day 0.\nRule 386: staff
+        member 386 closes the stream clinic on day 1.\nRule 387: staff member 387
+        closes the stream clinic on day 2.\nRule 388: staff member 388 closes the
+        stream clinic on day 3.\nRule 389: staff member 389 closes the stream clinic
+        on day 4.\nRule 390: staff member 390 closes the stream clinic on day 5.\nRule
+        391: staff member 391 closes the stream clinic on day 6.\nRule 392: staff
+        member 392 closes the stream clinic on day 0.\nRule 393: staff member 393
+        closes the stream clinic on day 1.\nRule 394: staff member 394 closes the
+        stream clinic on day 2.\nRule 395: staff member 395 closes the stream clinic
+        on day 3.\nRule 396: staff member 396 closes the stream clinic on day 4.\nRule
+        397: staff member 397 closes the stream clinic on day 5.\nRule 398: staff
+        member 398 closes the stream clinic on day 6.\nRule 399: staff member 399
+        closes the stream clinic on day 0.\nRule 400: staff member 400 closes the
+        stream clinic on day 1.","cache_control":{"type":"ephemeral"}}],"stream":true}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Anthropic-Version:
+      - '2026-10-21'
+      Content-Type:
+      - application/json
+      Accept:
+      - text/event-stream
+      Accept-Encoding:
+      - identity
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 17:57:50 GMT
+      Content-Type:
+      - text/event-stream; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cache-Control:
+      - no-cache
+      Accept-Encoding:
+      - gzip, identity
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Request-Id:
+      - req_011Ci7jMjqDTz8hJ3WwkrR4n
+      Traceresponse:
+      - 00-e44e69be9465e11481d27dd08d10c518-e02c54ae17a34894-01
+      Vary:
+      - Accept-Encoding
+      Server-Timing:
+      - cfReqDur;dur=529.686
+      - x-originResponse;dur=71
+      Server:
+      - cloudflare
+      X-Robots-Tag:
+      - none
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Cf-Cache-Status:
+      - DYNAMIC
+      Cf-Ray:
+      - a6b7cffb5ae9b646-YVR
+      Cf-Team:
+      - 3326c051100003f56f67e47400000001
+    body:
+      encoding: UTF-8
+      string: |+
+        event: message_start
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011Ci7jMjwfZdjEBr6mCoNCZ","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"cache_creation":{"ephemeral_5m_input_tokens":15,"ephemeral_1h_input_tokens":0},"output_tokens":3,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null} }
+
+        event: content_block_start
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}
+
+        event: ping
+        data: {"type": "ping"}
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}            }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQS0gUKEAgkGAI4AUIIdGhpbmtpbmcSDMh+KOlhB6YjcGaPwxoMDCiUBbSVjLE2WPTPIjAL/NIzi6BTWWw1CKmbrdsCC6YcmMdNz3XZ4lA55uKuAsNgHXTqvMNEhFuOEqP6M3Mq7wTzRvKHxlO5ZWFlaWqVnsqOdpBzxxXEkeRjZzdqbPXq1ETdGOidJw8sRiESoUHtHpvVt1O6lknt534Qnc3unOhhhvBIoqL8XadN9z2SpduRdoZLhWCxF4Q9lOiyAFTYzYvmmDKMdS8MFMtS30CsubEqp1q6zk6plBrQ6xpWHyk4vLigfWufzaKytpp2ywGeN5tZHZkR1XUpSEzRpGAs96lPgVF6vHA+LRSmADXAp4z89A2kpje9XSih8SZp71u5bqFfGgjF6Wufshsa+k3ZG0ar1nCmLJsRrjivRcJ2SZ0ZmSSJQ+I6sHywUXqxLvV87586aJy+dFMyPCjVekMdezL24LHb+rRuJ37rsffOQhpeMf0lIK4aieEsZ6OuDNt975LqwbaGRd8bujil2w5QkSj7AxN5n7hbnWDZrQtNs23sDCWMWMzZwk1zI63omsJ68REuBM7J9wrMA9kJjGQXLw2MfHUjS2jgwbM/zpWbp5dQRRKnxa6xfnMQQWV5KDyZ+Dl23kr0MU4DFs++i5D+VNKC9VlHlb2PljHpoRV2U4Bcj8H1fVZhUhvPLzJKRWVvSVflQHsYIZ/P7KcyAq7Lk1pLRGrXLYEbIcmXBvttV8nY8OcW43gIWhtVPmoiZSBY0TiPUdREb1eYvXZkDSTrEMXLzhAC5j0zDhSKEYwfz6CBaEB4sgtg2wdw7hJiKC3kEN0+1ktuxnPG2DZdvuzPjkMOhCxInt7AMqIDua1Adi+mWTft/2pMqHQUAxXdarmVaDqtoTQ5MAuYp3GoOvhpayy+RvDEYXaiQVNB6dUO2oWLti83/5oZrlSrJl5+oep4RxgB"}         }
+
+        event: content_block_stop
+        data: {"type":"content_block_stop","index":0}
+
+        event: content_block_start
+        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}         }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member"} }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" 5 closes the stream"}           }
+
+        event: content_block_delta
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" clinic on day 5."}    }
+
+        event: content_block_stop
+        data: {"type":"content_block_stop","index":1        }
+
+        event: message_delta
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"output_tokens":53,"output_tokens_details":{"thinking_tokens":31}}     }
+
+        event: message_stop
+        data: {"type":"message_stop"        }
+
+  recorded_at: Thu, 17 Dec 2026 17:57:50 GMT
+recorded_with: VCR 6.4.0
+...

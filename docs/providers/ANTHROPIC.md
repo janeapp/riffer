@@ -94,6 +94,23 @@ model_options web_search: true
 model_options web_search: {max_uses: 3}
 ```
 
+### cache_control
+
+Enable prompt caching. Riffer sends the value as the top-level `cache_control` field and also puts it on one block, giving the request two cache breakpoints:
+
+- A **static** breakpoint on the last system block, or on the last of the agent's own tools when there is no system prompt. The tools come before the system prompt in the cached prefix, so a request that starts a new conversation or asks a different question still reads the system prompt and tool definitions from cache. Web search and deferred tools never carry it.
+- A **moving** breakpoint from the top-level field, which the API places on the request's last block. The second and later calls in a tool loop, and later turns in a conversation, read the accumulated conversation from cache.
+
+```ruby
+# 5-minute TTL (default)
+model_options cache_control: {type: "ephemeral"}
+
+# 1-hour TTL
+model_options cache_control: {type: "ephemeral", ttl: "1h"}
+```
+
+Both breakpoints share the same `ttl`. Caching is opt-in: omit `cache_control` and no breakpoint is sent. A breakpoint is only honored once the content before it reaches the model's minimum cacheable length (see [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)), and is silently ignored below it. Verify hits via `response.token_usage.cache_read_tokens`.
+
 ## Example
 
 ```ruby
@@ -254,7 +271,7 @@ end
 Things to know:
 
 - At least one tool in the request must not be deferred, or the API returns a 400. Riffer raises `Riffer::InvalidToolsError` before sending such a request, for example from a direct `generate_text` or `stream_text` call with `deferred_tools:` and no `tools:`; web search counts as a tool that isn't deferred. An agent can't get there, since [building one](../AGENTS.md#deferred_tools-experimental) with deferred tools and no tool to load them raises the same error.
-- A deferred tool can't carry `cache_control` (400). Riffer never sets it on a tool; the top-level `model_options cache_control: {type: "ephemeral"}` works with deferred tools.
+- A deferred tool can't carry `cache_control` (400). Riffer never sets it on a deferred tool, so [`cache_control`](#cache_control) works with deferred tools.
 - Deferred loading needs Claude Haiku 4.5, Sonnet 4.5, Opus 4.5 or a later model. An older model gets the API's own error.
 
 With the [gateway strategy](../AGENTS.md#deferred-tools-strategy-experimental), `deferred_tools [...], strategy: :gateway`, riffer sends the [gateway](../TOOLS.md#the-gateway-strategy) instead of loading them natively.
