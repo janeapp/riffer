@@ -1,0 +1,868 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.openai.com/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"input":[{"role":"developer","content":"You answer questions about
+        this handbook.\n\nRule 1: staff member 1 closes the stream clinic on day 1.\nRule
+        2: staff member 2 closes the stream clinic on day 2.\nRule 3: staff member
+        3 closes the stream clinic on day 3.\nRule 4: staff member 4 closes the stream
+        clinic on day 4.\nRule 5: staff member 5 closes the stream clinic on day 5.\nRule
+        6: staff member 6 closes the stream clinic on day 6.\nRule 7: staff member
+        7 closes the stream clinic on day 0.\nRule 8: staff member 8 closes the stream
+        clinic on day 1.\nRule 9: staff member 9 closes the stream clinic on day 2.\nRule
+        10: staff member 10 closes the stream clinic on day 3.\nRule 11: staff member
+        11 closes the stream clinic on day 4.\nRule 12: staff member 12 closes the
+        stream clinic on day 5.\nRule 13: staff member 13 closes the stream clinic
+        on day 6.\nRule 14: staff member 14 closes the stream clinic on day 0.\nRule
+        15: staff member 15 closes the stream clinic on day 1.\nRule 16: staff member
+        16 closes the stream clinic on day 2.\nRule 17: staff member 17 closes the
+        stream clinic on day 3.\nRule 18: staff member 18 closes the stream clinic
+        on day 4.\nRule 19: staff member 19 closes the stream clinic on day 5.\nRule
+        20: staff member 20 closes the stream clinic on day 6.\nRule 21: staff member
+        21 closes the stream clinic on day 0.\nRule 22: staff member 22 closes the
+        stream clinic on day 1.\nRule 23: staff member 23 closes the stream clinic
+        on day 2.\nRule 24: staff member 24 closes the stream clinic on day 3.\nRule
+        25: staff member 25 closes the stream clinic on day 4.\nRule 26: staff member
+        26 closes the stream clinic on day 5.\nRule 27: staff member 27 closes the
+        stream clinic on day 6.\nRule 28: staff member 28 closes the stream clinic
+        on day 0.\nRule 29: staff member 29 closes the stream clinic on day 1.\nRule
+        30: staff member 30 closes the stream clinic on day 2.\nRule 31: staff member
+        31 closes the stream clinic on day 3.\nRule 32: staff member 32 closes the
+        stream clinic on day 4.\nRule 33: staff member 33 closes the stream clinic
+        on day 5.\nRule 34: staff member 34 closes the stream clinic on day 6.\nRule
+        35: staff member 35 closes the stream clinic on day 0.\nRule 36: staff member
+        36 closes the stream clinic on day 1.\nRule 37: staff member 37 closes the
+        stream clinic on day 2.\nRule 38: staff member 38 closes the stream clinic
+        on day 3.\nRule 39: staff member 39 closes the stream clinic on day 4.\nRule
+        40: staff member 40 closes the stream clinic on day 5.\nRule 41: staff member
+        41 closes the stream clinic on day 6.\nRule 42: staff member 42 closes the
+        stream clinic on day 0.\nRule 43: staff member 43 closes the stream clinic
+        on day 1.\nRule 44: staff member 44 closes the stream clinic on day 2.\nRule
+        45: staff member 45 closes the stream clinic on day 3.\nRule 46: staff member
+        46 closes the stream clinic on day 4.\nRule 47: staff member 47 closes the
+        stream clinic on day 5.\nRule 48: staff member 48 closes the stream clinic
+        on day 6.\nRule 49: staff member 49 closes the stream clinic on day 0.\nRule
+        50: staff member 50 closes the stream clinic on day 1.\nRule 51: staff member
+        51 closes the stream clinic on day 2.\nRule 52: staff member 52 closes the
+        stream clinic on day 3.\nRule 53: staff member 53 closes the stream clinic
+        on day 4.\nRule 54: staff member 54 closes the stream clinic on day 5.\nRule
+        55: staff member 55 closes the stream clinic on day 6.\nRule 56: staff member
+        56 closes the stream clinic on day 0.\nRule 57: staff member 57 closes the
+        stream clinic on day 1.\nRule 58: staff member 58 closes the stream clinic
+        on day 2.\nRule 59: staff member 59 closes the stream clinic on day 3.\nRule
+        60: staff member 60 closes the stream clinic on day 4.\nRule 61: staff member
+        61 closes the stream clinic on day 5.\nRule 62: staff member 62 closes the
+        stream clinic on day 6.\nRule 63: staff member 63 closes the stream clinic
+        on day 0.\nRule 64: staff member 64 closes the stream clinic on day 1.\nRule
+        65: staff member 65 closes the stream clinic on day 2.\nRule 66: staff member
+        66 closes the stream clinic on day 3.\nRule 67: staff member 67 closes the
+        stream clinic on day 4.\nRule 68: staff member 68 closes the stream clinic
+        on day 5.\nRule 69: staff member 69 closes the stream clinic on day 6.\nRule
+        70: staff member 70 closes the stream clinic on day 0.\nRule 71: staff member
+        71 closes the stream clinic on day 1.\nRule 72: staff member 72 closes the
+        stream clinic on day 2.\nRule 73: staff member 73 closes the stream clinic
+        on day 3.\nRule 74: staff member 74 closes the stream clinic on day 4.\nRule
+        75: staff member 75 closes the stream clinic on day 5.\nRule 76: staff member
+        76 closes the stream clinic on day 6.\nRule 77: staff member 77 closes the
+        stream clinic on day 0.\nRule 78: staff member 78 closes the stream clinic
+        on day 1.\nRule 79: staff member 79 closes the stream clinic on day 2.\nRule
+        80: staff member 80 closes the stream clinic on day 3.\nRule 81: staff member
+        81 closes the stream clinic on day 4.\nRule 82: staff member 82 closes the
+        stream clinic on day 5.\nRule 83: staff member 83 closes the stream clinic
+        on day 6.\nRule 84: staff member 84 closes the stream clinic on day 0.\nRule
+        85: staff member 85 closes the stream clinic on day 1.\nRule 86: staff member
+        86 closes the stream clinic on day 2.\nRule 87: staff member 87 closes the
+        stream clinic on day 3.\nRule 88: staff member 88 closes the stream clinic
+        on day 4.\nRule 89: staff member 89 closes the stream clinic on day 5.\nRule
+        90: staff member 90 closes the stream clinic on day 6.\nRule 91: staff member
+        91 closes the stream clinic on day 0.\nRule 92: staff member 92 closes the
+        stream clinic on day 1.\nRule 93: staff member 93 closes the stream clinic
+        on day 2.\nRule 94: staff member 94 closes the stream clinic on day 3.\nRule
+        95: staff member 95 closes the stream clinic on day 4.\nRule 96: staff member
+        96 closes the stream clinic on day 5.\nRule 97: staff member 97 closes the
+        stream clinic on day 6.\nRule 98: staff member 98 closes the stream clinic
+        on day 0.\nRule 99: staff member 99 closes the stream clinic on day 1.\nRule
+        100: staff member 100 closes the stream clinic on day 2.\nRule 101: staff
+        member 101 closes the stream clinic on day 3.\nRule 102: staff member 102
+        closes the stream clinic on day 4.\nRule 103: staff member 103 closes the
+        stream clinic on day 5.\nRule 104: staff member 104 closes the stream clinic
+        on day 6.\nRule 105: staff member 105 closes the stream clinic on day 0.\nRule
+        106: staff member 106 closes the stream clinic on day 1.\nRule 107: staff
+        member 107 closes the stream clinic on day 2.\nRule 108: staff member 108
+        closes the stream clinic on day 3.\nRule 109: staff member 109 closes the
+        stream clinic on day 4.\nRule 110: staff member 110 closes the stream clinic
+        on day 5.\nRule 111: staff member 111 closes the stream clinic on day 6.\nRule
+        112: staff member 112 closes the stream clinic on day 0.\nRule 113: staff
+        member 113 closes the stream clinic on day 1.\nRule 114: staff member 114
+        closes the stream clinic on day 2.\nRule 115: staff member 115 closes the
+        stream clinic on day 3.\nRule 116: staff member 116 closes the stream clinic
+        on day 4.\nRule 117: staff member 117 closes the stream clinic on day 5.\nRule
+        118: staff member 118 closes the stream clinic on day 6.\nRule 119: staff
+        member 119 closes the stream clinic on day 0.\nRule 120: staff member 120
+        closes the stream clinic on day 1.\nRule 121: staff member 121 closes the
+        stream clinic on day 2.\nRule 122: staff member 122 closes the stream clinic
+        on day 3.\nRule 123: staff member 123 closes the stream clinic on day 4.\nRule
+        124: staff member 124 closes the stream clinic on day 5.\nRule 125: staff
+        member 125 closes the stream clinic on day 6.\nRule 126: staff member 126
+        closes the stream clinic on day 0.\nRule 127: staff member 127 closes the
+        stream clinic on day 1.\nRule 128: staff member 128 closes the stream clinic
+        on day 2.\nRule 129: staff member 129 closes the stream clinic on day 3.\nRule
+        130: staff member 130 closes the stream clinic on day 4.\nRule 131: staff
+        member 131 closes the stream clinic on day 5.\nRule 132: staff member 132
+        closes the stream clinic on day 6.\nRule 133: staff member 133 closes the
+        stream clinic on day 0.\nRule 134: staff member 134 closes the stream clinic
+        on day 1.\nRule 135: staff member 135 closes the stream clinic on day 2.\nRule
+        136: staff member 136 closes the stream clinic on day 3.\nRule 137: staff
+        member 137 closes the stream clinic on day 4.\nRule 138: staff member 138
+        closes the stream clinic on day 5.\nRule 139: staff member 139 closes the
+        stream clinic on day 6.\nRule 140: staff member 140 closes the stream clinic
+        on day 0.\nRule 141: staff member 141 closes the stream clinic on day 1.\nRule
+        142: staff member 142 closes the stream clinic on day 2.\nRule 143: staff
+        member 143 closes the stream clinic on day 3.\nRule 144: staff member 144
+        closes the stream clinic on day 4.\nRule 145: staff member 145 closes the
+        stream clinic on day 5.\nRule 146: staff member 146 closes the stream clinic
+        on day 6.\nRule 147: staff member 147 closes the stream clinic on day 0.\nRule
+        148: staff member 148 closes the stream clinic on day 1.\nRule 149: staff
+        member 149 closes the stream clinic on day 2.\nRule 150: staff member 150
+        closes the stream clinic on day 3.\nRule 151: staff member 151 closes the
+        stream clinic on day 4.\nRule 152: staff member 152 closes the stream clinic
+        on day 5.\nRule 153: staff member 153 closes the stream clinic on day 6.\nRule
+        154: staff member 154 closes the stream clinic on day 0.\nRule 155: staff
+        member 155 closes the stream clinic on day 1.\nRule 156: staff member 156
+        closes the stream clinic on day 2.\nRule 157: staff member 157 closes the
+        stream clinic on day 3.\nRule 158: staff member 158 closes the stream clinic
+        on day 4.\nRule 159: staff member 159 closes the stream clinic on day 5.\nRule
+        160: staff member 160 closes the stream clinic on day 6.\nRule 161: staff
+        member 161 closes the stream clinic on day 0.\nRule 162: staff member 162
+        closes the stream clinic on day 1.\nRule 163: staff member 163 closes the
+        stream clinic on day 2.\nRule 164: staff member 164 closes the stream clinic
+        on day 3.\nRule 165: staff member 165 closes the stream clinic on day 4.\nRule
+        166: staff member 166 closes the stream clinic on day 5.\nRule 167: staff
+        member 167 closes the stream clinic on day 6.\nRule 168: staff member 168
+        closes the stream clinic on day 0.\nRule 169: staff member 169 closes the
+        stream clinic on day 1.\nRule 170: staff member 170 closes the stream clinic
+        on day 2.\nRule 171: staff member 171 closes the stream clinic on day 3.\nRule
+        172: staff member 172 closes the stream clinic on day 4.\nRule 173: staff
+        member 173 closes the stream clinic on day 5.\nRule 174: staff member 174
+        closes the stream clinic on day 6.\nRule 175: staff member 175 closes the
+        stream clinic on day 0.\nRule 176: staff member 176 closes the stream clinic
+        on day 1.\nRule 177: staff member 177 closes the stream clinic on day 2.\nRule
+        178: staff member 178 closes the stream clinic on day 3.\nRule 179: staff
+        member 179 closes the stream clinic on day 4.\nRule 180: staff member 180
+        closes the stream clinic on day 5.\nRule 181: staff member 181 closes the
+        stream clinic on day 6.\nRule 182: staff member 182 closes the stream clinic
+        on day 0.\nRule 183: staff member 183 closes the stream clinic on day 1.\nRule
+        184: staff member 184 closes the stream clinic on day 2.\nRule 185: staff
+        member 185 closes the stream clinic on day 3.\nRule 186: staff member 186
+        closes the stream clinic on day 4.\nRule 187: staff member 187 closes the
+        stream clinic on day 5.\nRule 188: staff member 188 closes the stream clinic
+        on day 6.\nRule 189: staff member 189 closes the stream clinic on day 0.\nRule
+        190: staff member 190 closes the stream clinic on day 1.\nRule 191: staff
+        member 191 closes the stream clinic on day 2.\nRule 192: staff member 192
+        closes the stream clinic on day 3.\nRule 193: staff member 193 closes the
+        stream clinic on day 4.\nRule 194: staff member 194 closes the stream clinic
+        on day 5.\nRule 195: staff member 195 closes the stream clinic on day 6.\nRule
+        196: staff member 196 closes the stream clinic on day 0.\nRule 197: staff
+        member 197 closes the stream clinic on day 1.\nRule 198: staff member 198
+        closes the stream clinic on day 2.\nRule 199: staff member 199 closes the
+        stream clinic on day 3.\nRule 200: staff member 200 closes the stream clinic
+        on day 4.\nRule 201: staff member 201 closes the stream clinic on day 5.\nRule
+        202: staff member 202 closes the stream clinic on day 6.\nRule 203: staff
+        member 203 closes the stream clinic on day 0.\nRule 204: staff member 204
+        closes the stream clinic on day 1.\nRule 205: staff member 205 closes the
+        stream clinic on day 2.\nRule 206: staff member 206 closes the stream clinic
+        on day 3.\nRule 207: staff member 207 closes the stream clinic on day 4.\nRule
+        208: staff member 208 closes the stream clinic on day 5.\nRule 209: staff
+        member 209 closes the stream clinic on day 6.\nRule 210: staff member 210
+        closes the stream clinic on day 0.\nRule 211: staff member 211 closes the
+        stream clinic on day 1.\nRule 212: staff member 212 closes the stream clinic
+        on day 2.\nRule 213: staff member 213 closes the stream clinic on day 3.\nRule
+        214: staff member 214 closes the stream clinic on day 4.\nRule 215: staff
+        member 215 closes the stream clinic on day 5.\nRule 216: staff member 216
+        closes the stream clinic on day 6.\nRule 217: staff member 217 closes the
+        stream clinic on day 0.\nRule 218: staff member 218 closes the stream clinic
+        on day 1.\nRule 219: staff member 219 closes the stream clinic on day 2.\nRule
+        220: staff member 220 closes the stream clinic on day 3.\nRule 221: staff
+        member 221 closes the stream clinic on day 4.\nRule 222: staff member 222
+        closes the stream clinic on day 5.\nRule 223: staff member 223 closes the
+        stream clinic on day 6.\nRule 224: staff member 224 closes the stream clinic
+        on day 0.\nRule 225: staff member 225 closes the stream clinic on day 1.\nRule
+        226: staff member 226 closes the stream clinic on day 2.\nRule 227: staff
+        member 227 closes the stream clinic on day 3.\nRule 228: staff member 228
+        closes the stream clinic on day 4.\nRule 229: staff member 229 closes the
+        stream clinic on day 5.\nRule 230: staff member 230 closes the stream clinic
+        on day 6.\nRule 231: staff member 231 closes the stream clinic on day 0.\nRule
+        232: staff member 232 closes the stream clinic on day 1.\nRule 233: staff
+        member 233 closes the stream clinic on day 2.\nRule 234: staff member 234
+        closes the stream clinic on day 3.\nRule 235: staff member 235 closes the
+        stream clinic on day 4.\nRule 236: staff member 236 closes the stream clinic
+        on day 5.\nRule 237: staff member 237 closes the stream clinic on day 6.\nRule
+        238: staff member 238 closes the stream clinic on day 0.\nRule 239: staff
+        member 239 closes the stream clinic on day 1.\nRule 240: staff member 240
+        closes the stream clinic on day 2.\nRule 241: staff member 241 closes the
+        stream clinic on day 3.\nRule 242: staff member 242 closes the stream clinic
+        on day 4.\nRule 243: staff member 243 closes the stream clinic on day 5.\nRule
+        244: staff member 244 closes the stream clinic on day 6.\nRule 245: staff
+        member 245 closes the stream clinic on day 0.\nRule 246: staff member 246
+        closes the stream clinic on day 1.\nRule 247: staff member 247 closes the
+        stream clinic on day 2.\nRule 248: staff member 248 closes the stream clinic
+        on day 3.\nRule 249: staff member 249 closes the stream clinic on day 4.\nRule
+        250: staff member 250 closes the stream clinic on day 5.\nRule 251: staff
+        member 251 closes the stream clinic on day 6.\nRule 252: staff member 252
+        closes the stream clinic on day 0.\nRule 253: staff member 253 closes the
+        stream clinic on day 1.\nRule 254: staff member 254 closes the stream clinic
+        on day 2.\nRule 255: staff member 255 closes the stream clinic on day 3.\nRule
+        256: staff member 256 closes the stream clinic on day 4.\nRule 257: staff
+        member 257 closes the stream clinic on day 5.\nRule 258: staff member 258
+        closes the stream clinic on day 6.\nRule 259: staff member 259 closes the
+        stream clinic on day 0.\nRule 260: staff member 260 closes the stream clinic
+        on day 1.\nRule 261: staff member 261 closes the stream clinic on day 2.\nRule
+        262: staff member 262 closes the stream clinic on day 3.\nRule 263: staff
+        member 263 closes the stream clinic on day 4.\nRule 264: staff member 264
+        closes the stream clinic on day 5.\nRule 265: staff member 265 closes the
+        stream clinic on day 6.\nRule 266: staff member 266 closes the stream clinic
+        on day 0.\nRule 267: staff member 267 closes the stream clinic on day 1.\nRule
+        268: staff member 268 closes the stream clinic on day 2.\nRule 269: staff
+        member 269 closes the stream clinic on day 3.\nRule 270: staff member 270
+        closes the stream clinic on day 4.\nRule 271: staff member 271 closes the
+        stream clinic on day 5.\nRule 272: staff member 272 closes the stream clinic
+        on day 6.\nRule 273: staff member 273 closes the stream clinic on day 0.\nRule
+        274: staff member 274 closes the stream clinic on day 1.\nRule 275: staff
+        member 275 closes the stream clinic on day 2.\nRule 276: staff member 276
+        closes the stream clinic on day 3.\nRule 277: staff member 277 closes the
+        stream clinic on day 4.\nRule 278: staff member 278 closes the stream clinic
+        on day 5.\nRule 279: staff member 279 closes the stream clinic on day 6.\nRule
+        280: staff member 280 closes the stream clinic on day 0.\nRule 281: staff
+        member 281 closes the stream clinic on day 1.\nRule 282: staff member 282
+        closes the stream clinic on day 2.\nRule 283: staff member 283 closes the
+        stream clinic on day 3.\nRule 284: staff member 284 closes the stream clinic
+        on day 4.\nRule 285: staff member 285 closes the stream clinic on day 5.\nRule
+        286: staff member 286 closes the stream clinic on day 6.\nRule 287: staff
+        member 287 closes the stream clinic on day 0.\nRule 288: staff member 288
+        closes the stream clinic on day 1.\nRule 289: staff member 289 closes the
+        stream clinic on day 2.\nRule 290: staff member 290 closes the stream clinic
+        on day 3.\nRule 291: staff member 291 closes the stream clinic on day 4.\nRule
+        292: staff member 292 closes the stream clinic on day 5.\nRule 293: staff
+        member 293 closes the stream clinic on day 6.\nRule 294: staff member 294
+        closes the stream clinic on day 0.\nRule 295: staff member 295 closes the
+        stream clinic on day 1.\nRule 296: staff member 296 closes the stream clinic
+        on day 2.\nRule 297: staff member 297 closes the stream clinic on day 3.\nRule
+        298: staff member 298 closes the stream clinic on day 4.\nRule 299: staff
+        member 299 closes the stream clinic on day 5.\nRule 300: staff member 300
+        closes the stream clinic on day 6.\nRule 301: staff member 301 closes the
+        stream clinic on day 0.\nRule 302: staff member 302 closes the stream clinic
+        on day 1.\nRule 303: staff member 303 closes the stream clinic on day 2.\nRule
+        304: staff member 304 closes the stream clinic on day 3.\nRule 305: staff
+        member 305 closes the stream clinic on day 4.\nRule 306: staff member 306
+        closes the stream clinic on day 5.\nRule 307: staff member 307 closes the
+        stream clinic on day 6.\nRule 308: staff member 308 closes the stream clinic
+        on day 0.\nRule 309: staff member 309 closes the stream clinic on day 1.\nRule
+        310: staff member 310 closes the stream clinic on day 2.\nRule 311: staff
+        member 311 closes the stream clinic on day 3.\nRule 312: staff member 312
+        closes the stream clinic on day 4.\nRule 313: staff member 313 closes the
+        stream clinic on day 5.\nRule 314: staff member 314 closes the stream clinic
+        on day 6.\nRule 315: staff member 315 closes the stream clinic on day 0.\nRule
+        316: staff member 316 closes the stream clinic on day 1.\nRule 317: staff
+        member 317 closes the stream clinic on day 2.\nRule 318: staff member 318
+        closes the stream clinic on day 3.\nRule 319: staff member 319 closes the
+        stream clinic on day 4.\nRule 320: staff member 320 closes the stream clinic
+        on day 5.\nRule 321: staff member 321 closes the stream clinic on day 6.\nRule
+        322: staff member 322 closes the stream clinic on day 0.\nRule 323: staff
+        member 323 closes the stream clinic on day 1.\nRule 324: staff member 324
+        closes the stream clinic on day 2.\nRule 325: staff member 325 closes the
+        stream clinic on day 3.\nRule 326: staff member 326 closes the stream clinic
+        on day 4.\nRule 327: staff member 327 closes the stream clinic on day 5.\nRule
+        328: staff member 328 closes the stream clinic on day 6.\nRule 329: staff
+        member 329 closes the stream clinic on day 0.\nRule 330: staff member 330
+        closes the stream clinic on day 1.\nRule 331: staff member 331 closes the
+        stream clinic on day 2.\nRule 332: staff member 332 closes the stream clinic
+        on day 3.\nRule 333: staff member 333 closes the stream clinic on day 4.\nRule
+        334: staff member 334 closes the stream clinic on day 5.\nRule 335: staff
+        member 335 closes the stream clinic on day 6.\nRule 336: staff member 336
+        closes the stream clinic on day 0.\nRule 337: staff member 337 closes the
+        stream clinic on day 1.\nRule 338: staff member 338 closes the stream clinic
+        on day 2.\nRule 339: staff member 339 closes the stream clinic on day 3.\nRule
+        340: staff member 340 closes the stream clinic on day 4.\nRule 341: staff
+        member 341 closes the stream clinic on day 5.\nRule 342: staff member 342
+        closes the stream clinic on day 6.\nRule 343: staff member 343 closes the
+        stream clinic on day 0.\nRule 344: staff member 344 closes the stream clinic
+        on day 1.\nRule 345: staff member 345 closes the stream clinic on day 2.\nRule
+        346: staff member 346 closes the stream clinic on day 3.\nRule 347: staff
+        member 347 closes the stream clinic on day 4.\nRule 348: staff member 348
+        closes the stream clinic on day 5.\nRule 349: staff member 349 closes the
+        stream clinic on day 6.\nRule 350: staff member 350 closes the stream clinic
+        on day 0.\nRule 351: staff member 351 closes the stream clinic on day 1.\nRule
+        352: staff member 352 closes the stream clinic on day 2.\nRule 353: staff
+        member 353 closes the stream clinic on day 3.\nRule 354: staff member 354
+        closes the stream clinic on day 4.\nRule 355: staff member 355 closes the
+        stream clinic on day 5.\nRule 356: staff member 356 closes the stream clinic
+        on day 6.\nRule 357: staff member 357 closes the stream clinic on day 0.\nRule
+        358: staff member 358 closes the stream clinic on day 1.\nRule 359: staff
+        member 359 closes the stream clinic on day 2.\nRule 360: staff member 360
+        closes the stream clinic on day 3.\nRule 361: staff member 361 closes the
+        stream clinic on day 4.\nRule 362: staff member 362 closes the stream clinic
+        on day 5.\nRule 363: staff member 363 closes the stream clinic on day 6.\nRule
+        364: staff member 364 closes the stream clinic on day 0.\nRule 365: staff
+        member 365 closes the stream clinic on day 1.\nRule 366: staff member 366
+        closes the stream clinic on day 2.\nRule 367: staff member 367 closes the
+        stream clinic on day 3.\nRule 368: staff member 368 closes the stream clinic
+        on day 4.\nRule 369: staff member 369 closes the stream clinic on day 5.\nRule
+        370: staff member 370 closes the stream clinic on day 6.\nRule 371: staff
+        member 371 closes the stream clinic on day 0.\nRule 372: staff member 372
+        closes the stream clinic on day 1.\nRule 373: staff member 373 closes the
+        stream clinic on day 2.\nRule 374: staff member 374 closes the stream clinic
+        on day 3.\nRule 375: staff member 375 closes the stream clinic on day 4.\nRule
+        376: staff member 376 closes the stream clinic on day 5.\nRule 377: staff
+        member 377 closes the stream clinic on day 6.\nRule 378: staff member 378
+        closes the stream clinic on day 0.\nRule 379: staff member 379 closes the
+        stream clinic on day 1.\nRule 380: staff member 380 closes the stream clinic
+        on day 2.\nRule 381: staff member 381 closes the stream clinic on day 3.\nRule
+        382: staff member 382 closes the stream clinic on day 4.\nRule 383: staff
+        member 383 closes the stream clinic on day 5.\nRule 384: staff member 384
+        closes the stream clinic on day 6.\nRule 385: staff member 385 closes the
+        stream clinic on day 0.\nRule 386: staff member 386 closes the stream clinic
+        on day 1.\nRule 387: staff member 387 closes the stream clinic on day 2.\nRule
+        388: staff member 388 closes the stream clinic on day 3.\nRule 389: staff
+        member 389 closes the stream clinic on day 4.\nRule 390: staff member 390
+        closes the stream clinic on day 5.\nRule 391: staff member 391 closes the
+        stream clinic on day 6.\nRule 392: staff member 392 closes the stream clinic
+        on day 0.\nRule 393: staff member 393 closes the stream clinic on day 1.\nRule
+        394: staff member 394 closes the stream clinic on day 2.\nRule 395: staff
+        member 395 closes the stream clinic on day 3.\nRule 396: staff member 396
+        closes the stream clinic on day 4.\nRule 397: staff member 397 closes the
+        stream clinic on day 5.\nRule 398: staff member 398 closes the stream clinic
+        on day 6.\nRule 399: staff member 399 closes the stream clinic on day 0.\nRule
+        400: staff member 400 closes the stream clinic on day 1."},{"role":"user","content":"Who
+        closes on day 2? Name one."}],"model":"gpt-6-luna","stream":true}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Content-Type:
+      - application/json
+      Accept:
+      - text/event-stream
+      Accept-Encoding:
+      - identity
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 17:51:37 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cf-Ray:
+      - a6b7c6e2b9d4b646-YVR
+      Cf-Cache-Status:
+      - DYNAMIC
+      Cache-Control:
+      - no-cache
+      Server:
+      - cloudflare
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      Access-Control-Expose-Headers:
+      - CF-Ray
+      - CF-Ray
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
+      Openai-Processing-Ms:
+      - '135'
+      Openai-Version:
+      - '2020-10-01'
+      X-Request-Id:
+      - req_7f9b87d210f64452b0d6f927e6a77394
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: UTF-8
+      string: |+
+        event: response.created
+        data: {"type":"response.created","sequence_number":0,"response":{"input_transformations":[],"id":"resp_03a83a74459f9615016b242129753487d1a7c656e5a001a295","object":"response","created_at":1797529897,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+        event: response.in_progress
+        data: {"type":"response.in_progress","sequence_number":1,"response":{"input_transformations":[],"id":"resp_03a83a74459f9615016b242129753487d1a7c656e5a001a295","object":"response","created_at":1797529897,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+        event: response.output_item.added
+        data: {"type":"response.output_item.added","sequence_number":2,"output_index":0,"item":{"type":"reasoning","id":"rs_03a83a74459f9615016b24212a0c0487d1a7b8692a9af25a9f","summary":[],"content":[],"encrypted_content":"gAAAAABrJCEqXv4snH04rGcIQ6eO5oArBPxtpvJEzKspEEMGWPSUTK_osZ7WMSFwq2VxcIosPejzI3WvYek5jmK5zssm4bpVAAZVpnSTYqy_-WakCc-GBQQfp38OtzzUuuwG-IIks35MmudlPGFR7ICrvNYy5bq_363zDnm1OHoZnD4mPa3oTeUm1pJfcBREsR-2eWZCLlEXR2AJzxFiGlxFI2-br2ypQLYTmd4XJ9DLRhJiV-PFNvxP9BWH6bNTtcnJoRQmBzPrzgARcjqdO7SbZaQ5gNYZ4WPdUYZ-uGMi3HzGBwsPLjDvePN1BkTKz-DLg2UptFj1mxpbuGPDopc9n8-FFQ1XPYDVgUM3iFbWx6ihesb6I0Z6WKnF5x2rZHSghiGV4xU10Nq0YH7TAeF9qgYzZDGuCEFzU5wwfTw5Ds2d7ZL0AC9O8Xfl_QGkJAEmqO5dfaD3N8cd5fBta3N2XUXKS9wos2JPInbhEw4Oi7v7dIuCfZtBzSh0qrf10eWW8UP8lxbHZlxlvMkK0wg0oAq_9WSiyhWBw08IrRF4sol7ufGRNX_kqLlxqRplt6fINfwOprgyxx_BUSYOUjCSFt7WJejfb6NEVwaAwTQZIFIAtovQa_DApzW-mOH0uXje6a23b5tkNn49YI1idzgUXAlV7lW2-8NBLNgliBraJ_NIfxcoSMxNg8dTc4zUiFFuqG8HXGzj1QI4IWvFhdyty-w-C0BqGObaJZe4mDRQ6mSwWXhsPtug15Ph6EfTNDz_HSnyM3YQ_8EJ5zoi-5Y6DUYPwkHf5RbTBdD5vv5MJzOpVn2CODVNKlUrc4hKktX5OVknwdfjz7n43yiArAZuq92MV4qTWdS8I3ziaxuMOn13DYiIS6QFbLMOhNcs4bhcD2Yta99bBAEp-GTULvjJsGdoJ3zmsBSiDC_ehsWWclN_oee_wCk6mijGbupDKckJyNowXS8R5upsFGM-JTjuQ3J8lONsb1dZ-p8ijAZqUOvtBdqr2m4lozIraHNiPEOfJW5wygJh4L0ObM1riCEN9mBzVDNrCIKqkn6wXfYKqxl6AJ6yGpE9YTmnFNWCqlSuHZeSD3CEUuOQGSj3k3PTAfRvKs4D6iCPqi2TuL0lgR3SB2wo14BOjecVETW2tgJMTUNXKSmsA-jFm8Gv8tQXhPtUd3eT7U91zGcFdq7gwjMi76Ar5sjHIZjlmlyTcSMY-40MXjqEtqBoWb5K0IVElyOMiayF7zYPrqdmGib1hbJBOLUwn88dSrafZzmbvWxMa-bk9RhgrmmXvDg3vqIr3sU5OFvV8JJzyeoxQeaQF3mtlVNrFDegcHjeL9cVAwaQh7JmBSv0kEBACyXKW7c1b3PxaRESFOtThVPwLds-sPngHnMbY6Y="}}
+
+        event: response.output_item.done
+        data: {"type":"response.output_item.done","sequence_number":3,"output_index":0,"item":{"type":"reasoning","id":"rs_03a83a74459f9615016b24212a0c0487d1a7b8692a9af25a9f","summary":[],"content":[],"encrypted_content":"gAAAAABrJCEqxtnlMhl8WQkw_BGeyRfflAs0jkDR49mPzbAs4of_LFjD_PZYP-qmwAK1ERgESDweAFGUVba2Z0ZTB2TCPspnw1aK1qFMMtcRbJFI4HFoq8fGEgRku9iUnLlffUdLrVxezpBiaMvyP7yCfye_bdS7_5CQB8-xq94pE3kKjaKBPmgiqf5nZFBfGEpIuebNDl_oJM8RIjOn2U50EQybDAsWgMiP_jGwacETBJA4c8uAChhGf6tBNmrLlLfMIsi-8NALn-YmY0lpwJ2DMlPTOJUWhg-ZDjhno9NWo2DGbBcRmsdh9IFWgAbNm09Zz5tZ-XLG6-H2ztCIGIo1W5T_ctysSzHCHT5hNN6YNVjokDbWhWnBfGfhZUlg8qmSBZNLl0dtR4RYvAfFhLIcu-5xy3gsANOJeqNwUD2BBWaJERkkTChVc60a48LQcmoDG3NrMsaXWkAvLP6bRO-anxVJr5gtc5Mc36NKHQ6fd6gbDUJkDfXvP5gi9cTZmlaGbrV_vRDWETyqlwv1OEJvm9Hr8GpxuTZgjkSU21plfKgYIgyeIHKcGFFy0eC2liDM0o9HSSJwDPbga65OQjmlkeV6WrrSMPp3Bh9XSsJpnviHSL6vDZFL92sE_H_crGuVpZ1EZhncpd_NhamvmNgru8gbHJ9PfQ4XgB31AcgNQ2qnFCHoQbJngVvJC5SY9J3NjPqHO_gR7D689qdOmrZkGeX5YPpZVntoAiS3xsvRLUiENwiGdMVtyk0IL8CSe2_g0_PQ91NbqGKTg7w0Sg942NSqYE3PIxGhEA_MmUZeKtH-0f2e5Ep51fpQo2tkOPfANMsfb1RvPbDQllkakLjY79dlt6Nr2kSDyIRXIPoeZXj5rDIrBf9zzanOX4mI-UpZkaHd7vbn6Vxuv5Ei4eBkklr2g5io_WEH3XiZneNkEXL2Zy067bvtKESFf7qpiMJOWpZHviK5EPl9hoF-TMoCA6ktlNzT70_Kf91DU6OM9AgPWbnUR2u3ZhtmLTcBE6_kMFMoxN9EmbRPdXqbodHmgpOGjJ5cfnym9CIS_67T2xwVNSnmcqZkDqC_eREOj8inwg5apTG-NxYeeGuUb83YPczhskfzHneJe86doQiaunSEK-m6Odg17DrkBx_a2fZPm7jKPEZQrh0n2saDDqUDFvpJuEJg1a1bsFve5rS21Tid1ysz1tCnyz4_Z9W2BVijdQ7Z7rdc9y-chD18NbyiTUHR-n672N10JhnQNLgkIF3lCeTatKH47aw7ANq4au1WIE3bP4NgXM1a5nbqE5p6uXlEuVf9GkPR2IxQiA0zFXbV-l77guQ6U6QnLgqDBLTyqxwoMhRF0sR4SJ-mfBHtO6YBXag4wVFBfSi7GCx9VyJ8dtEdHShJ8NhrH86TUlbyqrjQhtC1p_jNhOUXfP6C27w24bZhGSCj8ToH3koc6gTPdU2PA4E5PoVipMy4W2R5q7cjOTbPFN-bi067YLQH8O31rU0Tx_5_MCjjFDX0C-J3wFpLkSe8t6sXnFmyeG60SUyyIyOeua_eATLPveTCv4zwidXKXc_FKEr8q_vtZRKNDUp3yg_0yDXAUeXHwYWLSuI1mdGZzbLz811brYBJqRhyHEX7-L1c_e9N0BdxxM94Gjiuvq7_su3AAGKySsxbqLu5WSTCYWmBT0k5KZY_AyylA7kjDZWeXFtwIAeum3noniACvfNCkY2vK-li84e9wNSxxE8BoWK17UUyixzFNyL05i0d-XmpKOg3ZucDYMgKLdAPYdmRVkrJFxZP8EEg0aVhdqJDsaVlOorhFjq44pmadlRB_YBV0_N8XZ3yMbGPxBUdP6etb-t5t53R7hDrNIQ6bRC1HrhAVXS67c9KCDoD4CoUXaC56qeCMU8Xip33ZjcG9x69cv7Z7fCYDWTkkA-vA1HQVk1Yjr6k0L3IeQCXfdrsg9cLR_IBNxMd-pOUHU9lGHTxuYl5Nn1QglPLW6EZ3bQZKRs3apF-ihmwnWFKVr2cwNfRQQyLOLumTLh6W5p1JTj1YCcpQ0_Bsi4GrEoUVpJOM9FuI3Wx_tDA17jH26LXdWmxjQ7Q0VGj-W9T2Z-AONm2qqyuO2rdHXNwULFasPzdI7BKC34rl4G2Z5tx28F5ziC-ILhzQlLQVqSk8IBCju73OMNAqBNesu4JNfqK9keEhCk9ZGnqrx5pq6pQrwtU0L0_TNLwvbL9EQepC71cZtlm43BQN7W77KJcilPmi52fR1MskU0aoFXfad_hlpba8sBgF3Y8U2n457hBDGa9lxz_xaAzNPl3BmNrpAHE8HYDMhDX0sapA5iv0_4GAQ3m2qqmywZlHUuiI-73t7emuRRO_PneSAnbGe30mf3Bfo4INpD0F8dvn32OTZD_llZupSlWXXOEUD3icV01A57QCdFRjLClqqyxMcNHJLJed6nPt33QtomYkqYNLqNuGLNGOFEAQaWQPIc6TtbhoR_KGjNcnYTx_w1Ww9e6Jq99Y0Zs291C10jYF-KwsyrQXgkBnsligRQvWdeAeSF1DrymfhJDG6zm9n4PpI362Tq1JT8OECYid1Bx5HpNq9dtoBBLQJgRaiVAEgaHd89mcFXW7KhZNWiN7vXRopfurHniAe4tiEskDFvoD3X31_q15yBXTiUwETLFdEGDe5gdXg2zutMwbjHDddMNSLd6aov21aqv7K5Ab3aySAuciDexsSBmSg=="}}
+
+        event: response.output_item.added
+        data: {"type":"response.output_item.added","sequence_number":4,"output_index":1,"item":{"type":"message","id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","role":"assistant","status":"in_progress","content":[],"phase":"final_answer"}}
+
+        event: response.content_part.added
+        data: {"type":"response.content_part.added","sequence_number":5,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"part":{"type":"output_text","text":"","annotations":[],"logprobs":[]}}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":6,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"delta":"Staff","logprobs":[],"obfuscation":"tW02x3HiwzG"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":7,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"delta":" member","logprobs":[],"obfuscation":"c8nRrnIZe"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":8,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"delta":" ","logprobs":[],"obfuscation":"Dkk1DZAaRgdQzi1"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":9,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"delta":"2","logprobs":[],"obfuscation":"fKd3bdoUWY0srpP"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":10,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"delta":".","logprobs":[],"obfuscation":"83hYs4b7js4T2RZ"}
+
+        event: response.output_text.done
+        data: {"type":"response.output_text.done","sequence_number":11,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"text":"Staff member 2.","logprobs":[]}
+
+        event: response.content_part.done
+        data: {"type":"response.content_part.done","sequence_number":12,"item_id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","output_index":1,"content_index":0,"part":{"type":"output_text","text":"Staff member 2.","annotations":[],"logprobs":[]}}
+
+        event: response.output_item.done
+        data: {"type":"response.output_item.done","sequence_number":13,"output_index":1,"item":{"type":"message","id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Staff member 2.","annotations":[],"logprobs":[]}],"phase":"final_answer"}}
+
+        event: response.completed
+        data: {"type":"response.completed","sequence_number":14,"response":{"input_transformations":[],"id":"resp_03a83a74459f9615016b242129753487d1a7c656e5a001a295","object":"response","created_at":1797529897,"completed_at":1797529898,"status":"completed","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[{"type":"reasoning","id":"rs_03a83a74459f9615016b24212a0c0487d1a7b8692a9af25a9f","summary":[],"content":[],"encrypted_content":"gAAAAABrJCEqxtnlMhl8WQkw_BGeyRfflAs0jkDR49mPzbAs4of_LFjD_PZYP-qmwAK1ERgESDweAFGUVba2Z0ZTB2TCPspnw1aK1qFMMtcRbJFI4HFoq8fGEgRku9iUnLlffUdLrVxezpBiaMvyP7yCfye_bdS7_5CQB8-xq94pE3kKjaKBPmgiqf5nZFBfGEpIuebNDl_oJM8RIjOn2U50EQybDAsWgMiP_jGwacETBJA4c8uAChhGf6tBNmrLlLfMIsi-8NALn-YmY0lpwJ2DMlPTOJUWhg-ZDjhno9NWo2DGbBcRmsdh9IFWgAbNm09Zz5tZ-XLG6-H2ztCIGIo1W5T_ctysSzHCHT5hNN6YNVjokDbWhWnBfGfhZUlg8qmSBZNLl0dtR4RYvAfFhLIcu-5xy3gsANOJeqNwUD2BBWaJERkkTChVc60a48LQcmoDG3NrMsaXWkAvLP6bRO-anxVJr5gtc5Mc36NKHQ6fd6gbDUJkDfXvP5gi9cTZmlaGbrV_vRDWETyqlwv1OEJvm9Hr8GpxuTZgjkSU21plfKgYIgyeIHKcGFFy0eC2liDM0o9HSSJwDPbga65OQjmlkeV6WrrSMPp3Bh9XSsJpnviHSL6vDZFL92sE_H_crGuVpZ1EZhncpd_NhamvmNgru8gbHJ9PfQ4XgB31AcgNQ2qnFCHoQbJngVvJC5SY9J3NjPqHO_gR7D689qdOmrZkGeX5YPpZVntoAiS3xsvRLUiENwiGdMVtyk0IL8CSe2_g0_PQ91NbqGKTg7w0Sg942NSqYE3PIxGhEA_MmUZeKtH-0f2e5Ep51fpQo2tkOPfANMsfb1RvPbDQllkakLjY79dlt6Nr2kSDyIRXIPoeZXj5rDIrBf9zzanOX4mI-UpZkaHd7vbn6Vxuv5Ei4eBkklr2g5io_WEH3XiZneNkEXL2Zy067bvtKESFf7qpiMJOWpZHviK5EPl9hoF-TMoCA6ktlNzT70_Kf91DU6OM9AgPWbnUR2u3ZhtmLTcBE6_kMFMoxN9EmbRPdXqbodHmgpOGjJ5cfnym9CIS_67T2xwVNSnmcqZkDqC_eREOj8inwg5apTG-NxYeeGuUb83YPczhskfzHneJe86doQiaunSEK-m6Odg17DrkBx_a2fZPm7jKPEZQrh0n2saDDqUDFvpJuEJg1a1bsFve5rS21Tid1ysz1tCnyz4_Z9W2BVijdQ7Z7rdc9y-chD18NbyiTUHR-n672N10JhnQNLgkIF3lCeTatKH47aw7ANq4au1WIE3bP4NgXM1a5nbqE5p6uXlEuVf9GkPR2IxQiA0zFXbV-l77guQ6U6QnLgqDBLTyqxwoMhRF0sR4SJ-mfBHtO6YBXag4wVFBfSi7GCx9VyJ8dtEdHShJ8NhrH86TUlbyqrjQhtC1p_jNhOUXfP6C27w24bZhGSCj8ToH3koc6gTPdU2PA4E5PoVipMy4W2R5q7cjOTbPFN-bi067YLQH8O31rU0Tx_5_MCjjFDX0C-J3wFpLkSe8t6sXnFmyeG60SUyyIyOeua_eATLPveTCv4zwidXKXc_FKEr8q_vtZRKNDUp3yg_0yDXAUeXHwYWLSuI1mdGZzbLz811brYBJqRhyHEX7-L1c_e9N0BdxxM94Gjiuvq7_su3AAGKySsxbqLu5WSTCYWmBT0k5KZY_AyylA7kjDZWeXFtwIAeum3noniACvfNCkY2vK-li84e9wNSxxE8BoWK17UUyixzFNyL05i0d-XmpKOg3ZucDYMgKLdAPYdmRVkrJFxZP8EEg0aVhdqJDsaVlOorhFjq44pmadlRB_YBV0_N8XZ3yMbGPxBUdP6etb-t5t53R7hDrNIQ6bRC1HrhAVXS67c9KCDoD4CoUXaC56qeCMU8Xip33ZjcG9x69cv7Z7fCYDWTkkA-vA1HQVk1Yjr6k0L3IeQCXfdrsg9cLR_IBNxMd-pOUHU9lGHTxuYl5Nn1QglPLW6EZ3bQZKRs3apF-ihmwnWFKVr2cwNfRQQyLOLumTLh6W5p1JTj1YCcpQ0_Bsi4GrEoUVpJOM9FuI3Wx_tDA17jH26LXdWmxjQ7Q0VGj-W9T2Z-AONm2qqyuO2rdHXNwULFasPzdI7BKC34rl4G2Z5tx28F5ziC-ILhzQlLQVqSk8IBCju73OMNAqBNesu4JNfqK9keEhCk9ZGnqrx5pq6pQrwtU0L0_TNLwvbL9EQepC71cZtlm43BQN7W77KJcilPmi52fR1MskU0aoFXfad_hlpba8sBgF3Y8U2n457hBDGa9lxz_xaAzNPl3BmNrpAHE8HYDMhDX0sapA5iv0_4GAQ3m2qqmywZlHUuiI-73t7emuRRO_PneSAnbGe30mf3Bfo4INpD0F8dvn32OTZD_llZupSlWXXOEUD3icV01A57QCdFRjLClqqyxMcNHJLJed6nPt33QtomYkqYNLqNuGLNGOFEAQaWQPIc6TtbhoR_KGjNcnYTx_w1Ww9e6Jq99Y0Zs291C10jYF-KwsyrQXgkBnsligRQvWdeAeSF1DrymfhJDG6zm9n4PpI362Tq1JT8OECYid1Bx5HpNq9dtoBBLQJgRaiVAEgaHd89mcFXW7KhZNWiN7vXRopfurHniAe4tiEskDFvoD3X31_q15yBXTiUwETLFdEGDe5gdXg2zutMwbjHDddMNSLd6aov21aqv7K5Ab3aySAuciDexsSBmSg=="},{"type":"message","id":"msg_03a83a74459f9615016b24212a2b3c87d1b1024a0007522e49","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Staff member 2.","annotations":[],"logprobs":[]}],"phase":"final_answer"}],"error":null,"incomplete_details":null,"tools":[],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":{"input_tokens":6827,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":6824,"cache_write_tokens_details":{"ttl_30m_tokens":6824,"ttl_12h_tokens":0}},"output_tokens":33,"output_tokens_details":{"reasoning_tokens":22},"total_tokens":6860},"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"default","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+  recorded_at: Thu, 17 Dec 2026 17:51:38 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"input":[{"role":"developer","content":"You answer questions about
+        this handbook.\n\nRule 1: staff member 1 closes the stream clinic on day 1.\nRule
+        2: staff member 2 closes the stream clinic on day 2.\nRule 3: staff member
+        3 closes the stream clinic on day 3.\nRule 4: staff member 4 closes the stream
+        clinic on day 4.\nRule 5: staff member 5 closes the stream clinic on day 5.\nRule
+        6: staff member 6 closes the stream clinic on day 6.\nRule 7: staff member
+        7 closes the stream clinic on day 0.\nRule 8: staff member 8 closes the stream
+        clinic on day 1.\nRule 9: staff member 9 closes the stream clinic on day 2.\nRule
+        10: staff member 10 closes the stream clinic on day 3.\nRule 11: staff member
+        11 closes the stream clinic on day 4.\nRule 12: staff member 12 closes the
+        stream clinic on day 5.\nRule 13: staff member 13 closes the stream clinic
+        on day 6.\nRule 14: staff member 14 closes the stream clinic on day 0.\nRule
+        15: staff member 15 closes the stream clinic on day 1.\nRule 16: staff member
+        16 closes the stream clinic on day 2.\nRule 17: staff member 17 closes the
+        stream clinic on day 3.\nRule 18: staff member 18 closes the stream clinic
+        on day 4.\nRule 19: staff member 19 closes the stream clinic on day 5.\nRule
+        20: staff member 20 closes the stream clinic on day 6.\nRule 21: staff member
+        21 closes the stream clinic on day 0.\nRule 22: staff member 22 closes the
+        stream clinic on day 1.\nRule 23: staff member 23 closes the stream clinic
+        on day 2.\nRule 24: staff member 24 closes the stream clinic on day 3.\nRule
+        25: staff member 25 closes the stream clinic on day 4.\nRule 26: staff member
+        26 closes the stream clinic on day 5.\nRule 27: staff member 27 closes the
+        stream clinic on day 6.\nRule 28: staff member 28 closes the stream clinic
+        on day 0.\nRule 29: staff member 29 closes the stream clinic on day 1.\nRule
+        30: staff member 30 closes the stream clinic on day 2.\nRule 31: staff member
+        31 closes the stream clinic on day 3.\nRule 32: staff member 32 closes the
+        stream clinic on day 4.\nRule 33: staff member 33 closes the stream clinic
+        on day 5.\nRule 34: staff member 34 closes the stream clinic on day 6.\nRule
+        35: staff member 35 closes the stream clinic on day 0.\nRule 36: staff member
+        36 closes the stream clinic on day 1.\nRule 37: staff member 37 closes the
+        stream clinic on day 2.\nRule 38: staff member 38 closes the stream clinic
+        on day 3.\nRule 39: staff member 39 closes the stream clinic on day 4.\nRule
+        40: staff member 40 closes the stream clinic on day 5.\nRule 41: staff member
+        41 closes the stream clinic on day 6.\nRule 42: staff member 42 closes the
+        stream clinic on day 0.\nRule 43: staff member 43 closes the stream clinic
+        on day 1.\nRule 44: staff member 44 closes the stream clinic on day 2.\nRule
+        45: staff member 45 closes the stream clinic on day 3.\nRule 46: staff member
+        46 closes the stream clinic on day 4.\nRule 47: staff member 47 closes the
+        stream clinic on day 5.\nRule 48: staff member 48 closes the stream clinic
+        on day 6.\nRule 49: staff member 49 closes the stream clinic on day 0.\nRule
+        50: staff member 50 closes the stream clinic on day 1.\nRule 51: staff member
+        51 closes the stream clinic on day 2.\nRule 52: staff member 52 closes the
+        stream clinic on day 3.\nRule 53: staff member 53 closes the stream clinic
+        on day 4.\nRule 54: staff member 54 closes the stream clinic on day 5.\nRule
+        55: staff member 55 closes the stream clinic on day 6.\nRule 56: staff member
+        56 closes the stream clinic on day 0.\nRule 57: staff member 57 closes the
+        stream clinic on day 1.\nRule 58: staff member 58 closes the stream clinic
+        on day 2.\nRule 59: staff member 59 closes the stream clinic on day 3.\nRule
+        60: staff member 60 closes the stream clinic on day 4.\nRule 61: staff member
+        61 closes the stream clinic on day 5.\nRule 62: staff member 62 closes the
+        stream clinic on day 6.\nRule 63: staff member 63 closes the stream clinic
+        on day 0.\nRule 64: staff member 64 closes the stream clinic on day 1.\nRule
+        65: staff member 65 closes the stream clinic on day 2.\nRule 66: staff member
+        66 closes the stream clinic on day 3.\nRule 67: staff member 67 closes the
+        stream clinic on day 4.\nRule 68: staff member 68 closes the stream clinic
+        on day 5.\nRule 69: staff member 69 closes the stream clinic on day 6.\nRule
+        70: staff member 70 closes the stream clinic on day 0.\nRule 71: staff member
+        71 closes the stream clinic on day 1.\nRule 72: staff member 72 closes the
+        stream clinic on day 2.\nRule 73: staff member 73 closes the stream clinic
+        on day 3.\nRule 74: staff member 74 closes the stream clinic on day 4.\nRule
+        75: staff member 75 closes the stream clinic on day 5.\nRule 76: staff member
+        76 closes the stream clinic on day 6.\nRule 77: staff member 77 closes the
+        stream clinic on day 0.\nRule 78: staff member 78 closes the stream clinic
+        on day 1.\nRule 79: staff member 79 closes the stream clinic on day 2.\nRule
+        80: staff member 80 closes the stream clinic on day 3.\nRule 81: staff member
+        81 closes the stream clinic on day 4.\nRule 82: staff member 82 closes the
+        stream clinic on day 5.\nRule 83: staff member 83 closes the stream clinic
+        on day 6.\nRule 84: staff member 84 closes the stream clinic on day 0.\nRule
+        85: staff member 85 closes the stream clinic on day 1.\nRule 86: staff member
+        86 closes the stream clinic on day 2.\nRule 87: staff member 87 closes the
+        stream clinic on day 3.\nRule 88: staff member 88 closes the stream clinic
+        on day 4.\nRule 89: staff member 89 closes the stream clinic on day 5.\nRule
+        90: staff member 90 closes the stream clinic on day 6.\nRule 91: staff member
+        91 closes the stream clinic on day 0.\nRule 92: staff member 92 closes the
+        stream clinic on day 1.\nRule 93: staff member 93 closes the stream clinic
+        on day 2.\nRule 94: staff member 94 closes the stream clinic on day 3.\nRule
+        95: staff member 95 closes the stream clinic on day 4.\nRule 96: staff member
+        96 closes the stream clinic on day 5.\nRule 97: staff member 97 closes the
+        stream clinic on day 6.\nRule 98: staff member 98 closes the stream clinic
+        on day 0.\nRule 99: staff member 99 closes the stream clinic on day 1.\nRule
+        100: staff member 100 closes the stream clinic on day 2.\nRule 101: staff
+        member 101 closes the stream clinic on day 3.\nRule 102: staff member 102
+        closes the stream clinic on day 4.\nRule 103: staff member 103 closes the
+        stream clinic on day 5.\nRule 104: staff member 104 closes the stream clinic
+        on day 6.\nRule 105: staff member 105 closes the stream clinic on day 0.\nRule
+        106: staff member 106 closes the stream clinic on day 1.\nRule 107: staff
+        member 107 closes the stream clinic on day 2.\nRule 108: staff member 108
+        closes the stream clinic on day 3.\nRule 109: staff member 109 closes the
+        stream clinic on day 4.\nRule 110: staff member 110 closes the stream clinic
+        on day 5.\nRule 111: staff member 111 closes the stream clinic on day 6.\nRule
+        112: staff member 112 closes the stream clinic on day 0.\nRule 113: staff
+        member 113 closes the stream clinic on day 1.\nRule 114: staff member 114
+        closes the stream clinic on day 2.\nRule 115: staff member 115 closes the
+        stream clinic on day 3.\nRule 116: staff member 116 closes the stream clinic
+        on day 4.\nRule 117: staff member 117 closes the stream clinic on day 5.\nRule
+        118: staff member 118 closes the stream clinic on day 6.\nRule 119: staff
+        member 119 closes the stream clinic on day 0.\nRule 120: staff member 120
+        closes the stream clinic on day 1.\nRule 121: staff member 121 closes the
+        stream clinic on day 2.\nRule 122: staff member 122 closes the stream clinic
+        on day 3.\nRule 123: staff member 123 closes the stream clinic on day 4.\nRule
+        124: staff member 124 closes the stream clinic on day 5.\nRule 125: staff
+        member 125 closes the stream clinic on day 6.\nRule 126: staff member 126
+        closes the stream clinic on day 0.\nRule 127: staff member 127 closes the
+        stream clinic on day 1.\nRule 128: staff member 128 closes the stream clinic
+        on day 2.\nRule 129: staff member 129 closes the stream clinic on day 3.\nRule
+        130: staff member 130 closes the stream clinic on day 4.\nRule 131: staff
+        member 131 closes the stream clinic on day 5.\nRule 132: staff member 132
+        closes the stream clinic on day 6.\nRule 133: staff member 133 closes the
+        stream clinic on day 0.\nRule 134: staff member 134 closes the stream clinic
+        on day 1.\nRule 135: staff member 135 closes the stream clinic on day 2.\nRule
+        136: staff member 136 closes the stream clinic on day 3.\nRule 137: staff
+        member 137 closes the stream clinic on day 4.\nRule 138: staff member 138
+        closes the stream clinic on day 5.\nRule 139: staff member 139 closes the
+        stream clinic on day 6.\nRule 140: staff member 140 closes the stream clinic
+        on day 0.\nRule 141: staff member 141 closes the stream clinic on day 1.\nRule
+        142: staff member 142 closes the stream clinic on day 2.\nRule 143: staff
+        member 143 closes the stream clinic on day 3.\nRule 144: staff member 144
+        closes the stream clinic on day 4.\nRule 145: staff member 145 closes the
+        stream clinic on day 5.\nRule 146: staff member 146 closes the stream clinic
+        on day 6.\nRule 147: staff member 147 closes the stream clinic on day 0.\nRule
+        148: staff member 148 closes the stream clinic on day 1.\nRule 149: staff
+        member 149 closes the stream clinic on day 2.\nRule 150: staff member 150
+        closes the stream clinic on day 3.\nRule 151: staff member 151 closes the
+        stream clinic on day 4.\nRule 152: staff member 152 closes the stream clinic
+        on day 5.\nRule 153: staff member 153 closes the stream clinic on day 6.\nRule
+        154: staff member 154 closes the stream clinic on day 0.\nRule 155: staff
+        member 155 closes the stream clinic on day 1.\nRule 156: staff member 156
+        closes the stream clinic on day 2.\nRule 157: staff member 157 closes the
+        stream clinic on day 3.\nRule 158: staff member 158 closes the stream clinic
+        on day 4.\nRule 159: staff member 159 closes the stream clinic on day 5.\nRule
+        160: staff member 160 closes the stream clinic on day 6.\nRule 161: staff
+        member 161 closes the stream clinic on day 0.\nRule 162: staff member 162
+        closes the stream clinic on day 1.\nRule 163: staff member 163 closes the
+        stream clinic on day 2.\nRule 164: staff member 164 closes the stream clinic
+        on day 3.\nRule 165: staff member 165 closes the stream clinic on day 4.\nRule
+        166: staff member 166 closes the stream clinic on day 5.\nRule 167: staff
+        member 167 closes the stream clinic on day 6.\nRule 168: staff member 168
+        closes the stream clinic on day 0.\nRule 169: staff member 169 closes the
+        stream clinic on day 1.\nRule 170: staff member 170 closes the stream clinic
+        on day 2.\nRule 171: staff member 171 closes the stream clinic on day 3.\nRule
+        172: staff member 172 closes the stream clinic on day 4.\nRule 173: staff
+        member 173 closes the stream clinic on day 5.\nRule 174: staff member 174
+        closes the stream clinic on day 6.\nRule 175: staff member 175 closes the
+        stream clinic on day 0.\nRule 176: staff member 176 closes the stream clinic
+        on day 1.\nRule 177: staff member 177 closes the stream clinic on day 2.\nRule
+        178: staff member 178 closes the stream clinic on day 3.\nRule 179: staff
+        member 179 closes the stream clinic on day 4.\nRule 180: staff member 180
+        closes the stream clinic on day 5.\nRule 181: staff member 181 closes the
+        stream clinic on day 6.\nRule 182: staff member 182 closes the stream clinic
+        on day 0.\nRule 183: staff member 183 closes the stream clinic on day 1.\nRule
+        184: staff member 184 closes the stream clinic on day 2.\nRule 185: staff
+        member 185 closes the stream clinic on day 3.\nRule 186: staff member 186
+        closes the stream clinic on day 4.\nRule 187: staff member 187 closes the
+        stream clinic on day 5.\nRule 188: staff member 188 closes the stream clinic
+        on day 6.\nRule 189: staff member 189 closes the stream clinic on day 0.\nRule
+        190: staff member 190 closes the stream clinic on day 1.\nRule 191: staff
+        member 191 closes the stream clinic on day 2.\nRule 192: staff member 192
+        closes the stream clinic on day 3.\nRule 193: staff member 193 closes the
+        stream clinic on day 4.\nRule 194: staff member 194 closes the stream clinic
+        on day 5.\nRule 195: staff member 195 closes the stream clinic on day 6.\nRule
+        196: staff member 196 closes the stream clinic on day 0.\nRule 197: staff
+        member 197 closes the stream clinic on day 1.\nRule 198: staff member 198
+        closes the stream clinic on day 2.\nRule 199: staff member 199 closes the
+        stream clinic on day 3.\nRule 200: staff member 200 closes the stream clinic
+        on day 4.\nRule 201: staff member 201 closes the stream clinic on day 5.\nRule
+        202: staff member 202 closes the stream clinic on day 6.\nRule 203: staff
+        member 203 closes the stream clinic on day 0.\nRule 204: staff member 204
+        closes the stream clinic on day 1.\nRule 205: staff member 205 closes the
+        stream clinic on day 2.\nRule 206: staff member 206 closes the stream clinic
+        on day 3.\nRule 207: staff member 207 closes the stream clinic on day 4.\nRule
+        208: staff member 208 closes the stream clinic on day 5.\nRule 209: staff
+        member 209 closes the stream clinic on day 6.\nRule 210: staff member 210
+        closes the stream clinic on day 0.\nRule 211: staff member 211 closes the
+        stream clinic on day 1.\nRule 212: staff member 212 closes the stream clinic
+        on day 2.\nRule 213: staff member 213 closes the stream clinic on day 3.\nRule
+        214: staff member 214 closes the stream clinic on day 4.\nRule 215: staff
+        member 215 closes the stream clinic on day 5.\nRule 216: staff member 216
+        closes the stream clinic on day 6.\nRule 217: staff member 217 closes the
+        stream clinic on day 0.\nRule 218: staff member 218 closes the stream clinic
+        on day 1.\nRule 219: staff member 219 closes the stream clinic on day 2.\nRule
+        220: staff member 220 closes the stream clinic on day 3.\nRule 221: staff
+        member 221 closes the stream clinic on day 4.\nRule 222: staff member 222
+        closes the stream clinic on day 5.\nRule 223: staff member 223 closes the
+        stream clinic on day 6.\nRule 224: staff member 224 closes the stream clinic
+        on day 0.\nRule 225: staff member 225 closes the stream clinic on day 1.\nRule
+        226: staff member 226 closes the stream clinic on day 2.\nRule 227: staff
+        member 227 closes the stream clinic on day 3.\nRule 228: staff member 228
+        closes the stream clinic on day 4.\nRule 229: staff member 229 closes the
+        stream clinic on day 5.\nRule 230: staff member 230 closes the stream clinic
+        on day 6.\nRule 231: staff member 231 closes the stream clinic on day 0.\nRule
+        232: staff member 232 closes the stream clinic on day 1.\nRule 233: staff
+        member 233 closes the stream clinic on day 2.\nRule 234: staff member 234
+        closes the stream clinic on day 3.\nRule 235: staff member 235 closes the
+        stream clinic on day 4.\nRule 236: staff member 236 closes the stream clinic
+        on day 5.\nRule 237: staff member 237 closes the stream clinic on day 6.\nRule
+        238: staff member 238 closes the stream clinic on day 0.\nRule 239: staff
+        member 239 closes the stream clinic on day 1.\nRule 240: staff member 240
+        closes the stream clinic on day 2.\nRule 241: staff member 241 closes the
+        stream clinic on day 3.\nRule 242: staff member 242 closes the stream clinic
+        on day 4.\nRule 243: staff member 243 closes the stream clinic on day 5.\nRule
+        244: staff member 244 closes the stream clinic on day 6.\nRule 245: staff
+        member 245 closes the stream clinic on day 0.\nRule 246: staff member 246
+        closes the stream clinic on day 1.\nRule 247: staff member 247 closes the
+        stream clinic on day 2.\nRule 248: staff member 248 closes the stream clinic
+        on day 3.\nRule 249: staff member 249 closes the stream clinic on day 4.\nRule
+        250: staff member 250 closes the stream clinic on day 5.\nRule 251: staff
+        member 251 closes the stream clinic on day 6.\nRule 252: staff member 252
+        closes the stream clinic on day 0.\nRule 253: staff member 253 closes the
+        stream clinic on day 1.\nRule 254: staff member 254 closes the stream clinic
+        on day 2.\nRule 255: staff member 255 closes the stream clinic on day 3.\nRule
+        256: staff member 256 closes the stream clinic on day 4.\nRule 257: staff
+        member 257 closes the stream clinic on day 5.\nRule 258: staff member 258
+        closes the stream clinic on day 6.\nRule 259: staff member 259 closes the
+        stream clinic on day 0.\nRule 260: staff member 260 closes the stream clinic
+        on day 1.\nRule 261: staff member 261 closes the stream clinic on day 2.\nRule
+        262: staff member 262 closes the stream clinic on day 3.\nRule 263: staff
+        member 263 closes the stream clinic on day 4.\nRule 264: staff member 264
+        closes the stream clinic on day 5.\nRule 265: staff member 265 closes the
+        stream clinic on day 6.\nRule 266: staff member 266 closes the stream clinic
+        on day 0.\nRule 267: staff member 267 closes the stream clinic on day 1.\nRule
+        268: staff member 268 closes the stream clinic on day 2.\nRule 269: staff
+        member 269 closes the stream clinic on day 3.\nRule 270: staff member 270
+        closes the stream clinic on day 4.\nRule 271: staff member 271 closes the
+        stream clinic on day 5.\nRule 272: staff member 272 closes the stream clinic
+        on day 6.\nRule 273: staff member 273 closes the stream clinic on day 0.\nRule
+        274: staff member 274 closes the stream clinic on day 1.\nRule 275: staff
+        member 275 closes the stream clinic on day 2.\nRule 276: staff member 276
+        closes the stream clinic on day 3.\nRule 277: staff member 277 closes the
+        stream clinic on day 4.\nRule 278: staff member 278 closes the stream clinic
+        on day 5.\nRule 279: staff member 279 closes the stream clinic on day 6.\nRule
+        280: staff member 280 closes the stream clinic on day 0.\nRule 281: staff
+        member 281 closes the stream clinic on day 1.\nRule 282: staff member 282
+        closes the stream clinic on day 2.\nRule 283: staff member 283 closes the
+        stream clinic on day 3.\nRule 284: staff member 284 closes the stream clinic
+        on day 4.\nRule 285: staff member 285 closes the stream clinic on day 5.\nRule
+        286: staff member 286 closes the stream clinic on day 6.\nRule 287: staff
+        member 287 closes the stream clinic on day 0.\nRule 288: staff member 288
+        closes the stream clinic on day 1.\nRule 289: staff member 289 closes the
+        stream clinic on day 2.\nRule 290: staff member 290 closes the stream clinic
+        on day 3.\nRule 291: staff member 291 closes the stream clinic on day 4.\nRule
+        292: staff member 292 closes the stream clinic on day 5.\nRule 293: staff
+        member 293 closes the stream clinic on day 6.\nRule 294: staff member 294
+        closes the stream clinic on day 0.\nRule 295: staff member 295 closes the
+        stream clinic on day 1.\nRule 296: staff member 296 closes the stream clinic
+        on day 2.\nRule 297: staff member 297 closes the stream clinic on day 3.\nRule
+        298: staff member 298 closes the stream clinic on day 4.\nRule 299: staff
+        member 299 closes the stream clinic on day 5.\nRule 300: staff member 300
+        closes the stream clinic on day 6.\nRule 301: staff member 301 closes the
+        stream clinic on day 0.\nRule 302: staff member 302 closes the stream clinic
+        on day 1.\nRule 303: staff member 303 closes the stream clinic on day 2.\nRule
+        304: staff member 304 closes the stream clinic on day 3.\nRule 305: staff
+        member 305 closes the stream clinic on day 4.\nRule 306: staff member 306
+        closes the stream clinic on day 5.\nRule 307: staff member 307 closes the
+        stream clinic on day 6.\nRule 308: staff member 308 closes the stream clinic
+        on day 0.\nRule 309: staff member 309 closes the stream clinic on day 1.\nRule
+        310: staff member 310 closes the stream clinic on day 2.\nRule 311: staff
+        member 311 closes the stream clinic on day 3.\nRule 312: staff member 312
+        closes the stream clinic on day 4.\nRule 313: staff member 313 closes the
+        stream clinic on day 5.\nRule 314: staff member 314 closes the stream clinic
+        on day 6.\nRule 315: staff member 315 closes the stream clinic on day 0.\nRule
+        316: staff member 316 closes the stream clinic on day 1.\nRule 317: staff
+        member 317 closes the stream clinic on day 2.\nRule 318: staff member 318
+        closes the stream clinic on day 3.\nRule 319: staff member 319 closes the
+        stream clinic on day 4.\nRule 320: staff member 320 closes the stream clinic
+        on day 5.\nRule 321: staff member 321 closes the stream clinic on day 6.\nRule
+        322: staff member 322 closes the stream clinic on day 0.\nRule 323: staff
+        member 323 closes the stream clinic on day 1.\nRule 324: staff member 324
+        closes the stream clinic on day 2.\nRule 325: staff member 325 closes the
+        stream clinic on day 3.\nRule 326: staff member 326 closes the stream clinic
+        on day 4.\nRule 327: staff member 327 closes the stream clinic on day 5.\nRule
+        328: staff member 328 closes the stream clinic on day 6.\nRule 329: staff
+        member 329 closes the stream clinic on day 0.\nRule 330: staff member 330
+        closes the stream clinic on day 1.\nRule 331: staff member 331 closes the
+        stream clinic on day 2.\nRule 332: staff member 332 closes the stream clinic
+        on day 3.\nRule 333: staff member 333 closes the stream clinic on day 4.\nRule
+        334: staff member 334 closes the stream clinic on day 5.\nRule 335: staff
+        member 335 closes the stream clinic on day 6.\nRule 336: staff member 336
+        closes the stream clinic on day 0.\nRule 337: staff member 337 closes the
+        stream clinic on day 1.\nRule 338: staff member 338 closes the stream clinic
+        on day 2.\nRule 339: staff member 339 closes the stream clinic on day 3.\nRule
+        340: staff member 340 closes the stream clinic on day 4.\nRule 341: staff
+        member 341 closes the stream clinic on day 5.\nRule 342: staff member 342
+        closes the stream clinic on day 6.\nRule 343: staff member 343 closes the
+        stream clinic on day 0.\nRule 344: staff member 344 closes the stream clinic
+        on day 1.\nRule 345: staff member 345 closes the stream clinic on day 2.\nRule
+        346: staff member 346 closes the stream clinic on day 3.\nRule 347: staff
+        member 347 closes the stream clinic on day 4.\nRule 348: staff member 348
+        closes the stream clinic on day 5.\nRule 349: staff member 349 closes the
+        stream clinic on day 6.\nRule 350: staff member 350 closes the stream clinic
+        on day 0.\nRule 351: staff member 351 closes the stream clinic on day 1.\nRule
+        352: staff member 352 closes the stream clinic on day 2.\nRule 353: staff
+        member 353 closes the stream clinic on day 3.\nRule 354: staff member 354
+        closes the stream clinic on day 4.\nRule 355: staff member 355 closes the
+        stream clinic on day 5.\nRule 356: staff member 356 closes the stream clinic
+        on day 6.\nRule 357: staff member 357 closes the stream clinic on day 0.\nRule
+        358: staff member 358 closes the stream clinic on day 1.\nRule 359: staff
+        member 359 closes the stream clinic on day 2.\nRule 360: staff member 360
+        closes the stream clinic on day 3.\nRule 361: staff member 361 closes the
+        stream clinic on day 4.\nRule 362: staff member 362 closes the stream clinic
+        on day 5.\nRule 363: staff member 363 closes the stream clinic on day 6.\nRule
+        364: staff member 364 closes the stream clinic on day 0.\nRule 365: staff
+        member 365 closes the stream clinic on day 1.\nRule 366: staff member 366
+        closes the stream clinic on day 2.\nRule 367: staff member 367 closes the
+        stream clinic on day 3.\nRule 368: staff member 368 closes the stream clinic
+        on day 4.\nRule 369: staff member 369 closes the stream clinic on day 5.\nRule
+        370: staff member 370 closes the stream clinic on day 6.\nRule 371: staff
+        member 371 closes the stream clinic on day 0.\nRule 372: staff member 372
+        closes the stream clinic on day 1.\nRule 373: staff member 373 closes the
+        stream clinic on day 2.\nRule 374: staff member 374 closes the stream clinic
+        on day 3.\nRule 375: staff member 375 closes the stream clinic on day 4.\nRule
+        376: staff member 376 closes the stream clinic on day 5.\nRule 377: staff
+        member 377 closes the stream clinic on day 6.\nRule 378: staff member 378
+        closes the stream clinic on day 0.\nRule 379: staff member 379 closes the
+        stream clinic on day 1.\nRule 380: staff member 380 closes the stream clinic
+        on day 2.\nRule 381: staff member 381 closes the stream clinic on day 3.\nRule
+        382: staff member 382 closes the stream clinic on day 4.\nRule 383: staff
+        member 383 closes the stream clinic on day 5.\nRule 384: staff member 384
+        closes the stream clinic on day 6.\nRule 385: staff member 385 closes the
+        stream clinic on day 0.\nRule 386: staff member 386 closes the stream clinic
+        on day 1.\nRule 387: staff member 387 closes the stream clinic on day 2.\nRule
+        388: staff member 388 closes the stream clinic on day 3.\nRule 389: staff
+        member 389 closes the stream clinic on day 4.\nRule 390: staff member 390
+        closes the stream clinic on day 5.\nRule 391: staff member 391 closes the
+        stream clinic on day 6.\nRule 392: staff member 392 closes the stream clinic
+        on day 0.\nRule 393: staff member 393 closes the stream clinic on day 1.\nRule
+        394: staff member 394 closes the stream clinic on day 2.\nRule 395: staff
+        member 395 closes the stream clinic on day 3.\nRule 396: staff member 396
+        closes the stream clinic on day 4.\nRule 397: staff member 397 closes the
+        stream clinic on day 5.\nRule 398: staff member 398 closes the stream clinic
+        on day 6.\nRule 399: staff member 399 closes the stream clinic on day 0.\nRule
+        400: staff member 400 closes the stream clinic on day 1."},{"role":"user","content":"Who
+        closes on day 5? Name one."}],"model":"gpt-6-luna","stream":true}'
+    headers:
+      User-Agent:
+      - Faraday v2.14.4
+      Content-Type:
+      - application/json
+      Accept:
+      - text/event-stream
+      Accept-Encoding:
+      - identity
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 17:51:38 GMT
+      Content-Type:
+      - text/event-stream
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cf-Ray:
+      - a6b7c6e89c56b646-YVR
+      Cf-Cache-Status:
+      - DYNAMIC
+      Cache-Control:
+      - no-cache
+      Server:
+      - cloudflare
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      Access-Control-Expose-Headers:
+      - CF-Ray
+      - CF-Ray
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
+      Openai-Processing-Ms:
+      - '219'
+      Openai-Version:
+      - '2020-10-01'
+      X-Request-Id:
+      - req_aba342e222ac489297033939b2414d85
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: UTF-8
+      string: |+
+        event: response.created
+        data: {"type":"response.created","sequence_number":0,"response":{"input_transformations":[],"id":"resp_05f9817334c3781c016b24212a6cec87d0baa9f50807772c80","object":"response","created_at":1797529898,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+        event: response.in_progress
+        data: {"type":"response.in_progress","sequence_number":1,"response":{"input_transformations":[],"id":"resp_05f9817334c3781c016b24212a6cec87d0baa9f50807772c80","object":"response","created_at":1797529898,"completed_at":null,"status":"in_progress","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[],"error":null,"incomplete_details":null,"tools":[],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":null,"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"auto","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+        event: response.output_item.added
+        data: {"type":"response.output_item.added","sequence_number":2,"output_index":0,"item":{"type":"reasoning","id":"rs_05f9817334c3781c016b24212ad51487d08f7e36483fae9777","summary":[],"content":[],"encrypted_content":"gAAAAABrJCEq7X938wwkfa2_4MVx4Lnmc3FNiy-2tENO3Rfk9M_oT1RV7Ij-P3Xf-pf8GHIE4UMeyGLPOLYoYqErPJX3yjnEdmMXMlzL_LmL87Ayl8wSzNJuamFGI2ldqeVu4eDabsVS7V6Gfgtijh8a_q1Fh-roV2Wcj_Tch5y4inMqjqm4Bpn0MzGJSOXe4tlebfBkjVmQS-gdqdy-jDZ7276p_LSRa8vSyUScE9wpED7s6DRxYnmyMixllGLfU8gHse15ZtgByisBeCi6MORruOmKnTOmzXVPG1AjcUpCrm3brxzyQ_sZkLl7KoNT9cCJi4gS266w2l9pEgFuYCCUYG-DKlDUQgYOjSkRkczboWaSnVmM8r4Bj4qSHDZuhQvg1V0mmRXmplJ3glGVIg08le5YyTUgKEtJw09OyBG-HuOC0aoL7vhDHTK0XXOcdP8oMrJZNU0g655nqlFi5bj_rRSqqKPalnSFMUe-iIZSd2ukhGOOuIGwhZIrEAyxj3LW0S1JM-dqjNcELgzKAG7OaOfNyMka9exYC43ZzDctFB75JPv1hOvTqgngs5or9hQF7TWY6LKEvEvYAztF4RR5dDoPfb5WqruS5VVEQ4bmmpizAYW-_QpYLSyTryyelDOJyl5BpuuJ5NgFvGoV0r4973xXTXmafb6zB2Zhcu16P1_r-9xXV63ApzqlUe2uq6qdzLwPpoPXtdampDXtIs8KkwbTOJQANVPysJaCwCUFRS7Md61Ih2xS5ocVGwA_8vup_RZAjNcjlDmK_kvNOAe4tApVd66F8omqgCydHrHKzsitQU_QCALym3eRDq43pGf-gqKKR2wbryVdH-DywYjnbGsyd7_BTy0IoCncp_eOHiJiYIFemGrD__LifEewHtQrZsX1byIwp4wwEoItYHKoNQqiM1KFyRf81n8C13DP5-FKns2uu0_bypL23jBwty4DgABGgGXVdf_yk2a5427fseNM2QVQ3ARe6FkhUG4i4QUF4lrNwcPddYIXqQkjrHWwXJ-VCW--2_G-4_fi2DxlLaEIGN2rQvTG4EEhQ7wEj42zat3Ie3rZpYaQhfaGIs06f_rzgC6HjDXP4JNxBlKcmX-X3RvKXvCgSFH8ulkwKrP65A20ZdqiW5y5B9J8jSoDKFhr4tdN-Ti4M4OV20Bl_Fkd8RgWTRL5JgKF_gUPfyTKuEdkM1LYW9lWASliVgDjZZij7-I6WYrmt47rjWmXrKQmtErE8S3oxiw-5t3AL2CPvBpvMm6remVDiEccbvHgtDttCusOEt80JXtolEDJgoeTYuE9f2FdskeJqFco9k0dNMfIUCD0Ph6uTkMUixD-WfgLbBzWDS7V4ySvlpZTndJyLff1qkVo-OoPhxC1bv6mfUD5K_o="}}
+
+        event: response.output_item.done
+        data: {"type":"response.output_item.done","sequence_number":3,"output_index":0,"item":{"type":"reasoning","id":"rs_05f9817334c3781c016b24212ad51487d08f7e36483fae9777","summary":[],"content":[],"encrypted_content":"gAAAAABrJCErBCSCBKLlAn-ZE6ouFAA-mOsJ8xY9FhxeajU9E97xae27_Loug9eWrC92-zkj16vA2ZuFEOe3Jeg9lzHYyhzMzRN2bKyWVGQKjr_xJXovDNg525LYHEitqb98aoEMUUSl0zVxz8ZFgG1-6ErSqW_fq_JMLoz3hbpck1pZ1FdmbnNGZ4K0VRqcDcW5WCJvC7ls2j9rGd7yrSd2Z8U4LLYiOVQKQsWgu84_eQ81PuUZ4syDyQVTff25q054MSTun1HBsXOenOrBmKMuLR2oj9evo88HmpthoYll2CV1FKBivfEPUEv9csrF1rG1xX-0ywnk26YzhPiRIwxIEl8sAOELsUo0vMBCJwQt1MV8gxZrBSDcPV6n4D6lOlCWLJjXQYHVnNuGmnS-mffZJXwMHmKhz-5zaGOnzDor_mWSNyz-Jz2tRLQ8UbSgYbjIW9yPwOywNbYJr5bCKShKbMdy2U2J5kPdpCcUYh8EJrNRiP2KaKqBigGjXrF4QGZ_agA-PjqiIzQCjUm2s_zaz8k2uSUp0jnNraPwAJXXTP-PZDx5kgrud8jhzqWGwWRIxSkyKBvy_uPVsRs4NSiSY_KvSNRzEVMHzmrAfpFOEt-MEk871HVe2Dm4_8Yln17ONzmotfuOfSFAwgsKyqeL7AnlCKNO8l_vG66zlwxGxEgKXug-8lfL7tMmqEgqP8qSJF7Tw11T3qlqjrYkfMdGgm9yVJSn0_jFeNObyQHAl5TDe6OwTJv3VpStr_iyNs5-yKasYM536UbaEORtwkpIKkHs3ro2_aEj-nNixhfACY371smJ4Yd9hHb1Lw9UVidlQOODE74D1msfz-R2nF3sOuHGWwA4lHiYiTjCga9Nfa64LybsMI5yKr5U_oOMRqzvkkqyZ28QYuOqYssI3AcW8GfwGGCvQ77-d1vB6tLH89nSTT-zRLwUjc0M9J2lY_Pih9E8bBiRZIn5FEdxCZrl3la8PS3TVp6g3AWBdWCyzKJG0Et_Hz81K8BagfnEP7RoIrrEo_3zmm58p4dXM5c4IxDxbsOkl7IIZ--yAzYbKyGDm3H0oY4ThOVSeOrz6tXowjhq9K3dGR3Kjdn0fB9OTdk2KSZztU33h34vZUyeqWfkGqIyCwZwMQIXgWMWIlJpG4RK3dGlcKGXtLmF85OoVLo9-wVrNB6YyOarO15VxRLPq_p4HTE6bGuwuasBtD3hD92sRe-EUgkcZHrqIM4Aso4LcjrR3FeriwEiy99ZbKa2hEkIyJofeS781_SFeQNIELaBIW4-USAfVV8d_uAHzRQI4gx7mCYVZanyUwwd2_hHxR19cOk0t3ZN2eKRnrh6UGUMGax9bqhTz3iA_W1ibBai7Yi0JI8xC7Bl5ML2VJb3c1GRb4BwgewNRn6UbZaegCZjkxyEvN2F6RyJcvF7GWAWAuykdkfwkJw0gD-5nGmCjHgBrtw7XhDlf61J3fIZ7AiFErVm3Bx-ETpWVuPW4lcSl5ce3EJOmAufgqj_a1o7RciMQL6aQhMXwueKNebJTjhGND-lLgFE1Ss7FrzvekeZZze2yzPh_ZuD4EWIFlHTOsylg42lsozNXXbtGoKwNlooyGsAfW4OgRMBUW_pjWcrQ4Dngmnwazvbu3qLQqqL8ciJxkNEYNrFcAW7GCBUY6FFPKNvLMb1pB0Q1IhwMwQD3ttwT6pINPqyS6c1WqprAxe9ELHYR3Sv9pMHM1NFjk53yHMpf9We3WD3E-GYPSEwfwZav-c5v4Wvl_P83PGfQQoGB6kowczCJKAmv1MCrqEJ9t_u4gEclfUJeRgbYY9oXll6KGtUuq1ycUk_tDbTtmAa0HV9Hy89wL5K-aj28C4Ff128gUd5rZri63cDmQ226uFAaurr7YGXqVrin1aDNwydEqMgw1GHqTMSd4_oTgVcAr15vqZcaw6mQbtXol-KwWFIUn6TszjCwEnTaoONSYWLYtH3M5Yu_Gmqn5fWR6VBg2qQAee9hMtBVNchL1snH6Ns8_RqjbeIQ1L6oH9xkQBQP4Ms_tNvo04GjZEg8_mWsqHeAbNEuzLfXWW0zdNQtALBj1r0SLWIaF3o3OLJq4YAt8ooWd4dfrepKmBCFm6QNzLNt06dXIh8S5-WwoSDcr2v3rrIfDsmVf1Vb_bv640uawi5oKJr39ooHQAsPkZ-jMPuaDU2Fv3dw6lqq2ZX5uDU0fE9x3-07okdyxY7rYV5JAbNAYmTxeCgyCCZi3ER_xscV_Eo_F4ga5UouL4IFWgixo8441Lp9CpB695VJdQ4ctKhyVqdsa23Cgvk7DgonIuMB2WLevZCsQ_yrZflzEvv0LbVLbrwUj0sct9oGEuSQFF6BpKMDnCJ1cPx2xuF1cfk7hmaClJyeYCzs6CFAxoIbdC0pCPfjAoTSwicmIfs8bE5dXsxjUvcxHEyvdhd2J30JSyA0zjfbUPZ_ZqfDOICT26hbQaNdRznWJ_YI5ese2ULsoFUfEbK6vIg3_YbsyAGUU0HFBiwY5C-mCGvXLQd4ELTf25JnP_ww6B_zYHpgwiUKQA-6t7dAd1Y-z72LJoorUPp0qBSCxGdUdSBinxvpeTsp0-uRBesQ9Hf-eQXCgnAYTQ7UibDtPIwTds6qxzEUP93iMv9lg0uvoe1FtfhN9GrW4z5DMotbKNByayXdZhex_qrqxBzxC0fIR-I0h9wMvrU6xeVyJAXYDUJ_raLtC4al7NyvlLEd6KY5i3ebZKUpQ1tPj5ub8Cutp-b-sULxfhjKqy9PvQ2RIsDJDOO1e26hW_Vgj_3jj7YEsEPcS27zF-IqPD0esoxfV2F6fXc3Ot9y1YD3__2b0R3p2535gYYjHNSrkyH2suTQJRuJdtgCwh0AZ0EjNql-oPGBu6R-h2KLBSy1rAAbvwXLFH89mJ6rctt9tXupLnxLlcpLTUYrIo6aIKUBbrkDixlejj1rvdYUqq-XtNJzyA_FySkb8rS3YdWf_y8XXW5EvcZn64="}}
+
+        event: response.output_item.added
+        data: {"type":"response.output_item.added","sequence_number":4,"output_index":1,"item":{"type":"message","id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","role":"assistant","status":"in_progress","content":[],"phase":"final_answer"}}
+
+        event: response.content_part.added
+        data: {"type":"response.content_part.added","sequence_number":5,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"part":{"type":"output_text","text":"","annotations":[],"logprobs":[]}}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":6,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"delta":"Staff","logprobs":[],"obfuscation":"fYR7YE4M0Mz"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":7,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"delta":" member","logprobs":[],"obfuscation":"tgyiOSdnz"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":8,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"delta":" ","logprobs":[],"obfuscation":"5B8FdDgrs9pXu8z"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":9,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"delta":"5","logprobs":[],"obfuscation":"0mWhBGFde559kqd"}
+
+        event: response.output_text.delta
+        data: {"type":"response.output_text.delta","sequence_number":10,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"delta":".","logprobs":[],"obfuscation":"0gZdq5x9iYqZRek"}
+
+        event: response.output_text.done
+        data: {"type":"response.output_text.done","sequence_number":11,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"text":"Staff member 5.","logprobs":[]}
+
+        event: response.content_part.done
+        data: {"type":"response.content_part.done","sequence_number":12,"item_id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","output_index":1,"content_index":0,"part":{"type":"output_text","text":"Staff member 5.","annotations":[],"logprobs":[]}}
+
+        event: response.output_item.done
+        data: {"type":"response.output_item.done","sequence_number":13,"output_index":1,"item":{"type":"message","id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Staff member 5.","annotations":[],"logprobs":[]}],"phase":"final_answer"}}
+
+        event: response.completed
+        data: {"type":"response.completed","sequence_number":14,"response":{"input_transformations":[],"id":"resp_05f9817334c3781c016b24212a6cec87d0baa9f50807772c80","object":"response","created_at":1797529898,"completed_at":1797529899,"status":"completed","background":false,"frequency_penalty":0.0,"presence_penalty":0.0,"moderation":null,"model":"gpt-6-luna","access_programs":null,"previous_response_id":null,"instructions":null,"output":[{"type":"reasoning","id":"rs_05f9817334c3781c016b24212ad51487d08f7e36483fae9777","summary":[],"content":[],"encrypted_content":"gAAAAABrJCErBCSCBKLlAn-ZE6ouFAA-mOsJ8xY9FhxeajU9E97xae27_Loug9eWrC92-zkj16vA2ZuFEOe3Jeg9lzHYyhzMzRN2bKyWVGQKjr_xJXovDNg525LYHEitqb98aoEMUUSl0zVxz8ZFgG1-6ErSqW_fq_JMLoz3hbpck1pZ1FdmbnNGZ4K0VRqcDcW5WCJvC7ls2j9rGd7yrSd2Z8U4LLYiOVQKQsWgu84_eQ81PuUZ4syDyQVTff25q054MSTun1HBsXOenOrBmKMuLR2oj9evo88HmpthoYll2CV1FKBivfEPUEv9csrF1rG1xX-0ywnk26YzhPiRIwxIEl8sAOELsUo0vMBCJwQt1MV8gxZrBSDcPV6n4D6lOlCWLJjXQYHVnNuGmnS-mffZJXwMHmKhz-5zaGOnzDor_mWSNyz-Jz2tRLQ8UbSgYbjIW9yPwOywNbYJr5bCKShKbMdy2U2J5kPdpCcUYh8EJrNRiP2KaKqBigGjXrF4QGZ_agA-PjqiIzQCjUm2s_zaz8k2uSUp0jnNraPwAJXXTP-PZDx5kgrud8jhzqWGwWRIxSkyKBvy_uPVsRs4NSiSY_KvSNRzEVMHzmrAfpFOEt-MEk871HVe2Dm4_8Yln17ONzmotfuOfSFAwgsKyqeL7AnlCKNO8l_vG66zlwxGxEgKXug-8lfL7tMmqEgqP8qSJF7Tw11T3qlqjrYkfMdGgm9yVJSn0_jFeNObyQHAl5TDe6OwTJv3VpStr_iyNs5-yKasYM536UbaEORtwkpIKkHs3ro2_aEj-nNixhfACY371smJ4Yd9hHb1Lw9UVidlQOODE74D1msfz-R2nF3sOuHGWwA4lHiYiTjCga9Nfa64LybsMI5yKr5U_oOMRqzvkkqyZ28QYuOqYssI3AcW8GfwGGCvQ77-d1vB6tLH89nSTT-zRLwUjc0M9J2lY_Pih9E8bBiRZIn5FEdxCZrl3la8PS3TVp6g3AWBdWCyzKJG0Et_Hz81K8BagfnEP7RoIrrEo_3zmm58p4dXM5c4IxDxbsOkl7IIZ--yAzYbKyGDm3H0oY4ThOVSeOrz6tXowjhq9K3dGR3Kjdn0fB9OTdk2KSZztU33h34vZUyeqWfkGqIyCwZwMQIXgWMWIlJpG4RK3dGlcKGXtLmF85OoVLo9-wVrNB6YyOarO15VxRLPq_p4HTE6bGuwuasBtD3hD92sRe-EUgkcZHrqIM4Aso4LcjrR3FeriwEiy99ZbKa2hEkIyJofeS781_SFeQNIELaBIW4-USAfVV8d_uAHzRQI4gx7mCYVZanyUwwd2_hHxR19cOk0t3ZN2eKRnrh6UGUMGax9bqhTz3iA_W1ibBai7Yi0JI8xC7Bl5ML2VJb3c1GRb4BwgewNRn6UbZaegCZjkxyEvN2F6RyJcvF7GWAWAuykdkfwkJw0gD-5nGmCjHgBrtw7XhDlf61J3fIZ7AiFErVm3Bx-ETpWVuPW4lcSl5ce3EJOmAufgqj_a1o7RciMQL6aQhMXwueKNebJTjhGND-lLgFE1Ss7FrzvekeZZze2yzPh_ZuD4EWIFlHTOsylg42lsozNXXbtGoKwNlooyGsAfW4OgRMBUW_pjWcrQ4Dngmnwazvbu3qLQqqL8ciJxkNEYNrFcAW7GCBUY6FFPKNvLMb1pB0Q1IhwMwQD3ttwT6pINPqyS6c1WqprAxe9ELHYR3Sv9pMHM1NFjk53yHMpf9We3WD3E-GYPSEwfwZav-c5v4Wvl_P83PGfQQoGB6kowczCJKAmv1MCrqEJ9t_u4gEclfUJeRgbYY9oXll6KGtUuq1ycUk_tDbTtmAa0HV9Hy89wL5K-aj28C4Ff128gUd5rZri63cDmQ226uFAaurr7YGXqVrin1aDNwydEqMgw1GHqTMSd4_oTgVcAr15vqZcaw6mQbtXol-KwWFIUn6TszjCwEnTaoONSYWLYtH3M5Yu_Gmqn5fWR6VBg2qQAee9hMtBVNchL1snH6Ns8_RqjbeIQ1L6oH9xkQBQP4Ms_tNvo04GjZEg8_mWsqHeAbNEuzLfXWW0zdNQtALBj1r0SLWIaF3o3OLJq4YAt8ooWd4dfrepKmBCFm6QNzLNt06dXIh8S5-WwoSDcr2v3rrIfDsmVf1Vb_bv640uawi5oKJr39ooHQAsPkZ-jMPuaDU2Fv3dw6lqq2ZX5uDU0fE9x3-07okdyxY7rYV5JAbNAYmTxeCgyCCZi3ER_xscV_Eo_F4ga5UouL4IFWgixo8441Lp9CpB695VJdQ4ctKhyVqdsa23Cgvk7DgonIuMB2WLevZCsQ_yrZflzEvv0LbVLbrwUj0sct9oGEuSQFF6BpKMDnCJ1cPx2xuF1cfk7hmaClJyeYCzs6CFAxoIbdC0pCPfjAoTSwicmIfs8bE5dXsxjUvcxHEyvdhd2J30JSyA0zjfbUPZ_ZqfDOICT26hbQaNdRznWJ_YI5ese2ULsoFUfEbK6vIg3_YbsyAGUU0HFBiwY5C-mCGvXLQd4ELTf25JnP_ww6B_zYHpgwiUKQA-6t7dAd1Y-z72LJoorUPp0qBSCxGdUdSBinxvpeTsp0-uRBesQ9Hf-eQXCgnAYTQ7UibDtPIwTds6qxzEUP93iMv9lg0uvoe1FtfhN9GrW4z5DMotbKNByayXdZhex_qrqxBzxC0fIR-I0h9wMvrU6xeVyJAXYDUJ_raLtC4al7NyvlLEd6KY5i3ebZKUpQ1tPj5ub8Cutp-b-sULxfhjKqy9PvQ2RIsDJDOO1e26hW_Vgj_3jj7YEsEPcS27zF-IqPD0esoxfV2F6fXc3Ot9y1YD3__2b0R3p2535gYYjHNSrkyH2suTQJRuJdtgCwh0AZ0EjNql-oPGBu6R-h2KLBSy1rAAbvwXLFH89mJ6rctt9tXupLnxLlcpLTUYrIo6aIKUBbrkDixlejj1rvdYUqq-XtNJzyA_FySkb8rS3YdWf_y8XXW5EvcZn64="},{"type":"message","id":"msg_05f9817334c3781c016b24212b354087d09762bcd179a5bd8d","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Staff member 5.","annotations":[],"logprobs":[]}],"phase":"final_answer"}],"error":null,"incomplete_details":null,"tools":[],"tool_choice":"auto","parallel_tool_calls":true,"prompt_cache_key":null,"prompt_cache_retention":"24h","text":{"format":{"type":"text"},"verbosity":"medium"},"top_p":0.98,"top_logprobs":0,"temperature":1.0,"reasoning":{"context":"all_turns","effort":"medium","summary":null,"mode":"standard"},"user":null,"usage":{"input_tokens":6827,"input_tokens_details":{"cached_tokens":6810,"cache_write_tokens":14,"cache_write_tokens_details":{"ttl_30m_tokens":14,"ttl_12h_tokens":0}},"output_tokens":62,"output_tokens_details":{"reasoning_tokens":51},"total_tokens":6889},"tool_usage":{"image_gen":{"input_tokens":0,"output_tokens":0,"total_tokens":0,"input_tokens_details":{"text_tokens":0,"image_tokens":0},"output_tokens_details":{"image_tokens":0,"text_tokens":0}},"web_search":{"num_requests":0}},"safety_identifier":null,"store":false,"metadata":{},"max_output_tokens":null,"max_tool_calls":null,"service_tier":"default","truncation":"disabled","image":{"context_compression":"disabled"}}}
+
+  recorded_at: Thu, 17 Dec 2026 17:51:39 GMT
+recorded_with: VCR 6.4.0
+...

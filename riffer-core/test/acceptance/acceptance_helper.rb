@@ -19,6 +19,8 @@ ACCEPTANCE_TEMPERATURES = { "Toronto" => 15, "Paris" => 22 }.freeze
 
 ACCEPTANCE_TAGS = { "team" => "growth", "agent" => "support/triage_agent", "user_id" => "u_1" }.freeze
 
+VERTEX_PREFIX_CACHE_REASON = "Agent Platform often serves a shared prefix from a region without its cache"
+
 HTTP_ERROR_CONTRACT = { class: Riffer::APIError, status: :status.to_proc, detail: :body.to_proc }.freeze
 
 # Every acceptance file runs against each provider here unless it excludes it,

@@ -288,7 +288,7 @@ http_interactions:
         day 3.\nRule 396: staff member 396 opens the clinic on day 4.\nRule 397: staff
         member 397 opens the clinic on day 5.\nRule 398: staff member 398 opens the
         clinic on day 6.\nRule 399: staff member 399 opens the clinic on day 0.\nRule
-        400: staff member 400 opens the clinic on day 1."}]}'
+        400: staff member 400 opens the clinic on day 1.","cache_control":{"type":"ephemeral"}}]}'
     headers:
       User-Agent:
       - Faraday v2.14.4
@@ -306,39 +306,44 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:36:56 GMT
+      - Thu, 17 Dec 2026 18:03:12 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQad4DsqbSJXqMrX19d
+      - req_011Ci7jmRwrVb7F49LrLxjzs
       Traceresponse:
-      - 00-58e703e9cbcc4a8f79a4a9e254c4b547-3cdbfdc8e6106e8c-01
+      - 00-76bd9f22982f1a20e0bf4be27fd954d8-b0d92adb4869a1b8-01
       Vary:
       - Accept-Encoding
-      Content-Security-Policy:
-      - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=922.373
+      - x-originResponse;dur=844
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=1063
-      Cf-Cache-Status:
-      - DYNAMIC
       X-Robots-Tag:
       - none
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Cf-Cache-Status:
+      - DYNAMIC
       Cf-Ray:
-      - a526015269f5d447-SEA
+      - a6b7d7d43f78b646-YVR
+      Cf-Team:
+      - 3326c538a10003f56f76fef400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQadNauFgSrhifBWiM1","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSuAYKEAgTGAI4AUIIdGhpbmtpbmcSDIZSORl40TMXq+sn7RoMk+aaHxHQwyRVv/eBIjArZuZFQl8x3DSFtv5DfzlX0ng0439zpAx0Au1SU+XPgSop00Uaa0sj7sQktQScR2kq1QVr+lMig955rWgLD2v+VOgOWpmHVLmQ9ECT2EByV2Sa2Hvf9gbJDGboPYdkTayEQCoRhgRl2GGTyjDytnuqJ374Y4SE4O0hw9M7Jw0C964yttxHEbOfyp1CquTaoGUWQ+BG2eXVOBlr00L7/uySreUfqTIWuyKzxDEyfw3dLmNCbJkWC+tu6JkkarLMPCPRtRj5efNVU8qoZKus9RkvRz77rmTOBRqA4cdNAEMro9+OVeAlKGrOCmiW6lowRKpuSyBiBCK9XJk137jBOMrrUnL9eDo1AeyLm15PMUUoE5Wbc6UYh6XENyTSejOWFnC2rIyoElFB2k9MbaGRtu8q5y4tbT64tTKSfuK9t0ga+nObxVHhxpitDI64TADHuGVPzBmR+lXoewpTReL9NMvqtWAnairSc3K9nLqOaeljVCiJsAM/oE21wWMYuOeNE8VVBn5ZX1kDoLJJ+uyj9/W+m018baukN1eJ2s2yKHWhrlgJDUZ1szAYnTSSCTcQo2l80TvEtPXMhCch2hE8n1URlPSKFuWHZpTshlGoSPfx8XpFYhNnvtyUeZWCLulvcf0kMI81UjasNJ6tYg5iIJtHw6vcW+VAzOrfEg4tU80cA8Z7F5t6Yfeqs8Dgc+Qt+vR8B8L7rGhibjq+fBK9m4z0jPUGnu5uEcbAdLi1SVwacc4rJjWv1a2eOWgxKHvNZShD9JVrCTs1jR+uw88WFNKv8XmNAxjRWdhQswaklgvf3JJ2mtveiXoqhw0RLlfjvlVq1z4fP4Yhp4gAaeRxvl5psyday2ru4J1aznoPW7m5lUwD7TBo9Hexva4WDLILq1CsIN7Z5ykHlO/3a7w5W4UdKJqzx6DVtU5UdrpEdzmlqciaZ+mVzgf6kJWI7MOxJc7Ix6/q8oJAPArDh+QkqjOEmombUiksTbyvdd29HDwgYpFOLE8b4X2KscWF7TxKG10kCoc81+VOQxgB"},{"type":"text","text":"Staff
-        member 3 opens the clinic on day 3. The handbook identifies staff only by
-        number, so there''s no name to give."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":9629,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":9629,"ephemeral_1h_input_tokens":0},"output_tokens":129,"output_tokens_details":{"thinking_tokens":88},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:36:56 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011Ci7jmS53QnTRgdfSBvowQ","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSwgYKEAgkGAI4AUIIdGhpbmtpbmcSDPYPeQVa6Qs3d4e0CRoMBcOqD648aM/w35STIjCXuGSrJaRcXckumAbFxDewayL+ePlubQ8Uyj8M5pdHR3C8bcWCxz8aRrumVogVr/Uq3wUNZb4dKksmGf2lAg9aPn3hQ6sb5XRRdSZhY+gOU1I8ZygJfKVWX8l4B+yeMQt3XGgdYZng456pdyY0N1HoSY4hV9yofiduGR3QIWs9ZeFIGh8Ck6n1+EFvL+8bEAoDkHH9dDq90vyr4lXlN0VaLaMqUI9jRp2caPcIJT9UFN9cHYUxV2KE/SD2hDultvaIfuRmkhs/RC5dp8rYS3DnRAGrlZzfxfRiDQMdypQ71WtLJsuy8mq5eKuMstrvq1h0JPuFxRipCEXHkt59+YApnIpIDDK1N6Ad3n6yUNw7aqnHSOZTj3T484N+Pguty1U9xDLhyecXhiO6at7+YkeD44lC7zFH98wIhra6N6BG5broNq2P7zhQRjYLNhHNFrEU8EJS5DDhAeVroDnnviHbJArqs0vtYheJFAaAftjmsPvxKlPu4imyUvbSNqzLfot9Ijt2oujLzlY25BNseRvM2LFZjSOS/6XHac5iLN2om0wl4etP9h6+rHxyUywYfD7t2qHBS0ESAawa16sFjckWW2LlaqrLPF9aLYDUDkmPis4SX1gDv66zRxTK4vYS1UtpoPmUdOJO5mSYiLQvQ1KN/6rF4YaOL2TEhmtAwhwOxIMU9c7q42byKKnVlUA3jLb1b72BExc3ozftibI77I9aVkE1wn/Ekfu5qPshnh8MEwwHb6gzK9ZrV9emrcLC4eucPEyXMNWL/zm288eBNrVEuRxMuNNynHCq096h4OPHhf6pfU6y/mY4WwMg5r+wEGWwKLy9pjXxegDdYK/QVMtV7UKRPqZ4T7ddb0E9O6oW7V/og6SNrUJpk+O4FMpOJGaCt0bs/YQs7PGe8ITYpIW7xTWskJNSQ6UTRtFrHFKmNMkaUW/6MKDYhDliyFo91SMEUSEOqNOmKWV1qAlOIGKcTX2djYZzUuaxNJnzxXdABes7HE1wbUbKOaLvIPd94ixo+LG782mCGg4iQIMkFlgDvWIYAQ=="},{"type":"text","text":"Staff
+        member 3 opens the clinic on day 3 (Rule 3). Staff members 10, 17, 24, and
+        others also open on day 3."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9629,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":131,"output_tokens_details":{"thinking_tokens":82},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Thu, 17 Dec 2026 18:03:12 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
@@ -627,7 +632,7 @@ http_interactions:
         day 3.\nRule 396: staff member 396 opens the clinic on day 4.\nRule 397: staff
         member 397 opens the clinic on day 5.\nRule 398: staff member 398 opens the
         clinic on day 6.\nRule 399: staff member 399 opens the clinic on day 0.\nRule
-        400: staff member 400 opens the clinic on day 1."}]}'
+        400: staff member 400 opens the clinic on day 1.","cache_control":{"type":"ephemeral"}}]}'
     headers:
       User-Agent:
       - Faraday v2.14.4
@@ -645,37 +650,41 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:36:57 GMT
+      - Thu, 17 Dec 2026 18:03:13 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQai1de4gPeFRenSZYb
+      - req_011Ci7jmWF5Dac1NhudqZ4pr
       Traceresponse:
-      - 00-d649cea9d32a351b5ab89a27c3c41c3e-7c63bf80aab1f804-01
+      - 00-48b326054247b6fb4b99c4584fea51db-d07eba6ca480065b-01
       Vary:
       - Accept-Encoding
-      Content-Security-Policy:
-      - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=764.374
+      - x-originResponse;dur=693
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=1008
-      Cf-Cache-Status:
-      - DYNAMIC
       X-Robots-Tag:
       - none
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Cf-Cache-Status:
+      - DYNAMIC
       Cf-Ray:
-      - a5260159cf870d2e-SEA
+      - a6b7d7da7a79b646-YVR
+      Cf-Team:
+      - 3326c53c880003f56f77078400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQaiRvyJzrdaPZ3THxR","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSigYKEAgTGAI4AUIIdGhpbmtpbmcSDAaZgaXJIx5OQlof8BoMQ6P/5pE/QU5USmxgIjBnLxbA/D25fCbzcfo7G73T2DXCOWeLSOCi1wI5ar0tVm5qMw7PdoBdrejXD2qVKLkqpwUrV3MiRRA0VlWBS0VOfz/AmhJYKdJ+ytoutQk8o+v8O1TivoEthwWMZvBGLDfrRuitxdaCYElOc1gcHypnmNvJtcSyZGT9gOPlRJAHnd07m7rVSV6oW1XoknT9FUWqt627odh4kVyamMgHuueZPgs26U2vaiQ5F05g4br2WWbuhlGfCAEAwUFneYLmimF081tAdVjJJhLw/DzK3SmSt2xWRh9PefJJYB3Q/7eohFD44ezw0WHI29y9BmwSlL3jGV7aWY62NnwtCmlBk7a4YDzoFENLbQA1z2wwB6bpzvGOdBNxYpvGFeEyBXMFwkQo2cMzYOjNjLah6heywiRVacQ+2UkNV3xj0nasFPUHyeHwGENUmx0MQ313JhcR+UfExBkr1w7yXm/4LlSjVMNnxoPbjgEs/ABFKtwhJOkNAbsmkfXnEV/nO82iftBtMG3HXrHu6jyrzd+7j8AH7PWnsnGNad8cYcInE+FCvtfie/qCd+YOagb1NlF+M9mYxhzz7zNjCI80Hu9H1LeWJJNqeznRKBvaHVFApRPfAxse7EnPREzkRSxA90iZbO/du8zoVMpCIv2OtiogkZIEgANTH55Ri+dHBItYQ/QO4DNWwnmP4m5si5FV+cE2snbF841wuhMXIIQPeRvwB9Yj3MGdj6F7gDD6WL68UWISj0UJGWa+FMl54LgAPxrjT3+0znu8JnKM7rNGR8Q1CqvrE6nUAnenNciiseyTv4mR7+M0L2SIKXgtx3bbNFKR+S7kKnw93+i3JPD3mjtvj1MdVpfTN9fqyj8HnaN61sW9qTxLCYxpMiF3OGvKJY9S8UsnKnYkO0xGZutDWfW0GNf2UT1UKijXGzWFMjktedODsvLUuC1A8Q481q1rsMSMqKaa6mGm/z6leKlRkYPvGAE="},{"type":"text","text":"**Staff
-        member 3** opens the clinic on day 3 (Rule 3). Staff members 10, 17, and 24
-        also open on day 3."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9629,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":119,"output_tokens_details":{"thinking_tokens":70},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:36:57 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011Ci7jmWNktM5fNNk4wcket","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSjAYKEAgkGAI4AUIIdGhpbmtpbmcSDP0wI9oI/ywRL7ZkRhoMjxUzl5UwiK1iXqC+IjCdwRh0XsSAHpkED9hIrO4Y2k2+mdV4dL8T8PetJLCF1DKjx8kc3vQVMjPBtgNQMQkqqQU4zpE1oq0cZXyim5sgxSAfF6K83orM7OzSbftdl3bD7DkE0flLbxwEXaDLPX9CcI/6osY17EX3iP3tCuSKY3UyuxAktPzjilhYO8c5uHVEm+DWoQup+6/8C9+ZQUlrfVN4mc/bCHYhmfPAmwJ+4AZ6e2TsCwJVUJ0VtMghpPF705BAm7+NnX2fBXnTqvso1wwDT2ApiXTkT8EIa7m4nmWJVhF0n8M6rLuLi8t9b5RhW46oc4KB2aAhXc8ADg6KkjoDfQxtC4uFGUeXpzLCnkg0YOGGbQ2XXA60uZ5OxhkqZ0UAwMd0+dKe+j2yUzcu/ct7tpYaqHOIV+Tj0b8lNvJFgQWT2p9YYxcagFGV8+9j97rzRooUIm9Fw4qoe92LbouXultbha7XpwApdouMxGALynFWE56sc/Bxh26CPOFG2dhr8qAm+OkSnVWqOX36NOpk4AyXes2PqzsdeQa/uPy95J0JjgjThrhSb3MR/TLNVEAi2UQHmedADTq5/Cfe/5SsYCsED7YayQSG6qhy3aSio7YP0tQNvAgkrg4sN5wiUgIhyW6SBrGrupUiDP4CTkZKS0qYwn6wHaRNkXPC7wfQY1l/aXEVeXWDQHv2Nu9bC1hmOLnEBm64gerpF8b5QIpiK4hsyJLy5VV8wrX5REuep41c0YU6Wq3bwe1VsVMV5aKluoykUb+sBZOCWPwbM8pLRQjgVEMnm5Wlc9g9bkfW1dfPxcaBIVOFrXAp27I9lJ5j/xftC0uZlfqUjj7U/k494StP48t6TfnoBu7lATaUUvyfUfkJgnLEQAEqEE5kHcdhgkg5ZgcQ3XWrhDu214qSVU1ZzVYBYOFAcxfu4iaUS6e1n4N5/+uWic9Pf3u1S7tIyqDeVMCMNYmKebxbKY2MFH4eYNSW+PEYAQ=="},{"type":"text","text":"Staff
+        member 3 opens the clinic on day 3."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9629,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":76,"output_tokens_details":{"thinking_tokens":56},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Thu, 17 Dec 2026 18:03:13 GMT
 recorded_with: VCR 6.4.0

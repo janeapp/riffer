@@ -6,6 +6,13 @@ describe "Acceptance: usage" do
   cache_file_providers = acceptance_providers(
     except: { openrouter: "The upstream pinned for caching rejects file content parts" },
   )
+  shared_system_cache_providers = acceptance_providers(
+    except: {
+      gemini: "Implicit caching doesn't hit a shared prefix on the next request",
+      google_cloud: "Implicit caching doesn't hit a shared prefix on the next request",
+      anthropic_vertex: VERTEX_PREFIX_CACHE_REASON,
+    },
+  )
 
   acceptance_providers.each do |provider_name|
     describe provider_name do
@@ -61,6 +68,24 @@ describe "Acceptance: usage" do
 
           expect(cached.cache_read_tokens.to_i).must_be :>, 0
           expect(cached.cost).must_be_within_delta expected_cost(cached), 1e-12
+        end
+
+        # The second request shares only the system prompt with the first, so it
+        # reads from cache only if the first wrote an entry at the system prompt's end.
+        # Each mode gets its own handbook so one mode's entries can't serve the other.
+        if shared_system_cache_providers.include?(provider_name)
+          it "reads a shared system prompt from cache when the question changes (#{mode})" do
+            rules = (1..400).map { |n| "Rule #{n}: staff member #{n} closes the #{mode} clinic on day #{n % 7}." }
+            system = "You answer questions about this handbook.\n\n#{rules.join("\n")}"
+            prompts = ["Who closes on day 2? Name one.", "Who closes on day 5? Name one."]
+            messages = acceptance_cassette("#{cassette_prefix}/cache_shared_system_#{mode}") do
+              prompts.map do |prompt|
+                call_provider(provider, mode, system: system, prompt: prompt, model: model, **caching)
+              end
+            end
+
+            expect(messages.last.token_usage.cache_read_tokens.to_i).must_be :>, 0
+          end
         end
 
         next unless cache_file_providers.include?(provider_name)
