@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.68.0](https://github.com/janeapp/riffer/compare/riffer/v0.67.0...riffer/v0.68.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **providers:** an OpenAI::Client from the openai gem in config.openai.client, config.azure_openai.client or config.openrouter.client, or returned by a subclass's build_client, raises Riffer::ArgumentError. API errors raise Riffer::APIError instead of the gem's OpenAI::Errors classes, requests are no longer retried by default, and OPENAI_CUSTOM_HEADERS is not read. A subclass overriding build_http_client must override build_client instead. See UPGRADING.md.
+
+### Features
+
+* **providers:** drop the openai gem; riffer's HTTP client is the only path ([9da14a8](https://github.com/janeapp/riffer/commit/9da14a84303cd07934d2617d47de9573184ce666))
+* **stream:** emit tool execution start and done events ([#671](https://github.com/janeapp/riffer/issues/671)) ([c487e6e](https://github.com/janeapp/riffer/commit/c487e6ec8f5499bd236cf3852af1f1b153a48b2a))
+
+
+### Bug Fixes
+
+* **anthropic:** give the system prompt and tools their own cache breakpoint ([#689](https://github.com/janeapp/riffer/issues/689)) ([896ff0b](https://github.com/janeapp/riffer/commit/896ff0baf5a0cb4dfdeb3a1e24a80898b3912567))
+
 ## [0.67.0](https://github.com/janeapp/riffer/compare/riffer/v0.66.0...riffer/v0.67.0) (2026-12-15)
 
 

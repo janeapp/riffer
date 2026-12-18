@@ -2,5 +2,5 @@
 # rbs_inline: enabled
 
 module Riffer::Evals
-  VERSION = "0.67.0" #: String
+  VERSION = "0.68.0" #: String
 end
