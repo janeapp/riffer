@@ -193,7 +193,7 @@ end
 
 The reasoning is kept on the assistant message as [reasoning parts](../MESSAGES.md#reasoning), whether you call `generate` or `stream`. Read it with `response.reasoning`, or as plain text with `reasoning_text` on the message. Bedrock sometimes redacts part of Claude's reasoning. Those parts are stored and sent back like any other, but they have no readable text, so `reasoning_text` leaves them out.
 
-When an agent sets [`reasoning`](../AGENTS.md#reasoning), riffer sends Claude's fields inside `additional_model_request_fields`: adaptive thinking at that level's effort, or `thinking: {type: "disabled"}` for `:off`, which models that can't turn thinking off, such as Claude Opus 5.5, Opus 5.6 and Sonnet 5.6, reject (see [Models that always think](../CATALOG.md#models-that-always-think)). When it isn't set, riffer sends nothing and the model's own default applies. Other model families (Nova, OpenAI) and Claude 4.5 and earlier need a [catalog](../CATALOG.md#reasoning) entry with their own fields.
+When an agent sets [`reasoning`](../AGENTS.md#reasoning), riffer sends Claude's fields inside `additional_model_request_fields`: adaptive thinking at that level's effort, or `thinking: {type: "disabled"}` for `:off`. When it isn't set, riffer sends nothing and the model's own default applies. Some models can't turn thinking off and reject `:off`; see [Models that always think](../CATALOG.md#models-that-always-think). Other model families (Nova, OpenAI) and Claude 4.5 and earlier need a [catalog](../CATALOG.md#reasoning) entry with their own fields.
 
 ### Reasoning Replay
 

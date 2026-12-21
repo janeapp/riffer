@@ -573,11 +573,21 @@ class Riffer::Providers::Base
   #--
   #: (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
   def merge_consecutive_messages(messages)
+    # Dropped before merging, so the user messages around a dropped turn become one.
+    messages = messages.reject { |msg| msg.is_a?(Riffer::Messages::Assistant) && !replayable?(msg) }
     messages.chunk(&:role).flat_map do |role, group|
       next group if role == :tool || group.size == 1
 
       group.inject { |merged, msg| merged + msg }
     end
+  end
+
+  # Some APIs reject an assistant turn with no content. Override when the adapter
+  # can't send every kind of part, so a turn can convert to nothing.
+  #--
+  #: (Riffer::Messages::Assistant) -> bool
+  def replayable?(message)
+    !message.parts.empty?
   end
 
   #--

@@ -123,7 +123,7 @@ A [custom provider](providers/CUSTOM_PROVIDERS.md#reasoning-level) can supply it
 
 ### Models that always think
 
-Some Claude models, such as Opus 5.5, Opus 5.6 and Sonnet 5.6, can't turn thinking off. An agent that sets `reasoning :off` on one of them gets a 400, because riffer sends `thinking: {type: "disabled"}`. Agents that don't set `reasoning` aren't affected. To keep using `:off` with these models, map it to low effort. The model still thinks, but less:
+Some Claude models, such as Opus 5.5, Opus 5.6 and Sonnet 5.6, can't turn thinking off. An agent that sets `reasoning :off` on one of them gets a 400, because riffer asks the model to turn thinking off. Agents that don't set `reasoning` aren't affected. To keep using `:off` with these models, map it to low effort. The model still thinks, but less:
 
 ```json
 {
@@ -136,6 +136,12 @@ Some Claude models, such as Opus 5.5, Opus 5.6 and Sonnet 5.6, can't turn thinki
     }
   }
 }
+```
+
+On Amazon Bedrock, key the entry by the model's `amazon_bedrock/...` id and nest the fields:
+
+```json
+"off": { "additional_model_request_fields": { "output_config": { "effort": "low" } } }
 ```
 
 ### Merging with model_options

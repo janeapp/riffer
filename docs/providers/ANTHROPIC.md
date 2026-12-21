@@ -183,7 +183,7 @@ class ReasoningAgent < Riffer::Agent
 end
 ```
 
-When an agent sets [`reasoning`](../AGENTS.md#reasoning), riffer sends adaptive thinking at that level's effort (for `:low`, `thinking: {type: "adaptive"}, output_config: {effort: "low"}`), or `thinking: {type: "disabled"}` for `:off`. When it isn't set, riffer sends nothing and the model's own default applies. Claude 4.5 and earlier need a `budget_tokens` mapping in a [catalog](../CATALOG.md#reasoning) entry instead. Models that can't turn thinking off, such as Claude Opus 5.5, Opus 5.6 and Sonnet 5.6, reject `:off` with a 400; see [Models that always think](../CATALOG.md#models-that-always-think).
+When an agent sets [`reasoning`](../AGENTS.md#reasoning), riffer sends adaptive thinking at that level's effort (for `:low`, `thinking: {type: "adaptive"}, output_config: {effort: "low"}`), or `thinking: {type: "disabled"}` for `:off`. When it isn't set, riffer sends nothing and the model's own default applies. Claude 4.5 and earlier need a `budget_tokens` mapping in a [catalog](../CATALOG.md#reasoning) entry instead. Some models can't turn thinking off and reject `:off` with a 400; see [Models that always think](../CATALOG.md#models-that-always-think).
 
 When streaming with extended thinking enabled, you'll receive `ReasoningDelta` events containing the model's thought process, followed by a `ReasoningDone` event when thinking completes:
 
@@ -208,9 +208,14 @@ The reasoning is kept on the assistant message as [reasoning parts](../MESSAGES.
 
 Riffer sends every earlier turn back to Anthropic as the API returned it: the `thinking`, `redacted_thinking`, text, web search and `tool_use` blocks, in their original order and unchanged (see [Messages — Parts](../MESSAGES.md#parts)). Order matters because Claude signs each thinking block over everything before it, including earlier blocks of the same turn. A turn sent back in a different order loses that reasoning, or is rejected with a 400. Claude Opus 5.6 and Claude Sonnet 5.6 reject it on every account; Claude 5.5 models only on some. For tool calls, sending the reasoning back is required: when thinking is enabled, Claude needs its earlier thinking blocks back to carry on after a tool result. You don't have to do anything; it happens as long as the assistant messages stay in the history.
 
-If you persist sessions, `to_h` keeps the web search results and the turn's block order (see [Messages — Parts](../MESSAGES.md#parts)). Dropping the reasoning loses the model's earlier thinking, and a tool-calling turn with thinking enabled may be rejected.
+The same check covers the system prompt, the tools and every earlier message. On these models, changing the instructions, the tools or an earlier message partway through a conversation makes the thinking after it invalid, and the next request fails with `bound to a different conversation`. Make such a change in a new conversation, or drop the reasoning from each assistant message that follows it, keeping the other parts:
 
-The same check covers the system prompt, the tools and every earlier message. On these models, changing the instructions, the tools or an earlier message partway through a conversation makes the thinking after it invalid, and the next request fails with `bound to a different conversation`. Make such a change in a new conversation, or drop the reasoning that follows it with `Session#update(id:, reasoning: [])`.
+```ruby
+parts = message.parts.grep_v(Riffer::Messages::Assistant::ReasoningPart)
+agent.session.update(id: message.id, parts: parts)
+```
+
+If you persist sessions, `to_h` keeps the web search results and the turn's block order (see [Messages — Parts](../MESSAGES.md#parts)). Dropping the reasoning loses the model's earlier thinking, and a tool-calling turn with thinking enabled may be rejected.
 
 If you change a turn's text, drop that turn's reasoning yourself; see [Editing a turn](../MESSAGES.md#parts).
 

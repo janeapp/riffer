@@ -139,6 +139,10 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   def partition_messages: (Array[Riffer::Messages::Base]) -> Hash[Symbol, untyped]
 
   # --
+  # : (Riffer::Messages::Assistant) -> bool
+  def replayable?: (Riffer::Messages::Assistant) -> bool
+
+  # --
   # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
   def convert_assistant_to_bedrock_format: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
 

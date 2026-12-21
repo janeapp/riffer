@@ -137,6 +137,11 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # : (Array[Hash[Symbol, untyped]], Riffer::Messages::Tool) -> void
   def append_tool_result: (Array[Hash[Symbol, untyped]], Riffer::Messages::Tool) -> void
 
+  # Gemini takes a signature only on the text or call it belongs to.
+  # --
+  # : (Riffer::Messages::Assistant) -> bool
+  def replayable?: (Riffer::Messages::Assistant) -> bool
+
   # --
   # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
   def convert_assistant_to_gemini_format: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]

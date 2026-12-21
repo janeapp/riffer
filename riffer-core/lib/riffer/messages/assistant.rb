@@ -142,6 +142,21 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   end
 
   #--
+  #: (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]) -> Riffer::Messages::Assistant
+  def with_parts(parts) # :nodoc:
+    self.class.new(
+      id: id,
+      parts: parts,
+      token_usage: token_usage,
+      structured_output: structured_output,
+      finish_reason: finish_reason,
+      finish_reason_raw: finish_reason_raw,
+      provider_metadata: provider_metadata,
+      model: model,
+    )
+  end
+
+  #--
   #: (Riffer::Messages::Assistant) -> Riffer::Messages::Assistant
   def +(other)
     merged_provider_metadata = provider_metadata.merge(other.provider_metadata)

@@ -285,16 +285,7 @@ module Riffer::Agent::Run
   def drop_unsafe_tool_calls(message)
     return message unless message.has_tool_calls? && UNSAFE_TOOL_CALL_REASONS.include?(message.finish_reason)
 
-    Riffer::Messages::Assistant.new(
-      id: message.id,
-      parts: message.parts.grep_v(Riffer::Messages::Assistant::ToolCall),
-      token_usage: message.token_usage,
-      structured_output: message.structured_output,
-      finish_reason: message.finish_reason,
-      finish_reason_raw: message.finish_reason_raw,
-      provider_metadata: message.provider_metadata,
-      model: message.model,
-    )
+    message.with_parts(message.parts.grep_v(Riffer::Messages::Assistant::ToolCall))
   end
 
   #--

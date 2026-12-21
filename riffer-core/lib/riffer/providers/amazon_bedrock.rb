@@ -473,6 +473,13 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   end
 
   #--
+  #: (Riffer::Messages::Assistant) -> bool
+  def replayable?(message)
+    !message.content.empty? || message.has_tool_calls? ||
+      message.reasoning.any? { |part| part.format == REASONING_FORMAT }
+  end
+
+  #--
   #: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
   def convert_assistant_to_bedrock_format(message)
     content = message.reasoning.filter_map do |part|

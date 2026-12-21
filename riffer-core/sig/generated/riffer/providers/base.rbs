@@ -230,6 +230,12 @@ class Riffer::Providers::Base
   # : (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
   def merge_consecutive_messages: (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
 
+  # Some APIs reject an assistant turn with no content. Override when the adapter
+  # can't send every kind of part, so a turn can convert to nothing.
+  # --
+  # : (Riffer::Messages::Assistant) -> bool
+  def replayable?: (Riffer::Messages::Assistant) -> bool
+
   # --
   # : (prompt: String?, system: String?, messages: Array[Hash[Symbol | String, untyped] | Riffer::Messages::Base]?) -> void
   def validate_input!: (prompt: String?, system: String?, messages: Array[Hash[Symbol | String, untyped] | Riffer::Messages::Base]?) -> void

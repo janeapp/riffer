@@ -117,7 +117,7 @@ response = agent.generate("Summarize this document")
 retry_with_higher_limit if agent.session.messages.last.finish_reason == :length
 ```
 
-On `:content_filter` and `:malformed_output`, the agent loop doesn't run the response's tool calls, since they may be cut short. It leaves them out of the saved message and ends the run with that reason as its [outcome](AGENT_LIFECYCLE.md#responseoutcome). When streaming, their `ToolCallDelta` and `ToolCallDone` events may already have been emitted.
+On `:content_filter` and `:malformed_output`, the agent loop doesn't run the response's tool calls, since they may be cut short. It leaves them out of the saved message and ends the run with that reason as its [outcome](AGENT_LIFECYCLE.md#responseoutcome). If that leaves nothing the provider can take back, the message stays in the session but later requests skip it. When streaming, their `ToolCallDelta` and `ToolCallDone` events may already have been emitted.
 
 #### Provider Metadata
 
