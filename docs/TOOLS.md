@@ -105,17 +105,15 @@ Options:
 
 ### Supported Types
 
-| Type       | JSON Schema type                 | Validated value                   | Deprecated class                                     |
-| ---------- | -------------------------------- | --------------------------------- | ---------------------------------------------------- |
-| `:string`  | `string`                         | `String`                          | `String`                                             |
-| `:integer` | `integer`                        | `Integer`                         | `Integer`                                            |
-| `:number`  | `number`                         | `Float`                           | `Float`                                              |
-| `:boolean` | `boolean`                        | `true` or `false`                 | `Riffer::Params::Boolean`, `TrueClass`, `FalseClass` |
-| `:array`   | `array`                          | `Array`                           | `Array`                                              |
-| `:object`  | `object`                         | `Hash` with symbol keys           | `Hash`                                               |
-| `:any_of`  | `anyOf` of objects or primitives | The value of the matching variant | `Riffer::Params::AnyOf`                              |
-
-`required`, `optional`, `of:` and `variant` still accept the deprecated Ruby classes, and each line that uses one reports a [deprecation](CONFIGURATION.md#deprecations). They won't be removed before 1 December 2026.
+| Type       | JSON Schema type                 | Validated value                   |
+| ---------- | -------------------------------- | --------------------------------- |
+| `:string`  | `string`                         | `String`                          |
+| `:integer` | `integer`                        | `Integer`                         |
+| `:number`  | `number`                         | `Float`                           |
+| `:boolean` | `boolean`                        | `true` or `false`                 |
+| `:array`   | `array`                          | `Array`                           |
+| `:object`  | `object`                         | `Hash` with symbol keys           |
+| `:any_of`  | `anyOf` of objects or primitives | The value of the matching variant |
 
 A `:number` param accepts a whole number too, since JSON Schema's `number` covers integers — a model returning `120` for a `:number` is valid, and the validated value is coerced to `120.0`. `:integer` stays strict: `1.0` is rejected, matching JSON Schema's `integer`.
 

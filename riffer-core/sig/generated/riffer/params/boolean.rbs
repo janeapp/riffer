@@ -1,5 +1,0 @@
-# Generated from lib/riffer/params/boolean.rb with RBS::Inline
-
-# Deprecated: declare boolean params with +:boolean+.
-module Riffer::Params::Boolean
-end

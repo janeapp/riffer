@@ -29,17 +29,17 @@ class Riffer::Params
   end
 
   #--
-  #: (Symbol, :any_of | singleton(Riffer::Params::AnyOf), ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #: (Symbol, :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
   #: (Symbol, :array, of: :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  #: (Symbol, Symbol | Module, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?of: (Symbol | Module | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  #: (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
   def required(name, type, description: nil, enum: nil, format: nil, of: nil, &)
     add_param(name, type, required: true, description: description, enum: enum, format: format, of: of, &)
   end
 
   #--
-  #: (Symbol, :any_of | singleton(Riffer::Params::AnyOf), ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #: (Symbol, :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
   #: (Symbol, :array, of: :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  #: (Symbol, Symbol | Module, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?of: (Symbol | Module | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  #: (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
   def optional(name, type, description: nil, enum: nil, format: nil, default: nil, of: nil, &)
     add_param(name, type,
               required: false, description: description, enum: enum, format: format, default: default, of: of, &)
@@ -112,12 +112,12 @@ class Riffer::Params
   end
 
   #--
-  #: (Symbol, untyped, required: bool, description: String?, enum: Array[untyped]?, format: String?, ?default: untyped, of: (Symbol | Module | Array[untyped])?) ?{ (untyped) [self: untyped] -> void } -> void
+  #: (Symbol, Symbol, required: bool, description: String?, enum: Array[untyped]?, format: String?, ?default: untyped, of: (Symbol | Array[untyped])?) ?{ (untyped) [self: untyped] -> void } -> void
   def add_param(name, type, required:, description:, enum:, format:, of:, default: nil, &)
-    type = Riffer::Params::Param.resolve_type!(type, "type", Riffer::Params::Param::TYPES)
+    Riffer::Params::Param.validate_type!(type, "type", Riffer::Params::Param::TYPES)
     of_type, dimensions = unwrap_of(of)
     of_types = dimensions == 1 ? Riffer::Params::Param::ITEM_TYPES : Riffer::Params::Param::PRIMITIVE_TYPES
-    of_type = Riffer::Params::Param.resolve_type!(of_type, "of:", of_types) if of_type
+    Riffer::Params::Param.validate_type!(of_type, "of:", of_types) if of_type
     raise Riffer::ArgumentError, "of: cannot be used with :any_of" if type == :any_of && of_type
     raise Riffer::ArgumentError, "of: can only be used with :array, got #{type.inspect}" if of_type && type != :array
 
@@ -143,7 +143,7 @@ class Riffer::Params
   end
 
   #--
-  #: ((Symbol | Module | Array[untyped])?, ?Integer) -> [(Symbol | Module)?, Integer]
+  #: ((Symbol | Array[untyped])?, ?Integer) -> [Symbol?, Integer]
   def unwrap_of(of, dimensions = 1)
     return [of, dimensions] unless of.is_a?(Array)
     raise Riffer::ArgumentError, "of: must nest exactly one type, got #{of.inspect}" unless of.size == 1 && of.first
