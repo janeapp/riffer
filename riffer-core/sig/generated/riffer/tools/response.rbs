@@ -14,30 +14,36 @@ class Riffer::Tools::Response
 
   attr_reader loaded_tools: Array[singleton(Riffer::Tool)]
 
+  attr_reader token_usage: Riffer::Providers::TokenUsage?
+
   # Kept out of every serialized form so it never reaches an LLM or a message
   # payload.
   attr_reader exception: Exception?
 
   # --
-  # : (untyped, ?format: Symbol) -> Riffer::Tools::Response
-  def self.success: (untyped, ?format: Symbol) -> Riffer::Tools::Response
+  # : (untyped, ?format: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  def self.success: (untyped, ?format: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
   # --
-  # : (untyped) -> Riffer::Tools::Response
-  def self.text: (untyped) -> Riffer::Tools::Response
+  # : (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  def self.text: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
 
   # --
-  # : (untyped) -> Riffer::Tools::Response
-  def self.json: (untyped) -> Riffer::Tools::Response
+  # : (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  def self.json: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+
+  # --
+  # : (Array[untyped], Hash[untyped, untyped]) -> untyped
+  def self.single_result: (Array[untyped], Hash[untyped, untyped]) -> untyped
 
   # No text alongside: Anthropic rejects a tool result that mixes +tool_reference+ blocks with text.
   # --
-  # : (Array[singleton(Riffer::Tool)]) -> Riffer::Tools::Response
-  def self.load_tools: (Array[singleton(Riffer::Tool)]) -> Riffer::Tools::Response
+  # : (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  def self.load_tools: (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
   # --
-  # : (String, ?type: Symbol, ?exception: Exception?) -> Riffer::Tools::Response
-  def self.error: (String, ?type: Symbol, ?exception: Exception?) -> Riffer::Tools::Response
+  # : (String, ?type: Symbol, ?exception: Exception?, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  def self.error: (String, ?type: Symbol, ?exception: Exception?, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
   # --
   # : () -> bool
@@ -54,6 +60,6 @@ class Riffer::Tools::Response
   private
 
   # --
-  # : (content: String, success: bool, ?error_message: String?, ?error_type: Symbol?, ?exception: Exception?, ?loaded_tools: Array[singleton(Riffer::Tool)]) -> void
-  def initialize: (content: String, success: bool, ?error_message: String?, ?error_type: Symbol?, ?exception: Exception?, ?loaded_tools: Array[singleton(Riffer::Tool)]) -> void
+  # : (content: String, success: bool, ?error_message: String?, ?error_type: Symbol?, ?exception: Exception?, ?loaded_tools: Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  def initialize: (content: String, success: bool, ?error_message: String?, ?error_type: Symbol?, ?exception: Exception?, ?loaded_tools: Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> void
 end

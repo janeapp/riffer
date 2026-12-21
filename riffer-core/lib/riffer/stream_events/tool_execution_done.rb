@@ -17,9 +17,21 @@ class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
   # In seconds.
   attr_reader :duration #: Float # @dynamic duration
 
+  attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
+
   #--
-  #: (call_id: String, name: String, arguments: String, content: String, error: String?, error_type: Symbol?, duration: Float, ?role: Symbol) -> void
-  def initialize(call_id:, name:, arguments:, content:, error:, error_type:, duration:, role: :tool)
+  #: (call_id: String, name: String, arguments: String, content: String, error: String?, error_type: Symbol?, duration: Float, ?token_usage: Riffer::Providers::TokenUsage?, ?role: Symbol) -> void
+  def initialize(
+    call_id:,
+    name:,
+    arguments:,
+    content:,
+    error:,
+    error_type:,
+    duration:,
+    token_usage: nil,
+    role: :tool
+  )
     super(role: role)
     @call_id = call_id
     @name = name
@@ -28,6 +40,7 @@ class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
     @error = error
     @error_type = error_type
     @duration = duration
+    @token_usage = token_usage
   end
 
   #--
@@ -42,6 +55,7 @@ class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
       error: @error,
       error_type: @error_type,
       duration: @duration,
+      token_usage: @token_usage&.to_h,
     }
   end
 end

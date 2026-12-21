@@ -275,6 +275,7 @@ describe Riffer::Tools::Runtime do
           content: "Weather in Toronto: 20 degrees",
           error: nil,
           error_type: nil,
+          token_usage: nil,
         },
       )
       expect(done.duration).must_be :>=, 0

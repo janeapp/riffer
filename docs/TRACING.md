@@ -125,7 +125,7 @@ Any tags passed to `#generate` / `#stream` via `tags:` are stamped on **all five
 
 The `riffer.tripwire.*` attributes are the run-level summary of the guardrail that halted the run; `riffer.tripwire.guardrail` carries the same name value as the blocking [`execute_guardrail`](#execute_guardrail-name--the-guardrail-span) span's `riffer.guardrail.name`, so the two join on a single key.
 
-Usage on this span is the run total, aggregated across every step. See [Token usage](#token-usage-and-cost) for the trap this creates.
+Usage on this span is the run total, aggregated across every step and including usage that [tools report](TOOLS.md#reporting-token-usage). See [Token usage](#token-usage-and-cost) for the trap this creates.
 
 ## `chat {model}` — the LLM call span
 
@@ -265,7 +265,7 @@ cache_read.input_tokens      =  800   → 800 of the 1000 were cache hits
 
 Riffer normalizes this across providers, so the number may differ from a provider's native API field. Anthropic's raw `input_tokens` _excludes_ the cache buckets — Riffer folds them in. OpenAI's already includes them. Either way the span value means the same thing.
 
-**Don't double-count across spans.** Usage on a `chat` span is per-call; usage on the enclosing `invoke_agent` span is the run total already summed across every `chat`. Aggregate one level or the other, never both.
+**Don't double-count across spans.** Usage on a `chat` span is per-call; usage on the enclosing `invoke_agent` span is the run total already summed across every `chat`, plus any usage its [tools reported](TOOLS.md#reporting-token-usage). Aggregate one level or the other, never both. A tool that runs another agent and reports its usage counts it on both agents' `invoke_agent` spans, so when adding up runs, skip any `invoke_agent` span whose usage a tool reported to an enclosing one.
 
 ### Cost
 
@@ -273,7 +273,7 @@ Riffer normalizes this across providers, so the number may differ from a provide
 
 The value is **unitless on the wire** — Riffer attaches no currency. It is the sum of the per-token rates you configured, in whatever currency you expressed them, so a `riffer.cost` of `0.0123` means 0.0123 of that unit. The raw float is emitted unrounded; round for display in your backend, not before.
 
-**Run cost is all-or-nothing.** The `riffer.cost` on an `invoke_agent` span is the sum of its per-call costs, present only when **every** call in the run was priced. A single unpriced call makes the run-level `riffer.cost` absent — costs sum with nil as absorbing, so Riffer reports no run total rather than a partial one that silently under-reports spend. The priced `chat` spans still each carry their own `riffer.cost`; sum those yourself if a partial is what you want.
+**Run cost is all-or-nothing.** The `riffer.cost` on an `invoke_agent` span is the sum of its per-call costs and the costs its tools reported, present only when **every** one of them was priced. A single unpriced call makes the run-level `riffer.cost` absent — costs sum with nil as absorbing, so Riffer reports no run total rather than a partial one that silently under-reports spend. The priced `chat` spans still each carry their own `riffer.cost`; sum those yourself if a partial is what you want.
 
 ## Message content capture
 

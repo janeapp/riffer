@@ -128,15 +128,16 @@ event = Riffer::StreamEvents::ToolExecutionDone.new(
   error_type: nil,
   duration: 0.84
 )
-event.role        # => :tool
-event.call_id     # => "call_456"
-event.content     # => "Sunny, 22°C" (what the tool returned)
-event.error       # => nil (the error message when the call failed)
-event.error_type  # => nil (the error type when the call failed, e.g. :timeout_error)
-event.duration    # => 0.84 (seconds)
+event.role         # => :tool
+event.call_id      # => "call_456"
+event.content      # => "Sunny, 22°C" (what the tool returned)
+event.error        # => nil (the error message when the call failed)
+event.error_type   # => nil (the error type when the call failed, e.g. :timeout_error)
+event.duration     # => 0.84 (seconds)
+event.token_usage  # => nil (or the usage the tool reported)
 ```
 
-Every call gets one `ToolExecutionStart` and one `ToolExecutionDone`, matched by `call_id`, including calls riffer refuses itself: an unknown tool comes back with `error_type: :unknown_tool` and a deferred tool that hasn't been loaded with `:tool_not_loaded` (see [Tools — Error Handling](TOOL_ADVANCED.md#error-handling)). `duration` measures the call in the [tool runtime](TOOL_ADVANCED.md#tool-runtime), including any `around_tool_call` hook.
+Every call gets one `ToolExecutionStart` and one `ToolExecutionDone`, matched by `call_id`, including calls riffer refuses itself: an unknown tool comes back with `error_type: :unknown_tool` and a deferred tool that hasn't been loaded with `:tool_not_loaded` (see [Tools — Error Handling](TOOL_ADVANCED.md#error-handling)). `duration` measures the call in the [tool runtime](TOOL_ADVANCED.md#tool-runtime), including any `around_tool_call` hook. `token_usage` is a `Riffer::Providers::TokenUsage` when the tool [reported its own usage](TOOLS.md#reporting-token-usage).
 
 With the `Threaded` or `Fibers` runtime the calls in a batch run concurrently, so their events interleave and each `ToolExecutionDone` arrives when that call finishes: a fast call's done event comes before a slow call's, whatever order the model made them in. With `Inline`, each call's pair arrives before the next call starts.
 

@@ -93,7 +93,19 @@ describe Riffer::Messages::Tool do
         error_type: :unknown_tool,
       )
 
-      assert_round_trips message, omitted: [:loaded_tools]
+      assert_round_trips message, omitted: %i[loaded_tools token_usage]
+    end
+
+    it "round-trips token_usage" do
+      message = Riffer::Messages::Tool.new(
+        "Summary",
+        id: "t-1",
+        tool_call_id: "123",
+        name: "summarise",
+        token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50, cost: 0.42),
+      )
+
+      assert_round_trips message, omitted: %i[error error_type loaded_tools]
     end
 
     it "round-trips every attribute of a load" do
@@ -112,7 +124,7 @@ describe Riffer::Messages::Tool do
         ],
       )
 
-      assert_round_trips message, omitted: %i[error error_type]
+      assert_round_trips message, omitted: %i[error error_type token_usage]
     end
 
     it "reads loaded_tools back as snapshots" do
@@ -177,6 +189,12 @@ describe Riffer::Messages::Tool do
       message = Riffer::Messages::Tool.new("Success", tool_call_id: "123", name: "my_tool")
 
       expect(message.to_h.key?(:loaded_tools)).must_equal false
+    end
+
+    it "excludes token_usage when the tool reported none" do
+      message = Riffer::Messages::Tool.new("Success", tool_call_id: "123", name: "my_tool")
+
+      expect(message.to_h.key?(:token_usage)).must_equal false
     end
   end
 

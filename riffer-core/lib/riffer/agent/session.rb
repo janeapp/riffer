@@ -210,6 +210,7 @@ class Riffer::Agent::Session
         error: attrs.fetch(:error, old.error),
         error_type: attrs.fetch(:error_type, old.error_type),
         loaded_tools: attrs.fetch(:loaded_tools, old.loaded_tools),
+        token_usage: attrs.fetch(:token_usage, old.token_usage),
       )
     when Riffer::Messages::User
       Riffer::Messages::User.new(

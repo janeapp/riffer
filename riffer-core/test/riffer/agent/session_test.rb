@@ -386,6 +386,14 @@ describe Riffer::Agent::Session do
       expect(session.update(tool_call_id: "c_1", content: "").loaded_tools).must_equal [snapshot]
     end
 
+    it "keeps token_usage when a tool message's content changes" do
+      usage = Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50)
+      spending = Riffer::Messages::Tool.new("old", id: "t_1", tool_call_id: "c_1", name: "ask", token_usage: usage)
+      session = Riffer::Agent::Session.new(messages: [user, tool_assistant, spending])
+
+      expect(session.update(tool_call_id: "c_1", content: "new").token_usage).must_be_same_as usage
+    end
+
     it "replaces loaded_tools when given" do
       result = session.update(tool_call_id: "c_1", loaded_tools: [snapshot])
 

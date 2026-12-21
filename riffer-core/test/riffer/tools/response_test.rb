@@ -219,6 +219,51 @@ describe Riffer::Tools::Response do
     end
   end
 
+  describe "a hash passed without braces" do
+    let(:usage) { Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50) }
+
+    it "is the result, separate from token_usage" do
+      response = Riffer::Tools::Response.json(name: "Alice", token_usage: usage)
+
+      expect([response.content, response.token_usage]).must_equal ['{"name":"Alice"}', usage]
+    end
+
+    it "is the result for text" do
+      expect(Riffer::Tools::Response.text(name: "Alice").content).must_equal({ name: "Alice" }.to_s)
+    end
+
+    it "leaves an empty hash and nil as results" do
+      contents = [{}, nil].map { |result| Riffer::Tools::Response.json(result).content }
+
+      expect(contents).must_equal ["{}", "null"]
+    end
+
+    it "still raises without a result or with an unknown keyword beside one" do
+      expect { Riffer::Tools::Response.json }.must_raise Riffer::ArgumentError
+      expect { Riffer::Tools::Response.json({ name: "Alice" }, usage: usage) }.must_raise Riffer::ArgumentError
+    end
+  end
+
+  describe "#token_usage" do
+    let(:usage) { Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50) }
+
+    it "defaults to nil" do
+      expect(Riffer::Tools::Response.text("result").token_usage).must_be_nil
+    end
+
+    it "is accepted by every constructor" do
+      responses = [
+        Riffer::Tools::Response.success("result", token_usage: usage),
+        Riffer::Tools::Response.text("result", token_usage: usage),
+        Riffer::Tools::Response.json({ name: "Alice" }, token_usage: usage),
+        Riffer::Tools::Response.load_tools([], token_usage: usage),
+        Riffer::Tools::Response.error("failed", token_usage: usage),
+      ]
+
+      expect(responses.map(&:token_usage)).must_equal [usage] * 5
+    end
+  end
+
   describe "VALID_FORMATS" do
     it "includes text" do
       expect(Riffer::Tools::Response::VALID_FORMATS).must_include :text

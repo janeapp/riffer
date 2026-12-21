@@ -54,6 +54,10 @@ module Riffer::Agent::Run
     all_modifications = [] #: Array[Riffer::Guardrails::Modification]
     run_usage = nil #: Riffer::Providers::TokenUsage?
     run_steps = 0
+    record_usage = lambda { |usage|
+      track_token_usage(agent, usage)
+      run_usage = sum_usage(run_usage, usage)
+    }
 
     run_input_guardrails(agent, :before, stream_yielder, all_modifications, tags) do |tripwire|
       return tripwire_response(agent, stream_yielder, tripwire, all_modifications, steps: run_steps)
@@ -79,14 +83,13 @@ module Riffer::Agent::Run
       step = agent.session.steps_since_last_user_message
 
       reason = catch(:riffer_interrupt) do
-        execute_pending_tool_calls(agent, on_tool_event, tags)
+        execute_pending_tool_calls(agent, on_tool_event, record_usage, tags)
 
         loop do
           response = stream_yielder ? accumulate_streamed_response(agent, stream_yielder, tags) : call_llm(agent, tags)
           step += 1
           run_steps += 1
-          track_token_usage(agent, response.token_usage)
-          run_usage = sum_usage(run_usage, response.token_usage)
+          record_usage.call(response.token_usage)
 
           processed_response = run_after_guardrails(
             agent,
@@ -112,7 +115,7 @@ module Riffer::Agent::Run
           max_steps = agent.config.max_steps
           throw :riffer_interrupt, Riffer::Agent::INTERRUPT_MAX_STEPS if max_steps && step >= max_steps
 
-          execute_tool_calls(agent, processed_response, on_event: on_tool_event, tags: tags)
+          execute_tool_calls(agent, processed_response, on_usage: record_usage, on_event: on_tool_event, tags: tags)
         end
 
         return final_response(agent, all_modifications, token_usage: run_usage, steps: run_steps)
@@ -289,8 +292,15 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Riffer::Messages::Assistant, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?, ?tags: Hash[String, String]) -> void
-  def execute_tool_calls(agent, assistant_message, tool_calls: assistant_message.tool_calls, on_event: nil, tags: {})
+  #: (Riffer::Agent, Riffer::Messages::Assistant, on_usage: ^(Riffer::Providers::TokenUsage?) -> void, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?, ?tags: Hash[String, String]) -> void
+  def execute_tool_calls(
+    agent,
+    assistant_message,
+    on_usage:,
+    tool_calls: assistant_message.tool_calls,
+    on_event: nil,
+    tags: {}
+  )
     return if tool_calls.empty?
 
     # Only from earlier turns: the model made every call in this one before seeing any of its loads, even when a
@@ -318,8 +328,10 @@ module Riffer::Agent::Run
         error: result.error_message,
         error_type: result.error_type,
         loaded_tools: result.loaded_tools.map { |tool| Riffer::Messages::Tool::LoadedTool.from_tool(tool) },
+        token_usage: result.token_usage,
       )
     end
+    tool_messages.each { |message| on_usage.call(message.token_usage) }
 
     # Every call in the batch has already run, so an on_message interrupt waits until all their results are recorded:
     # a result left out would look pending and run its tool again on resume.
@@ -357,17 +369,24 @@ module Riffer::Agent::Run
     Riffer::Tools::Response.error(
       "Cannot load #{invalid.join(', ')}: only this agent's deferred tools can be loaded",
       type: :invalid_tool_load,
+      token_usage: result.token_usage,
     )
   end
 
   #--
-  #: (Riffer::Agent, (^(Riffer::StreamEvents::Base) -> void)?, ?Hash[String, String]) -> void
-  def execute_pending_tool_calls(agent, on_event, tags = {})
+  #: (Riffer::Agent, (^(Riffer::StreamEvents::Base) -> void)?, ^(Riffer::Providers::TokenUsage?) -> void, ?Hash[String, String]) -> void
+  def execute_pending_tool_calls(agent, on_event, on_usage, tags = {})
     assistant_message, pending = agent.session.pending_tool_calls
     return unless assistant_message
 
-    execute_tool_calls(agent, assistant_message, tool_calls: pending, on_event: on_event,
-                                                 tags: tags,)
+    execute_tool_calls(
+      agent,
+      assistant_message,
+      on_usage: on_usage,
+      tool_calls: pending,
+      on_event: on_event,
+      tags: tags,
+    )
   end
 
   #--
