@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Say
-        hello"}],"max_tokens":4096,"temperature":5}'
+        hello"}],"max_tokens":16000,"temperature":5}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -21,20 +21,20 @@ http_interactions:
       code: 400
       message: Bad Request
     headers:
-      X-Should-Retry:
-      - 'false'
+      Stream-Reported-Http-Code:
+      - '400'
       Content-Type:
       - application/json
+      X-Should-Retry:
+      - 'false'
+      Pinnacle-Error-Category:
+      - user
       Request-Id:
-      - req_vrtx_011Ch1jjL1NgquHRLAztrWNV
+      - req_vrtx_011CiFWrhyfpDeeVnY6eVKdm
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
       Date:
-      - Fri, 13 Nov 2026 22:44:41 GMT
-      Stream-Reported-Http-Code:
-      - '400'
-      Pinnacle-Error-Category:
-      - user
+      - Mon, 21 Dec 2026 20:38:39 GMT
       Vary:
       - Origin
       - Referer
@@ -54,6 +54,6 @@ http_interactions:
     body:
       encoding: ASCII-8BIT
       string: '{"type":"error","error":{"type":"invalid_request_error","message":"temperature:
-        Extra inputs are not permitted"},"request_id":"req_vrtx_011Ch1jjL1NgquHRLAztrWNV"}'
-  recorded_at: Fri, 13 Nov 2026 22:44:41 GMT
+        Extra inputs are not permitted"},"request_id":"req_vrtx_011CiFWrhyfpDeeVnY6eVKdm"}'
+  recorded_at: Mon, 21 Dec 2026 20:38:39 GMT
 recorded_with: VCR 6.4.0

@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Reply
-        with the word pong and nothing else."}],"max_tokens":4096,"stream":true}'
+        with the word pong and nothing else."}],"max_tokens":16000,"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -24,7 +24,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:35:30 GMT
+      - Mon, 21 Dec 2026 20:40:42 GMT
       Content-Type:
       - text/event-stream; charset=utf-8
       Transfer-Encoding:
@@ -33,31 +33,36 @@ http_interactions:
       - keep-alive
       Cache-Control:
       - no-cache
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQUKxAmZhibavSh1Pb1
+      - req_011CiFX1iFY2FRAyVKHmYYBW
       Traceresponse:
-      - 00-0a686dfdbc13e7290b634a81a9580de1-b7113394b02ea53e-01
+      - 00-ab5e4a9f0f71561d635931b8b7e95884-b24190981073bcaf-01
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
       Vary:
       - Accept-Encoding
+      Server-Timing:
+      - cfReqDur;dur=416.715
+      - x-originResponse;dur=99
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=128
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a525ff3cc8021fc0-SEA
+      - a6d9b40c3c17981c-YVR
+      Cf-Team:
+      - 333beedba0000399de546be400000001
     body:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CgXQULGmCaPFMadf4XtGg","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}           }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CiFX1iSCdPe8pUp3yuQwq","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}    }
 
         event: content_block_start
         data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
@@ -66,17 +71,17 @@ http_interactions:
         data: {"type": "ping"}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"pong"}  }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"pong"}   }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0               }
+        data: {"type":"content_block_stop","index":0 }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":4,"output_tokens_details":{"thinking_tokens":0}}       }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":4,"output_tokens_details":{"thinking_tokens":0}}   }
 
         event: message_stop
-        data: {"type":"message_stop"        }
+        data: {"type":"message_stop"       }
 
-  recorded_at: Thu, 29 Oct 2026 23:35:30 GMT
+  recorded_at: Mon, 21 Dec 2026 20:40:42 GMT
 recorded_with: VCR 6.4.0
 ...

@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":[{"type":"text","text":"What
-        color is this square? One word."},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"}}]}],"max_tokens":4096}'
+        color is this square? One word."},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAb0lEQVR4nO3PAQkAAAyEwO9feoshgnABdLep8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3I8QUNyPEFDcjxBQ3IPanc8OLDQitxAAAAAElFTkSuQmCC"}}]}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -21,24 +21,24 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      Internal-Context-Length:
+      - '100000'
+      Internal-Weighted-Total-Tokens:
+      - '49'
+      Request-Id:
+      - req_vrtx_011CiFWyXYJrWaS7AZHbCjff
+      Internal-Input-Tokens:
+      - '29'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Stream-Reported-Http-Code:
       - '200'
       Pinnacle-Error-Category:
       - no_error
-      Date:
-      - Fri, 13 Nov 2026 22:50:59 GMT
-      Internal-Input-Tokens:
-      - '29'
       Internal-Output-Tokens:
       - '4'
-      Internal-Weighted-Total-Tokens:
-      - '49'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Context-Length:
-      - '100000'
-      Request-Id:
-      - req_vrtx_011Ch1kDBMFvNm6WgQfWQVE4
+      Date:
+      - Mon, 21 Dec 2026 20:40:12 GMT
       Content-Type:
       - application/json
       Vary:
@@ -59,6 +59,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1kDBNk7ndfPaoBw8AZ3","type":"message","role":"assistant","content":[{"type":"text","text":"Red"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":29,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:50:59 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWyXiy1WUeV194xdPTU","type":"message","role":"assistant","content":[{"type":"text","text":"Red"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":29,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:40:12 GMT
 recorded_with: VCR 6.4.0

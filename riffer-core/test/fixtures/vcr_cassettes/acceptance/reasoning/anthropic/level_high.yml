@@ -6,11 +6,11 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What
-        is 17 times 23? Reply with just the number."}],"max_tokens":4096,"thinking":{"type":"adaptive"},"output_config":{"effort":"high"},"system":[{"type":"text","text":"Be
+        is 17 times 23? Reply with just the number."}],"max_tokens":16000,"thinking":{"type":"adaptive"},"output_config":{"effort":"high"},"system":[{"type":"text","text":"Be
         concise."}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -25,35 +25,40 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:35:40 GMT
+      - Mon, 21 Dec 2026 20:40:46 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQV2eeEzT8fUi655gVM
+      - req_011CiFX254BWXhBMhhjY9yLx
       Traceresponse:
-      - 00-c2901e088754bd49ad631d55e23988dd-6e7abc2873f3b3bd-01
+      - 00-74a8ab0f5d642463f00fec1d9d6c8078-42be62053d7cf9f1-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=413.423
+      - x-originResponse;dur=351
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=467
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a525ff783d5d495d-SEA
+      - a6d9b42a9f21981c-YVR
+      Cf-Team:
+      - 333beeee9f000399de5481c400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQV2yiuzeFhhWhKfSud","type":"message","role":"assistant","content":[{"type":"text","text":"391"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":31,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":3,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:35:40 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX25DMvLSxk8AT245ip","type":"message","role":"assistant","content":[{"type":"text","text":"391"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":31,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":3,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:40:46 GMT
 recorded_with: VCR 6.4.0

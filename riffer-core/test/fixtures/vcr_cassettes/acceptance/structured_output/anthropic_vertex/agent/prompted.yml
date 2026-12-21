@@ -12,11 +12,11 @@ http_interactions:
         sentiment\",\"enum\":[\"positive\",\"neutral\",\"negative\"]}},\"required\":[\"sentiment\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"sentiment\":\"positive | neutral |
         negative\"}\n\nOnly call tools when the request needs them. If you can answer
-        directly, reply with the JSON object right away."}],"max_tokens":4096,"system":[{"type":"text","text":"Analyze
+        directly, reply with the JSON object right away."}],"max_tokens":16000,"system":[{"type":"text","text":"Analyze
         the sentiment of the given text."}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -28,26 +28,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Request-Id:
-      - req_vrtx_011Ch1jrszR4kbZ1YBQUvWUw
-      Content-Type:
-      - application/json
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Context-Length:
-      - '100000'
-      Internal-Input-Tokens:
-      - '212'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Date:
-      - Fri, 13 Nov 2026 22:46:24 GMT
-      Pinnacle-Error-Category:
-      - no_error
       Internal-Weighted-Total-Tokens:
       - '282'
+      Internal-Context-Length:
+      - '100000'
+      Stream-Reported-Http-Code:
+      - '200'
+      Request-Id:
+      - req_vrtx_011CiFXHkH2EXcBC72mVf34W
       Internal-Output-Tokens:
       - '14'
+      Pinnacle-Error-Category:
+      - no_error
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Internal-Input-Tokens:
+      - '212'
+      Date:
+      - Mon, 21 Dec 2026 20:44:19 GMT
+      Content-Type:
+      - application/json
       Vary:
       - Origin
       - Referer
@@ -66,6 +66,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jrt1Aifdmdf6Qu6uDK","type":"message","role":"assistant","content":[{"type":"text","text":"{\"sentiment\":\"positive\"}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":212,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":14,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:24 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXHkJ1ouFbCCUzkXM94","type":"message","role":"assistant","content":[{"type":"text","text":"{\"sentiment\":\"positive\"}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":212,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":14,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:44:19 GMT
 recorded_with: VCR 6.4.0

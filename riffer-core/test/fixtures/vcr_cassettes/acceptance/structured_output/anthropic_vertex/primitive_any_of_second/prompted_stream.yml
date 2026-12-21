@@ -13,10 +13,10 @@ http_interactions:
         due date, or none when there isn''t one\"}},\"required\":[\"quantity\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"quantity\":\"<integer> | <string>\",\"due\":\"<string>
         | none\"}\n\nOnly call tools when the request needs them. If you can answer
-        directly, reply with the JSON object right away."}],"max_tokens":4096,"stream":true}'
+        directly, reply with the JSON object right away."}],"max_tokens":16000,"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept:
@@ -30,16 +30,14 @@ http_interactions:
     headers:
       Content-Type:
       - text/event-stream; charset=utf-8
-      Cache-Control:
-      - no-cache
+      Date:
+      - Mon, 21 Dec 2026 20:45:00 GMT
       X-Accel-Buffering:
       - 'no'
       Request-Id:
-      - req_vrtx_011Ch1jq9E9M6kxsqm4TQhgj
-      Date:
-      - Fri, 13 Nov 2026 22:46:00 GMT
-      X-Vertex-Ai-Received-Request-Id:
-      - c5332a96-59ae-417b-8c96-d3b55ce91dd6
+      - req_vrtx_011CiFXLknrwhA5sSQTzD8Bd
+      Cache-Control:
+      - no-cache
       Vary:
       - Origin,Accept-Encoding
       - Referer
@@ -62,29 +60,29 @@ http_interactions:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jq9EtHpFQxhzeVTZ9F","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":274,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":8,"speed":"standard"}}   }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXLkyH5tPWwXSubvYYR","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":274,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":8,"speed":"standard"}}          }
 
         event: ping
         data: {"type": "ping"}
 
         event: content_block_start
-        data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}    }
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}               }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{\"quantity\":\"several"}   }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{\"quantity\":\"several"}               }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"\",\"due\":\"none\"}"}     }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"\",\"due\":\"none\"}"}             }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0}
+        data: {"type":"content_block_stop","index":0 }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":274,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":17,"output_tokens_details":{"thinking_tokens":0}}     }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":274,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":17,"output_tokens_details":{"thinking_tokens":0}}       }
 
         event: message_stop
-        data: {"type":"message_stop"}
+        data: {"type":"message_stop"  }
 
-  recorded_at: Fri, 13 Nov 2026 22:46:00 GMT
+  recorded_at: Mon, 21 Dec 2026 20:45:00 GMT
 recorded_with: VCR 6.4.0
 ...

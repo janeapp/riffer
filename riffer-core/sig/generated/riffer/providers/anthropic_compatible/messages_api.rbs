@@ -3,6 +3,9 @@
 class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::Base
   WEB_SEARCH_TOOL_TYPE: String
 
+  # Thinking counts toward the limit, and newer Claude models always think.
+  DEFAULT_MAX_TOKENS: Integer
+
   FINISH_REASONS: Hash[String, Symbol]
 
   PAUSE_TURN_CONTINUATIONS: Integer

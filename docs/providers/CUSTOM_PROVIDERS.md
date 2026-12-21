@@ -167,7 +167,11 @@ end
 
 ## Anthropic-Compatible Endpoints
 
-For a service that speaks the Anthropic Messages API, subclass `Riffer::Providers::AnthropicCompatible::MessagesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the Anthropic provider; you supply the client. An endpoint that takes a bearer key can use `Riffer::Providers::Anthropic::Client` with its own `base_url`. For other auth, subclass `Riffer::HTTP::Client`:
+For a service that speaks the Anthropic Messages API, subclass `Riffer::Providers::AnthropicCompatible::MessagesAPI` instead of `Base`. It brings the request building, response parsing and streaming of the Anthropic provider; you supply the client.
+
+Requests send `max_tokens: 16000` unless the caller sets it. Set it explicitly for a model with a lower output limit.
+
+An endpoint that takes a bearer key can use `Riffer::Providers::Anthropic::Client` with its own `base_url`. For other auth, subclass `Riffer::HTTP::Client`:
 
 ```ruby
 class AcmeClaude < Riffer::Providers::AnthropicCompatible::MessagesAPI

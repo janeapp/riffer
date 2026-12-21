@@ -6,12 +6,12 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"I
-        love this product, it is amazing!"}],"max_tokens":4096,"system":[{"type":"text","text":"Analyze
+        love this product, it is amazing!"}],"max_tokens":16000,"system":[{"type":"text","text":"Analyze
         the sentiment of the given text."}],"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"sentiment":{"type":"string","description":"The
         sentiment","enum":["positive","neutral","negative"]}},"required":["sentiment"],"additionalProperties":false}}}}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -23,26 +23,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Request-Id:
-      - req_vrtx_011Ch1jrLExRAMwhWAGicqmW
-      Internal-Context-Length:
-      - '100000'
-      Content-Type:
-      - application/json
-      Internal-Weighted-Total-Tokens:
-      - '336'
-      Date:
-      - Fri, 13 Nov 2026 22:46:16 GMT
       Pinnacle-Error-Category:
       - no_error
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Input-Tokens:
-      - '266'
+      Internal-Context-Length:
+      - '100000'
       Internal-Output-Tokens:
       - '14'
+      Request-Id:
+      - req_vrtx_011CiFXHZvg9GDjZqvBLPB5K
+      Date:
+      - Mon, 21 Dec 2026 20:44:17 GMT
+      Internal-Weighted-Total-Tokens:
+      - '336'
+      Internal-Input-Tokens:
+      - '266'
+      Stream-Reported-Http-Code:
+      - '200'
+      Content-Type:
+      - application/json
       Vary:
       - Origin
       - Referer
@@ -61,7 +61,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jrLGSpcfXyzMhb9dUg","type":"message","role":"assistant","content":[{"type":"text","text":"{\"sentiment\":
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXHZxfU7WF1aBxmrAqR","type":"message","role":"assistant","content":[{"type":"text","text":"{\"sentiment\":
         \"positive\"}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":266,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":14,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:16 GMT
+  recorded_at: Mon, 21 Dec 2026 20:44:17 GMT
 recorded_with: VCR 6.4.0

@@ -7,10 +7,10 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":[{"type":"text","text":"What
         is the price of the blue widget?"},{"type":"document","source":{"type":"text","media_type":"text/plain","data":"sku,name,price\nW-100,red
-        widget,4.50\nW-200,blue widget,17.25\nW-300,green widget,9.00\n"}}]}],"max_tokens":4096}'
+        widget,4.50\nW-200,blue widget,17.25\nW-300,green widget,9.00\n"}}]}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -25,7 +25,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 26 Nov 2026 00:36:44 GMT
+      - Mon, 21 Dec 2026 20:43:54 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
@@ -37,26 +37,29 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011ChQbyto8mkyVhbrf8pZAn
+      - req_011CiFXFtHRdc6itey5jCcYs
       Traceresponse:
-      - 00-9daab5304fbe57518bea57a21795d77a-41692ad9fe00ffda-01
+      - 00-db6bee5eca63253f944db6e3e1c53366-7b378e7f778cd8b5-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=484.492
+      - x-originResponse;dur=422
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=595
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a604d210bc800627-SEA
+      - a6d9b8bdee6c981c-YVR
+      Cf-Team:
+      - 333bf1caa6000399de58cea400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011ChQbytw5WEdMoea8hsNtQ","type":"message","role":"assistant","content":[{"type":"text","text":"The
-        blue widget (SKU W-200) is priced at **$17.25**."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":103,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":26,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 26 Nov 2026 00:36:44 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXFtTLvw3Ui1eKEyLAN","type":"message","role":"assistant","content":[{"type":"text","text":"The
+        blue widget (SKU W-200) costs **$17.25**."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":103,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":24,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:43:54 GMT
 recorded_with: VCR 6.4.0

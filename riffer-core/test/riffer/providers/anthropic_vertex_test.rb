@@ -134,7 +134,7 @@ describe Riffer::Providers::AnthropicVertex do
       expect(body).must_equal(
         anthropic_version: "2026-10-21",
         messages: [{ role: "user", content: "Say hello" }],
-        max_tokens: 4096,
+        max_tokens: 16_000,
         system: [{ type: "text", text: "Be brief" }],
         metadata: { user_id: "u_1" },
       )
@@ -432,7 +432,7 @@ describe Riffer::Providers::AnthropicVertex do
     let(:thinking_options) do
       {
         model: model,
-        max_tokens: 4096,
+        max_tokens: 16_000,
         thinking: { type: "adaptive", display: "summarized" },
         output_config: { effort: "high" },
       }

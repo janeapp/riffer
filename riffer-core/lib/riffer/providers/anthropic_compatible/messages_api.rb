@@ -4,6 +4,9 @@
 class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::Base
   WEB_SEARCH_TOOL_TYPE = "web_search_20250305" #: String
 
+  # Thinking counts toward the limit, and newer Claude models always think.
+  DEFAULT_MAX_TOKENS = 16_000 #: Integer
+
   FINISH_REASONS = {
     "end_turn" => :stop,
     "stop_sequence" => :stop,
@@ -213,7 +216,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     web_search = options[:web_search]
     tags = options[:tags] || {}
 
-    max_tokens = options.fetch(:max_tokens, 4096)
+    max_tokens = options.fetch(:max_tokens, DEFAULT_MAX_TOKENS)
 
     params = {
       model: model,

@@ -6,13 +6,13 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"What
-        is tomorrow''s forecast for Toronto? If the tool fails, say so."}],"max_tokens":4096,"system":[{"type":"text","text":"Use
+        is tomorrow''s forecast for Toronto? If the tool fails, say so."}],"max_tokens":16000,"system":[{"type":"text","text":"Use
         the tools to answer. Be concise."}],"tools":[{"name":"get_forecast","description":"Get
         tomorrow''s forecast for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -24,26 +24,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Output-Tokens:
-      - '52'
-      Stream-Reported-Http-Code:
-      - '200'
-      Content-Type:
-      - application/json
-      Request-Id:
-      - req_vrtx_011Ch1juT6nX8BsJENKJ2fSw
       Pinnacle-Error-Category:
       - no_error
-      Internal-Weighted-Total-Tokens:
-      - '691'
-      Internal-Input-Tokens:
-      - '431'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Date:
-      - Fri, 13 Nov 2026 22:46:59 GMT
+      Stream-Reported-Http-Code:
+      - '200'
       Internal-Context-Length:
       - '100000'
+      Date:
+      - Mon, 21 Dec 2026 20:38:11 GMT
+      Internal-Input-Tokens:
+      - '431'
+      Internal-Output-Tokens:
+      - '52'
+      Request-Id:
+      - req_vrtx_011CiFWpeEPQwRW5CmZJe9nT
+      Internal-Weighted-Total-Tokens:
+      - '691'
+      Content-Type:
+      - application/json
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Vary:
       - Origin
       - Referer
@@ -62,22 +62,22 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1juT7HR2xmCywVpuGg7","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01ME9c456oMFQ96Zqju8cSVx","name":"get_forecast","input":{"city":"Toronto"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":431,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":52,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:59 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWpeGd13NoEdPemfUCB","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01CdDd4gFUYiV9xKZ4atDv1a","name":"get_forecast","input":{"city":"Toronto"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":431,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":52,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:38:12 GMT
 - request:
     method: post
     uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/anthropic/models/claude-haiku-5-5:rawPredict
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"What
-        is tomorrow''s forecast for Toronto? If the tool fails, say so."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01ME9c456oMFQ96Zqju8cSVx","name":"get_forecast","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_01ME9c456oMFQ96Zqju8cSVx","content":"The
-        forecast service for Toronto is down"}]}],"max_tokens":4096,"system":[{"type":"text","text":"Use
+        is tomorrow''s forecast for Toronto? If the tool fails, say so."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01CdDd4gFUYiV9xKZ4atDv1a","name":"get_forecast","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_01CdDd4gFUYiV9xKZ4atDv1a","content":"The
+        forecast service for Toronto is down"}]}],"max_tokens":16000,"system":[{"type":"text","text":"Use
         the tools to answer. Be concise."}],"tools":[{"name":"get_forecast","description":"Get
         tomorrow''s forecast for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -91,24 +91,24 @@ http_interactions:
     headers:
       Pinnacle-Error-Category:
       - no_error
+      Internal-Input-Tokens:
+      - '500'
       Internal-Weighted-Total-Tokens:
-      - '685'
+      - '770'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Request-Id:
+      - req_vrtx_011CiFWphycQErGtwUJWNd5x
+      Internal-Output-Tokens:
+      - '54'
       Internal-Context-Length:
       - '100000'
       Stream-Reported-Http-Code:
       - '200'
-      Internal-Input-Tokens:
-      - '500'
-      Date:
-      - Fri, 13 Nov 2026 22:46:59 GMT
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
       Content-Type:
       - application/json
-      Internal-Output-Tokens:
-      - '37'
-      Request-Id:
-      - req_vrtx_011Ch1juWE4LScZNZ3DHFELw
+      Date:
+      - Mon, 21 Dec 2026 20:38:12 GMT
       Vary:
       - Origin
       - Referer
@@ -127,8 +127,9 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1juWFYwjR3LqxqN73AA","type":"message","role":"assistant","content":[{"type":"text","text":"I
-        couldn''t get tomorrow''s forecast for Toronto because the forecast service
-        is down. Please try again later."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":500,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":37,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:59 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWpi1qhbGVqFcby5jk4","type":"message","role":"assistant","content":[{"type":"text","text":"The
+        forecast tool failed: the forecast service for Toronto is down, so I can''t
+        give you tomorrow''s forecast. Please try again later or check a weather website
+        or app."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":500,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":54,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:38:12 GMT
 recorded_with: VCR 6.4.0

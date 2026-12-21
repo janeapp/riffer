@@ -14,10 +14,10 @@ http_interactions:
         boards\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"x\",\"o\"]}}}}},\"required\":[\"rows\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"rows\":[[\"<integer>\"]],\"boards\":[[[\"x
         | o\"]]]}\n\nOnly call tools when the request needs them. If you can answer
-        directly, reply with the JSON object right away."}],"max_tokens":4096}'
+        directly, reply with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -32,35 +32,40 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:35:51 GMT
+      - Mon, 21 Dec 2026 20:44:28 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQVqh7DZsRx9LtMrxkS
+      - req_011CiFXJNbaA9nGm1qzMakFp
       Traceresponse:
-      - 00-00bc4135e8f15fd56995e01d0a3460d6-925936a4b88c1096-01
+      - 00-0ce2852d6dbd019d65f275ddff52d695-6fad4cac3f5c34a2-01
       Vary:
       - Accept-Encoding
-      Server:
-      - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=1215
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=1332.865
+      - x-originResponse;dur=1270
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a525ffbd0aa377a3-SEA
+      - a6d9b990d95e981c-YVR
+      Cf-Team:
+      - 333bf24e85000399de598e9400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQVr2CTRcotqN3ubijz","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS+gYKEAgTGAI4AUIIdGhpbmtpbmcSDMm7gL4shnq9URXxdBoMCGh1LC9I5h4PiksBIjApwZp46K+KdEgBeA1a1ywyh0Gs1JdgRjVb6g2NAZF2OC2LrnlQVSVeIR4q2vT/kH0qlwYp6tBU2NUsY5aUuY34MhNSctSQoFIU1ShUu1yPAmKZrIJ6WUPH+soipaYqgO2Pkgf6Bh6nLBTk6WIJnyhAThuY9M1aDJhLrJ4WShpSPEZ6Mwc7nZPbmQOnIC3y5CTRexEmXQUByXzjvRzLIRvaiLXRsEZOae3iRdV87OU8rCmf5Jt11v+lkD/WTqWmnIOMRc75TnSeV7p+DzPu+Csg6Ved5QpCN3Zl6Sph0G/fauH8vUHfLgxaFpyilgZuIwW46tGcm9ICRI+7Gq8rHLeqJM355JQ+ZFKSdIJcRa0NuDRab6jktJ2NlU7I5npsALQyDmc18cKIpE2WkfIxG7ghRj1DzxLfJT9HcHEf5f3KeuwiHRJHY3VSE9rOTxPxM+i+U6k/hsFMX9WMzWIXN9JH3EaC3jmexhDecXlfGyPmrxaAGK2IMR7eaosBT31J00TV+RpqpXxZ48xiCuSv9BZzXryhCn7QHI3aw9z1wxdwYUJC2uf2o0KTFx12s0wEG3p1LiPvybud/SLk7BULtH/Ga2/KwYo9ArWuiQOi/Q82q2PFrdTZZqsCUhtqUMNizbZXJqX5uPaGFCbY5gfw9dC4kxjIiNiYuZkhOAL0A5xJwG81ZCsk98Cjm3rtnYA2gwILbPTWLtyPode/cWzXG6N21WooKxzA9Sf8ewwOieD8g7hWfUvQg59IIoH5cQqKJFFbTNQ3MWt3mNDyQ9LCZK/Vq3cEedrevGGeUcWCvyZlmEJb8JSyYZ1ZH3hpZZA8M2nDJBpYQIcZSUCrA+S7/OqHGE57wdVQA+MLJcNP/ZRIEqT4+A1h/3NDO9atxU0vqFQ2OBUp47ptqcQE2zDJeihfbIJbUANifZcs8qQdLVg6EE870g3rlKQ3IrxldMXEoRXKrP3qeZeDNg/1pYHZq3+kMAlBBTGxmqsdoOKEj/b65Zv9HR6Q4eV4EtL2qaMyOlqkfHMRpwUOgpQNKFy3JrbVjaBt/cgsr1GxCuKP1Dr8xhoxjY38AMcs6K5gn66ZjQTTUN79IAGH8GSvAOvaoEXFmTQ7M/0wz7wKRxgB"},{"type":"text","text":"{\"rows\":[[1,2,3],[4,5]],\"boards\":[[[\"x\",\"o\",\"x\"],[\"o\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]],[[\"o\",\"o\",\"x\"],[\"x\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]]]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":354,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":228,"output_tokens_details":{"thinking_tokens":148},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:35:51 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXJNkVqFkR18SbDN5A6","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS2QcKEAgkGAI4AUIIdGhpbmtpbmcSDJKW/785sfnyEgH6gxoMy1MLuWUjFrJOfgOyIjC0+c9WK7IaqAt2Vcng1M9xTW6g3LMxdIvcrg3TklIKXue5IaNMzWRyHU5zc3ZaZ5wq9gZarqxkehLonqikHzN1hO6wSMlL7yX0zvt3fOxQ7BtFXpY82Hqep8wRtb6cvofg+BYJwrrZ4MKR06IWJcBZWgKmujfOyFRfCH6e0MXgBOToVIWk8D3j88E1IPTsqkkJ21Z0MZaRrVCuPh1uPK4OeW+XK72oFYPYN/7zLEUVWk+FatBcrJNIRH2Y19BOa0MKWyLZFNQumvZ2ZLurMzv9g905UjN/7XcI9fb/eAz7YvECrxahTJp6P2BOaz2Etr+Bjay0vzCpqXeevpeGAd6AKiJRddUD4sOpmSooHs3L9gST1vGO7mSElAYx6Zel8jPTjUEkpmxT5plHh558+E7prFCGlUgoHGKyLW8Zc4FL5cPagRRAoMsrjUjW8VeO9ni5QYLIiaJ89D57IC7kT+dl4GRQbK+hf+w4wXUrBZLS4tPsCD2M7DO7sbFpUKeQIkBhJOMRQ/aiAWfHMq29NRBsyoHTRzEbetK2EZHnssuEyniUv1JND4kIZpOZYJt4GvCdPL7LjlEuEaHGBFO9o4DOEyCmaXZfCFlY9ZIBMqyIiHII2jP2lqdPIhaetgK3J75YxLkhaNQwhvmZ/CUHAkj8hTVohi4VnxJp7e+UVJnfbH/aGBW2oN3mbu9Ve5XROsiNHAnMJHG7o2XKbETE9N2HvYuC2c6J8MXz+AD2mr/upR3aIsuf0eGJJtl+4wRhogd9IRI/I9s4OugEhH9fRtVlrRpOhk7Nb+bJQnpeFix15OPxga/TCayIyAoaZVhHXk8X5QIkyxcxMHhNBiPnUHkx+9IT3KT0CnJLESPGLGpjbbx4IZHGQzfLvrxssCer3g+0YE8/KjAll6hEKYtvrNUa+zBP/jEzh4AVp1DNHAYxTRkBXxTqkaApKTZtsenOXrtYenJjMLOTXoEHE2tVhpUWfRvsRAK3kRlc5LY1+gGy+H7PmnP+7wqD5GwFnloCuGNaP/rrSfDSdV5RAbzijlyZVxd7a0PlVMSXilB3dm9/h6Hrrfa6sW3Ai21vQjM3wQLPHAlSQJghyxJveHHsdHNxLOV0ICcOkl1lVZLr+02HTruTQ2RAURTNa4jqdemh8k0m1eRs+dU+jnoIvoYWxuSe7PsuSHmsgoBFZSuVc7MW8okw34kPAbSMC2GcvpAspO5sv9QrC5V0d4Jdo7npPUZGDRsegtT+ygpvGAE="},{"type":"text","text":"{\"rows\":[[1,2,3],[4,5]],\"boards\":[[[\"x\",\"o\",\"x\"],[\"o\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]],[[\"o\",\"o\",\"x\"],[\"x\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]]]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":354,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":233,"output_tokens_details":{"thinking_tokens":153},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:44:29 GMT
 recorded_with: VCR 6.4.0

@@ -6,7 +6,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Review
-        this Ruby code: def add(a, b) a + b end"}],"max_tokens":4096,"system":[{"type":"text","text":"You
+        this Ruby code: def add(a, b) a + b end"}],"max_tokens":16000,"system":[{"type":"text","text":"You
         are a helpful assistant.\n\nWhen a user''s request matches a skill description
         below, call the `skill_activate` tool with the skill name. After activation,
         follow the skill''s instructions. If a skill''s instructions already appear
@@ -19,7 +19,7 @@ http_interactions:
         skill name to activate"}},"required":["name"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -31,26 +31,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Context-Length:
-      - '100000'
-      Date:
-      - Fri, 13 Nov 2026 22:45:19 GMT
       Pinnacle-Error-Category:
       - no_error
-      Internal-Weighted-Total-Tokens:
-      - '1029'
-      Stream-Reported-Http-Code:
-      - '200'
-      Request-Id:
-      - req_vrtx_011Ch1jn7LiGCEvtMipDo8WH
-      Internal-Output-Tokens:
-      - '79'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
+      Date:
+      - Mon, 21 Dec 2026 20:45:15 GMT
       Internal-Input-Tokens:
       - '634'
+      Internal-Output-Tokens:
+      - '79'
+      Request-Id:
+      - req_vrtx_011CiFXMtuJHyjBqD9Jw2rrD
+      Stream-Reported-Http-Code:
+      - '200'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Content-Type:
       - application/json
+      Internal-Weighted-Total-Tokens:
+      - '1029'
+      Internal-Context-Length:
+      - '100000'
       Vary:
       - Origin
       - Referer
@@ -69,17 +69,17 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jn7NCb9qxhL9eS1Aw9","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSgAQKEggTEAIYAjgBQgh0aGlua2luZxIM5U71b53O6PdRuZAKGgwwZIO86ExmW6BtT1kiMPtGbMbsppzFiQmsU9ME0vpbSbs24pnI0o38SgjmQB9RRy4UdjSDMx/AsjVndDCV0SqbA+m5rwcfC6r7cXmguY0iYFvZCMRiV27Q4NbbsJSw9LSSKQN39WZeaIDe9cccUbRuSRNye6ZTIJcvFT/PMlevLKjpqBdmiD4EeL0MYwngw4RCpP2orWuUKwLzBGSlSmTeeZzv53CccGHvvSOwJeqS0qOEgmP5zHmR2477b2z+a0OaB1Ztx41Q6Afj5iN4VQmnh+dYZQl1k1QmNOQ2vZrkayhPM1fTpSDs9LjsmcEN2O5NLh4oWF27o9ABg7UvNaXnOD6ZpH3prhUOAxmo8AYERnvgVUP3l+JzFgv1IvZlkgummZ2Z1G1s0ZHt+/fKBS2v6Z7Q/tHtutpoOygi2vbFzz0Q1F3XqB1XSAMKEyGr/0KZc/LYdt9S34d8PmHr9Gu4na5n/exenSwN8kM67d4HFGIm3OaOGriVtHYjR4/IU6w21zy7AXJHhg7wSPU2+0J+2xFdWMbXaEfe6LKvH+DK1MgbV759zPxoS1A6nS7AcSuDN0wiAOBEqB8mAoor5WOtKEtARfESrVBZz9TB2l0fhJP1ShSc5QKDoisGmhgB"},{"type":"tool_use","id":"toolu_vrtx_01G9GrTvRTn6qg7ExcKziMNM","name":"skill_activate","input":{"name":"code-review"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":634,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":79,"output_tokens_details":{"thinking_tokens":27},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:19 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXMu5xoJaL55QRt84CK","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSpAQKEggkEAIYAjgBQgh0aGlua2luZxIMIxr5IQMMVn3hQUWhGgw8CRGUioLTnY5usrAiMGIi65vJkhvLB/e4T1pb37ZY55o6+2s0TTq1HNl0+Wc/k5qoAkbSkT1gyEGzP0eYiSq/A/RCIv7kqSgYeeUq51XjHkSPTKeNmzt7PQquY1QFSW431AE+ZO5xTwlRAtJOq5FSktXcvNWxI/AA4vUOg7UAJ+v9t4ndR2IitJJsfMCp4fM620METBYuT4UP91AcNwnSTfgc5DEJNtfhw25yRTt5iq62ne41WE4wmvP2TfTjCPEAxz/ozibu6W4EfGA3ySRy4U3Sf8oy9Ldv94U/tnleV2gN3Af0AkfzadnwjsCTmB6rjDbL6I8PK/45HyBhKYcM42WFL7dX3KRVH9tyETtpK67gdHPsrkKkqnNV8z0WB1QB4592oLiEjr5x/NWVlQZK/81MVHkfjtWVRrKtC+RyoyG1HL97GJ/veXfkEQoVbZ87YUASq/JuIkOQsveTrW4fFJPBMujXIPC65wzC7PLxEjdL/JRv49D7O4q4TRN8es0dY7GB1acomVAcHP23b1bW5PVxZankeKtYf/jKSnk86r5IXxLYkpOQH6pgtH/ONQITfoNcYkXBrlna9tHEtt6sxErOI2jthEDYXmxbBF5Td8woWJ+lVGfTixtf0wn84dFnjFEFjDZ3mSVTPgn6gXU7d1korc5cCxrc3ZUz6hX+ZhgB"},{"type":"tool_use","id":"toolu_vrtx_014QXfdhFJBooSSJgrBuB4H9","name":"skill_activate","input":{"name":"code-review"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":634,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":79,"output_tokens_details":{"thinking_tokens":27},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:45:16 GMT
 - request:
     method: post
     uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/anthropic/models/claude-haiku-5-5:rawPredict
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Review
-        this Ruby code: def add(a, b) a + b end"},{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSgAQKEggTEAIYAjgBQgh0aGlua2luZxIM5U71b53O6PdRuZAKGgwwZIO86ExmW6BtT1kiMPtGbMbsppzFiQmsU9ME0vpbSbs24pnI0o38SgjmQB9RRy4UdjSDMx/AsjVndDCV0SqbA+m5rwcfC6r7cXmguY0iYFvZCMRiV27Q4NbbsJSw9LSSKQN39WZeaIDe9cccUbRuSRNye6ZTIJcvFT/PMlevLKjpqBdmiD4EeL0MYwngw4RCpP2orWuUKwLzBGSlSmTeeZzv53CccGHvvSOwJeqS0qOEgmP5zHmR2477b2z+a0OaB1Ztx41Q6Afj5iN4VQmnh+dYZQl1k1QmNOQ2vZrkayhPM1fTpSDs9LjsmcEN2O5NLh4oWF27o9ABg7UvNaXnOD6ZpH3prhUOAxmo8AYERnvgVUP3l+JzFgv1IvZlkgummZ2Z1G1s0ZHt+/fKBS2v6Z7Q/tHtutpoOygi2vbFzz0Q1F3XqB1XSAMKEyGr/0KZc/LYdt9S34d8PmHr9Gu4na5n/exenSwN8kM67d4HFGIm3OaOGriVtHYjR4/IU6w21zy7AXJHhg7wSPU2+0J+2xFdWMbXaEfe6LKvH+DK1MgbV759zPxoS1A6nS7AcSuDN0wiAOBEqB8mAoor5WOtKEtARfESrVBZz9TB2l0fhJP1ShSc5QKDoisGmhgB"},{"type":"tool_use","id":"toolu_vrtx_01G9GrTvRTn6qg7ExcKziMNM","name":"skill_activate","input":{"name":"code-review"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_01G9GrTvRTn6qg7ExcKziMNM","content":"<skill_content
+        this Ruby code: def add(a, b) a + b end"},{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSpAQKEggkEAIYAjgBQgh0aGlua2luZxIMIxr5IQMMVn3hQUWhGgw8CRGUioLTnY5usrAiMGIi65vJkhvLB/e4T1pb37ZY55o6+2s0TTq1HNl0+Wc/k5qoAkbSkT1gyEGzP0eYiSq/A/RCIv7kqSgYeeUq51XjHkSPTKeNmzt7PQquY1QFSW431AE+ZO5xTwlRAtJOq5FSktXcvNWxI/AA4vUOg7UAJ+v9t4ndR2IitJJsfMCp4fM620METBYuT4UP91AcNwnSTfgc5DEJNtfhw25yRTt5iq62ne41WE4wmvP2TfTjCPEAxz/ozibu6W4EfGA3ySRy4U3Sf8oy9Ldv94U/tnleV2gN3Af0AkfzadnwjsCTmB6rjDbL6I8PK/45HyBhKYcM42WFL7dX3KRVH9tyETtpK67gdHPsrkKkqnNV8z0WB1QB4592oLiEjr5x/NWVlQZK/81MVHkfjtWVRrKtC+RyoyG1HL97GJ/veXfkEQoVbZ87YUASq/JuIkOQsveTrW4fFJPBMujXIPC65wzC7PLxEjdL/JRv49D7O4q4TRN8es0dY7GB1acomVAcHP23b1bW5PVxZankeKtYf/jKSnk86r5IXxLYkpOQH6pgtH/ONQITfoNcYkXBrlna9tHEtt6sxErOI2jthEDYXmxbBF5Td8woWJ+lVGfTixtf0wn84dFnjFEFjDZ3mSVTPgn6gXU7d1korc5cCxrc3ZUz6hX+ZhgB"},{"type":"tool_use","id":"toolu_vrtx_014QXfdhFJBooSSJgrBuB4H9","name":"skill_activate","input":{"name":"code-review"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_014QXfdhFJBooSSJgrBuB4H9","content":"<skill_content
         name=\"code-review\">\nYou are a code review assistant.\n\nReview the code
-        for:\n\n- Style issues\n- Potential bugs\n- Performance problems\n\n</skill_content>"}]}],"max_tokens":4096,"system":[{"type":"text","text":"You
+        for:\n\n- Style issues\n- Potential bugs\n- Performance problems\n\n</skill_content>"}]}],"max_tokens":16000,"system":[{"type":"text","text":"You
         are a helpful assistant.\n\nWhen a user''s request matches a skill description
         below, call the `skill_activate` tool with the skill name. After activation,
         follow the skill''s instructions. If a skill''s instructions already appear
@@ -92,7 +92,7 @@ http_interactions:
         skill name to activate"}},"required":["name"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -104,26 +104,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      Date:
+      - Mon, 21 Dec 2026 20:45:20 GMT
+      Internal-Weighted-Total-Tokens:
+      - '4639'
+      Internal-Output-Tokens:
+      - '773'
+      Content-Type:
+      - application/json
+      Request-Id:
+      - req_vrtx_011CiFXMySuGeNaZGk4xEZpN
       Stream-Reported-Http-Code:
       - '200'
       Internal-Input-Tokens:
       - '774'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Date:
-      - Fri, 13 Nov 2026 22:45:24 GMT
-      Internal-Weighted-Total-Tokens:
-      - '4924'
-      Pinnacle-Error-Category:
-      - no_error
       Internal-Context-Length:
       - '100000'
-      Request-Id:
-      - req_vrtx_011Ch1jnBBdVxi4Kpk55bpDr
-      Content-Type:
-      - application/json
-      Internal-Output-Tokens:
-      - '830'
+      Pinnacle-Error-Category:
+      - no_error
       Vary:
       - Origin
       - Referer
@@ -142,27 +142,24 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jnBDcsNVuV3kz8zYHk","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS6ggKEggTEAIYAjgBQgh0aGlua2luZxIMAdnKRwF0yvJth7+UGgzk0CGBewSv1csuJI8iMIKIbIAeFN6cbVXffC1KaL8Ro6DzvCWRLPEqQtAcRIxJMOHLxnVQTIT3qIYycSh2ZyqFCDf1Nvy7AZ5itCpKPXbu1RGus/teoUBEJAZDjutE/exI4jcq4nccDPS7qOhBytSnAwAh7Lt5iAg2w5KP0gibkrMYDUP7ly0rQ/FbhJJDdnkAKvHIjT16EDXbK3/fVK6iJjLzqbfDth4DxztjXM6DJdTicgJkLlpNM//Jd/KCNTvY/sWkmLGPkUixYla+5X1n7XOXjDCkgSxrx2jaE9tOTSJ7PhAOaM9MWv5Hi5fAieDA3JIO6RV1xecmBbvnb30wrlw5GcEycOr/R+0YSW5DOp2NUVTZbGK0PQxPfxhwl4lcXHSMohzIkX+23BdHr0I8aiRJqfCcbRZjjI1mWise32PeADcPcMXOz8gEkVWjVgtSTD8TKCmz3tKTBJtZwNLJhJiRwU9KcwswuYX0PDZmo3E1zewTvTQtzgSIfNKD61xwT2k3n8IgpT+fXzBPOG6RIhN/vNy26GkFlW0P/w9SWqn4sBeB/1+Xj02bL8Uxxd5Yh0y0OKyo7h99IU7cxE+ykuO7VTeHfUL6YR+AmL13tQTpbeuEcQFM81W4EUKdBa7wxpE5oY91xCqTVG5xEA/pFhIjXtLo9xDImkJMUG5BIVNjbl3nQqWebpxjgO41+74XVBelXML5UjL5tta1o965/0augFBv+HQ1HBsRqfjzfhNEXNlteExZ8fqwxtDqiRXPzJZMWVCEisC0aoELeJRC20ftr+CupAdPqhcX7CPPHeEhOmpayKrWuMoJHBMo78UacUWKYGty+7z3fv5yzOcI7ysIM1+rRFeW2KKrj7Zuj3Q13x3DJUga8t0v4PvONNdLc5+LHKYjJ6viiNw61ovny5jPVh8Eg+ZnuFNQ0BJimBVzRt1j6KyyO4DTRBeIZYMJaX5xub9PYeLXK9qJGgqR4SkX+zhEOISLcxiACWPQ31CyunlnP0NR8sukSPdtILNx9nQ5IvjrXB438Z253wm7VDycwPhlGC6BKPFJOpnK+RkaUF3VGBWkrNmoCl1NThG18MpkEv13fJzKNemFsJKbXAQ7kH5cUgUbjUnuN7dsVdF9VezZKyRs6qNuVW3aG60fSFK6ZBluo0zKP2krmXMubQGu0M/mDMjf8hvJ5YhhInHhYYtJwgK8EvZneO0Y3WizzDgyCvuAVWlOc3uHDxDFuyCaxKBN1f6pQdptcsRHmym6U+jSTnA+2sqKPi4alKkaC+5r6v1du2ZdRjp8XcHjCxI1qCG4t+w/9VDmBhf6E6msA95m6hI+f84cyC8lB4LEZ49GDPZHpXpZVqfoffgagPm9jeutrcCJ/qKzNRxKXKE7/fKxknVZHx/X1NmKYGISgDE2m1sRSASG00Axv0/5qq0OIGIN5HmntMzfp0JivHDSFH2PwhgB"},{"type":"text","text":"**Overall:**
-        The method is correct and idiomatic for a simple helper. It''s valid Ruby,
-        and the one-line form works because Ruby accepts a method body after the parameter
-        list.\n\n**Style**\n- Put the body on its own line. The one-liner is hard
-        to read, and Ruby style guides expect multi-line definitions:\n  ```ruby\n  def
-        add(a, b)\n    a + b\n  end\n  ```\n- Ruby convention omits parentheses when
-        they aren''t needed, but `def add(a, b)` with parentheses is the common style,
-        so this is fine.\n\n**Potential bugs**\n- `+` is polymorphic, so `add(1, 2)`
-        returns `3`, but `add(\"a\", \"b\")` returns `\"ab\"` and `add([1], [2])`
-        returns `[1, 2]`. This may be intentional, but if the method is meant only
-        for numbers, nothing enforces that.\n- Mixed types raise an error: `add(1,
-        \"2\")` raises `TypeError` (\"String can''t be coerced into Integer\"). `add(nil,
-        1)` raises `NoMethodError`. Those errors are reasonable, but the method gives
-        no hint about the expected types.\n- If you need stricter behavior, validate
-        the inputs or document the expected types. Otherwise, duck typing is idiomatic
-        Ruby and the current code is acceptable.\n\n**Performance**\n- No concerns.
-        The method is a single operation, and the cost is dominated by the method
-        call itself.\n\n**Suggestions**\n- Add a short doc comment, for example with
-        YARD:\n  ```ruby\n  # Adds two values. Both must support the + operator\n  #
-        with each other (e.g. numbers, strings, arrays).\n  # @return [Object] the
-        sum of a and b\n  def add(a, b)\n    a + b\n  end\n  ```\n- Add a test or
-        two covering the types you intend to support."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":774,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":830,"output_tokens_details":{"thinking_tokens":238},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:24 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXMydp1XRFQQxJiYh63","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS3wgKEggkEAIYAjgBQgh0aGlua2luZxIMwGZTISfCIgXEPiWEGgxCqY0hzUksTa8fFqAiME77aV0VL9y2kkAld7mxx/6aXBTX+iLJyxZFrMyEmuMbJDSaudA1cSJuoDO5U3ox9Cr6B5EOkr6v2oPyRCiwQstnvfBfGhpXYkqsb7i/egEB4M3LqK/x7qmhQYNAE3ygKvIPtP/ztfuSiXuVIhG6vjeyLL8oC9m95aA/sEqL1ccKGf4JCrp8WJm65N5sInOH+sHAxNuQ7DuVs6pQrDCZ8ZvkrC7R8IjBeRUtIDBdpG2e4ZhECNoO9yLqWX/q7nqAZXWXDr3BuwbWdTx9Ghab4nd9zDvFwXBh1GYzicBxbu0oHFwuxEPymJhZZBUVeHQ9YOb+CBFjM87xVfTCsuR/j5zKnnCrYEXNu33YTf/OPda7xQ0zsm0ye+4aNU8NefnHpHWjAiUaEIyGD+OuFb2+0c25ycgJgQwRjz8Y0ADHXbq4bggy9OXY0SCeMDROLNCTMLIb/YlLtlyIonWjcGeV8PgXCaeZYsQ8hLsbZVLhDYPZV4k8KjdS+9XyF7eKMvJrDbpOP4WCaic6am0zYnNrVvgJBEfyOzwLa8smr3L8PkI47tlEyK4lWX3+xpkT9vfM40d0Cqmk6ZKoetoDYBVbL30HmMLtRzUZwv9deQNG5Rm3MfUwP2rPhSd9YjbQ2UWDx6YK2nr0y6zf1xibSCXNMstWHR+DP2/TCJjLPUFsYSJsqBNtI06yupKk3pa3rGEuPYmKgkHSYgwKmIMk5EpwNGNf2nt1TDQlHsrTeX/YO8jq7n2JHtAObpQljaYKUMmJi+Fjjt9IOR0JMvqFbnkYPMJ6jyZ8Wjm3iSXZzzqOH6wc5GRt+UZdYtKJavnV3XjufENsL1DutkgSGGpYOBlCsWiOl9Fx//PHxsmuZtcMKKvAES7XxVDgiA3Xu9zY618xAvinoNCb0MW+5IVma0emUfmqvk986gdHY3kctk5cHJz1i/ZDfy7/5FZsEQN9VJtVIyMC/Zu81TXqCLmOx6FYQxHeQKVqVCHcFPeQkmFtMeP0GclAglKoqiJWc2MjJ+3ew2UnEIS8U0Qy6qKfK/MD3XJ7VWvd6W4ee/0KgJpP8DirE9Aw0VSQKdN9mBUpyKOyA99BOBKH1kQ5ZqNNjq0nKmQCwuQtxo+JVijF1YaKXMA59/dNSVNvnre98h/lreFcmtkC4KEWBS3OEU8eOZhvDgttnEaFUQZzTaUvRmNKKyBeZZE7rFX47V43pMMZHMCuizZ6PwG+cAECZEEqHSvdgAmwZ4kwKO2fm7Lvk1NbqnW4yRcvZv49vYibVnwBY/5SppstHTCd2otghxvrhEhiRwfwYct8hEg5QPOPITB+T2TH6L8ePC0S/Iy/vYv1uXxM0otxVmG9EN4HQ8unzI1O97FYFCuQVQGkKeqN00wj/PXSNKTtvQJljeMDzBBNTXQqMl2gQM2xxomjL+EyRmkYAQ=="},{"type":"text","text":"The
+        code is valid Ruby and works for numbers, but it has a few things worth noting.\n\n**Style**\n-
+        Written on one line, `def add(a, b) a + b end` is harder to read than the
+        conventional multi-line form. Ruby style guides prefer:\n  ```ruby\n  def
+        add(a, b)\n    a + b\n  end\n  ```\n- The name `add` is clear, and the parentheses
+        around the parameters are idiomatic.\n\n**Potential bugs**\n- **No type checking.**
+        The method relies on `+` being defined for the arguments, so behavior depends
+        on the inputs:\n  - `add(1, 2)` returns `3`.\n  - `add(\"a\", \"b\")` returns
+        `\"ab\"`, which may not be what a caller named `add` expects.\n  - `add(1,
+        \"2\")` raises `TypeError: String can''t be coerced into Integer`.\n  - `add(nil,
+        1)` raises `NoMethodError`.\n  - Arrays concatenate: `add([1], [2])` returns
+        `[1, 2]`.\n  If the method is meant only for numbers, you could validate the
+        inputs (for example, `raise ArgumentError unless a.is_a?(Numeric) && b.is_a?(Numeric)`),
+        or document the expected types.\n- **Missing documentation.** A short comment
+        or YARD tag stating the expected types and return value would prevent misuse.\n\n**Performance**\n-
+        No concerns. A single addition is about as cheap as a method can be.\n\n**Suggested
+        version**\n```ruby\n# Returns the sum of two numbers.\n# @param a [Numeric]\n#
+        @param b [Numeric]\n# @return [Numeric]\ndef add(a, b)\n  a + b\nend\n```\nAdd
+        the type check as well if the method should reject non-numeric input."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":774,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":773,"output_tokens_details":{"thinking_tokens":209},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:45:20 GMT
 recorded_with: VCR 6.4.0

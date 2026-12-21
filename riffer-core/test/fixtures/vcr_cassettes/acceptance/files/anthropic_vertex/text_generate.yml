@@ -8,10 +8,10 @@ http_interactions:
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":[{"type":"text","text":"What
         is the locker code in these notes?"},{"type":"document","source":{"type":"text","media_type":"text/plain","data":"Meeting
         notes\n\nThe locker code for the storage room is ZEBRA-7731.\nBring your badge
-        on Thursday.\n"}}]}],"max_tokens":4096}'
+        on Thursday.\n"}}]}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -23,26 +23,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      Content-Type:
+      - application/json
+      Internal-Input-Tokens:
+      - '100'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Stream-Reported-Http-Code:
+      - '200'
       Internal-Context-Length:
       - '100000'
       Internal-Output-Tokens:
       - '29'
-      Internal-Weighted-Total-Tokens:
-      - '245'
-      Content-Type:
-      - application/json
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
+      Date:
+      - Mon, 21 Dec 2026 20:43:26 GMT
+      Request-Id:
+      - req_vrtx_011CiFXDrsJ1HQoJUxxWYAN8
       Pinnacle-Error-Category:
       - no_error
-      Request-Id:
-      - req_vrtx_011ChQc1fXye92QVdc6Myn3j
-      Internal-Input-Tokens:
-      - '100'
-      Date:
-      - Thu, 26 Nov 2026 00:37:08 GMT
-      Stream-Reported-Http-Code:
-      - '200'
+      Internal-Weighted-Total-Tokens:
+      - '245'
       Vary:
       - Origin
       - Referer
@@ -61,7 +61,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011ChQc1faDP8tfR7wtuCU97","type":"message","role":"assistant","content":[{"type":"text","text":"The
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXDs3iA5PSyc6iBATPA","type":"message","role":"assistant","content":[{"type":"text","text":"The
         locker code in these notes is **ZEBRA-7731**, for the storage room."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":100,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":29,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Thu, 26 Nov 2026 00:37:08 GMT
+  recorded_at: Mon, 21 Dec 2026 20:43:26 GMT
 recorded_with: VCR 6.4.0

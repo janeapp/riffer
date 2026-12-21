@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Reply
-        with the word pong and nothing else."}],"max_tokens":4096,"stream":true}'
+        with the word pong and nothing else."}],"max_tokens":16000,"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept:
@@ -24,15 +24,13 @@ http_interactions:
       Content-Type:
       - text/event-stream; charset=utf-8
       Date:
-      - Fri, 13 Nov 2026 22:44:53 GMT
-      X-Vertex-Ai-Received-Request-Id:
-      - 25e6e11f-9a32-4678-9895-94c0b70e9bff
+      - Mon, 21 Dec 2026 20:43:37 GMT
       X-Accel-Buffering:
       - 'no'
-      Request-Id:
-      - req_vrtx_011Ch1jkCxypC3XJXoVbfddz
       Cache-Control:
       - no-cache
+      Request-Id:
+      - req_vrtx_011CiFXEhoriaCPNLerrtZL6
       Vary:
       - Origin,Accept-Encoding
       - Referer
@@ -55,26 +53,26 @@ http_interactions:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jkD9u1Df42s77HofEK","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"speed":"standard"}}             }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXEhyn8cx8A1WJ8uzc2","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"speed":"standard"}} }
 
         event: ping
         data: {"type": "ping"}
 
         event: content_block_start
-        data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}            }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"pong"}  }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"pong"}              }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0 }
+        data: {"type":"content_block_stop","index":0    }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":4,"output_tokens_details":{"thinking_tokens":0}}         }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":4,"output_tokens_details":{"thinking_tokens":0}}   }
 
         event: message_stop
-        data: {"type":"message_stop"          }
+        data: {"type":"message_stop"       }
 
-  recorded_at: Fri, 13 Nov 2026 22:44:53 GMT
+  recorded_at: Mon, 21 Dec 2026 20:43:38 GMT
 recorded_with: VCR 6.4.0
 ...

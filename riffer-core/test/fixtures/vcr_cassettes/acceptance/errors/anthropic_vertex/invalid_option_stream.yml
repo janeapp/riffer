@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Say
-        hello"}],"max_tokens":4096,"temperature":5,"stream":true}'
+        hello"}],"max_tokens":16000,"temperature":5,"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept:
@@ -32,7 +32,7 @@ http_interactions:
       Content-Type:
       - application/json; charset=UTF-8
       Date:
-      - Fri, 13 Nov 2026 22:44:41 GMT
+      - Mon, 21 Dec 2026 20:38:39 GMT
       Server:
       - scaffolding on HTTPServer2
       X-Xss-Protection:
@@ -50,6 +50,6 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"type":"error","error":{"type":"invalid_request_error","message":"temperature:
-        Extra inputs are not permitted"},"request_id":"req_vrtx_011Ch1jjJ9GCmPmQdMRGaGrM"}'
-  recorded_at: Fri, 13 Nov 2026 22:44:41 GMT
+        Extra inputs are not permitted"},"request_id":"req_vrtx_011CiFWrfx8Z7c4oXL61nMuR"}'
+  recorded_at: Mon, 21 Dec 2026 20:38:39 GMT
 recorded_with: VCR 6.4.0

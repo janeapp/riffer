@@ -6,7 +6,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        on my calendar on 2026-11-06?"}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"calendar__list_events","description":"List
@@ -16,7 +16,7 @@ http_interactions:
         customer name"}},"required":["customer"],"additionalProperties":false},"defer_loading":true}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -31,46 +31,51 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Tue, 10 Nov 2026 17:55:06 GMT
+      - Mon, 21 Dec 2026 20:42:59 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgugDjZGEjaGW9fmakuBb
+      - req_011CiFXBoiUoa2ajMAD6dkUW
       Traceresponse:
-      - 00-9f400612641a2aed64c5182c94cb700d-428957b48df30da5-01
+      - 00-e9e166d1f221b12effc3aaa9efb4791e-4d7f04e5ba37c9cd-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=466.809
+      - x-originResponse;dur=407
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=738
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a586ed174d7ee477-SEA
+      - a6d9b76409dc981c-YVR
+      Cf-Team:
+      - 333bf0f286000399de57700400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgugDk9jHUoMVRLazovw2","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSmwUKEAgTGAI4AUIIdGhpbmtpbmcSDO+vTnUOI/8j7Xv//hoMnyLTR/ab1ga7Zs5/IjCCxX67nW8+OEmn82qLLwu88k6fI6oJlWcwCd097nzFwcLtt+XKHT7nFAyxdykOyNoquATyYaKrTtD8grx4t4/l4SCJJkgGbQ9+MDVwcMW5zG3Hg58vBPuPfasoy/JAkuBsLJjWyhhXywqUwvyciCnYb6LsfDXmNxsaoXq4b29TRtZaxf88bqhMPCMNo75gl9Qqaq48BeSrELBvaCKEe4fY0AAva3P/fY8ZwicOBK5vCF85W6q8FOkmLQrFmst7ZItOK/LIDUpas6FqSB3tJZqzK13jKu6RBbxZLE8UONuB7U946suc3/3sgC0cLpkCu2RWtAMGNkV9x9UMEv8b+M25mPyPfKUMzbEyCn5ntYRJMRG857ULNPjx6BYkR6McYFIJgWOhZ/lJw7HPjb3ovXtvKzNRCWuJnrwzPY9nKQlMVmKvLC/HmkM1V8YOJd6uholfK7nE28Y6uBmAATvJBgL26LFRQA/qgykHQOO6sDdZpxJHUYwBGH+qsvGYJEJY0LWqz/FUpqhPJpXAe1/amusAF2k1mdxOu06aMTHRZueQXE7dWFAAgESt0DhaOcvCmHaZYK4E/plxOMj0YOpP1HFeG7NyuFRWJvid2Ev3x6nFyNQDYcwxY7mmbyqEZOZrMhgbYqPmwV1uLv2xqRUMt7MtT8znmSCbSnrsuzANDwt70sgrZcy715QgTRlj3UjjcVel2XpBQuzIbWYhlPUKpkvTr3nTuVA2RzhjmsQZBuYjaJjIoaG12l+jcCLDdMZFrBrD4XZ0slv88wiZT5KAbqXRCg91VM3q+78HPownLzLmrsU6UlGfBO1kRsEQGAE="},{"type":"tool_use","id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","name":"find_tools","input":{"query":"list
-        calendar events for a specific date"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":530,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":76,"output_tokens_details":{"thinking_tokens":18},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Tue, 10 Nov 2026 17:55:06 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXBosQKPmC4kpoanQvR","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","name":"find_tools","input":{"query":"get
+        calendar events for a specific date"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":530,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":57,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:42:59 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSmwUKEAgTGAI4AUIIdGhpbmtpbmcSDO+vTnUOI/8j7Xv//hoMnyLTR/ab1ga7Zs5/IjCCxX67nW8+OEmn82qLLwu88k6fI6oJlWcwCd097nzFwcLtt+XKHT7nFAyxdykOyNoquATyYaKrTtD8grx4t4/l4SCJJkgGbQ9+MDVwcMW5zG3Hg58vBPuPfasoy/JAkuBsLJjWyhhXywqUwvyciCnYb6LsfDXmNxsaoXq4b29TRtZaxf88bqhMPCMNo75gl9Qqaq48BeSrELBvaCKEe4fY0AAva3P/fY8ZwicOBK5vCF85W6q8FOkmLQrFmst7ZItOK/LIDUpas6FqSB3tJZqzK13jKu6RBbxZLE8UONuB7U946suc3/3sgC0cLpkCu2RWtAMGNkV9x9UMEv8b+M25mPyPfKUMzbEyCn5ntYRJMRG857ULNPjx6BYkR6McYFIJgWOhZ/lJw7HPjb3ovXtvKzNRCWuJnrwzPY9nKQlMVmKvLC/HmkM1V8YOJd6uholfK7nE28Y6uBmAATvJBgL26LFRQA/qgykHQOO6sDdZpxJHUYwBGH+qsvGYJEJY0LWqz/FUpqhPJpXAe1/amusAF2k1mdxOu06aMTHRZueQXE7dWFAAgESt0DhaOcvCmHaZYK4E/plxOMj0YOpP1HFeG7NyuFRWJvid2Ev3x6nFyNQDYcwxY7mmbyqEZOZrMhgbYqPmwV1uLv2xqRUMt7MtT8znmSCbSnrsuzANDwt70sgrZcy715QgTRlj3UjjcVel2XpBQuzIbWYhlPUKpkvTr3nTuVA2RzhjmsQZBuYjaJjIoaG12l+jcCLDdMZFrBrD4XZ0slv88wiZT5KAbqXRCg91VM3q+78HPownLzLmrsU6UlGfBO1kRsEQGAE="},{"type":"tool_use","id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","name":"find_tools","input":{"query":"list
-        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","name":"find_tools","input":{"query":"get
+        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"calendar__list_events","description":"List
@@ -80,7 +85,7 @@ http_interactions:
         customer name"}},"required":["customer"],"additionalProperties":false},"defer_loading":true}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -95,46 +100,51 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Tue, 10 Nov 2026 17:55:07 GMT
+      - Mon, 21 Dec 2026 20:42:59 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgugDoYsWK4azA9GTAe6s
+      - req_011CiFXBr3sgpAe7j79z8dPR
       Traceresponse:
-      - 00-5675adda86d8061c29935c80b0255bbe-31cb87372c17471c-01
+      - 00-4ca72d87baa1e1c4cfc3ea3214e04fe7-7d0bbd7d62e63f86-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=506.626
+      - x-originResponse;dur=446
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=601
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a586ed1d38ef0fc7-SEA
+      - a6d9b7677bfd981c-YVR
+      Cf-Team:
+      - 333bf0f4a9000399de57730400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgugDorjEep25g2V3DZaj","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01RTiEgZbg3SQV1WFwFSrd21","name":"calendar__list_events","input":{"date":"2026-11-06"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":727,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":56,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Tue, 10 Nov 2026 17:55:07 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXBrDYbmyQQhXWbMUuq","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01WpGzXUGP2grCDDUKwDmjZR","name":"calendar__list_events","input":{"date":"2026-11-06"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":708,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":56,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:42:59 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSmwUKEAgTGAI4AUIIdGhpbmtpbmcSDO+vTnUOI/8j7Xv//hoMnyLTR/ab1ga7Zs5/IjCCxX67nW8+OEmn82qLLwu88k6fI6oJlWcwCd097nzFwcLtt+XKHT7nFAyxdykOyNoquATyYaKrTtD8grx4t4/l4SCJJkgGbQ9+MDVwcMW5zG3Hg58vBPuPfasoy/JAkuBsLJjWyhhXywqUwvyciCnYb6LsfDXmNxsaoXq4b29TRtZaxf88bqhMPCMNo75gl9Qqaq48BeSrELBvaCKEe4fY0AAva3P/fY8ZwicOBK5vCF85W6q8FOkmLQrFmst7ZItOK/LIDUpas6FqSB3tJZqzK13jKu6RBbxZLE8UONuB7U946suc3/3sgC0cLpkCu2RWtAMGNkV9x9UMEv8b+M25mPyPfKUMzbEyCn5ntYRJMRG857ULNPjx6BYkR6McYFIJgWOhZ/lJw7HPjb3ovXtvKzNRCWuJnrwzPY9nKQlMVmKvLC/HmkM1V8YOJd6uholfK7nE28Y6uBmAATvJBgL26LFRQA/qgykHQOO6sDdZpxJHUYwBGH+qsvGYJEJY0LWqz/FUpqhPJpXAe1/amusAF2k1mdxOu06aMTHRZueQXE7dWFAAgESt0DhaOcvCmHaZYK4E/plxOMj0YOpP1HFeG7NyuFRWJvid2Ev3x6nFyNQDYcwxY7mmbyqEZOZrMhgbYqPmwV1uLv2xqRUMt7MtT8znmSCbSnrsuzANDwt70sgrZcy715QgTRlj3UjjcVel2XpBQuzIbWYhlPUKpkvTr3nTuVA2RzhjmsQZBuYjaJjIoaG12l+jcCLDdMZFrBrD4XZ0slv88wiZT5KAbqXRCg91VM3q+78HPownLzLmrsU6UlGfBO1kRsEQGAE="},{"type":"tool_use","id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","name":"find_tools","input":{"query":"list
-        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01RTiEgZbg3SQV1WFwFSrd21","name":"calendar__list_events","input":{"date":"2026-11-06"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01RTiEgZbg3SQV1WFwFSrd21","content":"On
-        2026-11-06: dentist at 09:00, team lunch at 12:30."}]}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","name":"find_tools","input":{"query":"get
+        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01WpGzXUGP2grCDDUKwDmjZR","name":"calendar__list_events","input":{"date":"2026-11-06"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01WpGzXUGP2grCDDUKwDmjZR","content":"On
+        2026-11-06: dentist at 09:00, team lunch at 12:30."}]}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"calendar__list_events","description":"List
@@ -144,7 +154,7 @@ http_interactions:
         customer name"}},"required":["customer"],"additionalProperties":false},"defer_loading":true}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -159,50 +169,55 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Tue, 10 Nov 2026 17:55:07 GMT
+      - Mon, 21 Dec 2026 20:43:00 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgugDs6Sazjcfu1aJYrwg
+      - req_011CiFXBtbRLY8DApx51MtQj
       Traceresponse:
-      - 00-ecafdac0f67d01dc810bf91a99c8c0a5-7a53c0463cf96627-01
+      - 00-a10a2742e32c1a396519603eeb96491f-a16e66646bf4763f-01
       Vary:
       - Accept-Encoding
-      Server:
-      - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=563
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=517.04
+      - x-originResponse;dur=439
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a586ed222ab7a34b-SEA
+      - a6d9b76b3db5981c-YVR
+      Cf-Team:
+      - 333bf0f6fc000399de57782400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgugDsRXnPAk3Rzvj68dK","type":"message","role":"assistant","content":[{"type":"text","text":"You
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXBto52KhxXDRpLrJNC","type":"message","role":"assistant","content":[{"type":"text","text":"You
         have two events on November 6, 2026:\n\n- **9:00 AM**: Dentist\n- **12:30
-        PM**: Team lunch"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":816,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":46,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Tue, 10 Nov 2026 17:55:07 GMT
+        PM**: Team lunch"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":797,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":46,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:43:00 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSmwUKEAgTGAI4AUIIdGhpbmtpbmcSDO+vTnUOI/8j7Xv//hoMnyLTR/ab1ga7Zs5/IjCCxX67nW8+OEmn82qLLwu88k6fI6oJlWcwCd097nzFwcLtt+XKHT7nFAyxdykOyNoquATyYaKrTtD8grx4t4/l4SCJJkgGbQ9+MDVwcMW5zG3Hg58vBPuPfasoy/JAkuBsLJjWyhhXywqUwvyciCnYb6LsfDXmNxsaoXq4b29TRtZaxf88bqhMPCMNo75gl9Qqaq48BeSrELBvaCKEe4fY0AAva3P/fY8ZwicOBK5vCF85W6q8FOkmLQrFmst7ZItOK/LIDUpas6FqSB3tJZqzK13jKu6RBbxZLE8UONuB7U946suc3/3sgC0cLpkCu2RWtAMGNkV9x9UMEv8b+M25mPyPfKUMzbEyCn5ntYRJMRG857ULNPjx6BYkR6McYFIJgWOhZ/lJw7HPjb3ovXtvKzNRCWuJnrwzPY9nKQlMVmKvLC/HmkM1V8YOJd6uholfK7nE28Y6uBmAATvJBgL26LFRQA/qgykHQOO6sDdZpxJHUYwBGH+qsvGYJEJY0LWqz/FUpqhPJpXAe1/amusAF2k1mdxOu06aMTHRZueQXE7dWFAAgESt0DhaOcvCmHaZYK4E/plxOMj0YOpP1HFeG7NyuFRWJvid2Ev3x6nFyNQDYcwxY7mmbyqEZOZrMhgbYqPmwV1uLv2xqRUMt7MtT8znmSCbSnrsuzANDwt70sgrZcy715QgTRlj3UjjcVel2XpBQuzIbWYhlPUKpkvTr3nTuVA2RzhjmsQZBuYjaJjIoaG12l+jcCLDdMZFrBrD4XZ0slv88wiZT5KAbqXRCg91VM3q+78HPownLzLmrsU6UlGfBO1kRsEQGAE="},{"type":"tool_use","id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","name":"find_tools","input":{"query":"list
-        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01RTiEgZbg3SQV1WFwFSrd21","name":"calendar__list_events","input":{"date":"2026-11-06"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01RTiEgZbg3SQV1WFwFSrd21","content":"On
+        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","name":"find_tools","input":{"query":"get
+        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01WpGzXUGP2grCDDUKwDmjZR","name":"calendar__list_events","input":{"date":"2026-11-06"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01WpGzXUGP2grCDDUKwDmjZR","content":"On
         2026-11-06: dentist at 09:00, team lunch at 12:30."}]},{"role":"assistant","content":[{"type":"text","text":"You
         have two events on November 6, 2026:\n\n- **9:00 AM**: Dentist\n- **12:30
-        PM**: Team lunch"}]},{"role":"user","content":"And on 2026-11-07?"}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        PM**: Team lunch"}]},{"role":"user","content":"And on 2026-11-07?"}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"calendar__list_events","description":"List
@@ -212,7 +227,7 @@ http_interactions:
         customer name"}},"required":["customer"],"additionalProperties":false},"defer_loading":true}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -227,49 +242,54 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Tue, 10 Nov 2026 17:55:08 GMT
+      - Mon, 21 Dec 2026 20:43:00 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgugDupQR3BDZoPJxfshs
+      - req_011CiFXBwbVurN8Z5MgJ6irk
       Traceresponse:
-      - 00-4522ec42d142dffbf3b5f005a4745e4c-4abb8ba1325ad86b-01
+      - 00-f61cf513059d81f511f0ce85d8c77fb8-ab5bd359bc7e1cfc-01
       Vary:
       - Accept-Encoding
-      Server:
-      - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=642
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=547.893
+      - x-originResponse;dur=467
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a586ed266c347205-SEA
+      - a6d9b76f9907981c-YVR
+      Cf-Team:
+      - 333bf0f9b7000399de577cd400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgugDv8VqRuyNcACj2NXW","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01SsGmFTqsy1jWQnwBhPFT7k","name":"calendar__list_events","input":{"date":"2026-11-07"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":876,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":56,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Tue, 10 Nov 2026 17:55:08 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXBwkv8DYuB4ChcsbLj","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01XthCbG6h9MdxD2HD7RRqNL","name":"calendar__list_events","input":{"date":"2026-11-07"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":857,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":56,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:43:00 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSmwUKEAgTGAI4AUIIdGhpbmtpbmcSDO+vTnUOI/8j7Xv//hoMnyLTR/ab1ga7Zs5/IjCCxX67nW8+OEmn82qLLwu88k6fI6oJlWcwCd097nzFwcLtt+XKHT7nFAyxdykOyNoquATyYaKrTtD8grx4t4/l4SCJJkgGbQ9+MDVwcMW5zG3Hg58vBPuPfasoy/JAkuBsLJjWyhhXywqUwvyciCnYb6LsfDXmNxsaoXq4b29TRtZaxf88bqhMPCMNo75gl9Qqaq48BeSrELBvaCKEe4fY0AAva3P/fY8ZwicOBK5vCF85W6q8FOkmLQrFmst7ZItOK/LIDUpas6FqSB3tJZqzK13jKu6RBbxZLE8UONuB7U946suc3/3sgC0cLpkCu2RWtAMGNkV9x9UMEv8b+M25mPyPfKUMzbEyCn5ntYRJMRG857ULNPjx6BYkR6McYFIJgWOhZ/lJw7HPjb3ovXtvKzNRCWuJnrwzPY9nKQlMVmKvLC/HmkM1V8YOJd6uholfK7nE28Y6uBmAATvJBgL26LFRQA/qgykHQOO6sDdZpxJHUYwBGH+qsvGYJEJY0LWqz/FUpqhPJpXAe1/amusAF2k1mdxOu06aMTHRZueQXE7dWFAAgESt0DhaOcvCmHaZYK4E/plxOMj0YOpP1HFeG7NyuFRWJvid2Ev3x6nFyNQDYcwxY7mmbyqEZOZrMhgbYqPmwV1uLv2xqRUMt7MtT8znmSCbSnrsuzANDwt70sgrZcy715QgTRlj3UjjcVel2XpBQuzIbWYhlPUKpkvTr3nTuVA2RzhjmsQZBuYjaJjIoaG12l+jcCLDdMZFrBrD4XZ0slv88wiZT5KAbqXRCg91VM3q+78HPownLzLmrsU6UlGfBO1kRsEQGAE="},{"type":"tool_use","id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","name":"find_tools","input":{"query":"list
-        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01XBmk8VBXHvM7eyYLHXeZWJ","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01RTiEgZbg3SQV1WFwFSrd21","name":"calendar__list_events","input":{"date":"2026-11-06"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01RTiEgZbg3SQV1WFwFSrd21","content":"On
+        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","name":"find_tools","input":{"query":"get
+        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01SCe2rEk2cjhgSCDS2csa1V","content":[{"type":"tool_reference","tool_name":"calendar__list_events"}]}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01WpGzXUGP2grCDDUKwDmjZR","name":"calendar__list_events","input":{"date":"2026-11-06"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01WpGzXUGP2grCDDUKwDmjZR","content":"On
         2026-11-06: dentist at 09:00, team lunch at 12:30."}]},{"role":"assistant","content":[{"type":"text","text":"You
         have two events on November 6, 2026:\n\n- **9:00 AM**: Dentist\n- **12:30
-        PM**: Team lunch"}]},{"role":"user","content":"And on 2026-11-07?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01SsGmFTqsy1jWQnwBhPFT7k","name":"calendar__list_events","input":{"date":"2026-11-07"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01SsGmFTqsy1jWQnwBhPFT7k","content":"On
-        2026-11-07: dentist at 09:00, team lunch at 12:30."}]}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        PM**: Team lunch"}]},{"role":"user","content":"And on 2026-11-07?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01XthCbG6h9MdxD2HD7RRqNL","name":"calendar__list_events","input":{"date":"2026-11-07"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01XthCbG6h9MdxD2HD7RRqNL","content":"On
+        2026-11-07: dentist at 09:00, team lunch at 12:30."}]}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"calendar__list_events","description":"List
@@ -279,7 +299,7 @@ http_interactions:
         customer name"}},"required":["customer"],"additionalProperties":false},"defer_loading":true}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -294,37 +314,42 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Tue, 10 Nov 2026 17:55:09 GMT
+      - Mon, 21 Dec 2026 20:43:01 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgugDy18myYprS6cJhDPb
+      - req_011CiFXBzf3cfWNcXJucFN3e
       Traceresponse:
-      - 00-b96a2a0bb30b2d2eb8c050ee43642a4b-84c9820bc3a2a3da-01
+      - 00-fe6de1e4b983e7761bdcfd3a78ac28e0-5d7caaaf499e3479-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=703.543
+      - x-originResponse;dur=622
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=1055
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a586ed2b0f53b99d-SEA
+      - a6d9b7740b90981c-YVR
+      Cf-Team:
+      - 333bf0fc84000399de5780a400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgugDySSVq7xZnoDY3aPa","type":"message","role":"assistant","content":[{"type":"text","text":"On
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXBzqTf4ApTs7jiisGU","type":"message","role":"assistant","content":[{"type":"text","text":"On
         November 7, 2026, you have the same two events:\n\n- **9:00 AM**: Dentist\n-
-        **12:30 PM**: Team lunch"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":965,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":49,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Tue, 10 Nov 2026 17:55:09 GMT
+        **12:30 PM**: Team lunch"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":946,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":49,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:43:01 GMT
 recorded_with: VCR 6.4.0

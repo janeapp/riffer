@@ -18,10 +18,10 @@ http_interactions:
         in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"shapes\":[{\"kind\":\"circle\",\"radius\":\"<number>\"}]}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -36,7 +36,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Mon, 07 Dec 2026 16:19:41 GMT
+      - Mon, 21 Dec 2026 20:44:07 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
@@ -48,16 +48,16 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011ChnfnUa6wdf44ZcUSZU1J
+      - req_011CiFXGsKQepXUqLKYm8xfJ
       Traceresponse:
-      - 00-a09a978cc9a3e6912d44c7d5cf9b63b4-c436310e70f75654-01
+      - 00-2c17b7a415220068a69e06970503c6a8-10779ec6f9a5fb47-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
       Server-Timing:
-      - cfReqDur;dur=439
-      - x-originResponse;dur=358
+      - cfReqDur;dur=457.379
+      - x-originResponse;dur=396
       Server:
       - cloudflare
       Cf-Cache-Status:
@@ -65,11 +65,11 @@ http_interactions:
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a664da74ec4058e5-YVR
+      - a6d9b9114f57981c-YVR
       Cf-Team:
-      - 32f2e6dd1200039a10bd51f400000001
+      - 333bf1fec7000399de5923e400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011ChnfnUh3XdQeBCVJmkVjP","type":"message","role":"assistant","content":[{"type":"text","text":"{\"shapes\":[{\"kind\":\"circle\",\"radius\":2},{\"kind\":\"rectangle\",\"width\":3,\"height\":4}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":45,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Mon, 07 Dec 2026 16:19:41 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXGsW5855fp5okngs33","type":"message","role":"assistant","content":[{"type":"text","text":"{\"shapes\":[{\"kind\":\"circle\",\"radius\":2},{\"kind\":\"rectangle\",\"width\":3,\"height\":4}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":45,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:44:07 GMT
 recorded_with: VCR 6.4.0

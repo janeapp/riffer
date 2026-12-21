@@ -6,7 +6,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Who
-        opens on day 3? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        opens on day 3? Name one."}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
         answer questions about this handbook.\n\nRule 1: staff member 1 opens the
         clinic on day 1.\nRule 2: staff member 2 opens the clinic on day 2.\nRule
         3: staff member 3 opens the clinic on day 3.\nRule 4: staff member 4 opens
@@ -291,7 +291,7 @@ http_interactions:
         400: staff member 400 opens the clinic on day 1.","cache_control":{"type":"ephemeral"}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -303,26 +303,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Request-Id:
-      - req_vrtx_011Ci7mzoBPdGkYPcQXgJqe7
-      Date:
-      - Thu, 17 Dec 2026 18:32:26 GMT
-      Pinnacle-Error-Category:
-      - no_error
+      Internal-Output-Tokens:
+      - '87'
       Internal-Input-Tokens:
       - '9633'
-      Internal-Output-Tokens:
-      - '59'
-      Content-Type:
-      - application/json
       Stream-Reported-Http-Code:
       - '200'
+      Internal-Context-Length:
+      - '100000'
+      Pinnacle-Error-Category:
+      - no_error
+      Request-Id:
+      - req_vrtx_011CiFWyzkv1mL3C3ztpsADR
       X-Vertex-Ai-Cache-Creation-Input-Tokens:
       - '9629'
       Internal-Weighted-Total-Tokens:
-      - '12335'
-      Internal-Context-Length:
-      - '100000'
+      - '12475'
+      Date:
+      - Mon, 21 Dec 2026 20:40:19 GMT
+      Content-Type:
+      - application/json
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
       X-Vertex-Ai-Cache-Creation-Ephemeral-5m-Input-Tokens:
@@ -345,16 +345,17 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ci7mzoDdK4gKWUU3WJ8sV","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSqgQKEggkEAIYAjgBQgh0aGlua2luZxIMjPu7h6887KMYRn6rGgwm2nh4pCLVp+FGex8iMGSFl1BrTe/BpgzXlXSUc9IWvxg+btJjqo0XBdiIu/yQ/ugaVXbuASuNgefpAG4U6irFA6bkcI/J/2FjxvIgf4Vu/FPjRZud8IVxi0EkjAwTHW1hMd4yRkX/rKwOj9ej3KM/iyx1vUmjI61vGeZ08kWLQ2ktnAHdV7eksLxBBPdflHs7GXl4m7jX5TSJ6QLjQuWqwI98LGD8yjD1AU6zMkuPyUdsp2y1eRJPPItQgz3h3c1Ytm8TSgazirAKh7+GacKpXuselx7DdhUrOaZguVr4xCTx2FBWLTHwdUCSt49XUaSF7SvwLYcsRu234xKiGrYFhV3a0Z5ulBYzCG5/cZ65kP8+BCspRwziNX4gr2ySkRuvjS1rrLN2w2FfZHSOyjBtGkk1O8j6BC0N50U++w0rY1QJYlrmMRd5ZXVdM7eeLCj4O9uhggXZMqC5K1nZxtmg3s2YRtpb24XD0D9KiOp4d53USRtUWFV7QVgQmYGPfY81s5z4ZJGvQEDer2MiY8S+znoUkNyUik51IcWxQOKjfEc1nNyny6RR/g5E7ej7jxHDBDQwbKq9gdNuDa14gIAxIS3WhtFlBdEg5o83FrOXkd8k6UmIuIOno7zX9DI4/TxFDf0ET//h8/NXBG/J2ZObpKIWPRjIF8ZK1XpQi2j0fPXz8X54GhgB"},{"type":"text","text":"Staff
-        member 3 opens the clinic on day 3."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":9629,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":9629,"ephemeral_1h_input_tokens":0},"output_tokens":59,"output_tokens_details":{"thinking_tokens":39},"speed":"standard"}}'
-  recorded_at: Thu, 17 Dec 2026 18:32:27 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWyzoeGmZiQThM39QqR","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSqgQKEggkEAIYAjgBQgh0aGlua2luZxIMpQOuT4MdRPnYNfO/GgzHuZ5/HxvqSsM5ODoiMNobVv8vPCxD9KIS7Zynu80uJ9EEFLe+Pa5OMSiZoEBBwuRQS/xTfH/VqnY4xj1w4SrFAwZ3MwZC34HomrnlX1yH4CQ+qOQgR4JXYT5n+VOsvHLO15D5tSSwIXHENdO/QFMqsU9jjkObmbAJwNE2OVDYmYaTmjT2n6FRw4v/XNBaE8l5T99wgMOvW5I4u7kjg8iZ/4WltMPCJ/ibmRWfGTmyjDwb75PP0rPW6OytV5Gt+0D17Mw5XlU5vUTE/QZuaBrMzctKVLrqKKOaeALTpU/5T9rjAPdgdxRAmNlFKuTGch3bEoz0ruk2x/5QcUlqOy8Zqk2HCAy0xBpS/FKnGXZRlEWgvp2nVo8IL0HC9IJ6SWB2wg13bg2thsIxEoVDyYZsaSTzV+MOv5x9uCd4HZpn9slguI1uINb3k43mnzRqjq6ul5UAMlVdmpu95pLjvDc4oJBH8m1Yfi6eMrbdXCTxu+rCyyS9uDjYEnGChxvAm05Muq7+Gc9GBClP2pNjt8D+sUUfsmKrMDK7C1N0KCHq5ThVS94JmnfyCrWxEW5X5/opU4zx2qyHOHpGT+BXjze1QTbQzWv4qRvOfEIu51un67sgOZ4dSlu0FQmTWtpRYj49WDgPiiY5FhtFvVkEi4JIfzFlDvRWPmhgvjzZUhPPYGfCDjTajxgB"},{"type":"text","text":"Staff
+        member 3 opens the clinic on day 3 (Rule 3). Staff members 10, 17, 24, and
+        others also open on day 3."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":9629,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":9629,"ephemeral_1h_input_tokens":0},"output_tokens":87,"output_tokens_details":{"thinking_tokens":38},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:40:19 GMT
 - request:
     method: post
     uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/anthropic/models/claude-haiku-5-5:rawPredict
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Who
-        opens on day 3? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        opens on day 3? Name one."}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
         answer questions about this handbook.\n\nRule 1: staff member 1 opens the
         clinic on day 1.\nRule 2: staff member 2 opens the clinic on day 2.\nRule
         3: staff member 3 opens the clinic on day 3.\nRule 4: staff member 4 opens
@@ -639,7 +640,7 @@ http_interactions:
         400: staff member 400 opens the clinic on day 1.","cache_control":{"type":"ephemeral"}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -651,26 +652,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      X-Vertex-Ai-Cache-Read-Input-Tokens:
+      - '9629'
+      Internal-Context-Length:
+      - '100000'
+      Request-Id:
+      - req_vrtx_011CiFWz6L2StDe1EyeK3QBU
+      Pinnacle-Error-Category:
+      - no_error
+      Internal-Input-Tokens:
+      - '4'
+      Internal-Output-Tokens:
+      - '85'
       Content-Type:
       - application/json
       Internal-Weighted-Total-Tokens:
-      - '1376'
-      Pinnacle-Error-Category:
-      - no_error
-      Internal-Output-Tokens:
-      - '82'
+      - '1391'
       Date:
-      - Thu, 17 Dec 2026 18:32:28 GMT
-      Request-Id:
-      - req_vrtx_011Ci7mzt8o23D78QTkiTqnq
-      Internal-Context-Length:
-      - '100000'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Input-Tokens:
-      - '4'
-      X-Vertex-Ai-Cache-Read-Input-Tokens:
-      - '9629'
+      - Mon, 21 Dec 2026 20:40:20 GMT
       Stream-Reported-Http-Code:
       - '200'
       Vary:
@@ -691,8 +692,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ci7mztB2erMMzQu1KBWr5","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSqgQKEggkEAIYAjgBQgh0aGlua2luZxIMZCLGdUZxK6fsCDZ/GgzAr2NPnuWD32jUv6siMAs2WJr6yHeankOBKnzk18IzzU5mdArbMuBO6exMloObQZJuIvRz10ajOKIISbmEzirFA69uTfj5utdjigzam/gzr/sE4a8h0StGaOfqwwCkSGVW0WSkbsEQXYQyiO+5xn4YAp+XSx1T5GjY/4tIQXVJ17YJOx5PwnbtTP72T7Qh9ZNh5504CoN4Slolh5uOgrAotz/C6HEOJv4QWyAH37CXes6RINipdz0hIgbV3kuDRaDJ11UYE+zdb1GRbgCAf6X/bMvT4Bk94UYSsWt+fo4bMKGyjOU3qPadwZKnlWYeygarbNv4JR/nEGrdI5+0buNWIVPSLNCA2DnXNYy98I9mus6ISO3hbFkwmPWcxjsIbgubsZxI8Jj4vQeIQcl6b1efq0UBireL2sJNgy42Z+dhKG2oHsS6dMDWjV43tYyI+L//PRFNhL5YnmAbj0N2in1SIPc7qw4DciMBoYHLXBCJpAcx6pcUHYY9nKbrp+s8qnvL6R2erwgVa7nyR1KQhcJEpMpFccp6iieKmNEo78nn94WJeGfO2z9TeC80XU/QW/x+ECaz+u6O2PmOF+CmdPX3JzgL6SKVNc3/SDc90FDvM7y9/IxELuuv1SX4DnWx/8qd8G15Ii8q2ofk7/JPOXo9Sg5bSF1X92pMhJPgsDHaPfOxKnnLbhgB"},{"type":"text","text":"**Staff
-        member 3** opens the clinic on day 3. Several others do too, including staff
-        members 10, 17, 24, and 31."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9629,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":82,"output_tokens_details":{"thinking_tokens":38},"speed":"standard"}}'
-  recorded_at: Thu, 17 Dec 2026 18:32:28 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWz6P1GbvfDbcfyq22p","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS5QQKEggkEAIYAjgBQgh0aGlua2luZxIMuetfqee4nQkWj5J7GgxeRkUFM9UmgQa0vBMiMIODLRUlXz3WQk8/C68f0E+LqESx5qEe6nSyv0PF20hfr4qSYqHtBvZmFNmFO6qinSqABHN3yKX7J6xjAUKTbIW+a9wpXxDGeDhTUSKmau52FbXwl2MGx3keZpv9WOsKQr5EVMYAOrb4LBurX6ZJfHs1jjcE1jb9+bzrrVMfMQJU89XZadO/wBbByH+Zs0bEeUWXdsxRWE7BP5VZCaarHEzfEUfpJagnc4bokVhb+KUX6MJ/rbv8OTpTUcM9kK9n82H8v7lZQy7DXf/jKYm2O2DHgr8zNC+K5xU1Vab0Ryl+JbdyS0u7QNamzUmYOlr8aw2++KIzVH95zSFMsXzY1gb8BfgIyFa1Re3lMLiw5fTgNyySlUJmzKve2tG1yiOoe55disBfsm1fil6AnkN87r4jkraEUctF+dYlldG/GVKOMx+bk1SLVECIqVQyBN76uCvhHYf/7D9z5eUpWQC5WMFYMD8OPbFF4Ha3ebIevxQggr6TRfjvynFkb4cMYZHdyZwL0xVVHPlHo4op+/zAwAqowbtshLfJiiiji2Z8zBatP84X1fZJvzDri6+dA0slvgIGHWAtAIp/Xyj6PvHxfUnrIYoWisansKy1JNaoeiHRb8ojSstpFaLVOcDcb1xk5M9uQIpheP1Nql60wFcyVyaIavPvK3TS/zJVZi/bYxzq+IFbOXdZJjKsquBcA/ZBPn2AgICrBlG4BU74vLzKfLquifRgj9SnNZilkcGSEIRfdVaIGAE="},{"type":"text","text":"Staff
+        member 3 opens the clinic on day 3."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9629,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":85,"output_tokens_details":{"thinking_tokens":65},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:40:20 GMT
 recorded_with: VCR 6.4.0

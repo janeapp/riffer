@@ -7,12 +7,12 @@ http_interactions:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Row
         1 has seats 1, 2 and 3. Row 2 has seats 4 and 5. Game 1''s tic-tac-toe board
-        rows are: x o x, o x o, o x x. Game 2''s rows are: o o x, x x o, o x x."}],"max_tokens":4096,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"rows":{"type":"array","description":"Seat
+        rows are: x o x, o x o, o x x. Game 2''s rows are: o o x, x x o, o x x."}],"max_tokens":16000,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"rows":{"type":"array","description":"Seat
         numbers, one array per row","items":{"type":"array","items":{"type":"integer"}}},"boards":{"type":["array","null"],"description":"Tic-tac-toe
         boards","items":{"type":"array","items":{"type":"array","items":{"type":"string","enum":["x","o"]}}}}},"required":["rows","boards"],"additionalProperties":false}}}}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -24,26 +24,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Weighted-Total-Tokens:
-      - '952'
-      Content-Type:
-      - application/json
-      Stream-Reported-Http-Code:
-      - '200'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
       Date:
-      - Fri, 13 Nov 2026 22:46:10 GMT
-      Internal-Context-Length:
-      - '100000'
+      - Mon, 21 Dec 2026 20:45:33 GMT
+      Content-Type:
+      - application/json
       Internal-Output-Tokens:
-      - '99'
-      Pinnacle-Error-Category:
-      - no_error
+      - '80'
       Internal-Input-Tokens:
       - '457'
+      Internal-Context-Length:
+      - '100000'
       Request-Id:
-      - req_vrtx_011Ch1jqrgGNwPEDJZwoWx3z
+      - req_vrtx_011CiFXPAArCBZqei2HF2ew2
+      Internal-Weighted-Total-Tokens:
+      - '857'
+      Stream-Reported-Http-Code:
+      - '200'
+      Pinnacle-Error-Category:
+      - no_error
       Vary:
       - Origin
       - Referer
@@ -62,9 +62,8 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jqrikVJDSLD7Genx9u","type":"message","role":"assistant","content":[{"type":"text","text":"{\"rows\":
-        [[1, 2, 3], [4, 5]], \"boards\": [[[\"x\", \"o\", \"x\"], [\"o\", \"x\", \"o\"],
-        [\"o\", \"x\", \"x\"]], [[\"o\", \"o\", \"x\"], [\"x\", \"x\", \"o\"], [\"o\",
-        \"x\", \"x\"]]]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":457,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":99,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:11 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXPAM1ctt77TW8A19fk","type":"message","role":"assistant","content":[{"type":"text","text":"{\"rows\":
+        [[1,2,3],[4,5]], \"boards\": [[[\"x\",\"o\",\"x\"],[\"o\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]],
+        [[\"o\",\"o\",\"x\"],[\"x\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]]]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":457,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":80,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:45:33 GMT
 recorded_with: VCR 6.4.0

@@ -13,10 +13,10 @@ http_interactions:
         name\"},\"session_type\":{\"type\":\"string\",\"description\":\"Type of session\",\"enum\":[\"in_person\",\"online\",\"both\"]}},\"required\":[\"name\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"name\":\"<string>\",\"session_type\":\"in_person
         | online | both\"}\n\nOnly call tools when the request needs them. If you
-        can answer directly, reply with the JSON object right away."}],"max_tokens":4096}'
+        can answer directly, reply with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -31,36 +31,41 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:35:24 GMT
+      - Mon, 21 Dec 2026 20:44:12 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQTp64BT6ENHpf1sXFx
+      - req_011CiFXH9Bu4A4hWoR8N9Kj7
       Traceresponse:
-      - 00-89ef34a616056e01ca06e9f3a84db414-c483753cc8e36124-01
+      - 00-34e0c0cbc57430b3ff3dbaefeaa92924-1782b5c617bbc2cf-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=1656.019
+      - x-originResponse;dur=1593
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=1002
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a525ff112e32e2c1-SEA
+      - a6d9b9287873981c-YVR
+      Cf-Team:
+      - 333bf20d47000399de593a4400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQTpcJv2gtvz8Bpu7Tv","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSkwcKEAgTGAI4AUIIdGhpbmtpbmcSDHNJ+4e/HEPkySlMnhoMPXwxiP2affWHHXU6IjDE1zpw0HSKGqchp4it5yp0zLwN2Q68NHubp1bAXLE2CRhTyPv0Asd3NKkCdpuG3g8qsAZL3sVWLyZeqpzc9XgpTTZBNSWQlhhqIdghCtCn/k9WXXaI5saBaeSXNK/lhJicZZH5xuZ9sLC/XpWSAqlqpCHleOSd2x060vxu5B5cvZNuG9sVjI7fOTUVVfoH9jC6kVWd5Pb9JZ2QUszOa4lYZTT+CGJf3rVVYzt65R2tAjMRcFXQlBl3zAzdwBNEo2j+uAFuQmnlpHvOsxpLq0j0rgyfqzIE8oMAih9S7fylFS1/XS9hQpclzuj5/qaOxFxBlaJT/115OjyYMKl9JyVY4JpqosUkpepjgGBTtPC/BClo+01PevsctUshMlqRAn6K6NUh+Oh7iMO3M9lq1RklR60wqFFhg9YO32tE1TtQg08ATShjVefmkCdOE/R/gr2i+tYZGeYELLnuvyJ0KXxOELRSlaNETCbDDQ7587RiU38OxlgvXW1JVjac3aguyeHAKY+tNc3ARIz9FYCgkfQyLteDUnJf84Sk0ngmdSzc206zoulmiFJdM/H1vk1AGEU8K8hPGoRMceX95i7JBVpYGD53TVFhu7R7zoXq5xZE7TklFor6sfLoh8911B/yJeoaTpveSHjsTN/73F/vPdddsKGXFfRXHmK0G8cAxiM6guJv9OauoJHXAmQB//4e1LVaueArRGG0nohZakLbViHQ4BZEcyNtInXtqDzckrAdU7zefr1zxjrJMS0wId+TQcU39W6yWAlhiqcez/Mj+ApVGraQSHsriMWyzWM8pfqd09/Oe+tlXsoHkv8y0lSX25q8p/F7GTih/PbLCIXUbsqap4w2H24Aq5x+eELcm2z05k22eurRU8TMpU17+mmCX9o5u1enXH3zTJTh265jo00E7uJ9EsSvVgKDrhGJYqaNsfRbAL18tqglXZJzFGYmogdz96XouyVA/sWkR9SnXSozNTjQEfQEmcwkZoddgF/Ur5GhPB7T9fjfoKpS9i6AzGyRqUjX+yrFREXgnKTkGnHHXymHDkPsGN8IY1nCdt517I+7Qk5LEELx620/I5vDVkFKN2ZnVSls21LXgQ4G0au/ok6Z5j+4p8+rDKnWmhXW5UKcYwbc2mGjNK8/R7qNnKYBF6oYAQ=="},{"type":"text","text":"{\"name\":\"Underwater
-        Yoga Class\",\"session_type\":null}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":237,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":118,"output_tokens_details":{"thinking_tokens":94},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:35:24 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFXH9L5MKW28tBYaES8V","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSlgsKEAgkGAI4AUIIdGhpbmtpbmcSDEeJ/VZcKjg/MXrieRoMWTMvZdV47GFp2NBXIjBrlzXnwN6WVimOlm/qMP5BnY/QhrhN73fcwnUn5D04+bkRIfiMUIV5t2W7ddScSZoqswoOTyfPRYwNaVVJVqif9iazyxf/1HcK+1EwF9lGDPlcQkdH1gskXwPM3Z6vmou4nZF3dXUGSLK7EKzyRbEDQLp07SYseSayzSFNI5AVvPzbk7TuMAO0bJfKjhcNy42tCTaoiNbDJBtgMzOeV0jZ+fLpPRI9urYgeKPG3rzmP1NpzZ9NC3r+CgrdpTa33RSbBK14NZYweYWAfteqoX6N8Bhb29WaRuFGc3+W43BvZPyZuURtXspDbXaieiClJUNOQUn/rJmE+cSZqVrvIMERn6auSgGLQxu/s7Qmk3l6rOF/htdN84OmHg1kZMkCEuV1o8GhT701PlNA3MlLxZvfJQsRvOrl/j7NetnNQyG8kyOCG5Ra6ePlnTpKBuKIWHlkmLRaEsnNF4XQdNS4JQShYS3ePPfAlgXbnW72bkKFAwJ2yZSFQmDiYkHTtpF17LnE7yFVD333OC2XcEGpSBGTZU2eoD4P+2oAljMXV5HPDfRmP2axtkV0PubOGpN6oFbcSTz9q3vzoTZDSXYZULzN9IxHEMiP8Co3sP1tORsnxaoqdg2zrV/cs9XtVRz1IN01NP0oQW6azTwjCMeDXta8EiCu28DmJ3QHr9cdFJc61KA8kYqOCpnkaU8lBJhWih06hw3Zs00VPN+q1L1uZoo9427cO6EFSG0r8ZUqvWsQFrYwFR/RzVnxOyUivwQmb85+zGZIZ/PG7CE/IeUITl3JDEJr66i2zm9o50dBZXnkF+dELvpH8pLYQhpXQFTB9abcPGrpXAwBmKy231nEh+i1KXPeWzzMSvdbzYPXG4iTK3voRs576ipHHTNuX+zvunLdG2M3i5iB4v2VMC3lE+XJk3JngQHh2ERhtUhEJfYU9nhF/leNljBPRRGEnSXDSZHyQwOQMivDGX/ZelNW4AbPnzA8GDnk0neJO1CIePZOY6nphircZUm3AckxJp+quA7LCYkvQOD5PnLQfinJ4u6VZjjeGF2mrfwLsXAcy8nSNtdOvpJXXCChcbN7wy2u/HpDhBMQkkRkVXDZ2DUkzlDHMnTRtNHFOStq7846/TSlzaRgkfuAoxpxXSKVeEwvhFEhqqjp5xS8E78cNHmoPksZE04JU5KuQrjN3AtMKA2vEzVgOG3HI1oenHDsHVcoNgMNfjcGB3XW9q8HcyOwnMrhBLZTciVwURLI/2aoGMJ7so/w2rhmMYkFGLFggX7mEqJORS94qQPeTRANXpoHnG0xHTKNH+auVq3qKXeA04RoggElXWjOB6pBMyP1LbYLhwP2XuO2DoahE8fhXp5Ezl9UKVOmnUW8FpVa5sbU8gru5T3jJ1pMy7GOfgARQptHiv7tiwFKl22J1uOB1kw7VoMtr2WO7KD+KrUMrrqqHOoNFomXsSnqKL/XPPceRQJM7IzKjwi9NJxcEuOsMmxHxN9erIjjHzc/pI8xAIhxc8lse/+p+ihvaD+rjHBWwGA5uceEW6z9iJTJ53xJQRvAXosyN5gKjtBpEC363L8Jlg2xS4tAswxvgnMp1/n55Wkyy6DI5eUyCMwaG48jD7aMaz+ckwCOmJeL2EglHbUCQ34ky3XbWD0DEmKcd48LESbYB2OZurIMEo/YCeCVAonSwPkasnfB3du+ncQVsqv+JxId5dgeiuJirLZGcQeM4B8eJZWrcW3mQij449nWrAmAz9pjoFepXvo8yjkyz5rBE1DwdjBgHzXcYU1ZnVuzQuFw3PBUG4GG1JHpxbnLQuomx8ESnjYkR850oO+NYJmTIEKN/uOHaJHwaxgB"},{"type":"text","text":"{\"name\":\"Underwater
+        Yoga Class\"}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":237,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":265,"output_tokens_details":{"thinking_tokens":246},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:44:12 GMT
 recorded_with: VCR 6.4.0
