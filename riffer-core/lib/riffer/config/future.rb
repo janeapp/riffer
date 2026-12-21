@@ -3,7 +3,6 @@
 
 class Riffer::Config::Future
   FLAGS = {
-    file_downloads: { default: true },
     openai_http_client: { default: true },
     openrouter_http_client: { default: true },
   }.freeze #: Hash[Symbol, { default: bool }]
