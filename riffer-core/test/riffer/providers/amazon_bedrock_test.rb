@@ -304,7 +304,7 @@ describe Riffer::Providers::AmazonBedrock do
     end
   end
 
-  describe "#extract_content" do
+  describe "text extraction" do
     let(:provider) { Riffer::Providers::AmazonBedrock.new }
 
     def build_response(content_blocks)
@@ -318,37 +318,42 @@ describe Riffer::Providers::AmazonBedrock do
       )
     end
 
+    def extracted_text(response)
+      provider.instance_variable_set(:@current_tools, [])
+      provider.send(:extract_parts, response).grep(Riffer::Messages::Assistant::TextPart).map(&:text).join
+    end
+
     it "concatenates multiple text blocks in order" do
       provider # force SDK load before constructing Aws types below
       # Bedrock splits output across several text blocks when reasoning or
       # tool_use blocks are interleaved, so all text blocks must be preserved.
       response = build_response(
         [
-          Aws::BedrockRuntime::Types::ContentBlock.new(text: "Hello "),
-          Aws::BedrockRuntime::Types::ContentBlock.new(text: "world"),
+          Aws::BedrockRuntime::Types::ContentBlock::Text.new(text: "Hello "),
+          Aws::BedrockRuntime::Types::ContentBlock::Text.new(text: "world"),
         ],
       )
 
-      expect(provider.send(:extract_content, response)).must_equal "Hello world"
+      expect(extracted_text(response)).must_equal "Hello world"
     end
 
     it "ignores tool_use blocks when extracting text" do
       provider # force SDK load before constructing Aws types below
       response = build_response(
         [
-          Aws::BedrockRuntime::Types::ContentBlock.new(text: "Answer: "),
-          Aws::BedrockRuntime::Types::ContentBlock.new(
+          Aws::BedrockRuntime::Types::ContentBlock::Text.new(text: "Answer: "),
+          Aws::BedrockRuntime::Types::ContentBlock::ToolUse.new(
             tool_use: Aws::BedrockRuntime::Types::ToolUseBlock.new(
               tool_use_id: "id-1",
               name: "calculator",
               input: {},
             ),
           ),
-          Aws::BedrockRuntime::Types::ContentBlock.new(text: "42"),
+          Aws::BedrockRuntime::Types::ContentBlock::Text.new(text: "42"),
         ],
       )
 
-      expect(provider.send(:extract_content, response)).must_equal "Answer: 42"
+      expect(extracted_text(response)).must_equal "Answer: 42"
     end
   end
 
@@ -634,7 +639,7 @@ describe Riffer::Providers::AmazonBedrock do
     end
 
     def text_block(text)
-      Aws::BedrockRuntime::Types::ContentBlock.new(text: text)
+      Aws::BedrockRuntime::Types::ContentBlock::Text.new(text: text)
     end
 
     def redacted_reasoning_block(bytes)
@@ -690,6 +695,10 @@ describe Riffer::Providers::AmazonBedrock do
       Riffer::Messages::Assistant::ReasoningPart.new(**attributes)
     end
 
+    def extract_reasoning(response)
+      provider.send(:extract_parts, response).grep(Riffer::Messages::Assistant::ReasoningPart)
+    end
+
     def convert(reasoning, content: "42", tool_calls: [])
       assistant = Riffer::Messages::Assistant.new(content, reasoning: reasoning, tool_calls: tool_calls)
       provider.send(:convert_assistant_to_bedrock_format, assistant)
@@ -699,7 +708,7 @@ describe Riffer::Providers::AmazonBedrock do
       it "maps reasoning_text onto a text part, keeping its signature" do
         response = build_response([text_reasoning_block("Think", "sig"), text_block("42")])
 
-        expect(provider.send(:extract_reasoning, response).map(&:to_h)).must_equal [
+        expect(extract_reasoning(response).map(&:to_h)).must_equal [
           { type: :text, text: "Think", signature: "sig", format: "bedrock-converse-v1" },
         ]
       end
@@ -707,7 +716,7 @@ describe Riffer::Providers::AmazonBedrock do
       it "maps redacted_content onto an encrypted part with Base64 data" do
         response = build_response([redacted_reasoning_block(redacted_bytes)])
 
-        expect(provider.send(:extract_reasoning, response).map(&:to_h)).must_equal [
+        expect(extract_reasoning(response).map(&:to_h)).must_equal [
           { type: :encrypted, data: Base64.strict_encode64(redacted_bytes), format: "bedrock-converse-v1" },
         ]
       end
@@ -715,13 +724,13 @@ describe Riffer::Providers::AmazonBedrock do
       it "keeps several reasoning blocks in response order" do
         response = build_response([text_reasoning_block("One", "sig-1"), redacted_reasoning_block(redacted_bytes)])
 
-        expect(provider.send(:extract_reasoning, response).map(&:type)).must_equal %i[text encrypted]
+        expect(extract_reasoning(response).map(&:type)).must_equal %i[text encrypted]
       end
 
       it "returns no parts when the response carries no reasoning" do
         response = build_response([text_block("42")])
 
-        expect(provider.send(:extract_reasoning, response)).must_equal []
+        expect(extract_reasoning(response)).must_equal []
       end
 
       it "attaches the parts to the assistant message from generate_text" do
@@ -835,7 +844,7 @@ describe Riffer::Providers::AmazonBedrock do
       end
 
       it "restores redacted bytes from a part that went through JSON" do
-        captured = provider.send(:extract_reasoning, build_response([redacted_reasoning_block(redacted_bytes)]))
+        captured = extract_reasoning(build_response([redacted_reasoning_block(redacted_bytes)]))
         persisted = captured.map { |p| JSON.parse(p.to_h.to_json, symbolize_names: true) }
         restored = persisted.map { |h| Riffer::Messages::Assistant::ReasoningPart.from_hash(h) }
 
@@ -880,6 +889,38 @@ describe Riffer::Providers::AmazonBedrock do
           { "reasoningContent" => { "redactedContent" => Base64.strict_encode64(redacted_bytes) } },
           { "text" => "42" },
         ]
+      end
+
+      it "sends interleaved reasoning, text and tool calls back in the order Converse returned them" do
+        client = stub_converse(
+          content: [
+            { reasoning_content: { reasoning_text: { text: "One", signature: "sig-1" } } },
+            { text: "Checking." },
+            { reasoning_content: { reasoning_text: { text: "Two", signature: "sig-2" } } },
+            { tool_use: { tool_use_id: "call_1", name: "get_weather", input: { "city" => "Toronto" } } },
+          ],
+        )
+        question = Riffer::Messages::User.new("Hi")
+
+        first = provider.generate_text(messages: [question], model: model)
+        result = Riffer::Messages::Tool.new("15", tool_call_id: "call_1", name: "get_weather")
+        provider.generate_text(messages: [question, first, result], model: model)
+        body = JSON.parse(client.api_requests.last[:context].http_request.body.read)
+
+        expect(body["messages"][1]["content"]).must_equal [
+          { "reasoningContent" => { "reasoningText" => { "text" => "One", "signature" => "sig-1" } } },
+          { "text" => "Checking." },
+          { "reasoningContent" => { "reasoningText" => { "text" => "Two", "signature" => "sig-2" } } },
+          { "toolUse" => { "toolUseId" => "call_1", "name" => "get_weather", "input" => { "city" => "Toronto" } } },
+        ]
+      end
+
+      it "leaves out text parts that are only whitespace" do
+        assistant = Riffer::Messages::Assistant.new(
+          parts: [Riffer::Messages::Assistant::TextPart.new("\n\n"), Riffer::Messages::Assistant::TextPart.new("42")],
+        )
+
+        expect(provider.send(:convert_assistant_to_bedrock_format, assistant)[:content]).must_equal [{ text: "42" }]
       end
 
       it "skips parts with no format or another adapter's format" do

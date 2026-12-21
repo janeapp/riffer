@@ -74,17 +74,15 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # : (untyped) -> Riffer::Providers::FinishReason?
   def build_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
 
+  # Claude signs each reasoning block over every block before it in the turn, so
+  # the blocks go back in the order they came.
   # --
-  # : (untyped) -> String
-  def extract_content: (untyped) -> String
+  # : (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-
-  # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # : (untyped) -> Riffer::Messages::Assistant::ReasoningPart?
+  def extract_reasoning_part: (untyped) -> Riffer::Messages::Assistant::ReasoningPart?
 
   # +redacted_content+ is raw bytes; it is stored Base64-encoded so the part
   # survives JSON persistence.
@@ -141,6 +139,10 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # --
   # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
   def convert_assistant_to_bedrock_format: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
+
+  # --
+  # : (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
+  def convert_part_to_bedrock_format: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
 
   VALID_TOOL_NAME: Regexp
 
