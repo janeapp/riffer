@@ -183,7 +183,7 @@ class ReasoningAgent < Riffer::Agent
 end
 ```
 
-The agent-level [`reasoning`](../AGENTS.md#reasoning) setting defaults to adaptive thinking at the level's effort (`thinking: {type: "adaptive"}, output_config: {effort: "low"}`), and `:off` sends `thinking: {type: "disabled"}`. Claude 4.5 and earlier need a `budget_tokens` mapping in a [catalog](../CATALOG.md#reasoning) entry instead. Models that can't turn thinking off, such as Claude Opus 5.6 and Claude Sonnet 5.6, reject `:off` with a 400; see [Models that always think](../CATALOG.md#models-that-always-think).
+When an agent sets [`reasoning`](../AGENTS.md#reasoning), riffer sends adaptive thinking at that level's effort (for `:low`, `thinking: {type: "adaptive"}, output_config: {effort: "low"}`), or `thinking: {type: "disabled"}` for `:off`. When it isn't set, riffer sends nothing and the model's own default applies. Claude 4.5 and earlier need a `budget_tokens` mapping in a [catalog](../CATALOG.md#reasoning) entry instead. Models that can't turn thinking off, such as Claude Opus 5.5, Opus 5.6 and Sonnet 5.6, reject `:off` with a 400; see [Models that always think](../CATALOG.md#models-that-always-think).
 
 When streaming with extended thinking enabled, you'll receive `ReasoningDelta` events containing the model's thought process, followed by a `ReasoningDone` event when thinking completes:
 
