@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-class Riffer::Providers::AzureOpenAI < Riffer::Providers::OpenAI
+class Riffer::Providers::Azure < Riffer::Providers::OpenAI
   #--
   #: () -> String
   def self.semconv_provider_name
@@ -13,17 +13,17 @@ class Riffer::Providers::AzureOpenAI < Riffer::Providers::OpenAI
   #--
   #: () -> untyped
   def global_client
-    Riffer.config.azure_openai.client
+    Riffer.config.azure.client
   end
 
   #--
-  #: () -> Riffer::Providers::AzureOpenAI::Client
+  #: () -> Riffer::Providers::Azure::Client
   def build_client
     api_key, endpoint = credentials
     unless api_key && endpoint
       raise Riffer::ArgumentError,
-            "Azure OpenAI requires an API key and endpoint: set config.azure_openai.api_key and " \
-            "config.azure_openai.endpoint, or AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT"
+            "Azure requires an API key and endpoint: set config.azure.api_key and " \
+            "config.azure.endpoint, or AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT"
     end
 
     Client.new(api_key: api_key, base_url: endpoint)
@@ -34,7 +34,7 @@ class Riffer::Providers::AzureOpenAI < Riffer::Providers::OpenAI
   #--
   #: () -> [String?, String?]
   def credentials
-    config = Riffer.config.azure_openai
+    config = Riffer.config.azure
     [config.api_key || ENV.fetch("AZURE_OPENAI_API_KEY", nil),
      config.endpoint || ENV.fetch("AZURE_OPENAI_ENDPOINT", nil),]
   end

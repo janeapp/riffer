@@ -7,3 +7,6 @@ module Riffer
     end
   end
 end
+
+# Resolved by `Riffer::Providers.const_missing`, which rbs-inline can't see.
+class Riffer::Providers::AzureOpenAI = Riffer::Providers::Azure

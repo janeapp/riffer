@@ -2,63 +2,63 @@
 
 require "test_helper"
 
-describe Riffer::Providers::AzureOpenAI do
+describe Riffer::Providers::Azure do
   let(:api_key) { ENV.fetch("AZURE_OPENAI_API_KEY", "test_api_key") }
   let(:endpoint) { ENV.fetch("AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com/") }
 
   before do
-    Riffer.config.azure_openai.api_key = api_key
-    Riffer.config.azure_openai.endpoint = endpoint
+    Riffer.config.azure.api_key = api_key
+    Riffer.config.azure.endpoint = endpoint
   end
 
   after do
-    Riffer.config.azure_openai.api_key = nil
-    Riffer.config.azure_openai.endpoint = nil
-    Riffer.config.azure_openai.client = nil
+    Riffer.config.azure.api_key = nil
+    Riffer.config.azure.endpoint = nil
+    Riffer.config.azure.client = nil
   end
 
   openai_env = { "OPENAI_API_KEY" => "sk-openai-secret", "OPENAI_BASE_URL" => "https://gateway.example/v1" }
 
   describe ".semconv_provider_name" do
     it "returns the semconv well-known value" do
-      expect(Riffer::Providers::AzureOpenAI.semconv_provider_name).must_equal "azure.ai.openai"
+      expect(Riffer::Providers::Azure.semconv_provider_name).must_equal "azure.ai.openai"
     end
   end
 
   describe "#initialize" do
     it "creates the provider" do
-      provider = Riffer::Providers::AzureOpenAI.new
+      provider = Riffer::Providers::Azure.new
 
-      expect(provider).must_be_instance_of Riffer::Providers::AzureOpenAI
+      expect(provider).must_be_instance_of Riffer::Providers::Azure
     end
 
     it "is a subclass of OpenAI provider" do
-      provider = Riffer::Providers::AzureOpenAI.new
+      provider = Riffer::Providers::Azure.new
 
       expect(provider).must_be_kind_of Riffer::Providers::OpenAI
     end
 
     it "takes no arguments" do
-      expect { Riffer::Providers::AzureOpenAI.new(endpoint: endpoint) }.must_raise ArgumentError
+      expect { Riffer::Providers::Azure.new(endpoint: endpoint) }.must_raise ArgumentError
     end
 
     it "raises on unknown constructor options" do
-      expect { Riffer::Providers::AzureOpenAI.new(base_url: endpoint) }.must_raise ArgumentError
+      expect { Riffer::Providers::Azure.new(base_url: endpoint) }.must_raise ArgumentError
     end
   end
 
   describe "client resolution" do
     it "uses the configured client" do
       configured = Object.new
-      Riffer.config.azure_openai.client = configured
+      Riffer.config.azure.client = configured
 
-      expect(Riffer::Providers::AzureOpenAI.new.send(:client)).must_be_same_as configured
+      expect(Riffer::Providers::Azure.new.send(:client)).must_be_same_as configured
     end
 
     it "ignores a client configured for the plain OpenAI provider" do
       Riffer.config.openai.client = Object.new
 
-      expect(Riffer::Providers::AzureOpenAI.new.send(:client)).must_be_instance_of Riffer::Providers::AzureOpenAI::Client
+      expect(Riffer::Providers::Azure.new.send(:client)).must_be_instance_of Riffer::Providers::Azure::Client
     ensure
       Riffer.config.openai.client = nil
     end
@@ -69,7 +69,7 @@ describe Riffer::Providers::AzureOpenAI do
         with(headers: { "Authorization" => "Bearer #{api_key}" }).
         to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: '{"status":"completed"}')
 
-      Riffer::Providers::AzureOpenAI.new.generate_text(prompt: "Hi", model: "gpt-5-mini")
+      Riffer::Providers::Azure.new.generate_text(prompt: "Hi", model: "gpt-5-mini")
 
       assert_requested stub
     ensure
@@ -77,34 +77,34 @@ describe Riffer::Providers::AzureOpenAI do
     end
 
     it "memoizes the client it builds" do
-      provider = Riffer::Providers::AzureOpenAI.new
+      provider = Riffer::Providers::Azure.new
 
       expect(provider.send(:client)).must_be_same_as provider.send(:client)
     end
 
     it "never falls back to OPENAI_API_KEY or OPENAI_BASE_URL" do
-      Riffer.config.azure_openai.api_key = nil
+      Riffer.config.azure.api_key = nil
 
       with_env(openai_env.merge("AZURE_OPENAI_API_KEY" => nil)) do
-        expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise ArgumentError
+        expect { Riffer::Providers::Azure.new.send(:client) }.must_raise ArgumentError
       end
     end
 
     it "raises without an endpoint" do
-      Riffer.config.azure_openai.endpoint = nil
+      Riffer.config.azure.endpoint = nil
 
       with_env("AZURE_OPENAI_ENDPOINT" => nil) do
-        error = expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
+        error = expect { Riffer::Providers::Azure.new.send(:client) }.must_raise Riffer::ArgumentError
         expect(error.message).must_include "AZURE_OPENAI_ENDPOINT"
       end
     end
 
     # Shaped like the openai gem's OpenAI::Client; the gem isn't a test dependency.
     it "raises a migration error naming its own client for an openai gem client" do
-      Riffer.config.azure_openai.client = Struct.new(:responses).new(nil)
+      Riffer.config.azure.client = Struct.new(:responses).new(nil)
 
-      error = expect { Riffer::Providers::AzureOpenAI.new.send(:client) }.must_raise Riffer::ArgumentError
-      expect(error.message).must_include "Riffer::Providers::AzureOpenAI::Client"
+      error = expect { Riffer::Providers::Azure.new.send(:client) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_include "Riffer::Providers::Azure::Client"
     end
   end
 
@@ -112,9 +112,9 @@ describe Riffer::Providers::AzureOpenAI do
     describe "when prompt is provided" do
       it "returns an Assistant message" do
         VCR.use_cassette(
-          "Riffer_Providers_AzureOpenAI/_generate_text/when_prompt_is_provided/returns_an_Assistant_message",
+          "Riffer_Providers_Azure/_generate_text/when_prompt_is_provided/returns_an_Assistant_message",
         ) do
-          provider = Riffer::Providers::AzureOpenAI.new
+          provider = Riffer::Providers::Azure.new
           result = provider.generate_text(prompt: "Say hello", model: "gpt-5-mini")
 
           expect(result).must_be_instance_of Riffer::Messages::Assistant
@@ -123,9 +123,9 @@ describe Riffer::Providers::AzureOpenAI do
 
       it "reports the model from the response" do
         VCR.use_cassette(
-          "Riffer_Providers_AzureOpenAI/_generate_text/when_prompt_is_provided/returns_an_Assistant_message",
+          "Riffer_Providers_Azure/_generate_text/when_prompt_is_provided/returns_an_Assistant_message",
         ) do
-          result = Riffer::Providers::AzureOpenAI.new.generate_text(prompt: "Say hello", model: "gpt-5-mini")
+          result = Riffer::Providers::Azure.new.generate_text(prompt: "Say hello", model: "gpt-5-mini")
 
           expect(result.model).must_equal "gpt-5-mini"
         end
@@ -135,10 +135,10 @@ describe Riffer::Providers::AzureOpenAI do
     describe "when system and prompt are provided" do
       it "returns an Assistant message" do
         VCR.use_cassette(
-          "Riffer_Providers_AzureOpenAI/_generate_text/when_system_and_prompt_are_provided/" \
+          "Riffer_Providers_Azure/_generate_text/when_system_and_prompt_are_provided/" \
           "returns_an_Assistant_message",
         ) do
-          provider = Riffer::Providers::AzureOpenAI.new
+          provider = Riffer::Providers::Azure.new
           params = { system: "Be concise", prompt: "Say hello", model: "gpt-5-mini" }
           result = provider.generate_text(**params)
 
@@ -150,9 +150,9 @@ describe Riffer::Providers::AzureOpenAI do
     describe "with a hash messages array" do
       it "returns an Assistant message" do
         VCR.use_cassette(
-          "Riffer_Providers_AzureOpenAI/_generate_text/with_a_hash_messages_array/returns_an_Assistant_message",
+          "Riffer_Providers_Azure/_generate_text/with_a_hash_messages_array/returns_an_Assistant_message",
         ) do
-          provider = Riffer::Providers::AzureOpenAI.new
+          provider = Riffer::Providers::Azure.new
           messages = [
             { role: "system", content: "Be concise" },
             { role: "user", content: "Say hello" },
@@ -166,8 +166,8 @@ describe Riffer::Providers::AzureOpenAI do
 
     describe "structured output" do
       it "returns an Assistant message" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/_generate_text/structured_output/returns_structured_json") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/_generate_text/structured_output/returns_structured_json") do
+          provider = Riffer::Providers::Azure.new
           params = Riffer::Params.new
           params.required(:sentiment, :string)
           params.required(:score, :number)
@@ -183,8 +183,8 @@ describe Riffer::Providers::AzureOpenAI do
       end
 
       it "returns valid JSON with expected keys" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/_generate_text/structured_output/returns_structured_json") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/_generate_text/structured_output/returns_structured_json") do
+          provider = Riffer::Providers::Azure.new
           params = Riffer::Params.new
           params.required(:sentiment, :string)
           params.required(:score, :number)
@@ -204,7 +204,7 @@ describe Riffer::Providers::AzureOpenAI do
 
   describe "tags" do
     it "inherits the OpenAI mapping: tags to metadata and user_id to safety_identifier" do
-      provider = Riffer::Providers::AzureOpenAI.new
+      provider = Riffer::Providers::Azure.new
       messages = [Riffer::Messages::User.new("Hello")]
       params = provider.send(
         :build_request_params,
@@ -223,8 +223,8 @@ describe Riffer::Providers::AzureOpenAI do
   describe "#stream_text" do
     describe "when prompt is provided" do
       it "returns an Enumerator" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/_stream_text/when_prompt_is_provided/yields_stream_events") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/_stream_text/when_prompt_is_provided/yields_stream_events") do
+          provider = Riffer::Providers::Azure.new
           result = provider.stream_text(prompt: "Say hello", model: "gpt-5-mini")
 
           expect(result).must_be_instance_of Enumerator
@@ -232,8 +232,8 @@ describe Riffer::Providers::AzureOpenAI do
       end
 
       it "yields stream events" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/_stream_text/when_prompt_is_provided/yields_stream_events") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/_stream_text/when_prompt_is_provided/yields_stream_events") do
+          provider = Riffer::Providers::Azure.new
           events = provider.stream_text(prompt: "Say hello", model: "gpt-5-mini").to_a
 
           expect(events).wont_be_empty
@@ -241,8 +241,8 @@ describe Riffer::Providers::AzureOpenAI do
       end
 
       it "yields TextDelta events" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/_stream_text/when_prompt_is_provided/yields_TextDelta_events") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/_stream_text/when_prompt_is_provided/yields_TextDelta_events") do
+          provider = Riffer::Providers::Azure.new
           events = provider.stream_text(prompt: "Say hello", model: "gpt-5-mini").to_a
           deltas = events.grep(Riffer::StreamEvents::TextDelta)
 
@@ -251,8 +251,8 @@ describe Riffer::Providers::AzureOpenAI do
       end
 
       it "yields TextDone event" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/_stream_text/when_prompt_is_provided/yields_TextDone_event") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/_stream_text/when_prompt_is_provided/yields_TextDone_event") do
+          provider = Riffer::Providers::Azure.new
           events = provider.stream_text(prompt: "Say hello", model: "gpt-5-mini").to_a
           done = events.find { |e| e.is_a?(Riffer::StreamEvents::TextDone) }
 
@@ -274,8 +274,8 @@ describe Riffer::Providers::AzureOpenAI do
 
     describe "#generate_text with tools" do
       it "returns tool_calls" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/tool_calling/_generate_text/returns_tool_calls") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/tool_calling/_generate_text/returns_tool_calls") do
+          provider = Riffer::Providers::Azure.new
           result = provider.generate_text(
             prompt: "What is the weather in Toronto?",
             model: "gpt-5-mini",
@@ -287,8 +287,8 @@ describe Riffer::Providers::AzureOpenAI do
       end
 
       it "returns correct tool name" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/tool_calling/_generate_text/returns_tool_calls") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/tool_calling/_generate_text/returns_tool_calls") do
+          provider = Riffer::Providers::Azure.new
           result = provider.generate_text(
             prompt: "What is the weather in Toronto?",
             model: "gpt-5-mini",
@@ -302,8 +302,8 @@ describe Riffer::Providers::AzureOpenAI do
 
     describe "#stream_text with tools" do
       it "yields ToolCallDone event" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/tool_calling/_stream_text/yields_tool_call_done") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/tool_calling/_stream_text/yields_tool_call_done") do
+          provider = Riffer::Providers::Azure.new
           events = provider.stream_text(
             prompt: "What is the weather in Toronto?",
             model: "gpt-5-mini",
@@ -318,7 +318,7 @@ describe Riffer::Providers::AzureOpenAI do
   end
 
   describe "reasoning level" do
-    let(:provider) { Riffer::Providers::AzureOpenAI.new }
+    let(:provider) { Riffer::Providers::Azure.new }
 
     it "inherits the OpenAI mapping" do
       expect(provider.send(:default_reasoning_options, :off)).must_equal({ reasoning: "none" })
@@ -328,8 +328,8 @@ describe Riffer::Providers::AzureOpenAI do
   describe "usage" do
     describe "#generate_text returns usage" do
       it "includes usage in the response" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/usage/_generate_text/includes_usage") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/usage/_generate_text/includes_usage") do
+          provider = Riffer::Providers::Azure.new
           result = provider.generate_text(prompt: "Say hello", model: "gpt-5-mini")
 
           expect(result.token_usage).wont_be_nil
@@ -337,8 +337,8 @@ describe Riffer::Providers::AzureOpenAI do
       end
 
       it "includes input_tokens" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/usage/_generate_text/includes_usage") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/usage/_generate_text/includes_usage") do
+          provider = Riffer::Providers::Azure.new
           result = provider.generate_text(prompt: "Say hello", model: "gpt-5-mini")
 
           expect(result.token_usage.input_tokens).must_be :>, 0
@@ -346,8 +346,8 @@ describe Riffer::Providers::AzureOpenAI do
       end
 
       it "includes output_tokens" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/usage/_generate_text/includes_usage") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/usage/_generate_text/includes_usage") do
+          provider = Riffer::Providers::Azure.new
           result = provider.generate_text(prompt: "Say hello", model: "gpt-5-mini")
 
           expect(result.token_usage.output_tokens).must_be :>, 0
@@ -357,8 +357,8 @@ describe Riffer::Providers::AzureOpenAI do
 
     describe "#stream_text yields TokenUsageDone" do
       it "yields TokenUsageDone event" do
-        VCR.use_cassette("Riffer_Providers_AzureOpenAI/usage/_stream_text/yields_usage_done") do
-          provider = Riffer::Providers::AzureOpenAI.new
+        VCR.use_cassette("Riffer_Providers_Azure/usage/_stream_text/yields_usage_done") do
+          provider = Riffer::Providers::Azure.new
           events = provider.stream_text(prompt: "Say hello", model: "gpt-5-mini").to_a
           usage_done = events.find { |e| e.is_a?(Riffer::StreamEvents::TokenUsageDone) }
 

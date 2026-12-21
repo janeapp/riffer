@@ -28,6 +28,10 @@ module Riffer::Providers::Repository
   private
 
   # --
+  # : (Symbol) -> singleton(Riffer::Providers::Base)?
+  def find_deprecated: (Symbol) -> singleton(Riffer::Providers::Base)?
+
+  # --
   # : () -> Hash[singleton(Riffer::Providers::Base), Symbol]
   def build_key_index: () -> Hash[singleton(Riffer::Providers::Base), Symbol]
 end

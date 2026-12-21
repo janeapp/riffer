@@ -72,6 +72,10 @@ class Riffer::Catalog
   def entry: (String) -> Hash[Symbol, untyped]?
 
   # --
+  # : (String) -> Hash[Symbol, untyped]?
+  def deprecated_azure_entry: (String) -> Hash[Symbol, untyped]?
+
+  # --
   # : (untyped) -> untyped
   def deep_freeze: (untyped) -> untyped
 end

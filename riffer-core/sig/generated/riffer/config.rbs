@@ -9,7 +9,11 @@ class Riffer::Config
 
   attr_reader anthropic: Riffer::Config::Anthropic
 
-  attr_reader azure_openai: Riffer::Config::AzureOpenAI
+  attr_reader azure: Riffer::Config::Azure
+
+  # --
+  # : () -> Riffer::Config::Azure
+  def azure_openai: () -> Riffer::Config::Azure
 
   attr_reader gemini: Riffer::Config::Gemini
 

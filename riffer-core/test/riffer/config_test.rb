@@ -8,7 +8,7 @@ describe Riffer::Config do
     it "initializes every section" do
       config = Riffer::Config.new
       sections = %i[
-        amazon_bedrock anthropic azure_openai gemini google_cloud openai openrouter skills tracing files
+        amazon_bedrock anthropic azure gemini google_cloud openai openrouter skills tracing files
         future
       ]
 
@@ -17,7 +17,7 @@ describe Riffer::Config do
       expect(classes).must_equal [
         Riffer::Config::AmazonBedrock,
         Riffer::Config::Anthropic,
-        Riffer::Config::AzureOpenAI,
+        Riffer::Config::Azure,
         Riffer::Config::Gemini,
         Riffer::Config::GoogleCloud,
         Riffer::Config::OpenAI,
@@ -27,6 +27,20 @@ describe Riffer::Config do
         Riffer::Config::Files,
         Riffer::Config::Future,
       ]
+    end
+  end
+
+  describe "#azure_openai" do
+    it "reports a deprecation" do
+      error = expect { Riffer::Config.new.azure_openai }.must_raise Riffer::DeprecationError
+
+      expect(error.message).must_include "[azure_openai_config] config.azure_openai is deprecated"
+    end
+
+    it "returns the azure section" do
+      config = Riffer::Config.new
+
+      expect(allow_deprecations { config.azure_openai }).must_be_same_as config.azure
     end
   end
 

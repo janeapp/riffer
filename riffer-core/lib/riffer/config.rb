@@ -10,7 +10,17 @@ class Riffer::Config
 
   attr_reader :anthropic #: Riffer::Config::Anthropic # @dynamic anthropic
 
-  attr_reader :azure_openai #: Riffer::Config::AzureOpenAI # @dynamic azure_openai
+  attr_reader :azure #: Riffer::Config::Azure # @dynamic azure
+
+  #--
+  #: () -> Riffer::Config::Azure
+  def azure_openai
+    Riffer::Deprecation.warn(
+      id: :azure_openai_config,
+      message: "config.azure_openai is deprecated and will be removed; use config.azure.",
+    )
+    azure
+  end
 
   attr_reader :gemini #: Riffer::Config::Gemini # @dynamic gemini
 
@@ -110,7 +120,7 @@ class Riffer::Config
   def initialize
     @amazon_bedrock = AmazonBedrock.new
     @anthropic = Anthropic.new
-    @azure_openai = AzureOpenAI.new
+    @azure = Azure.new
     @gemini = Gemini.new
     @google_cloud = GoogleCloud.new
     @openai = OpenAI.new

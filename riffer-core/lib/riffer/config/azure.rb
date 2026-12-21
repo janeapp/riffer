@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-class Riffer::Config::AzureOpenAI
+class Riffer::Config::Azure
   attr_reader :api_key #: String? # @dynamic api_key
 
   attr_reader :endpoint #: String? # @dynamic endpoint
