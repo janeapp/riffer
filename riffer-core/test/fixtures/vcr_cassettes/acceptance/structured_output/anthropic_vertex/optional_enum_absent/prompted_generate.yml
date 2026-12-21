@@ -13,10 +13,10 @@ http_interactions:
         name\"},\"session_type\":{\"type\":\"string\",\"description\":\"Type of session\",\"enum\":[\"in_person\",\"online\",\"both\"]}},\"required\":[\"name\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"name\":\"<string>\",\"session_type\":\"in_person
         | online | both\"}\n\nOnly call tools when the request needs them. If you
-        can answer directly, reply with the JSON object right away."}],"max_tokens":4096}'
+        can answer directly, reply with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -29,25 +29,25 @@ http_interactions:
       message: OK
     headers:
       Internal-Weighted-Total-Tokens:
-      - '682'
+      - '907'
       Request-Id:
-      - req_vrtx_011Ch1jnhbVE4pnmFGce6Ga9
-      Pinnacle-Error-Category:
-      - no_error
-      Date:
-      - Fri, 13 Nov 2026 22:45:27 GMT
-      Stream-Reported-Http-Code:
-      - '200'
+      - req_vrtx_011CiFWyLjRRgokkANqsdkXD
       Content-Type:
       - application/json
       Internal-Input-Tokens:
       - '237'
+      Pinnacle-Error-Category:
+      - no_error
       Internal-Output-Tokens:
-      - '89'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
+      - '134'
+      Stream-Reported-Http-Code:
+      - '200'
       Internal-Context-Length:
       - '100000'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Date:
+      - Mon, 21 Dec 2026 20:40:10 GMT
       Vary:
       - Origin
       - Referer
@@ -66,7 +66,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jnhcifvx2r9rpZzKvj","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS8wQKEggTEAIYAjgBQgh0aGlua2luZxIMd/mIaxxioapi5OHqGgwgFQ11IuTCVmvibr8iMOjLO+fHLJb95SQxf7WjEZgcxzY61fLU1Pg7A7RXZAzQU1ypVl2pkUCAKOnRufOXtCqOBMr/ydz/Ryfax0AcRQPVVI6K9Uag5KOyHrPwaM99hfGtbBqHoDDeSjH46jSKKWb/hUm22Lx77UON3cn+nzSucvtOjdEfs76YqlXNphk1MoH/OfMVLVzCXYkwdnLc3wmkYgh9R/mlr3bGrmcZWSkFKnEGwD3D4Qb1JVeFifwDerB5ky6p77fId/9CjfAZggeB7TraroO7NaCyLJzZnHgUMe33qh6Kyq7FCDJpPQePq88mHEPblHORG5p3bKj4aB5yNXVGzUOoK+zfpD/9nPLUET6fvIvQ8Svsvnagf9MuUJEvRRE6eFLTKuLGEjk2myQOcEvew1qPiIj2ET/os/DaAFJI1ZrKgLe8CvjQnTi853BtZhlHtpgNU5pa/ioBJm6dFc5JOutffuU2DtOpENsYMw4Kil1oAFi4Qe+nTKGQAXRfPky7pfVLBh4GiqpUfz9j+dIOUIq9SHfCtO7b9GRavRB9/d6+y5wAWwSceNHeQltb08g+xGPVr2PlfQ+FGCzj/yNbG1fdTL4tVqFW7cTALt3FI4RF1Appc3/LGE/BSCNBFYrOiGgs1TVthzvMvrC5kqruN2jsHWoRhSzj+kl0aTipHCSswJ2uilpYRqa75DQAit0egkzWwPZ6XfCkMmKZ+UBWcGnO21u36W3plFKlljdfBc34hrcCpk1LDvk8TFNvv12pFIr0NPygycTi10YYAQ=="},{"type":"text","text":"{\"name\":\"Underwater
-        Yoga Class\",\"session_type\":null}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":237,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":89,"output_tokens_details":{"thinking_tokens":65},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:27 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWyLn9eXMLifNmLEhSG","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSswYKEggkEAIYAjgBQgh0aGlua2luZxIMBGryImhvA1VMXH56Ggy+lhauw4nYRvXthH0iMMv8JUEC5Fzaf2qUrbiiJz2NWqQCqpaUJ7HcFxG6sXYxQzd6O+lhmx3P0Ds2TazQ7SrOBRqVGEmkIZYyjuZT/jQ4GhKP/6IscTL5ILohwUe26SMUm86lUMja34UH00SrC3YQkoRBgjHfyMfpK8zYkDRMSC/WBDbHRVnUnYalwOa9E6yqf4D1N13xNDHPM5mbEwlv8m2scYlqVNhPupLIaGxVXx+/gjqlWrrE1W6cbXpcjiZFWp4IYkvdnfMk6QB51UK4T1WpkvLlOBru1dAQCEkYMMHhFYp4PWWHUi7tCNGQiaIRYo98YyM2qeNIcSHNDL8KE0bFj20rZsXgcs2uZR+D9/tMYvlGO2/92T3hclQgUCqqcoyjya35xxoCA49wRwsOmLKXOV6ab+AMbTLjD/O8SWe0Yja7z8/P0tK+WwsfOGrpfMZtpCX5b0PHVsxgXD9286j+t2D9Xf0M3ahjEtvNPJ/RiQI/5uTIUBJs42Hxx9KVkz0O8j7+kkgc13tnxZ8ZF4bZmmjJgo0WP8WdAI/qQqcAiKp+kZl1SolBvRlrD5E7Tt7Yn5U8QOUY8eGNW+Chq8dxtvzetxsJV6L36ej1FK1yzAT3DQUfesaXaR8sIvZzwSUmVc7G/MCAIt3T4MxvdUDY5TQqdOwYU2OU8v/ZqVNCkeC2Tt+TD6Ya7YpqnhupcMpplw12R/ew0aCzBvSZvsr3ESKbPo/Cw2MfmH1X7Tj9vyrr06cwzss7bCHN0iXC54tl7np5Ihum/MMqhr2Qq95AKwMyh/INMT6uRjZUwov6ROcWxtzuI9Mck97MbHp8GHEfXhSciguxy3TBWk4Y+7pPzs2HrmxDA6+FuefICT8UdZ5K0zru+m1JByTecOmS8ULwx6T1772+h2wr+ulGistfDu+TdEkur1IuP7e4+GCtx78IV1U56afjddjWPHTHNOySoX3mrPwfVGHFV599mv4UwpVO5b41922WIBfBAuc/oa+0T1O6AAhmFWL7NVeMYjRMgk0nloNwuLeVyj8YAQ=="},{"type":"text","text":"{\"name\":\"Underwater
+        Yoga Class\",\"session_type\":null}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":237,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":134,"output_tokens_details":{"thinking_tokens":110},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:40:10 GMT
 recorded_with: VCR 6.4.0

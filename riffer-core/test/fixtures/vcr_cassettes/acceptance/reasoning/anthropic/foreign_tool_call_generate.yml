@@ -7,12 +7,12 @@ http_interactions:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Which
         Canadian provincial capital has the largest population? Get the weather there."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01A","name":"get_weather","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01A","content":"It
-        is 15 degrees Celsius in Toronto."}]}],"max_tokens":4096,"tools":[{"name":"get_weather","description":"Get
+        is 15 degrees Celsius in Toronto."}]}],"max_tokens":16000,"tools":[{"name":"get_weather","description":"Get
         the current weather for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -27,36 +27,41 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Wed, 04 Nov 2026 15:03:45 GMT
+      - Mon, 21 Dec 2026 20:40:48 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011Cgi6JNimq47VUrz4TDoxr
+      - req_011CiFX27EA3eyxR7h7rBu5s
       Traceresponse:
-      - 00-ebd358a1051e3b31593821160f38e0e7-8ea3764a0f2de87a-01
+      - 00-712883679c0c354405ebde2ad2a33143-f80fb22074100640-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=1350.257
+      - x-originResponse;dur=1272
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=1340
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a55481d66c75908e-SEA
+      - a6d9b42dc864981c-YVR
+      Cf-Team:
+      - 333beef09d000399de54834400000001
     body:
       encoding: ASCII-8BIT
       string: !binary |-
-        eyJtb2RlbCI6ImNsYXVkZS1oYWlrdS01LTUiLCJpZCI6Im1zZ18wMTFDZ2k2SlA0TWlZRkZic3FBUEdlZEIiLCJ0eXBlIjoibWVzc2FnZSIsInJvbGUiOiJhc3Npc3RhbnQiLCJjb250ZW50IjpbeyJ0eXBlIjoidGhpbmtpbmciLCJ0aGlua2luZyI6IiIsInNpZ25hdHVyZSI6IkNBUVMzd2NLRUFnVEdBSTRBVUlJZEdocGJtdHBibWNTREYzRVJLRGRNUVBrSG1UdVJCb000SEQvRkxlVTlGM0xIOEhaSWpBR0RvUmFBaXJoMzQ4ZGFHN3BqMUkycGJGVUF5QjlvT2FacjllUnZ5YWJaTVBvdDErWjM0eE5KR05oY1BCcHRFRXEvQWJYSWdCOUVUa3VybVM3WTFNcGVtbWN6bGxzaWQ4MGNKNW15aXRHcHhlSUgvckYvcU43R09uQ0dLWmg1R3JmdVN4WlJZZUdTQ2oxVUhpaTY5RGRMSkdFanJaR2lENHdIWmJ6cm9QaFBSbjdKMkZFUTlBcGd2ZkhvMjgyclpnWXBZZkxkOWUxLytIODR5Q1pDSHZDOWVBek9GaUNzbXl1OGo4YVE4TWZqcnVMZ0FRYk0xdTNlUzRqWkt0dUlXalhZUW8rSWNFR2F4VDd2c1NOaHVnN2xwS2ZtNGtEY1RwdmZwQzVaRzhGSWpqTUhEVFJRTmlBNjgrSHhWWGNtU0FsTFBWV2tsMm5lV3RxaHhHUkdYb1hBQ3htdEJ4T2NDblhoQzBuc1RUR05MNzlkNVlNQXpFREFORXROS1gwWVRHdUlKSnhTWXBrajQyNVpFT0VLK214YUNJbmVYSHpSdTQ0ckoxaFNzQlBoTHRkYmNuWXdLQlFqTERtc1AwZkN5eVhhODZLdjVqOC9HMlY0c2FzT05rQ3BLWnpmUkhiNi9KM1BXeXNPY0pRMVBWb1lrOVN5WG9TN3E0NnFxVzNZRmxFTzRkcjY1d0Y1dnllUnJqS01COUVzTHZJVmU5Vm5iNldIdVFxTTVia1BNMnc1UTY2N2QrSWtrRytVcVdZSGQ0RzVWelc1OFJXZlM0MG0vK2RUNzd0QmxubTFvWkVQVzBWMndIcWZ5RnVKRmhBMjFLZ1FxRFN3VndRTjZ5akpzRmJORFRnc3pXMU41a0lLMmpsQzJLUkxZUVRidjBYNldIM0FYQ3BBakZud1ExSHNpNEpienlFSWtDb0tuY3JRdkt0YVcwV0xnNm8rbXNJUElhdkpoTnBwN29EV0tMcTBvS082S3RKUDFoc3RVWXk0bTVsRDVSYXJtKzc5akd0a0hwejRYeDBEMmYraW1qUFdESDhLc2dWbjJUV2xkYms4SGlYOXo1MHlrdWNwMURtZzdsUkY3MWtoZjM1NXFIVnJuODRIQ3NJOEFJbENQc3VESkRpOHFhcEpHc0grU1hNaHZEWjNXQ2lTRGhlbjVaanJzTmM1OXMwSXUrK2ZvWDZITjlwL1dyUFdPV3VBbStsbUpPMDZtaVJQelNYQk43Z0pmMFllaU43RTVwdFZ2L0pmNVo4YTRHS1NXV3JIdk9NVXZYcExwSEtRcWhGL0RkSnJBU3M0SE5ndnN0OXY4SVRVdWZjYTRnbVNiZk1yclI1dzZMWEtlRjIrbUFyWUlUWnVGcG1ObXZrT0VMekdHN1R4VnF4YVA3bk9ueDZsMDczOGp4Rm5QMW9OSFE5NDNpQkh1L1VTV0E0VXdpY3BiSXJIbWdMN2RZN01IcXFBSExaRHEzVVF1QzhobnljQU9CV2I1WSs4dzd5NWp1cTh5NEoxYWUvQXRQUlBnVkpoMGkzWVZMdDJDZWc5b2ovb3kvTlM2Rm1admZLR1VlSEpTeHo0MzhjV2lsa1lTNGFFYzRZUWNST0Q2NXpuQnJ3a3RCYnUydFpkTE85NGFMc216L05NYlB5azJockVpK2NBRFpzdTZIU1BiVXEzZFZnR0FFPSJ9LHsidHlwZSI6InRleHQiLCJ0ZXh0IjoiVGhlIGxhcmdlc3QgcHJvdmluY2lhbCBjYXBpdGFsIGlzICoqVG9yb250byoqLCB0aGUgY2FwaXRhbCBvZiBPbnRhcmlvLCB3aXRoIGFib3V0IDIuOCBtaWxsaW9uIHJlc2lkZW50cyBpbiB0aGUgY2l0eSBwcm9wZXIuIEl0J3MgYWxzbyBDYW5hZGEncyBtb3N0IHBvcHVsb3VzIGNpdHkuXG5cblRoZSBjdXJyZW50IHdlYXRoZXIgaW4gVG9yb250byBpcyAqKjE1wrBDKiouIn1dLCJjb250YWluZXIiOm51bGwsInN0b3BfcmVhc29uIjoiZW5kX3R1cm4iLCJzdG9wX3NlcXVlbmNlIjpudWxsLCJzdG9wX2RldGFpbHMiOm51bGwsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6NDgxLCJjYWNoZV9jcmVhdGlvbl9pbnB1dF90b2tlbnMiOjAsImNhY2hlX3JlYWRfaW5wdXRfdG9rZW5zIjowLCJjYWNoZV9jcmVhdGlvbiI6eyJlcGhlbWVyYWxfNW1faW5wdXRfdG9rZW5zIjowLCJlcGhlbWVyYWxfMWhfaW5wdXRfdG9rZW5zIjowfSwib3V0cHV0X3Rva2VucyI6MjA5LCJvdXRwdXRfdG9rZW5zX2RldGFpbHMiOnsidGhpbmtpbmdfdG9rZW5zIjoxMzd9LCJzZXJ2aWNlX3RpZXIiOiJzdGFuZGFyZCIsImluZmVyZW5jZV9nZW8iOiJnbG9iYWwiLCJzcGVlZCI6InN0YW5kYXJkIn0sImRpYWdub3N0aWNzIjpudWxsfQ==
-  recorded_at: Wed, 04 Nov 2026 15:03:45 GMT
+        eyJtb2RlbCI6ImNsYXVkZS1oYWlrdS01LTUiLCJpZCI6Im1zZ18wMTFDaUZYMjdRNVE2a0RMb2FiTDhpRFIiLCJ0eXBlIjoibWVzc2FnZSIsInJvbGUiOiJhc3Npc3RhbnQiLCJjb250ZW50IjpbeyJ0eXBlIjoidGhpbmtpbmciLCJ0aGlua2luZyI6IiIsInNpZ25hdHVyZSI6IkNBUVNvd2dLRUFna0dBSTRBVUlJZEdocGJtdHBibWNTRE9sc0RJM0VBUHA1RnpyWll4b01ZbjlVbG4yV25XdjVyN0NQSWpEVVV3MllZOStmMENDU2RpaGZPQk5XT0NWSDlLaDNOYjlVME1NcXV5VDZKeGpWVHJCajJQbjZ0SUxtQ1BqT3ArWXF3QWV3QXd6cEpBMnZxd1FMUzBJclFkRWhFbk12M091OVJJd01lSkVsa3pGTkpmMUZxRjV4amtWQTZ5b1hqQXc0Ly90YzNLbUpLQlYzMjJwdzNhQW5HbWZXRHIvWmZMY2dvUVd0SEFncDlZd3VVK2NqOWJCUWxxYlJIMXdvK1pQeHBNSEVNeERmeFlHTjU2aFpUV0xnNm9aWWRnZ0ZSYUxrSHNXWStTeUkwNDY2UlVoVU9JVjZrUWsrMlhvM3l3Z2lua2hSblc4elZQN080bDExREJaVHIxMjIvQlFQRWxNTytmbGRUOTNJdkk5a2ZNVXpWUWhMcSthcXZhK2ppeWp2V1NyMnVMUkxId2RxUjkzNjJFR0FmTDNzYU14U29yZGZXbDVwR3ZINmhGMUlmZktZdWozaTE5OUJFQzZOUWt5TFdVREdUVW9ma1pxTWc5UzZud056dXNLUERQRk9VR3dKQmFnV3pueHkwcTBaWG9rOStJTVhMUDRvSzIwL0Vub051SEZQMVBydWNiUWNodHk5UlpLRmN4OXZib2lBMkZ0aEpneVdpYUZsQzQzSzBhL3F4c3p1eUVsemZkTk40c09FOVFNa1NNcEtsdFlKb3NjOEhZYzRjODNiaXlnM1VERE5jeXRHYTgxUngvdVZSbUoxNkQyM2ZReFpqUE1iVGJGNlBhSkJ1cDRJMCtKUlZyR0VSSjNaNlA3cDgrb0t0dk9uNkx4NEUxUmhBT2NUMTdwZzVWc2RFcXQ2WWZ3ak1FRWI4QUl4ZEwwUkFVN3NRaWdWbnpLdWcvRjUwQVJEZWpRTURjeC9JZzNaaTNMVm9PMis2MnpPQ2Y5WW1qM2syc1c1ZGZGRE1zUktwaVRwSktuREhEUm1mWDBPaGgxWDFTZlkwYmEvSURCa3NaWmpHYXM1QzdZYTF4T0k2MVNKbkwxd0dBcHJDRUM1bXhFODZnc25HZEpqQ2JHdjJqazM1V0tTbzRUZ0pJQTF2R3F6QjZJczFyRGZRWkdaTUxUaUpMK1diakV4cTNVQ01hWFBxRzA2dFVtRjBlM3hNcVY1QmsxL1l5TEVFNVRGbGRhK0JNbnpqTGhsY2Ywc2ZVbmtBSGVFSFRzQWdnQ05OM1J5ZVNrNmVVdmFCWGRWZVdrb3REVGJCeUZqak9ZMEc0TUlpLzcrUXZGRDRsZ2JwRkJOK3U5T1FCMDdtZ3RqYWpIUXVxZG9ZQWVJODI2OEd4cG13dVdXVGxHM2hmSTlaTG85TjNOQXZoZXh6RDJLallzZVo4NFRDR21rUjVBVDNvRzdFM1NkNGRvbnF0QUhTajNEejVicFNEUE0vaG9lZnpKS0UyeWp2WmZVWitWZmZmRFA4TVhzQ1I4Y2RkQU1Jc3BxL2FzMytZcW1Ya2lJeGlBNEx6L3ZGTmpvV1V4WDVmcURVVy80dlJETW0xa3gxL0tPU1A4WHpDTE5xNTFORkswTkIvbmJ0QzBaYjk4R3hJYThhMWtMaTFuRkd4MDI4TnY1N2tSSHE0Q2tpUnp4R1RoT2htQW9HbVZNRExnL2FWdXNOa01UNXY5bVZRaEhWem9UbjEvZFVhcmkzT2FXU05RTXhYbHdFY2xMcGFFN3p2U2FNV2tjWmJwTm5KaXpGNG5tVjAvbE5FaHRad0tGSndFelNNRExoT3VDdFNLdk04bmFVM2Z2dm14bkRlc3N6VDFLNzg2OFlNa1lBUT09In0seyJ0eXBlIjoidGV4dCIsInRleHQiOiJUaGUgbGFyZ2VzdCBwcm92aW5jaWFsIGNhcGl0YWwgYnkgcG9wdWxhdGlvbiBpcyAqKlRvcm9udG8qKiwgdGhlIGNhcGl0YWwgb2YgT250YXJpby4gSXQgaGFzIGFib3V0IDIuOCBtaWxsaW9uIHJlc2lkZW50cyBpbiB0aGUgY2l0eSBwcm9wZXIsIGFuZCBpdHMgbWV0cm9wb2xpdGFuIGFyZWEgaXMgb3ZlciA2IG1pbGxpb24uXG5cblRoZSBjdXJyZW50IHdlYXRoZXIgaW4gVG9yb250byBpcyAqKjE1wrBDKiouIn1dLCJjb250YWluZXIiOm51bGwsInN0b3BfcmVhc29uIjoiZW5kX3R1cm4iLCJzdG9wX3NlcXVlbmNlIjpudWxsLCJzdG9wX2RldGFpbHMiOm51bGwsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6NDgxLCJjYWNoZV9jcmVhdGlvbl9pbnB1dF90b2tlbnMiOjAsImNhY2hlX3JlYWRfaW5wdXRfdG9rZW5zIjowLCJjYWNoZV9jcmVhdGlvbiI6eyJlcGhlbWVyYWxfNW1faW5wdXRfdG9rZW5zIjowLCJlcGhlbWVyYWxfMWhfaW5wdXRfdG9rZW5zIjowfSwib3V0cHV0X3Rva2VucyI6MjM2LCJvdXRwdXRfdG9rZW5zX2RldGFpbHMiOnsidGhpbmtpbmdfdG9rZW5zIjoxNTh9LCJzZXJ2aWNlX3RpZXIiOiJzdGFuZGFyZCIsImluZmVyZW5jZV9nZW8iOiJnbG9iYWwiLCJzcGVlZCI6InN0YW5kYXJkIn0sImRpYWdub3N0aWNzIjpudWxsfQ==
+  recorded_at: Mon, 21 Dec 2026 20:40:48 GMT
 recorded_with: VCR 6.4.0

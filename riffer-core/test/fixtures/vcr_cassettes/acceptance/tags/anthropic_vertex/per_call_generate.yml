@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Reply
-        with the word pong and nothing else."}],"max_tokens":4096}'
+        with the word pong and nothing else."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -21,26 +21,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Date:
-      - Fri, 13 Nov 2026 22:46:38 GMT
-      Content-Type:
-      - application/json
-      Internal-Output-Tokens:
-      - '4'
-      Request-Id:
-      - req_vrtx_011Ch1jswVHh84TLPCeaDXZi
-      Internal-Input-Tokens:
-      - '22'
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Context-Length:
-      - '100000'
       Pinnacle-Error-Category:
       - no_error
+      Internal-Context-Length:
+      - '100000'
+      Request-Id:
+      - req_vrtx_011CiFWuy6b93rU2Sw1Whi84
+      Date:
+      - Mon, 21 Dec 2026 20:39:23 GMT
+      Stream-Reported-Http-Code:
+      - '200'
+      Content-Type:
+      - application/json
+      Internal-Input-Tokens:
+      - '22'
+      Internal-Output-Tokens:
+      - '4'
       Internal-Weighted-Total-Tokens:
       - '42'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Vary:
       - Origin
       - Referer
@@ -59,18 +59,18 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jswYGMq9GAa7r6DuU2","type":"message","role":"assistant","content":[{"type":"text","text":"pong"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:38 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWuyA4dSVSAk2xuRjy7","type":"message","role":"assistant","content":[{"type":"text","text":"pong"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:39:24 GMT
 - request:
     method: post
     uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/anthropic/models/claude-haiku-5-5:rawPredict
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Reply
-        with the word pong and nothing else."}],"max_tokens":4096,"metadata":{"user_id":"u_1"}}'
+        with the word pong and nothing else."}],"max_tokens":16000,"metadata":{"user_id":"u_1"}}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -82,26 +82,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Context-Length:
-      - '100000'
-      Request-Id:
-      - req_vrtx_011Ch1jszmjhbdDM6oBokDh4
-      Date:
-      - Fri, 13 Nov 2026 22:46:39 GMT
-      Content-Type:
-      - application/json
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Input-Tokens:
-      - '22'
-      Stream-Reported-Http-Code:
-      - '200'
-      Pinnacle-Error-Category:
-      - no_error
-      Internal-Weighted-Total-Tokens:
-      - '42'
       Internal-Output-Tokens:
       - '4'
+      Content-Type:
+      - application/json
+      Date:
+      - Mon, 21 Dec 2026 20:39:24 GMT
+      Internal-Context-Length:
+      - '100000'
+      Internal-Input-Tokens:
+      - '22'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Request-Id:
+      - req_vrtx_011CiFWv1Nkqdweja9FLz8zM
+      Pinnacle-Error-Category:
+      - no_error
+      Stream-Reported-Http-Code:
+      - '200'
+      Internal-Weighted-Total-Tokens:
+      - '42'
       Vary:
       - Origin
       - Referer
@@ -120,6 +120,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jszoEHG4AqsbnNiu7d","type":"message","role":"assistant","content":[{"type":"text","text":"pong"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:39 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWv1XwEGAAUt2RzF5W7","type":"message","role":"assistant","content":[{"type":"text","text":"pong"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":22,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:39:24 GMT
 recorded_with: VCR 6.4.0

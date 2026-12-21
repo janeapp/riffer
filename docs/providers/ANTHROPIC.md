@@ -67,10 +67,10 @@ model 'anthropic/claude-opus-4-5-20251101'
 
 ### max_tokens
 
-Maximum tokens in response:
+Maximum tokens in the response, including thinking. Defaults to `16000`:
 
 ```ruby
-model_options max_tokens: 4096
+model_options max_tokens: 32000
 ```
 
 ### thinking

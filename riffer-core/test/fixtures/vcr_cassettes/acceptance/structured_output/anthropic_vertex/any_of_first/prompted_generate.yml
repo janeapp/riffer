@@ -15,10 +15,10 @@ http_interactions:
         address, or why none was found\"}},\"required\":[\"result\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"result\":{\"street\":\"<string>\",\"city\":\"<string>\"}}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -30,26 +30,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Content-Type:
-      - application/json
-      Internal-Output-Tokens:
-      - '27'
       Request-Id:
-      - req_vrtx_011Ch1js1mja5mQhDCifRoxA
-      Internal-Input-Tokens:
-      - '358'
-      Pinnacle-Error-Category:
-      - no_error
+      - req_vrtx_011CiFXGbZsjFSSFHsn9bQov
       Stream-Reported-Http-Code:
       - '200'
-      Internal-Context-Length:
-      - '100000'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
+      Date:
+      - Mon, 21 Dec 2026 20:44:03 GMT
+      Content-Type:
+      - application/json
+      Internal-Input-Tokens:
+      - '358'
       Internal-Weighted-Total-Tokens:
       - '493'
-      Date:
-      - Fri, 13 Nov 2026 22:46:26 GMT
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Internal-Output-Tokens:
+      - '27'
+      Internal-Context-Length:
+      - '100000'
+      Pinnacle-Error-Category:
+      - no_error
       Vary:
       - Origin
       - Referer
@@ -68,7 +68,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1js1oDueARqzGRgiCzu","type":"message","role":"assistant","content":[{"type":"text","text":"{\"result\":{\"street\":\"123
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXGbjo51CDNfc7ofk26","type":"message","role":"assistant","content":[{"type":"text","text":"{\"result\":{\"street\":\"123
         Main St\",\"city\":\"Toronto\"}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":358,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":27,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:26 GMT
+  recorded_at: Mon, 21 Dec 2026 20:44:04 GMT
 recorded_with: VCR 6.4.0

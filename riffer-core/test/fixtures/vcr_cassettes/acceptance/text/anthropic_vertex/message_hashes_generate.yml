@@ -8,10 +8,10 @@ http_interactions:
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"My
         name is Ada."},{"role":"assistant","content":[{"type":"text","text":"Nice
         to meet you, Ada!"}]},{"role":"user","content":"What is my name? Reply with
-        just the name."}],"max_tokens":4096,"system":[{"type":"text","text":"Be concise."}]}'
+        just the name."}],"max_tokens":16000,"system":[{"type":"text","text":"Be concise."}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -23,26 +23,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      Internal-Context-Length:
+      - '100000'
+      Pinnacle-Error-Category:
+      - no_error
       Internal-Output-Tokens:
       - '5'
       Content-Type:
       - application/json
+      Date:
+      - Mon, 21 Dec 2026 20:45:13 GMT
+      Request-Id:
+      - req_vrtx_011CiFXMmADSaeHjJaBTr2P5
       Stream-Reported-Http-Code:
       - '200'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
       Internal-Input-Tokens:
       - '50'
-      Date:
-      - Fri, 13 Nov 2026 22:46:49 GMT
       Internal-Weighted-Total-Tokens:
       - '75'
-      Pinnacle-Error-Category:
-      - no_error
-      Internal-Context-Length:
-      - '100000'
-      Request-Id:
-      - req_vrtx_011Ch1jtkJryPUHPQfgNkmHi
       Vary:
       - Origin
       - Referer
@@ -61,6 +61,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jtkKrXjy3HbPTXpSY9","type":"message","role":"assistant","content":[{"type":"text","text":"Ada"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":50,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":5,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:49 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXMmLPUGanqEq4fKEJg","type":"message","role":"assistant","content":[{"type":"text","text":"Ada"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":50,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":5,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:45:14 GMT
 recorded_with: VCR 6.4.0

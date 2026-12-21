@@ -18,10 +18,10 @@ http_interactions:
         in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"shapes\":[{\"kind\":\"circle\",\"radius\":\"<number>\"}]}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096,"stream":true}'
+        with the JSON object right away."}],"max_tokens":16000,"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -36,7 +36,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Mon, 07 Dec 2026 16:19:40 GMT
+      - Mon, 21 Dec 2026 20:44:06 GMT
       Content-Type:
       - text/event-stream; charset=utf-8
       Transfer-Encoding:
@@ -50,16 +50,16 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011ChnfnSDiMkDDSkSokAQUz
+      - req_011CiFXGkkXSjm6skzZt3KMH
       Traceresponse:
-      - 00-b1e9b5a74a6c982a901e99003970480f-6fc28aec17da7f20-01
+      - 00-2ad2ea87c0877c01deb4f3013928b138-5db814a546604d5e-01
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
       Vary:
       - Accept-Encoding
       Server-Timing:
-      - cfReqDur;dur=407.384
-      - x-originResponse;dur=84
+      - cfReqDur;dur=442.413
+      - x-originResponse;dur=105
       Server:
       - cloudflare
       Cf-Cache-Status:
@@ -67,48 +67,48 @@ http_interactions:
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a664da718cf558e5-YVR
+      - a6d9b907ad46981c-YVR
       Cf-Team:
-      - 32f2e6daef00039a10bd4bd400000001
+      - 333bf1f8c0000399de5916b400000001
     body:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011ChnfnSLQspcnoTWxRoGMy","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":8,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}    }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CiFXGkxRW1X884Cc1Sk2y","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":8,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}         }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}    }
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}      }
 
         event: ping
         data: {"type": "ping"}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{\"shapes\":[{"} }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{\"shapes\":[{"}        }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"\"kind\":\"circle\",\""}           }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"\"kind\":\"circle\",\""}}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"radius\":2},{\"k"}      }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"radius\":2},{\"k"}          }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"ind\":\"rectangle\",\""}     }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"ind\":\"rectangle\",\""}      }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"width\":3,\"height\":4"}  }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"width\":3,\"height\":4"}           }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"}]}"}          }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"}]}"}  }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0}
+        data: {"type":"content_block_stop","index":0        }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":45,"output_tokens_details":{"thinking_tokens":0}}    }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":45,"output_tokens_details":{"thinking_tokens":0}}       }
 
         event: message_stop
-        data: {"type":"message_stop"    }
+        data: {"type":"message_stop"      }
 
-  recorded_at: Mon, 07 Dec 2026 16:19:40 GMT
+  recorded_at: Mon, 21 Dec 2026 20:44:06 GMT
 recorded_with: VCR 6.4.0
 ...

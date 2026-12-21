@@ -16,10 +16,10 @@ http_interactions:
         IDs\",\"items\":{\"type\":\"string\",\"format\":\"uuid\"}}},\"required\":[\"visit_on\",\"starts_at\",\"clinic_ids\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"visit_on\":\"<string>\",\"starts_at\":\"<string>\",\"email\":\"<string>\",\"clinic_ids\":[\"<string>\"]}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -31,26 +31,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Weighted-Total-Tokens:
-      - '1573'
-      Content-Type:
-      - application/json
-      Internal-Context-Length:
-      - '100000'
-      Pinnacle-Error-Category:
-      - no_error
+      Internal-Output-Tokens:
+      - '225'
       Stream-Reported-Http-Code:
       - '200'
-      Request-Id:
-      - req_vrtx_011Ch1jpNw8He7zabU79x36m
-      Internal-Input-Tokens:
-      - '378'
+      Pinnacle-Error-Category:
+      - no_error
       Date:
-      - Fri, 13 Nov 2026 22:45:51 GMT
+      - Mon, 21 Dec 2026 20:41:00 GMT
+      Internal-Weighted-Total-Tokens:
+      - '1503'
+      Internal-Context-Length:
+      - '100000'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Internal-Output-Tokens:
-      - '239'
+      Content-Type:
+      - application/json
+      Request-Id:
+      - req_vrtx_011CiFX2yDjDhoNP4VXqvHmL
+      Internal-Input-Tokens:
+      - '378'
       Vary:
       - Origin
       - Referer
@@ -69,6 +69,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jpNxcwZiWKnQ29Yq9R","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS+AYKEggTEAIYAjgBQgh0aGlua2luZxIMVajbRlmkSRsyxYehGgwlPOs7oQ2gVWOejgkiME62nUio6Z48dokyyCgkchITiSriBypTBmGi3g7aEQ0nbiuCOfoSfGxCc/hjNTcpzyqTBobyLFCxDKWZQT8tyVJAE7AJ9XXqxt4Eb2xH+SKLgi6V5pwvPpIFgWbNK9agYhrY5M9ZtVvVFd00GERtHLrVOuB65tbflLdf7SKOUl7SYsHk+BcfGIb2ANXNV8ZLcR1KkBOJ9TQywx9z6epoqq3wRunl15iyjzeaNL0EIbHm8/BpSQfizGUCH0g/uzJOuowH6en94W5/v3OXcMtz9hsKUyb6o2n3sRpibjX08vaGoUwJmzrp0iW0y3m8h/UXi3A1O4C0R/chTbOOJuMnGS2r74K3X2OZl57+LOjvwhyeEWk5Wm5xHMBLyqfyBGujGQfXY88OrEE8MHZiWOtTWZQesyYPx1bayLTWf3iiWAdiTJl68s+QfkLVY6Hhfw8b70IFHMlejxEJow2nRkeQq928ZWhIVD0wKWorpnU2q9liOUqnBUPtDKvIpxY0yiBdZhE4emEU1hBLWgmz0Ga1vPeqbgO+c0jKDpVxW2302rgD3mXF4PgJ7NUwcPNO8XhRZWOGbnDr3fCmkA2GrHTGHkQvRwLP9sUgxkJosjHZMcXMW72VFAs0gjxoh0rakUTmxCPSdVDyAPawrDFe/kfqWoqcQWUKyVuHgyhUOvDZEZOWba5nji5UaBiyQ83Iatc9jEAi9Jn2TTd8Kf6LElJg2BqR51S0Mu4hUwOrIFUWio4jqMRw0i2u1crIbIWGBo3oFQOSUVcGAwtHVTQCPQqMvlVXjZ1QBG5ZBCBenSTUp57yuxVVcgHhy4grpiLgQ48yPDh+FVuvHJgN98wEh1TFXUJCQbg05UJrtKD38wutZEJ10EyGF5ku93OvMNi2rW9vQ9vbWHgu7p22wvzuyo3R4Ds8zYOF/C0yX6HHUvJ5yvBMG253jpXAmMj6nNrCPJceneA/yC7RHMrkqOimWDtB+LQ5YzeESTlDvypeFAChrCiB1IKvV4EcQceQfAr12TtTd0JbC7kDClA7flxbVwIDYRREjK4u9ncRNjgq7s61E1UzvZ5/Gqfiz+MGumRGQJv8wguS6k/d2TAMaDX/jrU/Ek8ZPqaHta0YAQ=="},{"type":"text","text":"{\"visit_on\":\"2026-10-26\",\"starts_at\":\"2026-10-26T09:30:00-04:00\",\"clinic_ids\":[\"550e8400-e29b-41d4-a716-446655440000\"]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":378,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":239,"output_tokens_details":{"thinking_tokens":168},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:51 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFX2yHCFwudww43L7LxB","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS0wYKEggkEAIYAjgBQgh0aGlua2luZxIMxT8d1LbesPYeEUD9GgyOtoluA2MZ5lPTsXoiMBY1CEzq1Dl1vjTfu/HPbCTZvtp3wWrU81n0ovrDIemPa6kcQVkrEU/ks3OOEk/l0CruBVYwOYX9BfzLsHS2w39amvahGPu64SyVzDORcNZowxo4PQOvcvDbQePFDrLkclbijCzA/K7FGTOpdB4dSD1++fUxNtREMHC8Psz8rRpbKeIkTuji03RR+wvesgjPpagVX8Ey9Q5ud6OGMOGOVB0wEclbuTr3FuViWXSKvWTkJnjKy9vLO9T7Yn2EOJLEQjB8FXx0dvCDeqZzRddRwnaiTUpyllpV72F+DRy/vXyC8dCIA2QkGmoyGNn+2KC8U/2P+KhO8NIOZx22oXLHVUU1P33bZ/mGLcMmbqkO7nwolfKUfHFJv4RQC5WoK2Iq1Bxuhact40tB8ft0YnPDg0Ovtp7iyGPzLlWmvacU6ANprEim4RiB8gpXkFJP4B8bjPAby5RBrOFD2mtioSjJq23mu2XGP1H+t97c7scJJVQsgArZmxNcDUnzyNac7k1Vltd5EHkOxLnH+T+kandDAxV6UdZsN3Tffn4UM+Jm34D+ANiLWClZOXX6H5UDLtCHjaw3B9w3sW8hb4EUcQFxP3wZ91h5FsEprzM/HFRpZyqkt83eZ1lCO/vLFfNYcNVPtMt2K1WcKkKZ7UXFYc+rtPyLsWNd32tQ3Lpj+/eRdHHIeSkwuSYIoCScoKKkjxyd6RWZ15BsiXvWOIYMd7R5qwKm9uMxvDzh1oj1Fr0tbvFVlT6rQydJSyuaYCPWB35JBMaMPi/1aRzUmgIdeoAFdRHfFJDXNyCTRoD4aABq5NaTOEFHMIrkOYCQRPu9qsdvD3UfzEEQtUkw+nn70TGzPN5zU4huZ9JdcY0ffqvDaLINSOwBRS4CGuG1DO43FMrDacUoUz0ki2742VMu/qoXV/sffIl71kWTjO9OWjlb8+r3Xv7hS0IHjOgzNYZjk8q7JAsQ8gf+t2cLt+UQyITxm1/K5DCKDiWprXwIUTxaYUdIrb/Q1VJb0s8tXpCk64l5vCFEZoZr3jUvBUFQHczR0dh+fLHPqRhkbr8KY0aoOOkDURgB"},{"type":"text","text":"{\"visit_on\":\"2026-10-26\",\"starts_at\":\"2026-10-26T09:30:00-04:00\",\"clinic_ids\":[\"550e8400-e29b-41d4-a716-446655440000\"]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":378,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":225,"output_tokens_details":{"thinking_tokens":154},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:41:00 GMT
 recorded_with: VCR 6.4.0

@@ -20,7 +20,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
 
   it "sends the subclass's path and body when generating" do
     stub = stub_request(:post, "https://llm.example.test/models/claude-x:rawPredict").
-      with(body: '{"anthropic_version":"vendor-1","messages":[{"role":"user","content":"Hi"}],"max_tokens":4096}').
+      with(body: '{"anthropic_version":"vendor-1","messages":[{"role":"user","content":"Hi"}],"max_tokens":16000}').
       to_return(status: 200, body: '{"content":[{"type":"text","text":"Hello"}],"stop_reason":"end_turn"}')
 
     result = provider.generate_text(prompt: "Hi", model: "claude-x")
@@ -61,7 +61,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     ]
     stub = stub_request(:post, "https://llm.example.test/models/claude-x:streamRawPredict").
       with(
-        body: '{"anthropic_version":"vendor-1","messages":[{"role":"user","content":"Hi"}],"max_tokens":4096,' \
+        body: '{"anthropic_version":"vendor-1","messages":[{"role":"user","content":"Hi"}],"max_tokens":16000,' \
               '"stream":true}',
       ).
       to_return(status: 200, body: events.map { |event| "event: #{event[:type]}\ndata: #{event.to_json}\n\n" }.join)

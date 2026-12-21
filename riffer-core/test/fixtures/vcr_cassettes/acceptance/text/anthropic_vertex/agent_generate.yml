@@ -6,11 +6,11 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Reply
-        with the word pong and nothing else."}],"max_tokens":4096,"system":[{"type":"text","text":"Be
+        with the word pong and nothing else."}],"max_tokens":16000,"system":[{"type":"text","text":"Be
         concise."}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -22,26 +22,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Output-Tokens:
-      - '4'
-      Internal-Input-Tokens:
-      - '28'
-      Content-Type:
-      - application/json
+      Date:
+      - Mon, 21 Dec 2026 20:45:10 GMT
+      Request-Id:
+      - req_vrtx_011CiFXMWaNwSnKgcVyPrcTc
       Internal-Weighted-Total-Tokens:
       - '48'
-      Pinnacle-Error-Category:
-      - no_error
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Context-Length:
-      - '100000'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Date:
-      - Fri, 13 Nov 2026 22:46:40 GMT
-      Request-Id:
-      - req_vrtx_011Ch1jt7CSYgBq3bG8df8FR
+      Internal-Output-Tokens:
+      - '4'
+      Internal-Context-Length:
+      - '100000'
+      Internal-Input-Tokens:
+      - '28'
+      Stream-Reported-Http-Code:
+      - '200'
+      Content-Type:
+      - application/json
+      Pinnacle-Error-Category:
+      - no_error
       Vary:
       - Origin
       - Referer
@@ -60,6 +60,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jt7QLc9x24RtRCa3fd","type":"message","role":"assistant","content":[{"type":"text","text":"pong"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":28,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:40 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXMWm34vrZJFqRMuJ5r","type":"message","role":"assistant","content":[{"type":"text","text":"pong"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":28,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":4,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:45:10 GMT
 recorded_with: VCR 6.4.0

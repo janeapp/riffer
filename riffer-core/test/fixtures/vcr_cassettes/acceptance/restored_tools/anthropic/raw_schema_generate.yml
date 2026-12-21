@@ -6,13 +6,13 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Find
-        at most 3 records about unpaid invoices."}],"max_tokens":4096,"tools":[{"name":"search_records","description":"Search
+        at most 3 records about unpaid invoices."}],"max_tokens":16000,"tools":[{"name":"search_records","description":"Search
         the user''s records","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         to search for"},"limit":{"type":"integer","minimum":1,"description":"The most
         records to return"}},"required":["query"]}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -27,7 +27,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Wed, 09 Dec 2026 17:26:30 GMT
+      - Mon, 21 Dec 2026 20:40:39 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
@@ -39,16 +39,16 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011ChrYVo2LU4DaBeTcxukZp
+      - req_011CiFX1Y1PTmBjsNYyV2BU6
       Traceresponse:
-      - 00-2598606d8b2aacbbd27d5dd83c49c242-64fc58c75ac9c6a9-01
+      - 00-35a4969e58856d552d3d7139fdd2f722-c4b1082bee2be441-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
       Server-Timing:
-      - cfReqDur;dur=872.813
-      - x-originResponse;dur=759
+      - cfReqDur;dur=694.557
+      - x-originResponse;dur=616
       Server:
       - cloudflare
       Cf-Cache-Status:
@@ -56,12 +56,12 @@ http_interactions:
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a675b7122d3f9d3e-YVR
+      - a6d9b3fd2be9981c-YVR
       Cf-Team:
-      - 32fd70bf54000399ea8fd8c400000001
+      - 333beed235000399de545e7400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011ChrYVoBWYJLkfmmynzLZN","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01YRozsYy1Xmheffikx5byJD","name":"search_records","input":{"query":"unpaid
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX1YG2MRk45QF5DLmaQ","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01Bs6Yswv4GaG8k46EdgUjRq","name":"search_records","input":{"query":"unpaid
         invoices","limit":3},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":419,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":75,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Wed, 09 Dec 2026 17:26:30 GMT
+  recorded_at: Mon, 21 Dec 2026 20:40:39 GMT
 recorded_with: VCR 6.4.0

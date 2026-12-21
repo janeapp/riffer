@@ -14,10 +14,10 @@ http_interactions:
         or zip code\"},\"country\":{\"type\":\"string\",\"description\":\"Country\"}},\"required\":[\"street\",\"city\"],\"additionalProperties\":false}},\"required\":[\"name\",\"address\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"name\":\"<string>\",\"address\":{\"street\":\"<string>\",\"city\":\"<string>\",\"postal_code\":\"<string>\",\"country\":\"<string>\"}}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -29,26 +29,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Stream-Reported-Http-Code:
-      - '200'
-      Request-Id:
-      - req_vrtx_011Ch1joLsaahp2cPz4QLCuq
-      Date:
-      - Fri, 13 Nov 2026 22:45:36 GMT
       Pinnacle-Error-Category:
       - no_error
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
+      Content-Type:
+      - application/json
+      Internal-Weighted-Total-Tokens:
+      - '612'
+      Internal-Context-Length:
+      - '100000'
       Internal-Output-Tokens:
       - '53'
       Internal-Input-Tokens:
       - '347'
-      Content-Type:
-      - application/json
-      Internal-Context-Length:
-      - '100000'
-      Internal-Weighted-Total-Tokens:
-      - '612'
+      Date:
+      - Mon, 21 Dec 2026 20:43:32 GMT
+      Stream-Reported-Http-Code:
+      - '200'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Request-Id:
+      - req_vrtx_011CiFXEFjTprUQSnbG2oH46
       Vary:
       - Origin
       - Referer
@@ -67,7 +67,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1joLtpFzpTa7EyqzD4L","type":"message","role":"assistant","content":[{"type":"text","text":"{\"name\":\"John\",\"address\":{\"street\":\"123
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXEFudb6xH9wbJNnyic","type":"message","role":"assistant","content":[{"type":"text","text":"{\"name\":\"John\",\"address\":{\"street\":\"123
         Main St\",\"city\":\"Toronto\",\"postal_code\":\"M5V 2T6\",\"country\":\"Canada\"}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":347,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":53,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:36 GMT
+  recorded_at: Mon, 21 Dec 2026 20:43:32 GMT
 recorded_with: VCR 6.4.0

@@ -18,10 +18,10 @@ http_interactions:
         in centimetres\"}},\"required\":[\"kind\",\"width\",\"height\"],\"additionalProperties\":false}]}}},\"required\":[\"shapes\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"shapes\":[{\"kind\":\"circle\",\"radius\":\"<number>\"}]}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -33,26 +33,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Input-Tokens:
-      - '430'
-      Request-Id:
-      - req_vrtx_011ChnggsvkBdkjtpYiox6G4
-      Internal-Weighted-Total-Tokens:
-      - '655'
       Stream-Reported-Http-Code:
       - '200'
+      Internal-Input-Tokens:
+      - '430'
       Internal-Output-Tokens:
       - '45'
-      Date:
-      - Mon, 07 Dec 2026 16:31:32 GMT
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Context-Length:
-      - '100000'
-      Content-Type:
-      - application/json
       Pinnacle-Error-Category:
       - no_error
+      Internal-Weighted-Total-Tokens:
+      - '655'
+      Content-Type:
+      - application/json
+      Internal-Context-Length:
+      - '100000'
+      Date:
+      - Mon, 21 Dec 2026 20:42:09 GMT
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Request-Id:
+      - req_vrtx_011CiFX88optgusATGFAZLC3
       Vary:
       - Origin
       - Referer
@@ -71,6 +71,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Chnggsyy94Dq7fT5REtaB","type":"message","role":"assistant","content":[{"type":"text","text":"{\"shapes\":[{\"kind\":\"circle\",\"radius\":2},{\"kind\":\"rectangle\",\"width\":3,\"height\":4}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":45,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Mon, 07 Dec 2026 16:31:32 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFX88zEshH2ML8pUq1fR","type":"message","role":"assistant","content":[{"type":"text","text":"{\"shapes\":[{\"kind\":\"circle\",\"radius\":2},{\"kind\":\"rectangle\",\"width\":3,\"height\":4}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":430,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":45,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:42:09 GMT
 recorded_with: VCR 6.4.0

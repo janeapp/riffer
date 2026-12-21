@@ -6,14 +6,14 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Extract
-        the address from: John lives at 123 Main St, Toronto"}],"max_tokens":4096,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"result":{"anyOf":[{"type":"object","properties":{"street":{"type":"string","description":"Street
+        the address from: John lives at 123 Main St, Toronto"}],"max_tokens":16000,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"result":{"anyOf":[{"type":"object","properties":{"street":{"type":"string","description":"Street
         address"},"city":{"type":"string","description":"City"}},"required":["street","city"],"additionalProperties":false},{"type":"object","properties":{"error_code":{"type":"string","description":"Why
         no address","enum":["no_address","multiple_addresses"]},"error_message":{"type":"string","description":"Explanation
         of the error"}},"required":["error_code","error_message"],"additionalProperties":false}],"description":"The
         address, or why none was found"}},"required":["result"],"additionalProperties":false}}}}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -25,26 +25,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Content-Type:
-      - application/json
-      Pinnacle-Error-Category:
-      - no_error
-      Internal-Output-Tokens:
-      - '28'
-      Stream-Reported-Http-Code:
-      - '200'
-      Date:
-      - Fri, 13 Nov 2026 22:46:25 GMT
-      Internal-Weighted-Total-Tokens:
-      - '632'
-      Request-Id:
-      - req_vrtx_011Ch1jrvZTKrYQMxc8NcY2B
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Internal-Context-Length:
-      - '100000'
       Internal-Input-Tokens:
       - '492'
+      Internal-Context-Length:
+      - '100000'
+      Pinnacle-Error-Category:
+      - no_error
+      Request-Id:
+      - req_vrtx_011CiFXGPfm4dnqXBsiSyXwU
+      Internal-Weighted-Total-Tokens:
+      - '627'
+      Internal-Output-Tokens:
+      - '27'
+      Date:
+      - Mon, 21 Dec 2026 20:44:01 GMT
+      Content-Type:
+      - application/json
+      Stream-Reported-Http-Code:
+      - '200'
       Vary:
       - Origin
       - Referer
@@ -63,7 +63,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jrvawFBs9wZk5WyRj6","type":"message","role":"assistant","content":[{"type":"text","text":"{\"result\":
-        {\"street\": \"123 Main St\", \"city\": \"Toronto\"}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":492,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":28,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:25 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXGPsuj2ekPELyEzpRu","type":"message","role":"assistant","content":[{"type":"text","text":"{\"result\":{\"street\":\"123
+        Main St\",\"city\":\"Toronto\"}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":492,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":27,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:44:01 GMT
 recorded_with: VCR 6.4.0

@@ -13,10 +13,10 @@ http_interactions:
         between 0 and 1\"}},\"required\":[\"sentiment\",\"score\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"sentiment\":\"positive | neutral |
         negative\",\"score\":\"<number>\"}\n\nOnly call tools when the request needs
-        them. If you can answer directly, reply with the JSON object right away."}],"max_tokens":4096,"stream":true}'
+        them. If you can answer directly, reply with the JSON object right away."}],"max_tokens":16000,"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept:
@@ -31,15 +31,13 @@ http_interactions:
       Content-Type:
       - text/event-stream; charset=utf-8
       Date:
-      - Fri, 13 Nov 2026 22:46:05 GMT
-      X-Vertex-Ai-Received-Request-Id:
-      - a0a649cb-5cda-4aeb-a463-2de261f1c13d
-      X-Accel-Buffering:
-      - 'no'
+      - Mon, 21 Dec 2026 20:37:53 GMT
       Request-Id:
-      - req_vrtx_011Ch1jqXgG8RVaWbo9zVraP
+      - req_vrtx_011CiFWoJCMB7gHuHx2cg1Hu
       Cache-Control:
       - no-cache
+      X-Accel-Buffering:
+      - 'no'
       Vary:
       - Origin,Accept-Encoding
       - Referer
@@ -62,7 +60,7 @@ http_interactions:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jqXh1aHRfGFRZFVi49","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":246,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":8,"speed":"standard"}}}
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWoJDLof4TR5UWTs1na","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":246,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":8,"speed":"standard"}}  }
 
         event: ping
         data: {"type": "ping"}
@@ -74,20 +72,20 @@ http_interactions:
         data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{\"sentiment\":\""}       }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"positive\",\"score\":0.98"}     }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"positive\",\"score\":0.98"}               }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"}"}      }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"}"} }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0 }
+        data: {"type":"content_block_stop","index":0     }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":246,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":19,"output_tokens_details":{"thinking_tokens":0}}          }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":246,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":19,"output_tokens_details":{"thinking_tokens":0}}       }
 
         event: message_stop
-        data: {"type":"message_stop"     }
+        data: {"type":"message_stop"   }
 
-  recorded_at: Fri, 13 Nov 2026 22:46:05 GMT
+  recorded_at: Mon, 21 Dec 2026 20:37:53 GMT
 recorded_with: VCR 6.4.0
 ...

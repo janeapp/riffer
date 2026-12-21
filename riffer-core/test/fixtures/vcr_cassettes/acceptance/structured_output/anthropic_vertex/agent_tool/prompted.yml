@@ -13,13 +13,13 @@ http_interactions:
         in degrees Celsius\"}},\"required\":[\"city\",\"celsius\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"city\":\"<string>\",\"celsius\":\"<integer>\"}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096,"system":[{"type":"text","text":"Answer
+        with the JSON object right away."}],"max_tokens":16000,"system":[{"type":"text","text":"Answer
         weather questions. Always look the weather up with the tool."}],"tools":[{"name":"get_weather","description":"Get
         the current weather for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -31,26 +31,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Pinnacle-Error-Category:
-      - no_error
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Internal-Input-Tokens:
-      - '604'
       Internal-Context-Length:
       - '100000'
-      Internal-Weighted-Total-Tokens:
-      - '859'
       Date:
-      - Fri, 13 Nov 2026 22:46:22 GMT
-      Internal-Output-Tokens:
-      - '51'
+      - Mon, 21 Dec 2026 20:44:18 GMT
       Request-Id:
-      - req_vrtx_011Ch1jrjpndryyjbt7VsuZo
-      Stream-Reported-Http-Code:
-      - '200'
+      - req_vrtx_011CiFXHdksETXTUMfbFT7MD
+      Pinnacle-Error-Category:
+      - no_error
       Content-Type:
       - application/json
+      Internal-Weighted-Total-Tokens:
+      - '859'
+      Stream-Reported-Http-Code:
+      - '200'
+      Internal-Input-Tokens:
+      - '604'
+      Internal-Output-Tokens:
+      - '51'
       Vary:
       - Origin
       - Referer
@@ -69,8 +69,8 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jrjrX5jfNidPeNtFV4","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01FZTfMuiaNn3x7nfCxyjtdT","name":"get_weather","input":{"city":"Toronto"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":604,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":51,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:22 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXHdwmp1eFK4uDumW6m","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01GZSg91XofuWaaHsW2BsWj2","name":"get_weather","input":{"city":"Toronto"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":604,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":51,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:44:18 GMT
 - request:
     method: post
     uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/anthropic/models/claude-haiku-5-5:rawPredict
@@ -84,14 +84,14 @@ http_interactions:
         in degrees Celsius\"}},\"required\":[\"city\",\"celsius\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"city\":\"<string>\",\"celsius\":\"<integer>\"}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01FZTfMuiaNn3x7nfCxyjtdT","name":"get_weather","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_01FZTfMuiaNn3x7nfCxyjtdT","content":"It
-        is 15 degrees Celsius in Toronto."}]}],"max_tokens":4096,"system":[{"type":"text","text":"Answer
+        with the JSON object right away."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01GZSg91XofuWaaHsW2BsWj2","name":"get_weather","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_01GZSg91XofuWaaHsW2BsWj2","content":"It
+        is 15 degrees Celsius in Toronto."}]}],"max_tokens":16000,"system":[{"type":"text","text":"Answer
         weather questions. Always look the weather up with the tool."}],"tools":[{"name":"get_weather","description":"Get
         the current weather for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -103,26 +103,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Output-Tokens:
-      - '18'
       Request-Id:
-      - req_vrtx_011Ch1jrpwcLSgapzyQUb58G
-      Date:
-      - Fri, 13 Nov 2026 22:46:23 GMT
-      Content-Type:
-      - application/json
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Weighted-Total-Tokens:
-      - '768'
-      Internal-Input-Tokens:
-      - '678'
-      Stream-Reported-Http-Code:
-      - '200'
+      - req_vrtx_011CiFXHhX5hKBiv9wyXNt4s
       Internal-Context-Length:
       - '100000'
+      Internal-Output-Tokens:
+      - '18'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Stream-Reported-Http-Code:
+      - '200'
       Pinnacle-Error-Category:
       - no_error
+      Internal-Weighted-Total-Tokens:
+      - '768'
+      Content-Type:
+      - application/json
+      Internal-Input-Tokens:
+      - '678'
+      Date:
+      - Mon, 21 Dec 2026 20:44:18 GMT
       Vary:
       - Origin
       - Referer
@@ -141,6 +141,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jrpy6k4So3W48N2QA3","type":"message","role":"assistant","content":[{"type":"text","text":"{\"city\":\"Toronto\",\"celsius\":15}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":678,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":18,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:23 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXHhhkJd2BxEJyrr1oA","type":"message","role":"assistant","content":[{"type":"text","text":"{\"city\":\"Toronto\",\"celsius\":15}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":678,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":18,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:44:19 GMT
 recorded_with: VCR 6.4.0

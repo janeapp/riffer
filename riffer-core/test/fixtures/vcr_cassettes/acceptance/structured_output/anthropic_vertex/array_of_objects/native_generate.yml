@@ -6,13 +6,13 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Order
-        A-17 has 2 items: a book costing $12.99 and a pen costing $1.50"}],"max_tokens":4096,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"order_id":{"type":"string","description":"Order
+        A-17 has 2 items: a book costing $12.99 and a pen costing $1.50"}],"max_tokens":16000,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"order_id":{"type":"string","description":"Order
         identifier"},"items":{"type":"array","description":"Line items","items":{"type":"object","properties":{"name":{"type":"string","description":"Product
         name"},"price":{"type":"number","description":"Price in dollars"},"quantity":{"type":["integer","null"],"description":"Quantity
         ordered"}},"required":["name","price","quantity"],"additionalProperties":false}}},"required":["order_id","items"],"additionalProperties":false}}}}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -24,10 +24,6 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Stream-Reported-Http-Code:
-      - '200'
-      Request-Id:
-      - req_vrtx_011Ch1jphT7UAGtFydPi7MZv
       Pinnacle-Error-Category:
       - no_error
       X-Vertex-Ai-Internal-Prediction-Backend:
@@ -36,12 +32,16 @@ http_interactions:
       - application/json
       Internal-Input-Tokens:
       - '439'
-      Date:
-      - Fri, 13 Nov 2026 22:45:55 GMT
       Internal-Output-Tokens:
       - '65'
+      Request-Id:
+      - req_vrtx_011CiFXEKGXxaDCCYv5uqpyH
+      Date:
+      - Mon, 21 Dec 2026 20:43:33 GMT
       Internal-Weighted-Total-Tokens:
       - '764'
+      Stream-Reported-Http-Code:
+      - '200'
       Internal-Context-Length:
       - '100000'
       Vary:
@@ -62,8 +62,8 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jphUqUy8PCYcFuuY5q","type":"message","role":"assistant","content":[{"type":"text","text":"{\"order_id\":
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXEKJ2aKUMh8sS4M2YX","type":"message","role":"assistant","content":[{"type":"text","text":"{\"order_id\":
         \"A-17\", \"items\": [{\"name\": \"book\", \"price\": 12.99, \"quantity\":
         null}, {\"name\": \"pen\", \"price\": 1.50, \"quantity\": null}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":439,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":65,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:55 GMT
+  recorded_at: Mon, 21 Dec 2026 20:43:33 GMT
 recorded_with: VCR 6.4.0

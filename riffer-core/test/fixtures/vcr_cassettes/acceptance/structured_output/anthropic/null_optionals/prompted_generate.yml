@@ -15,10 +15,10 @@ http_interactions:
         or zip code\"},\"country\":{\"type\":\"string\",\"description\":\"Country\"}},\"required\":[\"street\",\"city\"],\"additionalProperties\":false}},\"required\":[\"name\",\"address\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"name\":\"<string>\",\"address\":{\"street\":\"<string>\",\"city\":\"<string>\",\"postal_code\":\"<string>\",\"country\":\"<string>\"}}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -33,36 +33,41 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:33:49 GMT
+      - Mon, 21 Dec 2026 20:40:37 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQLro65dbgAPKfU8GaL
+      - req_011CiFX1EdsZY7f7hNRCQ1F9
       Traceresponse:
-      - 00-18de5be505c4045a832d9beb7fce90a6-fd6776f5436d1128-01
+      - 00-82c9ec60672c66afe6e64a13754baf47-ac25011c89dd9808-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=2476.501
+      - x-originResponse;dur=2394
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=789
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a525fcc398f6d90f-SEA
+      - a6d9b3e3dc30981c-YVR
+      Cf-Team:
+      - 333beec261000399de544e6400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQLsAQ8uuivwPdXzA6g","type":"message","role":"assistant","content":[{"type":"text","text":"{\"name\":\"Jane\",\"address\":{\"street\":\"42
-        King St\",\"city\":\"Vancouver\",\"postal_code\":null,\"country\":null}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":351,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":45,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:33:49 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX1EoneD6VRBAwAdYR2","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS/goKEAgkGAI4AUIIdGhpbmtpbmcSDH15ZHkFWJcLRbVoIxoMBGzUXj7NuOipR+t7IjARUOlt/o1VIOci36pVfPhA01pNCHJD5rosGTEKtV2rFQo4+V+XnD8jFHhT14EYsnAqmwrPXIZrGFmAugCYc26CZtUsmCS0KB/6MfFvzHEi7B3vaweuem+YCi8HxFUqiKuaD3bjMB83s57UEFnkp8/fT25V35B12TMjFnl0kpzPQ7nSjT6QR9Cd6OpcWacReQJjclj5Nwnm5dMav1VinHV4ovX4yRRCbHbhMxNpF2drfWe6lYkBsWkPpd4qN07xw+3oeLEIyJ7LyMQezenxkEIvaoob7IrKJsYFmsB4oUTUP+PYK5+UXkE0zqVRTDGBcRz2vgiSluVuaUsH5FqL0LrU9MUmHfOv+xS9iM3crgSc0GJDTrPV0fgbV5kPnJ7ZuPXHotazUrSMHiBwLCUjIAgHYhTmw82IIuZwqrWszjE6iq8V9odwFxfcb3hscz9S+9YiFABhr9+/LGYIlnZTCcGyXSyHKZV7YrLIQ0wrt0hGh2i0CxJxo2DMWHz21tgNehES4e45/reDx6kefQ4hE5eb0YUqH+su1+0lt24H7kZRaeahvDPWfhYVozy2J2s0lcBUdB42k1K8pMIlcwIAMe4R/P6b2s2XhezwUa2faQPB7BL1Ke5HCqgjou5F5+FPHgGriIYhCWbEWsvoqnc0Ym34Lpzi+meUo6jDM55oNGVL+XWtW/MhaB5Gb3geYI/Ql+zpmD7dTVfp1VJCobTCuM8KypWl1Mpl6RQtObz/v6UyJ6PwOv0RiIHQTg8d0m+py+gb1cElnMCqP6hZ1J9Fj+47Hr0rMjArBKNHWyaoy6tQ9mM/U47POm7d+HFsQwMZFiUv54JSAUEpeRo8bamlXdslZIFfTyDDPpP8bDkK1oxhwXEsC98htKYNJPRD745JyLM1JkrT6YJ3i8h1lu9Ee2CS0KHdLo64opqN/U8DvsocpsYoi2XU58YWLsro68p5O2lfK4iGrbMbRcOeSRwALIdNvjFx3Qx0aPsD9i0AY/yMLG2pivogsbtdJoHcWkDaZJeeGFETX+C8pYrdTA/6jufO1feWOoi9mjFqOgKQJebNn3Sq8i+kn6a5ITn80sMKuiZV00iC+bwosczOnYvNo7NZJqfy1ocy/Zujx7UtEOB++PtQ18RUfdofmqwK965dYVryv6LSzLUB69eqeVtv1OsVFXsrmfPu/9aflHgD05aYZuY0EvXCljBz2YRaQGyDoSumdFZhbn5giIOONPMcm1+7Jt11AuTTK5sWp0ktnablb7d9CoJZRqRo9H/I02lH8htk5E0C6bAGT45gvOS8T4xM3JL1dfx80xdvXC5XLlIEqv5KRwWSW+L54CvhJbBEFME+J0oTHNlWiGwdvJmD2IgZsb2pblFWYKBv0KflwGBvJM/KSnnPPoDnM5ceNsiv4rjV/bWIUuWk3cFozYTd3DpO50Inbf/q4FbRSsIQ9LszpqI8dVBAKK9fV9/F2BOzstYO2x13aUUKbEaZAdTr07sRiYmKTzL+mQgzzQIWW/cf5RJYshFIvp2qafSUgOdp4C8oG+Uu0lzbWghPkBRggs0lz4ZQzyg25YHVT38IHHK9bC4i+Khlz4efw0ORKGq2SrxISCMrmRvku40bpAFsw4mWJ6xEh2ess+3GsNMkfxV62aSRtTuykagHlGIuJWqC9/3RoPg1EEOEeRchwVHrnfUREOUIZQxzQFeWOCYdmlPK0XH+ejc4U1k1WK4Uc/fn2lnJz2rTyiloP52RF9qb0M9LZwDXHHBvjCsTC6PB79TGmqvnLkbzqVeGojPSP+W6ZZeu4xawsYET66ihWKLkiBgB"},{"type":"text","text":"{\"name\":\"Jane\",\"address\":{\"street\":\"42
+        King St\",\"city\":\"Vancouver\",\"postal_code\":null,\"country\":null}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":351,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":278,"output_tokens_details":{"thinking_tokens":233},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:40:37 GMT
 recorded_with: VCR 6.4.0

@@ -6,7 +6,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Who
-        closes on day 2? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        closes on day 2? Name one."}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
         answer questions about this handbook.\n\nRule 1: staff member 1 closes the
         generate clinic on day 1.\nRule 2: staff member 2 closes the generate clinic
         on day 2.\nRule 3: staff member 3 closes the generate clinic on day 3.\nRule
@@ -347,7 +347,7 @@ http_interactions:
         400: staff member 400 closes the generate clinic on day 1.","cache_control":{"type":"ephemeral"}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -362,7 +362,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 17 Dec 2026 17:57:51 GMT
+      - Mon, 21 Dec 2026 20:41:15 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
@@ -374,38 +374,38 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011Ci7jMo8emUW7e5iS25C8X
+      - req_011CiFX49bqPWsD8yCMY74xH
       Traceresponse:
-      - 00-7d4d8daae83637fd3c14f86d4cf52df1-575f599535c2388f-01
+      - 00-e02dcb72e481bf04dc385578e26ddcf3-0b01fae59be6a5de-01
       Vary:
       - Accept-Encoding
-      Server-Timing:
-      - cfReqDur;dur=723.199
-      - x-originResponse;dur=651
-      Server:
-      - cloudflare
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=777.268
+      - x-originResponse;dur=715
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a6b7d0004dd7b646-YVR
+      - a6d9b4dacadf981c-YVR
       Cf-Team:
-      - 3326c0542e0003f56f67ed5400000001
+      - 333bef5cbe000399de55218400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011Ci7jMoG6Lt7GHeMnAdtbp","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQShgYKEAgkGAI4AUIIdGhpbmtpbmcSDM+ht8O4mdJ/VEkszhoMadmsE2DMZsAp+kyOIjDOFwsmO/mhXHmvVjZhpTN8UoB/73z/JH3gRowqkbZZTA5WlnwF6MWeFd2TwElWKHEqowVHs+4V7nGacOvlrtHXtxlZ2LNy1S1Cl1U9nKYFYCo0+25++M9xkGIJ13LoiKEYdadBk2SilljgX26w+pIooWpkVcAgMek88CmmmRUkls/neFngvRObgV5Mfy0QDvJAVTu8jokzBoR9Ms44WV84G1ZCGGGTwmZuwoD6CYomDJrZxzpqTc9ITYVewaBaaMzE0voiqwKVGdlBP51ZnnTxDkdyPHCIrX78CFvukw/YZI4oMwAlq+391aoBDB5fbiKqQVTyCnnSEjt4sZrcughbLesUWKc4n5qAySgy6LmeFWzoK2f5tqZb9lkLYsdYHFrh73E1rXlYXEXeq20gsWse1NDtTpZFZS9sIDUArdx/PftkTA9XJh1crj9jhIY3pbaGBFh+Cszro6jeiMpqvaxyiV/Zm52gDa+OVUfg3TJTsX12fXj6w+SH3OsW7Jel/VdEN5egGyhGCYkLTKbAKGIkKM/nsf5FF1WynH4kUouQvGjQCJ4ptYrKxWggW/R5fNlAwM+DzaFf9WmuECD19JGLQPPoPAN7L9QBBwwlIXAO2OAbLRp+s/ivk/syTOJ39M80ib6cRF5mIA88Oznx+QGjfj28KDZipzV8+9R3UI+FGWlo36JIIFXApVbfKkkdsiT+sRFMipU9diTwGciJH26reOQ0jEEHRHXLOzH5VuOW1xi4UCjPnFfxWSKF5kzvKS1l95TljDnGM1vnQWbWfVgLlPbNyizNBOwW87vx7iapPDDDX1jvtxKX60tn8ZVazn6n07MQZrEMcZfrTRIBMX7dq+m9k5cdDutMuMSBmrDgJSDfZSheua0L37HYYzKpOLVss98r2gdEHUo3X3qHRtZEfbQt6OI8CAX0Nv7LU+aJ6szgjfXE3uEIZUn3hyc06rolqRIvyGsYAQ=="},{"type":"text","text":"Staff
-        member 2 closes the generate clinic on day 2."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":10429,"ephemeral_1h_input_tokens":0},"output_tokens":68,"output_tokens_details":{"thinking_tokens":46},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 17 Dec 2026 17:57:51 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX49mWY1H1mgjkb2NKk","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSuwYKEAgkGAI4AUIIdGhpbmtpbmcSDBmwTtj/HhSUog0lPRoM76ubwQdPvAVRDkZ+IjARFRsqXeFrCk+MmbgqNA+qHkbZN9UhsjcudUFHGHOE1MXrkuijAxoTsTt1/3Q5sTgq2AXCzRnRLzGtBq1e+gyMpPowLP3veuicxxZJIB7z9KjkJ7W+pzRS4IVab1ERYclTQFiAAvegxCyHIjNuouUwqliPYpm9mE2VhMmosq2Q9rp/P4/W2xTJUzhNMlUObYYAQ7HAx0skQ8/CPp1rJAbhHtyP7PU4D1gKtA+tLAJDPJLBYCIxc1DXKDQ98AN/cnYfE4OVjTYLnpm8bog5uSZ3QpJzQwL8Qd4pmU4V1b6hm/5oUUdU76DJh+XqPx0PhJp7CM0AcReRFrBCVHU7RkDr4J1ObP/GgafJI1l1MABo8FUux5z+1IgyGkoX3/YuyaYiJD2tRa012nCOK/wQREpHey8Ev/O8NoDFjuVdr3EVgLJW+ulbcVU2JwfE5lRd11T9s91U1+mNzniNCsc2XddDF+RfmxK+4aPeXBT+wq3FjvB/aVDfLl/A7yFmp6tRDpIV+4pk+JcYKcZUctaG6Rmsk0jEcHjkYT/8Kq8H7cGImrROiIsg5ftYfWR59T6VH/gzwMvJXnIL21Nvfsk7PzqjEsT2IDq/+RXGkbNIqbU0ap6QEH9rzYonGLYo76PuMFvra8xMIPjMWqRaLrv0TToFRbTOhOaoz2uf1progeFIq6sjhtk8lJkykDFXO1/EtSLMr59XcpwXntdOolffiqfIhpCcBBtQGimjOIlXSBVRdu1ABJ2mtj3bHHYRd9vVfhjcvgExVVRjUDT5icZuOgzb+EbEeHDdFDqaOMrk7Ft2rzQXFEFYldEVusHKsogaWNcK7pNQ46lLXmqX7nex4CCnSV3OwqAX6LJwLYxGBYpR8p0zOabq8VcQSQePMPZzX60px7vih1ZnmNJbTpSOq0vmnF1vWl0jjmuwry/LS8Rx6A1LRYNq5YLJm3j1KBEPm+9Qee6s0++ZpNJ+1eUU5SO5r5uP4Z09DhRTPTPriA+eddLyzDK0d1PQAOM8h/YMSOH9VQ4h3q/oMB9jvRgB"},{"type":"text","text":"**Staff
+        member 2** closes the generate clinic on day 2."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":10429,"ephemeral_1h_input_tokens":0},"output_tokens":86,"output_tokens_details":{"thinking_tokens":63},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:41:15 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Who
-        closes on day 5? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        closes on day 5? Name one."}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
         answer questions about this handbook.\n\nRule 1: staff member 1 closes the
         generate clinic on day 1.\nRule 2: staff member 2 closes the generate clinic
         on day 2.\nRule 3: staff member 3 closes the generate clinic on day 3.\nRule
@@ -746,7 +746,7 @@ http_interactions:
         400: staff member 400 closes the generate clinic on day 1.","cache_control":{"type":"ephemeral"}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -761,7 +761,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 17 Dec 2026 17:57:52 GMT
+      - Mon, 21 Dec 2026 20:41:16 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
@@ -773,29 +773,29 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011Ci7jMrUa2RyX5n3pMo96y
+      - req_011CiFX4DSWtjaY7A9icc1yM
       Traceresponse:
-      - 00-89587ded1b264b6cee427294b7d5bac8-04e3bdfdd9a650f1-01
+      - 00-b3fe9a5cf7aa0c5f9cba95ee70427a1b-db74375b1022fcc8-01
       Vary:
       - Accept-Encoding
-      Server-Timing:
-      - cfReqDur;dur=1125.095
-      - x-originResponse;dur=1058
-      Server:
-      - cloudflare
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=818.757
+      - x-originResponse;dur=758
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a6b7d005285eb646-YVR
+      - a6d9b4e07956981c-YVR
       Cf-Team:
-      - 3326c057330003f56f67f85400000001
+      - 333bef6045000399de55258400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011Ci7jMrc1MFV256V55n5ZU","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSrwYKEAgkGAI4AUIIdGhpbmtpbmcSDJSVtSFgJcPVE4hoTBoMx3OHD2gir+d64NykIjDRGqB+1PH2k+L5Bp8WdxvXRcv0UIzwBtUKOCqlD8AoR+0+ZGz4gG1DLKTsNiasVaoqzAWRCH147bKIUi0OqINA0W2dqEgoet9Do9UAEYiJuGmJht95SO0wMACnX0qxcjjl8NY0bwVe+5GbPlFCmmU1T2B59Jo8mmk2+D2n6mzPRAoLC8uYbWh+Y1Z1PKH+Ep/g8F2WLxVdhQqYf1GAQF5fyk2MEG3CEQIz3reEP39Lo4MR7gNHleDHl4bPGC8ZxNPvVGUOMz0mXG1XmrhjLaOgAcgIN45XmV2S7TYp8NmguyQGDOauZqyLS5BeGwJBG0CqxsGznCuzChDFTjh4YL8oMp/h12HsaujToHKWyudGW7MLuo14UyQhfYvXwIjCCwOeKBnQGtq2KfNatQFncP3VPgwZpidOYcaR0Y5THy/VcODkKfS436K4DxZC9UGTf0TxIA3YGR34a9fKtVpaSRkjOZPFrBeS1uJVvZR6xWcxskZCwpeb34mPTgeKRLc6k14NpHNQxB6fr1SE/CuGxh4Vja5wOy4Py59aKoTi/juWdpDPy/gdy2PiD10s0sqV1DZG1uwRUazYJ2m9/funrIq5HW6a0p8QJc9BTyDQTBdxsCsAAf63bioBba5yTHUbwtAekwe8YH9CQDjfQ0iZ6pnPslB3C14qf0FLbGMZ+Qr2WuC7D00hAubSZSgJmi/sdh85L7SuG2SlIjJ8OnGEO5875ZNTpc7PPNSu/+MROwmZ8Y8kfVQ2oMIcHBFZRPuzrNXwQh/Dkh1/gdblCp8kFVQrEMJ/sKBBjMIRlyi2vklUWg85v0IJoCYr77NpfGezrLxOwKQoD0Rnv2SzTzyxUNBvkBEkG6v4BX0xnnZ7pmkHrJbMkGwzc1juUpKmEd7KqIVQnMnKdhT7QCUYu2LqTRFmw1W92QHmQbL+CiFzn0RqUt6uaZim89UcYoeJUek8A+R5+TQ/lj/F/tmvjwYiN9VPVubIZ24Iz1V0DLhYJYh2dPDpqpzUYbzHSewMzgqomBgB"},{"type":"text","text":"**Staff
-        member 5** closes the generate clinic on day 5."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"cache_creation":{"ephemeral_5m_input_tokens":15,"ephemeral_1h_input_tokens":0},"output_tokens":95,"output_tokens_details":{"thinking_tokens":72},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 17 Dec 2026 17:57:52 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX4DdBhRUkAmz37qwcd","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSmAYKEAgkGAI4AUIIdGhpbmtpbmcSDHdp72Ixh2dg2SO17RoMPWx+detXxwNq4eSAIjAd1LDFzxvaIAiGGVSxnMl14z2qhrGccYZXGSOXM/MdGJGLQWHOBvFZ3JabGYvwblUqtQVfPHb7EKaFVKRj0a9Ao8U/12ob6c08IzgTHLQR7e8fxYJ8u6tW/ltmRhlDFBETO77w6ff3Lld2XO1D76FxjD+mXCVWPylOzm/1eQLb2llmWQlLKDelWHMg1i6IAZdG+FizDgYZqjRyBmWouRGMk0A4573KeQjVQoTEq0aJbrIR2gRd6Gw6xm0aKkQQqfW9PNinA0FdgKhnn/5DFiSwMmJl/rlD8lWiSoci/+1u9FjyKzc/cuBViOgFappLEOvSEmw1Sdm/AGkYRfODoAlB5O8legaKMpMAFV44vZ7EmpiRK61l2PscwTUCl0umQXBIa4P2OWwN55rmC1G4Y1WiFP0fF2JbMX8QcUqzPcI6i6Br4I070Aul+/kS9UImAYnpmRHid+UD9s4h+AJKdXqHakUPLxi6nj9xn1bPHiOakYhUS4PdNaFtDYG05O4syxq4b+OSJ218fk/9cRUl4sxTL8eR05VlJnjo4Fc9OuZxzX0xGabceWlRpAbTiwRx6cd6gPp49ECIPx1nDhJsXjXKZEf7usaQlX+cDcu3i56YBNBNtocDvbvZ1WufmPJvCzek5FX6hCVMsQgKQLHYiSq+uEJkJm/cBUhUrwCCI0ZqFedN/KVIX1kUoMnGxkjPd/wteKZyIL0Nd0wli4OaJX7JgeasZleuiJWBbF7+ubLojRz3V7FNnYxTCK+2Dm2zRHtveMYIhDWc7KNB0euRuGzmRPJq/q20PlPkOEKDG22LS4Ucg+RFyTq1Zz/0QW+/MKS/sP7tTei9pFIzZQ77FagMBbdrgtcA5jYmjulUSoxMFhWZKT5Sv70HhQdFZM91Jr4q0BC0ekZ/n4SKN1JHlKxwYEg0qOhp3dC3/CFKzOXnLRd44h22/1l36TBRtffN6UMKeVbZJyzv9yuz/yJXFhkLau+Z+TeFxSYYAQ=="},{"type":"text","text":"**Staff
+        member 5** closes the generate clinic on day 5."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"cache_creation":{"ephemeral_5m_input_tokens":15,"ephemeral_1h_input_tokens":0},"output_tokens":89,"output_tokens_details":{"thinking_tokens":66},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:41:16 GMT
 recorded_with: VCR 6.4.0

@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"Tag
-        this support ticket: ''I was charged twice this month and need it fixed today.''"}],"max_tokens":4096,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"tags":{"type":"array","description":"Tags","items":{"type":"string","enum":["urgent","billing","technical","account"]}}},"required":["tags"],"additionalProperties":false}}}}'
+        this support ticket: ''I was charged twice this month and need it fixed today.''"}],"max_tokens":16000,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"tags":{"type":"array","description":"Tags","items":{"type":"string","enum":["urgent","billing","technical","account"]}}},"required":["tags"],"additionalProperties":false}}}}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -21,26 +21,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Request-Id:
-      - req_vrtx_011Ch1jnxmoEEK5ZWr9Z99uY
-      Internal-Input-Tokens:
-      - '284'
-      Internal-Output-Tokens:
-      - '19'
+      Internal-Weighted-Total-Tokens:
+      - '369'
       Pinnacle-Error-Category:
       - no_error
-      Internal-Weighted-Total-Tokens:
-      - '379'
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Context-Length:
-      - '100000'
+      Internal-Input-Tokens:
+      - '284'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Date:
-      - Fri, 13 Nov 2026 22:45:31 GMT
+      Internal-Context-Length:
+      - '100000'
+      Stream-Reported-Http-Code:
+      - '200'
+      Request-Id:
+      - req_vrtx_011CiFWrRvXDReRJ49FDTJ7B
       Content-Type:
       - application/json
+      Date:
+      - Mon, 21 Dec 2026 20:38:36 GMT
+      Internal-Output-Tokens:
+      - '17'
       Vary:
       - Origin
       - Referer
@@ -59,7 +59,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jnxo3F4WP1ox9z8hxr","type":"message","role":"assistant","content":[{"type":"text","text":"{\"tags\":
-        [\"urgent\", \"billing\"]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":284,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":19,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:31 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWrS6wU8BePiDHznhhq","type":"message","role":"assistant","content":[{"type":"text","text":"{\"tags\":[\"urgent\",\"billing\"]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":284,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":17,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:38:36 GMT
 recorded_with: VCR 6.4.0

@@ -14,10 +14,10 @@ http_interactions:
         ordered\"}},\"required\":[\"name\",\"price\"],\"additionalProperties\":false}}},\"required\":[\"order_id\",\"items\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"order_id\":\"<string>\",\"items\":[{\"name\":\"<string>\",\"price\":\"<number>\",\"quantity\":\"<integer>\"}]}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -32,35 +32,40 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:33:32 GMT
+      - Mon, 21 Dec 2026 20:41:13 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQKevvB7PnWy2fKwvFY
+      - req_011CiFX43Tk25ttunpcNWcyP
       Traceresponse:
-      - 00-524e47ba7122d101d6cd898389f8c55c-fac487b85bbd7f39-01
+      - 00-57279c77112224a934c174869ff0cc4a-ace48b26f7546d4d-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=477.565
+      - x-originResponse;dur=416
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=535
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a525fc5d7b485719-SEA
+      - a6d9b4d1cc25981c-YVR
+      Cf-Team:
+      - 333bef571c000399de551a4400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQKfGGd99SyRJ6BfuHW","type":"message","role":"assistant","content":[{"type":"text","text":"{\"order_id\":\"A-17\",\"items\":[{\"name\":\"Book\",\"price\":12.99},{\"name\":\"Pen\",\"price\":1.5}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":341,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":47,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:33:32 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX43f9bybtNdh17uSYM","type":"message","role":"assistant","content":[{"type":"text","text":"{\"order_id\":\"A-17\",\"items\":[{\"name\":\"book\",\"price\":12.99,\"quantity\":1},{\"name\":\"pen\",\"price\":1.5,\"quantity\":1}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":341,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":59,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:41:13 GMT
 recorded_with: VCR 6.4.0

@@ -13,10 +13,10 @@ http_interactions:
         scores between 0 and 1\",\"items\":{\"type\":\"number\"}}},\"required\":[\"tags\",\"scores\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"tags\":[\"<string>\"],\"scores\":[\"<number>\"]}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -28,26 +28,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Output-Tokens:
-      - '38'
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Context-Length:
-      - '100000'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Pinnacle-Error-Category:
-      - no_error
-      Internal-Input-Tokens:
-      - '260'
       Content-Type:
       - application/json
+      Stream-Reported-Http-Code:
+      - '200'
+      Pinnacle-Error-Category:
+      - no_error
+      Date:
+      - Mon, 21 Dec 2026 20:42:13 GMT
+      Request-Id:
+      - req_vrtx_011CiFX8UE8QddFwiJF1KNDs
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Internal-Output-Tokens:
+      - '38'
       Internal-Weighted-Total-Tokens:
       - '450'
-      Date:
-      - Fri, 13 Nov 2026 22:45:46 GMT
-      Request-Id:
-      - req_vrtx_011Ch1jp72AqAjsT4Ukq57aD
+      Internal-Context-Length:
+      - '100000'
+      Internal-Input-Tokens:
+      - '260'
       Vary:
       - Origin
       - Referer
@@ -66,6 +66,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jp73eKtKssQUWotGiK","type":"message","role":"assistant","content":[{"type":"text","text":"{\"tags\":[\"programming\",\"ruby\",\"opinion\"],\"scores\":[0.9,0.95,0.7]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":260,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":38,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:46 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFX8UF7s2kkApvH38Ftq","type":"message","role":"assistant","content":[{"type":"text","text":"{\"tags\":[\"programming\",\"ruby\",\"opinion\"],\"scores\":[0.9,0.95,0.6]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":260,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":38,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:42:13 GMT
 recorded_with: VCR 6.4.0

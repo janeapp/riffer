@@ -287,10 +287,10 @@ http_interactions:
         opens the clinic on day 3.\nRule 396: staff member 396 opens the clinic on
         day 4.\nRule 397: staff member 397 opens the clinic on day 5.\nRule 398: staff
         member 398 opens the clinic on day 6.\nRule 399: staff member 399 opens the
-        clinic on day 0.\nRule 400: staff member 400 opens the clinic on day 1."}}]}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"stream":true}'
+        clinic on day 0.\nRule 400: staff member 400 opens the clinic on day 1."}}]}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -305,7 +305,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Fri, 04 Dec 2026 15:14:30 GMT
+      - Mon, 21 Dec 2026 20:41:21 GMT
       Content-Type:
       - text/event-stream; charset=utf-8
       Transfer-Encoding:
@@ -319,15 +319,15 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011ChguPRZzHTrDyR9ezs8ZA
+      - req_011CiFX4cpCYnyN2G2d8CGoX
       Traceresponse:
-      - 00-3565987b2c1d1deed8296c514e18a7d9-b2a83cf65afb11d4-01
+      - 00-64f07a40be32efde50e656a302ebc831-3f6c7e5dbd9ed944-01
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
       Vary:
       - Accept-Encoding
       Server-Timing:
-      - cfReqDur;dur=644.836
+      - cfReqDur;dur=520.447
       - x-originResponse;dur=102
       Server:
       - cloudflare
@@ -336,17 +336,17 @@ http_interactions:
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a64bc2d86872c4b4-YVR
+      - a6d9b502ab2a981c-YVR
       Cf-Team:
-      - 32e3381b41000399d46b059400000001
+      - 333bef75a3000399de55411400000001
     body:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011ChguPRjAykqKpQu5Qp23Q","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9667,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}       }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CiFX4cxsqGy59yg189td1","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":9667,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":9667,"ephemeral_1h_input_tokens":0},"output_tokens":3,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}        }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}    }
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}         }
 
         event: ping
         data: {"type": "ping"}
@@ -355,51 +355,39 @@ http_interactions:
         data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""} }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQSpAcKEAgUGAI4AUIIdGhpbmtpbmcSDMPTPpHqor2x2sqBZxoMTl/bn/4z5Q9ruZvRIjAfYzWbxcBhP4WQIkj2ROG4zP59u1OiLMiNxA+0TlqbHPzHj/N7awvqV2ErVkAaozUqwQblzepK/1nTK8knuLUcqYYfrcee/zD1f9nEWcRV5c5gnhFgMil+vfH/OHFx5wiAL1lO8VL7vVDzrNKq3+XKXaNu7/duETbf4rQwCOoeeuoCM0VIU1voMTMszWFAz+ijWEBNPaWzjGXQLI1pfP4+FKn0kGMN0PJA9/0/7+4fPhdJLe+TyJFnLGF390lHrj33Gp/673pLApaUqFIoIUKHCT8zqiVBZoQij28+4uUvXoMWbYUFUSIAkdQP0MHsGuyOVS5m3bGHu1q+FwTdiHRzIFmKxOYI9RaCNhpB2Ljt5eT0N4Is7B6w9FO85NJn2Y460PVgYuFdCFYaH0Ug0ZxpqxG6Z7NFJkkJO16D/h6cHBF2WnN6LnxOH8GqFIQ+OC1bjPhR3+ZVbUveNfwWS+d3OyRJEz/vRQuQLES6UfNwWMj95PEb8ThZ8Q1Qrnnz9V00Z4jpmbxI6Doo00FrjXMAkfItkxgxIXVyvHkWlqf56BEEn3ybJ+uLhO9aHGOIKIwGsGRlhIvKh/1gbMfv0qcB8XztQrX3Mb7b7CvR9wPkkFlmYqF71UxCJ77Z7hZoBvt7vbFgy8XVwA0RDDe74ihe3VPg/6gnmIO3gZUMcuGgvKMlmIXTDjUfNxpSiLFg0yhoMpTWMqzN4gMzsxJdSJQNuBu0eUHad4DhOBDF9Nev8ZtKQ5BG7NxMk4OksNNNl3cd6kSCcGfI7hO3y4UrgkhNBySLSI1tHL1W7ItBI8t3TDSFxDKTBYe3qMY0hPFffkCUkhJcHn3xuP5ebGjoDancjfQgoUpaGW02Opp9Fyn/+d/Y6ajaDU89mrXGBaHFVNl84I9Q81BFZ1P/9GlkB+1Q2eaVQAwduKABpkuGko4f0rIaMloW/6YseUgPH+b3jl5AkVMH7qUZQrWYW94rgCG65eIYRcG4xWFL1VfViCJ3OXofpW5sGYoW4DlnC1lIwYIOhqctQyV64wSHSA6Gisuho3PRohjkcT3+wA4hUPqzTcOxTufKToBnPO8P4Mz12sQHBxwftRm71tyQgHP+iuEYIEJqoa4vTR3d4Gxu/2N300LECBcKTPJpHhsPn8mx/CMEtaK5rGovV35YsbAvA5Vbo+couRgB"}  }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQSoQcKEAgkGAI4AUIIdGhpbmtpbmcSDPEABYnbmzkVnJOuVxoMX+EWrvGAQcOG5a91IjBdc4No46T4f0q5mg1O+xJg1RUvq4fP/iObuaL1Et2TPg0WW7NqwO9GU4K3+Ngii2sqvgZ/8xdbjmcm3mUfCG2+7injiYA/1oYusSbm3o31+vE6rPkGdz6yw4fOVyOoIBKrbALc8brv9OTZ9ED737sFFI6p2uwb27fglEUGY07IXws/fQyhECunOO1fAPosdZAPZwKesann7uZHOjBDpc8ZseUmVFY8hsHq+hz1MY0LtVgc3tZS0n9KN+Q1bFD3psGU4Ny/o6wDYLkRNs0Vm+iaiBMt2KeJMwdc7Qj8j7GVYKVo3X+5ktagUI1QdAJw/MI7moGSYA5shc2QvNbx8IA1zGqkoQiI9aNwSwtEcBsBfVePddkR2giwgjn04NDG5GcjqY3H0i/hrjy9miEqWcZMaU/RIYu6Ke8FvocFAm7fgVd7b79og2bTDyOb3eZfw/guVqAWFwfOprWI4bghRvSzhlGjjXJQocPQyHFhyGDumpRwcmtsoDxqJhVrMj0S29MlKNlGnWa2iipnyYXII/hD1Px3nVx9Mj++XYLIWzhDTC+zDUQI2R7NUwVgdxPwJa0JBz33ldqeU1OUo8jH9LE5KVdbCXuCqxd4BcxP4WihYJL3b/SB+FWRr4fFci7vQ3Fmu5tYekyZEPpz64NIkClhTTNUdou0LHY5gS7NF9ZzEBoCCqUN/etnFgPnypXyvOEOejDtPunKpSD7p1b90qc/3s5G5wFP1kTqlcx9FdaRUAMMAXT7heyDNA5FduMFmVnvgNLugxsHG31U7eh+m5tjsfQf+LiO8+oj7sBUlrhwADmLDqi3tYIZeMCmtr4MYZOCvZEv/+M5cYXCjr5Y3UyYA9n1f/phira/tS8udcGQUnz7Pa3HwCQNEArxThssdyoTDB1ZF39ei2+jGMWTK0K3Yi0EszcVVhEoE3cBwvjpsaKG3cwQluHlgB6RXyohTeBKEDwpbqVIKUdxtOR/Piuzs0Ov+0mwmgOBq8uqj7W7sjE5adKMB8o0j2IhNKqVttUmCazdEju6hdnYOH7x74guCkugysdmMZ3N1lrjymkJ29AyUgS7BR4JXliGZxZF6BmzVUFQnWBS4Mg4JFStWsxCKdDljSkU0JCcEH28XVQ2pGupKE/78v/1i8M5vkAJsRosaFaJ4UJAQlFeY9LpYg4qxhgB"}               }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0           }
+        data: {"type":"content_block_stop","index":0          }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}   }
+        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"**"}     }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"**"}    }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 3** op"}}
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 3** op"}     }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"ens the clinic on day "}              }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"ens the clinic on day "}          }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"3 (Rule 3"}    }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"3 (Rule 3"} }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":")."}     }
-
-        event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" Sta"}             }
-
-        event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"ff members 10, 17,"}             }
-
-        event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" 24, and so on also open"}   }
-
-        event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" on day 3."}          }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":")."}          }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":1               }
+        data: {"type":"content_block_stop","index":1     }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9667,"output_tokens":203,"output_tokens_details":{"thinking_tokens":152}}      }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":9667,"cache_read_input_tokens":0,"output_tokens":145,"output_tokens_details":{"thinking_tokens":117}}               }
 
         event: message_stop
-        data: {"type":"message_stop"       }
+        data: {"type":"message_stop"           }
 
-  recorded_at: Fri, 04 Dec 2026 15:14:31 GMT
+  recorded_at: Mon, 21 Dec 2026 20:41:22 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
@@ -687,10 +675,10 @@ http_interactions:
         opens the clinic on day 3.\nRule 396: staff member 396 opens the clinic on
         day 4.\nRule 397: staff member 397 opens the clinic on day 5.\nRule 398: staff
         member 398 opens the clinic on day 6.\nRule 399: staff member 399 opens the
-        clinic on day 0.\nRule 400: staff member 400 opens the clinic on day 1."}}]}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"stream":true}'
+        clinic on day 0.\nRule 400: staff member 400 opens the clinic on day 1."}}]}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -705,7 +693,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Fri, 04 Dec 2026 15:14:32 GMT
+      - Mon, 21 Dec 2026 20:41:22 GMT
       Content-Type:
       - text/event-stream; charset=utf-8
       Transfer-Encoding:
@@ -719,16 +707,16 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011ChguPYSEygEDi4vwmtTE9
+      - req_011CiFX4iVFvo7ZELsNcoxyQ
       Traceresponse:
-      - 00-22ddfaf26731e3d8bdf5a1bffc6c66b2-bc6cf968b820d82b-01
+      - 00-019d7891ff2a4cbab87f0829bf8c657d-e3295412796ebd60-01
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
       Vary:
       - Accept-Encoding
       Server-Timing:
-      - cfReqDur;dur=792.456
-      - x-originResponse;dur=107
+      - cfReqDur;dur=464.389
+      - x-originResponse;dur=100
       Server:
       - cloudflare
       Cf-Cache-Status:
@@ -736,78 +724,75 @@ http_interactions:
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a64bc2e27d9ec4b4-YVR
+      - a6d9b50ae87d981c-YVR
       Cf-Team:
-      - 32e3382188000399d46b143400000001
+      - 333bef7ac8000399de55483400000001
     body:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011ChguPYavNt3tFp62UCopS","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9667,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":7,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}               }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CiFX4iegXk6kf4dMWhzDw","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9667,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":3,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}      }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}      }
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""} }
 
         event: ping
         data: {"type": "ping"}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}         }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""} }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQS8wcKEAgUGAI4AUIIdGhpbmtpbmcSDPUTNWjbdpPcjjVoPhoMHaj1I8xuX7JdhKoiIjA9lO0tyegC/GegLA2yOS+jTCFxhvIh0i14WaCNxSCS8wzQHwEuKUet6voU55qspTYqkAcEqSJO8fDOKxkcwxiJaKPz/CLbLPBaMQZsB+SJwZC/O2R/PME7YfyUzmY+gN/rOWAgDQP7UZ7a39vJFRkt/e+aaH+sT7AQAVdJH8Z5x0kDN63oD5MZe750pc6Ihxy9FWeXHBZdKI0hNU51gHVCkpzg2esYuovUhqMZiwTSI608oP3LoAe/kcrD6IW18nIsC43HVNMWNwAaZ5xJXhVdgf02KtlzChllxDKTFhByjQS2CIGuZ0wkwzYJNOVD6qpG0bzbvPCgOwpdomt1MjRH5N3gfTIjT/1qeWB4Tb9KnHnMFtd6cIDNZjYmFexhJLGfFzzCJNT6b05/Uv/Y6xPCUvEIfSFNb/AwY5T2p89g4VWQw/tp5x9Np8JgCGFyTR6/rVloDhiCVmZY0TKzM9HOw1Xg7WfLF8JNc/DF63KxVzSIn/1rtWJ4/N/vhgEEl9Nu/D9vjYY/W1NpMAX/GJgttO+5jqoDEwiu9Wz4CXDMKSl5T2Bgt6yaxe9AkeykcqBdrgwjPs4TZSuXL45zgNUNyGKiOElizDDH7u8wHVY78b+l4niyAEreXT80XPphv8fUFHyA+JA547Pj3Gk4QaQ8Q+LHMeCtu7Wrk4ADtr5yWHDoL2O5+9wIlIlAflwR6VLa4IZqqh89o8BUfK+eCkwx0du6WIEOlMFVS2tCulDoIbtlaCNzz2Ut0tjoanRioB4/Xf5PM7KXpOTE2bQl+4KBeuf7WyeHB9Aa39ftUBAbSgefFALafXnyRec4Zo0unbCpbDpDsqdkMVtRfiHw5dHv9P1iiVF37oq0saHfIOsYJpuxgy9kJ/sIBAe927sggEddvBzbuvnsqZXdgR8WUPjr40e50pQvPMH3TOPCrEcAKLgnH2UmJczl50Q91FdZxhMdDD9qDu7wUkdBgKzGv1uZENI7JTAnjzP1dibyNcmLIZ9LGld7dzGA4JEG6Sx1LVGovL4VT1nOxVfy3XlzCMMUVIWCccyxODqbp2UT9h6grifIr9/rQRwB9ZmSjkxIj2CPuupXwVUFIHZC+ezTKoGZsbZxpOh091LqraaudePCkm/G2yFWYuK8iA1rju7x6lHQckwXXAQSdTz6zPGZfM3MvfjJ7W6RRUrhtJAztcKzwf6MmYSwqDYwdXbq6l572SsPhVTa0vpx1EdtT2JZ/L5PTFm8ov0EgWk349CKoJtY8JbuCwu4D20vjDtt4IX4Lqii28MYAQ=="}      }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQSlQcKEAgkGAI4AUIIdGhpbmtpbmcSDFm8loHHzecp8Gz1DRoMCvnynnRibtWR40ucIjA7rv8TvYTeTLYwXgNBniNRLDWlRwrchf88GNnrkR8e5nxzcxAmlSwaMQVPCDaX1UkqsgYOgm21ihdtqtRLifFIqNfRUZpgMsveisswIFikU+PON/MEf0FU05d+92iVu2AbfsxCweDXVqaQEoO9W2PGnqanEusos+yL9Wo/As+BjNMW2t/GhiaC5lQE2+dEsbWPLuTX/Nk9acZK52MOZekOYnPxVlZrF+B5/buj9KiNuRXtAVoU0ouoo/gdE4k9wfiHGMesdwOHrfEm/5sEXDz3b5VmpGaXQffX+nYqsMsG2ocjjE1mwEJUEt6HwLMAyS9tUbBvpFJ9RauAqpkBmFe34KCV2r3PI0nMdAehUvrogchy4xCPA3UBNrKKr+rnUKRBOAVrhojJofG7NiM2UzefOwXLsxUc9OWfsRZRFgPfK+kQAs3m5B2XT7Tf0dwq+uqrIMSH3JCcrdEutR00uW6l6e5xTQk29WKGM4b0s2VSlbdO0EG9JC8KiPHOJMQcY8MMZ1vNFcwPXTxxXOhizG6B0pmzbWWJTsTbhWdv+yo9V3OEfM0DUTWVWKsUU5pWCYd5n+IM7lLczpLldz6OROhhPftW6BoxOqwZquWV4JD1c/Us5J3aBOPKATgP+NpSVRW1fl1YglGJ5vOo6FbpoRHC+syCkH6RIYQ9kVxNNiaaGNJrQPM3aTb2wzrH+v2z6EX9LFDlWfpAe/hVYQQ5zsEqgHRQGXHHZwp2jTy/AFJvzmZgpGd9flekJ8f6HbDr/CZAGiAkM/Kv8v2xk9k+2GUPZ8xXvKNShDnSDy91uiVfFcdMzSMfBxOg8Bt043uJ9zj+wdBzIveIi/N6CeeZ0u23EeLC7zA9/QCYzA1QufuToQqy0zuUFcLWkCLgiBtAnRDsyQntqEwTOupyHbTJx90gpkQXQcP5yiy52t5eos21BTVD65ovW+ikmOsy5I3FCZVL3ura5VZx5O2RksBHw0urg1qEE/ODUvl269cZOah4xb5Ulhwwul5X1l+08pwZ/QMX3YFKW2aTDzlg1BGPpTrSZA9YhbthrnXQZLZV2BmWoNhGCdjKzfIY/lkjGxZwsz6Yq6H4t9o4ifxBOJSah7R4xCsGTKVa4zs52+5YFBskfstdShtnjkeFMewQXlqGalHQYz2W9BgB"}        }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0            }
+        data: {"type":"content_block_stop","index":0    }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}
+        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}            }
 
         event: content_block_delta
         data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"**"} }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 3** op"}        }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 3** op"}       }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"ens the clinic on day "}        }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"ens the clinic on day "} }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"3 (Rule 3"}          }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"3 "}    }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":")."}   }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"(Rule 3)."}           }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" Several others"}     }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" Several"}           }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" do"}         }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" others"}            }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" too, including"}              }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" also open on day 3, including"}}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" sta"}              }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" staff members 10, 17"}            }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"ff members 10, 17,"} }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":", and"}  }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" and"}   }
-
-        event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" 24."}      }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" 24."}}
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":1       }
+        data: {"type":"content_block_stop","index":1             }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9667,"output_tokens":243,"output_tokens_details":{"thinking_tokens":195}}           }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":0,"cache_read_input_tokens":9667,"output_tokens":173,"output_tokens_details":{"thinking_tokens":121}} }
 
         event: message_stop
-        data: {"type":"message_stop"           }
+        data: {"type":"message_stop"         }
 
-  recorded_at: Fri, 04 Dec 2026 15:14:33 GMT
+  recorded_at: Mon, 21 Dec 2026 20:41:23 GMT
 recorded_with: VCR 6.4.0
 ...

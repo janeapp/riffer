@@ -7,7 +7,7 @@ http_interactions:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"The
         drawing has a circle with a 2 cm radius, then a rectangle 3 cm wide and 4
-        cm tall."}],"max_tokens":4096,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"shapes":{"type":"array","description":"The
+        cm tall."}],"max_tokens":16000,"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"shapes":{"type":"array","description":"The
         shapes, in the order given","items":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","description":"The
         kind of shape","enum":["circle"]},"radius":{"type":"number","description":"Radius
         in centimetres"}},"required":["kind","radius"],"additionalProperties":false},{"type":"object","properties":{"kind":{"type":"string","description":"The
@@ -15,7 +15,7 @@ http_interactions:
         in centimetres"},"height":{"type":"number","description":"Height in centimetres"}},"required":["kind","width","height"],"additionalProperties":false}]}}},"required":["shapes"],"additionalProperties":false}}}}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -27,26 +27,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Context-Length:
-      - '100000'
-      Internal-Input-Tokens:
-      - '587'
-      Date:
-      - Mon, 07 Dec 2026 16:31:34 GMT
-      Content-Type:
-      - application/json
-      Internal-Weighted-Total-Tokens:
-      - '842'
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Output-Tokens:
-      - '51'
-      Request-Id:
-      - req_vrtx_011Chngh3jLpRrTFcfo2Rt7m
       Pinnacle-Error-Category:
       - no_error
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Request-Id:
+      - req_vrtx_011CiFX7upyWUu7eLLofXkBX
+      Internal-Input-Tokens:
+      - '587'
+      Content-Type:
+      - application/json
+      Internal-Context-Length:
+      - '100000'
+      Internal-Output-Tokens:
+      - '45'
+      Internal-Weighted-Total-Tokens:
+      - '812'
+      Date:
+      - Mon, 21 Dec 2026 20:42:06 GMT
+      Stream-Reported-Http-Code:
+      - '200'
       Vary:
       - Origin
       - Referer
@@ -65,8 +65,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Chngh3kquPf3SrsabBe3q","type":"message","role":"assistant","content":[{"type":"text","text":"{\"shapes\":
-        [{\"kind\": \"circle\", \"radius\": 2}, {\"kind\": \"rectangle\", \"width\":
-        3, \"height\": 4}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":587,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":51,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Mon, 07 Dec 2026 16:31:35 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFX7v1t5pSiuUqtyyJ7V","type":"message","role":"assistant","content":[{"type":"text","text":"{\"shapes\":[{\"kind\":\"circle\",\"radius\":2},{\"kind\":\"rectangle\",\"width\":3,\"height\":4}]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":587,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":45,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:42:06 GMT
 recorded_with: VCR 6.4.0

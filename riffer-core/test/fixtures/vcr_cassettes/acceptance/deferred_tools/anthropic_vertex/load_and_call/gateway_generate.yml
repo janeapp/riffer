@@ -6,7 +6,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        on my calendar on 2026-11-06?"}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"riffer_gateway","description":"Calls
@@ -18,7 +18,7 @@ http_interactions:
         booleans stay unquoted inside it. Use \"{}\" for a tool without parameters."}},"required":["name","arguments"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -30,26 +30,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Input-Tokens:
-      - '700'
+      Content-Type:
+      - application/json
+      Internal-Context-Length:
+      - '100000'
+      Stream-Reported-Http-Code:
+      - '200'
+      Date:
+      - Mon, 21 Dec 2026 20:45:43 GMT
+      Pinnacle-Error-Category:
+      - no_error
       Internal-Output-Tokens:
       - '57'
-      Pinnacle-Error-Category:
-      - no_error
-      Date:
-      - Fri, 13 Nov 2026 22:44:34 GMT
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Request-Id:
-      - req_vrtx_011Ch1jipoxZCvmutjt7CL8F
-      Internal-Context-Length:
-      - '100000'
-      Stream-Reported-Http-Code:
-      - '200'
-      Content-Type:
-      - application/json
+      - req_vrtx_011CiFXPvQ9hoeJpURszz5Xr
+      Internal-Input-Tokens:
+      - '700'
       Internal-Weighted-Total-Tokens:
       - '985'
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
       Vary:
       - Origin
       - Referer
@@ -68,24 +68,24 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jipphWySvK83F3HynE","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_011kmMctAQwM8N7FTNvBeVQc","name":"find_tools","input":{"query":"list
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXPvS8ePhrmXxCS52PP","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_011erj9cF9DHd8c92EYp4a7L","name":"find_tools","input":{"query":"list
         calendar events for a specific date"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":700,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":57,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:44:35 GMT
+  recorded_at: Mon, 21 Dec 2026 20:45:43 GMT
 - request:
     method: post
     uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/anthropic/models/claude-haiku-5-5:rawPredict
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_011kmMctAQwM8N7FTNvBeVQc","name":"find_tools","input":{"query":"list
-        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_011kmMctAQwM8N7FTNvBeVQc","content":"These
+        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_011erj9cF9DHd8c92EYp4a7L","name":"find_tools","input":{"query":"list
+        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_011erj9cF9DHd8c92EYp4a7L","content":"These
         tools are now loaded. They are not in your tool list, so calling one by its
         own name fails. Call each one through the riffer_gateway tool: set name to
         the tool''s name exactly as written below, and set arguments to a string holding
         its arguments as a JSON object that matches its parameters. Use \"{}\" as
         arguments for a tool without parameters.\n\n[{\"name\":\"calendar/list_events\",\"description\":\"List
         the user''s calendar events on a date\",\"parameters\":{\"type\":\"object\",\"properties\":{\"date\":{\"type\":\"string\",\"description\":\"The
-        date, as YYYY-MM-DD\"}},\"required\":[\"date\"],\"additionalProperties\":false}}]"}]}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        date, as YYYY-MM-DD\"}},\"required\":[\"date\"],\"additionalProperties\":false}}]"}]}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"riffer_gateway","description":"Calls
@@ -97,7 +97,7 @@ http_interactions:
         booleans stay unquoted inside it. Use \"{}\" for a tool without parameters."}},"required":["name","arguments"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -109,26 +109,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Weighted-Total-Tokens:
-      - '1423'
-      Internal-Context-Length:
-      - '100000'
-      Request-Id:
-      - req_vrtx_011Ch1jisrzv9RKWe9UCnerj
-      Date:
-      - Fri, 13 Nov 2026 22:44:35 GMT
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Pinnacle-Error-Category:
-      - no_error
       Internal-Input-Tokens:
       - '963'
-      Stream-Reported-Http-Code:
-      - '200'
+      Pinnacle-Error-Category:
+      - no_error
       Internal-Output-Tokens:
       - '92'
+      Internal-Weighted-Total-Tokens:
+      - '1423'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
+      Stream-Reported-Http-Code:
+      - '200'
+      Internal-Context-Length:
+      - '100000'
       Content-Type:
       - application/json
+      Date:
+      - Mon, 21 Dec 2026 20:45:44 GMT
+      Request-Id:
+      - req_vrtx_011CiFXPyyCpNh2zv6smeHPH
       Vary:
       - Origin
       - Referer
@@ -147,26 +147,26 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jissk7KNJuPcwRMRpz","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_012zQGvnxRt2KWGBivFc1yWj","name":"riffer_gateway","input":{"name":"calendar/list_events","arguments":"{\"date\":
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXPyyx3qaoshhVUaKPA","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01HZw8SoytcJpZD8tfpSnsmr","name":"riffer_gateway","input":{"name":"calendar/list_events","arguments":"{\"date\":
         \"2026-11-06\"}"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":963,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":92,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:44:35 GMT
+  recorded_at: Mon, 21 Dec 2026 20:45:44 GMT
 - request:
     method: post
     uri: https://aiplatform.googleapis.com/v1/projects/<GOOGLE_CLOUD_PROJECT>/locations/global/publishers/anthropic/models/claude-haiku-5-5:rawPredict
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"What''s
-        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_011kmMctAQwM8N7FTNvBeVQc","name":"find_tools","input":{"query":"list
-        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_011kmMctAQwM8N7FTNvBeVQc","content":"These
+        on my calendar on 2026-11-06?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_011erj9cF9DHd8c92EYp4a7L","name":"find_tools","input":{"query":"list
+        calendar events for a specific date"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_011erj9cF9DHd8c92EYp4a7L","content":"These
         tools are now loaded. They are not in your tool list, so calling one by its
         own name fails. Call each one through the riffer_gateway tool: set name to
         the tool''s name exactly as written below, and set arguments to a string holding
         its arguments as a JSON object that matches its parameters. Use \"{}\" as
         arguments for a tool without parameters.\n\n[{\"name\":\"calendar/list_events\",\"description\":\"List
         the user''s calendar events on a date\",\"parameters\":{\"type\":\"object\",\"properties\":{\"date\":{\"type\":\"string\",\"description\":\"The
-        date, as YYYY-MM-DD\"}},\"required\":[\"date\"],\"additionalProperties\":false}}]"}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_012zQGvnxRt2KWGBivFc1yWj","name":"riffer_gateway","input":{"name":"calendar/list_events","arguments":"{\"date\":
-        \"2026-11-06\"}"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_012zQGvnxRt2KWGBivFc1yWj","content":"On
-        2026-11-06: dentist at 09:00, team lunch at 12:30."}]}],"max_tokens":4096,"system":[{"type":"text","text":"If
+        date, as YYYY-MM-DD\"}},\"required\":[\"date\"],\"additionalProperties\":false}}]"}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01HZw8SoytcJpZD8tfpSnsmr","name":"riffer_gateway","input":{"name":"calendar/list_events","arguments":"{\"date\":
+        \"2026-11-06\"}"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_vrtx_01HZw8SoytcJpZD8tfpSnsmr","content":"On
+        2026-11-06: dentist at 09:00, team lunch at 12:30."}]}],"max_tokens":16000,"system":[{"type":"text","text":"If
         you need a tool you don''t have, use find_tools. Be concise."}],"tools":[{"name":"find_tools","description":"Find
         more tools for a task. Describe what you need to do in a few words.","input_schema":{"type":"object","properties":{"query":{"type":"string","description":"What
         you need to do"}},"required":["query"],"additionalProperties":false}},{"name":"riffer_gateway","description":"Calls
@@ -178,7 +178,7 @@ http_interactions:
         booleans stay unquoted inside it. Use \"{}\" for a tool without parameters."}},"required":["name","arguments"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -190,26 +190,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Context-Length:
-      - '100000'
       Date:
-      - Fri, 13 Nov 2026 22:44:36 GMT
-      Internal-Weighted-Total-Tokens:
-      - '1288'
+      - Mon, 21 Dec 2026 20:45:45 GMT
+      Request-Id:
+      - req_vrtx_011CiFXQ3zJkw5DWGNzMnZ6z
       Internal-Input-Tokens:
       - '1088'
-      Request-Id:
-      - req_vrtx_011Ch1jiwghMVdbw8K3JQV69
       Pinnacle-Error-Category:
       - no_error
       Stream-Reported-Http-Code:
       - '200'
       Internal-Output-Tokens:
       - '40'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Content-Type:
       - application/json
+      Internal-Context-Length:
+      - '100000'
+      Internal-Weighted-Total-Tokens:
+      - '1288'
       Vary:
       - Origin
       - Referer
@@ -228,7 +228,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jiwiBKUdhA1aFx8nRs","type":"message","role":"assistant","content":[{"type":"text","text":"You
-        have two events on 2026-11-06:\n- **09:00**: Dentist\n- **12:30**: Team lunch"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":1088,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":40,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:44:36 GMT
+      string: !binary |-
+        eyJtb2RlbCI6ImNsYXVkZS1oYWlrdS01LTUiLCJpZCI6Im1zZ192cnR4XzAxMUNpRlhRNDJuOXRRQVc3M044eURobiIsInR5cGUiOiJtZXNzYWdlIiwicm9sZSI6ImFzc2lzdGFudCIsImNvbnRlbnQiOlt7InR5cGUiOiJ0ZXh0IiwidGV4dCI6IllvdSBoYXZlIHR3byBldmVudHMgb24gTm92ZW1iZXIgNiwgMjAyNjpcbi0gKio5OjAwKiog4oCTIERlbnRpc3Rcbi0gKioxMjozMCoqIOKAkyBUZWFtIGx1bmNoIn1dLCJjb250YWluZXIiOm51bGwsInN0b3BfcmVhc29uIjoiZW5kX3R1cm4iLCJzdG9wX3NlcXVlbmNlIjpudWxsLCJzdG9wX2RldGFpbHMiOm51bGwsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6MTA4OCwiY2FjaGVfY3JlYXRpb25faW5wdXRfdG9rZW5zIjowLCJjYWNoZV9yZWFkX2lucHV0X3Rva2VucyI6MCwiY2FjaGVfY3JlYXRpb24iOnsiZXBoZW1lcmFsXzVtX2lucHV0X3Rva2VucyI6MCwiZXBoZW1lcmFsXzFoX2lucHV0X3Rva2VucyI6MH0sIm91dHB1dF90b2tlbnMiOjQwLCJvdXRwdXRfdG9rZW5zX2RldGFpbHMiOnsidGhpbmtpbmdfdG9rZW5zIjowfSwic3BlZWQiOiJzdGFuZGFyZCJ9fQ==
+  recorded_at: Mon, 21 Dec 2026 20:45:45 GMT
 recorded_with: VCR 6.4.0

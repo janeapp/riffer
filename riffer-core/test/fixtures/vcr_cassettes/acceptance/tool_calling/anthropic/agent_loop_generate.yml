@@ -6,7 +6,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"First
-        find the city the Eiffel Tower is in, then get the weather there."}],"max_tokens":4096,"system":[{"type":"text","text":"Use
+        find the city the Eiffel Tower is in, then get the weather there."}],"max_tokens":16000,"system":[{"type":"text","text":"Use
         the tools to answer. Be concise."}],"tools":[{"name":"locate_landmark","description":"Find
         the city a landmark is in","input_schema":{"type":"object","properties":{"landmark":{"type":"string","description":"The
         landmark name"}},"required":["landmark"],"additionalProperties":false}},{"name":"get_weather","description":"Get
@@ -14,7 +14,7 @@ http_interactions:
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -29,47 +29,52 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:36:49 GMT
+      - Mon, 21 Dec 2026 20:42:18 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQa7EMQiiMvNXGwyB3h
+      - req_011CiFX8nh8e3DcLJdXqwSuc
       Traceresponse:
-      - 00-8c0e290e00c15f88251d95aa93bbdb71-f8d62c5ccea21d63-01
+      - 00-55970d3bd0927059717b9382495f2cea-415562ce792d0511-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=564.158
+      - x-originResponse;dur=481
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=648
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a5260126f9444f73-SEA
+      - a6d9b6643ee0981c-YVR
+      Cf-Team:
+      - 333bf0529c000399de56859400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQa7avwdwagLRz68jLr","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_0169qUaZrYvPsYVQMnPAeUpa","name":"locate_landmark","input":{"landmark":"Eiffel
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX8ns3fBt6BPm7jeE4B","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_018CUD9xouHtdLz55wYuMM6v","name":"locate_landmark","input":{"landmark":"Eiffel
         Tower"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":519,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":59,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:36:49 GMT
+  recorded_at: Mon, 21 Dec 2026 20:42:18 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"First
-        find the city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_0169qUaZrYvPsYVQMnPAeUpa","name":"locate_landmark","input":{"landmark":"Eiffel
-        Tower"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_0169qUaZrYvPsYVQMnPAeUpa","content":"The
-        Eiffel Tower is in Paris."}]}],"max_tokens":4096,"system":[{"type":"text","text":"Use
+        find the city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_018CUD9xouHtdLz55wYuMM6v","name":"locate_landmark","input":{"landmark":"Eiffel
+        Tower"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_018CUD9xouHtdLz55wYuMM6v","content":"The
+        Eiffel Tower is in Paris."}]}],"max_tokens":16000,"system":[{"type":"text","text":"Use
         the tools to answer. Be concise."}],"tools":[{"name":"locate_landmark","description":"Find
         the city a landmark is in","input_schema":{"type":"object","properties":{"landmark":{"type":"string","description":"The
         landmark name"}},"required":["landmark"],"additionalProperties":false}},{"name":"get_weather","description":"Get
@@ -77,7 +82,7 @@ http_interactions:
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -92,47 +97,52 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:36:49 GMT
+      - Mon, 21 Dec 2026 20:42:18 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQaAYnQQY2WxkVDaJSp
+      - req_011CiFX8qRqJGTPuMXgnq6F3
       Traceresponse:
-      - 00-1f32b4f953c6424ed6c903d649629470-4db145fcb82c5d26-01
+      - 00-842a14a19cd9bbb187619088d0475c31-f0488bc7d331130c-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=513.534
+      - x-originResponse;dur=434
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=652
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a526012bce01c078-SEA
+      - a6d9b6683a0e981c-YVR
+      Cf-Team:
+      - 333bf05523000399de56898400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQaAt8YkufVq41nTSMV","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01ADxYFxvqiwkEoNWpiRQGAy","name":"get_weather","input":{"city":"Paris"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":598,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":50,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:36:49 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX8qeUzJx2vrxGeVtmt","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_017Vw3GNwomwDLebPkCVrrnx","name":"get_weather","input":{"city":"Paris"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":598,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":50,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:42:18 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"First
-        find the city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_0169qUaZrYvPsYVQMnPAeUpa","name":"locate_landmark","input":{"landmark":"Eiffel
-        Tower"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_0169qUaZrYvPsYVQMnPAeUpa","content":"The
-        Eiffel Tower is in Paris."}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01ADxYFxvqiwkEoNWpiRQGAy","name":"get_weather","input":{"city":"Paris"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01ADxYFxvqiwkEoNWpiRQGAy","content":"It
-        is 22 degrees Celsius in Paris."}]}],"max_tokens":4096,"system":[{"type":"text","text":"Use
+        find the city the Eiffel Tower is in, then get the weather there."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_018CUD9xouHtdLz55wYuMM6v","name":"locate_landmark","input":{"landmark":"Eiffel
+        Tower"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_018CUD9xouHtdLz55wYuMM6v","content":"The
+        Eiffel Tower is in Paris."}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_017Vw3GNwomwDLebPkCVrrnx","name":"get_weather","input":{"city":"Paris"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_017Vw3GNwomwDLebPkCVrrnx","content":"It
+        is 22 degrees Celsius in Paris."}]}],"max_tokens":16000,"system":[{"type":"text","text":"Use
         the tools to answer. Be concise."}],"tools":[{"name":"locate_landmark","description":"Find
         the city a landmark is in","input_schema":{"type":"object","properties":{"landmark":{"type":"string","description":"The
         landmark name"}},"required":["landmark"],"additionalProperties":false}},{"name":"get_weather","description":"Get
@@ -140,7 +150,7 @@ http_interactions:
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -155,36 +165,41 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:36:50 GMT
+      - Mon, 21 Dec 2026 20:42:19 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQaDqUK1piNjr7Uf1yP
+      - req_011CiFX8tPvzgU2VPmoxcnhS
       Traceresponse:
-      - 00-71778244ee64c254ab5617f86578de93-06fcef16a4c0f191-01
+      - 00-e88df06029d077bf93a6e021cc7deb87-2e14531e4c874d16-01
       Vary:
       - Accept-Encoding
-      Server:
-      - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=575
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=500.744
+      - x-originResponse;dur=440
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a52601309ffcebea-SEA
+      - a6d9b66c7cf1981c-YVR
+      Cf-Team:
+      - 333bf057ca000399de568d3400000001
     body:
       encoding: ASCII-8BIT
       string: !binary |-
-        eyJtb2RlbCI6ImNsYXVkZS1oYWlrdS01LTUiLCJpZCI6Im1zZ18wMTFDZ1hRYUU5YUNmeHJEYmRLVWJuSGMiLCJ0eXBlIjoibWVzc2FnZSIsInJvbGUiOiJhc3Npc3RhbnQiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJUaGUgRWlmZmVsIFRvd2VyIGlzIGluIFBhcmlzLCB3aGVyZSBpdCBpcyBjdXJyZW50bHkgMjLCsEMuIn1dLCJjb250YWluZXIiOm51bGwsInN0b3BfcmVhc29uIjoiZW5kX3R1cm4iLCJzdG9wX3NlcXVlbmNlIjpudWxsLCJzdG9wX2RldGFpbHMiOm51bGwsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6NjcwLCJjYWNoZV9jcmVhdGlvbl9pbnB1dF90b2tlbnMiOjAsImNhY2hlX3JlYWRfaW5wdXRfdG9rZW5zIjowLCJjYWNoZV9jcmVhdGlvbiI6eyJlcGhlbWVyYWxfNW1faW5wdXRfdG9rZW5zIjowLCJlcGhlbWVyYWxfMWhfaW5wdXRfdG9rZW5zIjowfSwib3V0cHV0X3Rva2VucyI6MjcsIm91dHB1dF90b2tlbnNfZGV0YWlscyI6eyJ0aGlua2luZ190b2tlbnMiOjB9LCJzZXJ2aWNlX3RpZXIiOiJzdGFuZGFyZCIsImluZmVyZW5jZV9nZW8iOiJnbG9iYWwiLCJzcGVlZCI6InN0YW5kYXJkIn0sImRpYWdub3N0aWNzIjpudWxsfQ==
-  recorded_at: Thu, 29 Oct 2026 23:36:50 GMT
+        eyJtb2RlbCI6ImNsYXVkZS1oYWlrdS01LTUiLCJpZCI6Im1zZ18wMTFDaUZYOHRiTFZON3RITGZ4WHV0azciLCJ0eXBlIjoibWVzc2FnZSIsInJvbGUiOiJhc3Npc3RhbnQiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJUaGUgRWlmZmVsIFRvd2VyIGlzIGluIFBhcmlzLCB3aGVyZSBpdCBpcyBjdXJyZW50bHkgMjLCsEMuIn1dLCJjb250YWluZXIiOm51bGwsInN0b3BfcmVhc29uIjoiZW5kX3R1cm4iLCJzdG9wX3NlcXVlbmNlIjpudWxsLCJzdG9wX2RldGFpbHMiOm51bGwsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6NjcwLCJjYWNoZV9jcmVhdGlvbl9pbnB1dF90b2tlbnMiOjAsImNhY2hlX3JlYWRfaW5wdXRfdG9rZW5zIjowLCJjYWNoZV9jcmVhdGlvbiI6eyJlcGhlbWVyYWxfNW1faW5wdXRfdG9rZW5zIjowLCJlcGhlbWVyYWxfMWhfaW5wdXRfdG9rZW5zIjowfSwib3V0cHV0X3Rva2VucyI6MjcsIm91dHB1dF90b2tlbnNfZGV0YWlscyI6eyJ0aGlua2luZ190b2tlbnMiOjB9LCJzZXJ2aWNlX3RpZXIiOiJzdGFuZGFyZCIsImluZmVyZW5jZV9nZW8iOiJnbG9iYWwiLCJzcGVlZCI6InN0YW5kYXJkIn0sImRpYWdub3N0aWNzIjpudWxsfQ==
+  recorded_at: Mon, 21 Dec 2026 20:42:19 GMT
 recorded_with: VCR 6.4.0

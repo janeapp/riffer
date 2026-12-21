@@ -6,7 +6,7 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Who
-        closes on day 2? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        closes on day 2? Name one."}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
         answer questions about this handbook.\n\nRule 1: staff member 1 closes the
         stream clinic on day 1.\nRule 2: staff member 2 closes the stream clinic on
         day 2.\nRule 3: staff member 3 closes the stream clinic on day 3.\nRule 4:
@@ -340,7 +340,7 @@ http_interactions:
         stream clinic on day 1.","cache_control":{"type":"ephemeral"}}],"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -355,7 +355,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 17 Dec 2026 17:57:49 GMT
+      - Mon, 21 Dec 2026 20:41:29 GMT
       Content-Type:
       - text/event-stream; charset=utf-8
       Transfer-Encoding:
@@ -369,82 +369,79 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011Ci7jMftLBTnwmxsZsib96
+      - req_011CiFX5DtpzxwxiSpEL37CN
       Traceresponse:
-      - 00-2e4303b27d8d9e86ac45ba1b07cddb48-17a5ed2e2bf1db56-01
+      - 00-20128d41b1fc711c07da92195c4bd019-0ee5337f5973a12e-01
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
       Vary:
       - Accept-Encoding
       Server-Timing:
-      - cfReqDur;dur=524.745
-      - x-originResponse;dur=87
+      - cfReqDur;dur=540.243
+      - x-originResponse;dur=131
       Server:
       - cloudflare
-      X-Robots-Tag:
-      - none
-      Content-Security-Policy:
-      - default-src 'none'; frame-ancestors 'none'
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a6b7cff5af31b646-YVR
+      - a6d9b535dee3981c-YVR
       Cf-Team:
-      - 3326c04d880003f56f67d19400000001
+      - 333bef95a2000399de556e9400000001
     body:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011Ci7jMg41NkjVvc21ttBmp","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":10429,"ephemeral_1h_input_tokens":0},"output_tokens":8,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}            }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CiFX5E8xpHUXgZq2ktNyF","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":10429,"ephemeral_1h_input_tokens":0},"output_tokens":9,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}            }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}        }
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}            }
 
         event: ping
         data: {"type": "ping"}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}}
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}          }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQSnwYKEAgkGAI4AUIIdGhpbmtpbmcSDHa3Afy697+zDN2xvhoMvCqgypCUAGq2/IucIjBWZeeObbC/vpx45VZSf9RUEzDLFtwSiVWw/jPu5Mnymdkjb9oc18LGAwvLY38dbNYqvAXJyFJ3362/SQwgfBs1qERVVKcAjD/0XPWxI72uyDRhFDRpD1CH5lZgj0DS4ZfqCgvFv91MeeveIpC9Ct79X5tcYIQ41oJZyfcuBhMA48++sKfGET2RDEVg45QWTgcPpFOneyn5XRSq25zP2argZIU7p1aXwEIuRrGYsItPl0I1N13cZbOIZejafNrHTtm+qeiNOCIje4tbuHkZL3nNKqTUOJgU+yD+ZOObzQppZd/JwCgRlPMMdmMbaOwSOCB+CVdkc70uVGrcNT4gSu+b6Z1QQtuim9BupgJNKTI9ia7G6a0VmDx3aAxr5hAn5M9ySNTczCZVlqocHiFGVXiMRxE41Fe9YTeu5WDW04Ja8EoSAV7sTWIiyzqgpqRzyasZ9H7IsekIgHkdLESaqvt1c//o+S2GpDgB43P/eaeY3Chx/QCCu3/Yu3Ik3U4e7m8tIC0FWSS95ugP1dG51NXBiS5nBCdNeIqZOuOZ/el0ulfincODy5J1x2qJaYBQyeGYt9yy4z23tTlXOQiM/GmcHKLoOqxvVIvFBoAJTtXL3zd0rgnWiEx9ZbdDk4WxqAKRT9ywEfQdZSdVrZ0sZlyCoQUfbGXUwCJiEuQIw1eVUrjdKjfsSjUlg35rx4VXk4NEDsMN4GBAm8O6wfm36qsLpquLQGS+5YsU05kYBSuFbJlexb5jZoiwPwzl8zygZodOffwbglUZhFMsbVIaxFLqFU0CtSgdf0payaCfY1mijg/jlpCGXT7FEu+SQgrlmkepFIR6Smn6frTrXTugQlhJYtpt7neuwxKmLoQYyVhM9XIIgIf59Z7nc0yzwYRwRwyHeLLYIj92cZYGy8o3zYXol+oGCeTu+CS8KN59WVjPdJFLbbK02lGrO2Pw4WOtuZj1ue7sKJGrAq/Bc69Cxds4bvAmxWerNqW4v2khstrXGAE="}       }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQS0gUKEAgkGAI4AUIIdGhpbmtpbmcSDBKcQtgOz+fEKdbSLxoMrhUPCi6FRiR6Dtw3IjBvmzjVwFdb20q2LnNuYbP8TsNvekLaV1vJ7NAWVio52kR6EFCK+31o5jd8X6V3P4kq7wSsLPpFe64Yfqp3amScupJ7QJy3+oC/pT8Z3a53VEx7FfyhvueLkzuBJFVEGgOpJU6JWaAFOp0pP/qVHknNzIXg8e0zQgqQXgEWqMBZQnBgxoWCSJpKHUhp3stGYDdFlvsTjsUbBqBs70tFYBemkwE9dpP+3AGpWgaf4buVE+1cYRVzSWJwfG4pdJNTZkoMaCy8ZkiUlhEcSeQwS5RSvT44MzC+Jq9Je60lIuMK4ixV03bBUtqKEFA8+ax/Dmbvzq2/iye2i1ni3lZrr92AYKpJOWdXw7vcZxu/K6ykr7v6gvA+spZ6UMlcuSENcbCVc6BG3nDa3xjpcJa5HL9KwDCBXmz/1O9Y2xcvBLhnBSJPsMw7arFT4QjVSkRN/H2wxAByc2gerqM9ilTtS4Fh/A3L3NWqrx+7QujcKk6KkQUJ8bry3rkVv6SxSS202YIBEj5q7ff7ZJI9qO00lAashj+H73JjqnRJ2fSU5mHUoOI6z6vd5uzOyI6IAmxR1Ln6ljWqoXj9XgnNTMQwruh5mOnRhPJ0OQmpAwS6C+Dxi9gjyA76IQhF2R24xxPv0k56/tksQ/gj093J3275+G9FFPRo4tTWCQsbCs7oA9DJAE3sAbBNFLTML1TQk0esDwH25DMz2DMqFdSUG1X9nV7O9gEO3NpuluVB+kmhWZ58kCfr9dC/cFDBkMiGamyM3gYY4Su2eJ8yKWeMo69BBN2NxyDuJbuXHRkGIoSC2o6wNn06rPnV0m8COdVrDSMYouvHCD3akrSlX5Fl7mhHruVwMqccYadS3HD1h02U/LXIW9yQFpABJ2nFphKNIJznDLwbEhgB"}        }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0        }
+        data: {"type":"content_block_stop","index":0            }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}
+        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}          }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"**"} }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"**"}   }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 2** clos"}     }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 2** clos"}            }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"es the stream clinic on"}          }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"es the stream clinic on"}   }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" day 2 (Rule"}     }
-
-        event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" 2)."}            }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" day 2."}}
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":1            }
+        data: {"type":"content_block_stop","index":1           }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"output_tokens":99,"output_tokens_details":{"thinking_tokens":69}} }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":10429,"cache_read_input_tokens":0,"output_tokens":54,"output_tokens_details":{"thinking_tokens":31}}     }
 
         event: message_stop
-        data: {"type":"message_stop"            }
+        data: {"type":"message_stop"         }
 
-  recorded_at: Thu, 17 Dec 2026 17:57:49 GMT
+  recorded_at: Mon, 21 Dec 2026 20:41:29 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Who
-        closes on day 5? Name one."}],"max_tokens":4096,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
+        closes on day 5? Name one."}],"max_tokens":16000,"cache_control":{"type":"ephemeral"},"system":[{"type":"text","text":"You
         answer questions about this handbook.\n\nRule 1: staff member 1 closes the
         stream clinic on day 1.\nRule 2: staff member 2 closes the stream clinic on
         day 2.\nRule 3: staff member 3 closes the stream clinic on day 3.\nRule 4:
@@ -778,7 +775,7 @@ http_interactions:
         stream clinic on day 1.","cache_control":{"type":"ephemeral"}}],"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -793,7 +790,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 17 Dec 2026 17:57:50 GMT
+      - Mon, 21 Dec 2026 20:41:30 GMT
       Content-Type:
       - text/event-stream; charset=utf-8
       Transfer-Encoding:
@@ -807,68 +804,68 @@ http_interactions:
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011Ci7jMjqDTz8hJ3WwkrR4n
+      - req_011CiFX5H64useifa6RDYJ6m
       Traceresponse:
-      - 00-e44e69be9465e11481d27dd08d10c518-e02c54ae17a34894-01
+      - 00-44c9cdf105bcca4338cf77cfd94f1d53-4988e8fd90647174-01
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
       Vary:
       - Accept-Encoding
       Server-Timing:
-      - cfReqDur;dur=529.686
-      - x-originResponse;dur=71
+      - cfReqDur;dur=494.142
+      - x-originResponse;dur=120
       Server:
       - cloudflare
-      X-Robots-Tag:
-      - none
-      Content-Security-Policy:
-      - default-src 'none'; frame-ancestors 'none'
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a6b7cffb5ae9b646-YVR
+      - a6d9b53a9e50981c-YVR
       Cf-Team:
-      - 3326c051100003f56f67e47400000001
+      - 333bef9898000399de5574a400000001
     body:
       encoding: UTF-8
       string: |+
         event: message_start
-        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011Ci7jMjwfZdjEBr6mCoNCZ","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"cache_creation":{"ephemeral_5m_input_tokens":15,"ephemeral_1h_input_tokens":0},"output_tokens":3,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null} }
+        data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CiFX5HNBcrRLmFZ3HKXif","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"cache_creation":{"ephemeral_5m_input_tokens":15,"ephemeral_1h_input_tokens":0},"output_tokens":9,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}          }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}
+        data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}               }
 
         event: ping
         data: {"type": "ping"}
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}            }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}       }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQS0gUKEAgkGAI4AUIIdGhpbmtpbmcSDMh+KOlhB6YjcGaPwxoMDCiUBbSVjLE2WPTPIjAL/NIzi6BTWWw1CKmbrdsCC6YcmMdNz3XZ4lA55uKuAsNgHXTqvMNEhFuOEqP6M3Mq7wTzRvKHxlO5ZWFlaWqVnsqOdpBzxxXEkeRjZzdqbPXq1ETdGOidJw8sRiESoUHtHpvVt1O6lknt534Qnc3unOhhhvBIoqL8XadN9z2SpduRdoZLhWCxF4Q9lOiyAFTYzYvmmDKMdS8MFMtS30CsubEqp1q6zk6plBrQ6xpWHyk4vLigfWufzaKytpp2ywGeN5tZHZkR1XUpSEzRpGAs96lPgVF6vHA+LRSmADXAp4z89A2kpje9XSih8SZp71u5bqFfGgjF6Wufshsa+k3ZG0ar1nCmLJsRrjivRcJ2SZ0ZmSSJQ+I6sHywUXqxLvV87586aJy+dFMyPCjVekMdezL24LHb+rRuJ37rsffOQhpeMf0lIK4aieEsZ6OuDNt975LqwbaGRd8bujil2w5QkSj7AxN5n7hbnWDZrQtNs23sDCWMWMzZwk1zI63omsJ68REuBM7J9wrMA9kJjGQXLw2MfHUjS2jgwbM/zpWbp5dQRRKnxa6xfnMQQWV5KDyZ+Dl23kr0MU4DFs++i5D+VNKC9VlHlb2PljHpoRV2U4Bcj8H1fVZhUhvPLzJKRWVvSVflQHsYIZ/P7KcyAq7Lk1pLRGrXLYEbIcmXBvttV8nY8OcW43gIWhtVPmoiZSBY0TiPUdREb1eYvXZkDSTrEMXLzhAC5j0zDhSKEYwfz6CBaEB4sgtg2wdw7hJiKC3kEN0+1ktuxnPG2DZdvuzPjkMOhCxInt7AMqIDua1Adi+mWTft/2pMqHQUAxXdarmVaDqtoTQ5MAuYp3GoOvhpayy+RvDEYXaiQVNB6dUO2oWLti83/5oZrlSrJl5+oep4RxgB"}         }
+        data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQS0gUKEAgkGAI4AUIIdGhpbmtpbmcSDNc5Kl+t/5n4unG65hoMzqG+xesqSFU5vkvWIjDokzq8JxeLXBK5f5gZDhJ7yn/B/I//NSgWNTtDXjWud42sBT7rhXT1ALBECfTqy7Eq7wS6RBZZ+1bHl5noAyce8OFNfOt2NI4uowCQw+aoRjVtABBaIKFgp8n9HVi27hjHaeYKek3qDKFHdNFvGJWOKAoqPYNMuKXV+olGPc46sLF23AJ7KMmKvIN3/rE4j54M3UcxezmkOcH85VOrElO1olFF2uxqpPqyOXNxqAwE4PWNTyXRI+9sNJA7Puu9zTtrDuOv3pCDF45XdCFtZhLSbPatH5QLCa4FscGL5/1dtyBw1LBF9Z2YzqNMAgcQDHkFwDiEFWly3whaGi419xqA6qDAaScSEiHa5vEHOPF0Q6dHUIrjktULdv6O9fZ1EvoV5TLeOreQJUkBTdbzG+/9qPZ/MYyR1sTu2QBqheMpwqMIpbNAU9z+GQnSWSmpCfCNuVACwu2xDjoJ7sVlBm9twA+guvYfHlHEy67Wrqc0QMLYOsHkFULyw8hOcjKD6TREixY+gc218402ivoMMkNn7IsWDosXxgGBAznRokUJSN7O7BtouNDqam05VCDwWTNXdegYB1NN5W8/VfaxXqfQR+Y+g7297qe++kn8R4HYX5sndxDEJ7mpk1eD9RgboQSuRBvC7rQZZIp6F2BzbfHZ1JGqOl7/vJLonmbahFSCVwaARg/lTGN0iqR2PyFUiz3t2sArKvDog4DT6pu8nhYcsoFLisVKv+f15RfZZoj7Dz19rFOKMUElGsk/zLAiASlFUvLW2VrgvtroQSpcnHJsHQZ8XP/FFrRfBzxSm/v8KT4HzDfWMsfxbQLBXx3VMIbI6xC+R9D4JtDGXZ0o3zRhV624TYvPCArjNBV2Ak7B0SKTCtZNCbmSRJu7ij+UsTG5TRgB"}           }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":0}
+        data: {"type":"content_block_stop","index":0          }
 
         event: content_block_start
-        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}         }
+        data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}             }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member"} }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Staff member 5 "}               }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" 5 closes the stream"}           }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"closes the stream clinic"}    }
 
         event: content_block_delta
-        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" clinic on day 5."}    }
+        data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" on day 5."} }
 
         event: content_block_stop
-        data: {"type":"content_block_stop","index":1        }
+        data: {"type":"content_block_stop","index":1         }
 
         event: message_delta
-        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"output_tokens":53,"output_tokens_details":{"thinking_tokens":31}}     }
+        data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":4,"cache_creation_input_tokens":15,"cache_read_input_tokens":10414,"output_tokens":53,"output_tokens_details":{"thinking_tokens":31}}              }
 
         event: message_stop
-        data: {"type":"message_stop"        }
+        data: {"type":"message_stop"           }
 
-  recorded_at: Thu, 17 Dec 2026 17:57:50 GMT
+  recorded_at: Mon, 21 Dec 2026 20:41:30 GMT
 recorded_with: VCR 6.4.0
 ...

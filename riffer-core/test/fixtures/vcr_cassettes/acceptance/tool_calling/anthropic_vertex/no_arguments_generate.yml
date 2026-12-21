@@ -6,11 +6,11 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"What
-        time is it?"}],"max_tokens":4096,"tools":[{"name":"get_time","description":"Get
+        time is it?"}],"max_tokens":16000,"tools":[{"name":"get_time","description":"Get
         the current time in UTC","input_schema":{"type":"object","properties":{},"required":[],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -24,24 +24,24 @@ http_interactions:
     headers:
       Content-Type:
       - application/json
-      Internal-Input-Tokens:
-      - '365'
+      Request-Id:
+      - req_vrtx_011CiFWoUv2MSRKwGNB5NdZT
+      Pinnacle-Error-Category:
+      - no_error
+      Stream-Reported-Http-Code:
+      - '200'
+      Internal-Context-Length:
+      - '100000'
+      Date:
+      - Mon, 21 Dec 2026 20:37:56 GMT
       Internal-Weighted-Total-Tokens:
       - '495'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
-      Pinnacle-Error-Category:
-      - no_error
-      Internal-Context-Length:
-      - '100000'
+      Internal-Input-Tokens:
+      - '365'
       Internal-Output-Tokens:
       - '26'
-      Stream-Reported-Http-Code:
-      - '200'
-      Request-Id:
-      - req_vrtx_011Ch1jvFmgSEaY6BtxekoMn
-      Date:
-      - Fri, 13 Nov 2026 22:47:09 GMT
       Vary:
       - Origin
       - Referer
@@ -60,6 +60,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jvFnvtLzzf7WNEep6g","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_012rSGTwumZxvEt6bwyCfJgC","name":"get_time","input":{}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":365,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":26,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:47:09 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFWoV5whiUkWhLw828y4","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_vrtx_01UQi9nCRzEHGPPeu971BiuF","name":"get_time","input":{}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":365,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":26,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:37:56 GMT
 recorded_with: VCR 6.4.0

@@ -6,10 +6,10 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Say
-        hello"}],"max_tokens":4096,"temperature":5,"stream":true}'
+        hello"}],"max_tokens":16000,"temperature":5,"stream":true}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -24,7 +24,7 @@ http_interactions:
       message: Bad Request
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:37:09 GMT
+      - Mon, 21 Dec 2026 20:39:12 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
@@ -33,29 +33,34 @@ http_interactions:
       - keep-alive
       X-Should-Retry:
       - 'false'
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQbexbx9pEYwEJSMppN
+      - req_011CiFWu7ki8V4pAmWjMiMCJ
       Traceresponse:
-      - 00-653b4caba3c1e3bc5fa475c022d5b042-cd093fc7a52b6e86-01
+      - 00-c3403d272d3efc48ec6705343eb92b77-16ec7fc10be4e381-01
       Vary:
       - Accept-Encoding
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=154.126
+      - x-originResponse;dur=75
       Server:
       - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=113
       Cf-Cache-Status:
       - DYNAMIC
       X-Robots-Tag:
       - none
       Cf-Ray:
-      - a52601aa19e1b0ad-SEA
+      - a6d9b1dd1854981c-YVR
+      Cf-Team:
+      - 333bed7e26000399de52799400000001
     body:
       encoding: UTF-8
       string: '{"type":"error","error":{"type":"invalid_request_error","message":"temperature:
-        Extra inputs are not permitted"},"request_id":"req_011CgXQbexbx9pEYwEJSMppN"}'
-  recorded_at: Thu, 29 Oct 2026 23:37:09 GMT
+        Extra inputs are not permitted"},"request_id":"req_011CiFWu7ki8V4pAmWjMiMCJ"}'
+  recorded_at: Mon, 21 Dec 2026 20:39:12 GMT
 recorded_with: VCR 6.4.0

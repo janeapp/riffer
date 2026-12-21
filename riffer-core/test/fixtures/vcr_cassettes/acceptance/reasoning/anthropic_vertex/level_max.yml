@@ -6,11 +6,11 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"anthropic_version":"2026-10-21","messages":[{"role":"user","content":"What
-        is 17 times 23? Reply with just the number."}],"max_tokens":4096,"thinking":{"type":"adaptive"},"output_config":{"effort":"max"},"system":[{"type":"text","text":"Be
+        is 17 times 23? Reply with just the number."}],"max_tokens":16000,"thinking":{"type":"adaptive"},"output_config":{"effort":"max"},"system":[{"type":"text","text":"Be
         concise."}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -22,26 +22,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Internal-Weighted-Total-Tokens:
-      - '231'
-      Request-Id:
-      - req_vrtx_011Ch1jkbvrmwknmyvF46XxS
       Pinnacle-Error-Category:
       - no_error
-      Content-Type:
-      - application/json
-      Stream-Reported-Http-Code:
-      - '200'
-      Date:
-      - Fri, 13 Nov 2026 22:44:59 GMT
       Internal-Output-Tokens:
       - '40'
+      Request-Id:
+      - req_vrtx_011CiFX68K137ps4jupHoTqr
+      Content-Type:
+      - application/json
+      Date:
+      - Mon, 21 Dec 2026 20:41:41 GMT
+      Internal-Input-Tokens:
+      - '31'
+      Internal-Weighted-Total-Tokens:
+      - '231'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
       Internal-Context-Length:
       - '100000'
-      Internal-Input-Tokens:
-      - '31'
+      Stream-Reported-Http-Code:
+      - '200'
       Vary:
       - Origin
       - Referer
@@ -60,6 +60,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jkbwMEBY2oaLkScVCe","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQS8gMKEggTEAIYAjgBQgh0aGlua2luZxIM1STwDSjpFQoiy5m0Ggw9gygyygkgX3MX79IiMMUl8UNO8u2G9JleovQF+oxbYw8GiRvQTNHY3g3JbqcHwbLu6jxA5RwnUC9CM5s/biqNAxIQmJxBPS8NCWoR8T88U+Q03rNDSYVTZnu1IqbgiH4Ck7tLIRB/8CpQqBO3dCTDunn4/iVFzsJEGeTqj7w4QEVGyGwSAz8pJADGmVNE7E+ewOjMs1+gM4aPhizzY+GAlhGwPPMS98WDv+EYtLX3LvpNVrgNwbvLutPa25m+xFH103bPArmcX6z2RNOKcoG6C27mhqKih7thP5EB6oDPDEOOA2JrtbBAP+clNJZCAMAnMrBa3GvOCxqnpfDkjrf1rldO1nk8b/B2926LphvOzoe/68secCIJUXxbCh8DdC+Sw4WinCsHRHzRH6tBOjqvhYs9o+hy+qsz7f0uNqaVsUuEhEMBdw7HhA1zY+mlyUnrhKKm9NnV0AlpourGvCHMDQeI9bddmAeAIeHnG6acOYS3p+8Z3vKjXMLUY6Lg00dnLrpn7exqq1cYj/dM2keBjRfkXxH0/l4F8CwzSrZa0GiVLBkl3ttlVz8YxvN7IZv/+o3MG9y9bM4JaqJqg63s3m+AWMTd6oue0MzklAcYAQ=="},{"type":"text","text":"391"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":31,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":40,"output_tokens_details":{"thinking_tokens":37},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:44:59 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFX68LzNB4ewdb61Aev9","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSlgQKEggkEAIYAjgBQgh0aGlua2luZxIM0Lqv13Z7a4wWlITAGgy+J3uhHOAkOGtpsUQiMEZNn6044MPJf1HkprJIZQ9QLXbUyEuHQ8EmBJJNZIlWeizz5AMNp2SIGpAIOuIkdSqxA7hafI0s/ZSt2sLsVJWbsRqjixAwEk6As5bW1kV8KM6YB9IXLbr7Ntk5UNxK7+63hbiTMIxblBq+kmJ5dqVwYy/kbHe/85n1LULlLJ+0dhV65LcLEOJ8sSYQW/vJy1+4Gf/woV0tVmjNxUCZAHwpuyvbRKHExD1fRqwoAj+UDtxfIh62NNGyjWuuQGqHdWVA65quh3gL51QVtzzzOODaVhQBl2ZwRF4fvvKMDG+el15KoKC9IsAYp8QTrjwUncy3OGqlRLBCIQKZInlcYV9h4XoFveQhBbeW1MszfAs3RK0v0ob1PyAvoGqftZ9ZAQ8a4UcoNOHCtMw0t6q2VdaxonU5/GIVgB3VSS/q/In/1l82Jjwzqa6/JcyPJD6+ChjtS6oVqCue8lycE5wxHrlL7U5JeiVSEbea/dcRjRpKCFcNjcp6mKuaBthI3mI4wb3ItmSmkywjpbhqBp8cIZUCd0c7zS2uMWj49aRG/Q5DjA+uNnrMibKLCd0Ferej2zcEgiYAeCRouV2BSjWoLMJIMfZ53T0G+maW8egpeZ0siB5f5RfmfTYwxsIO7BnnvbebwT0YAQ=="},{"type":"text","text":"391"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":31,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":40,"output_tokens_details":{"thinking_tokens":37},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:41:42 GMT
 recorded_with: VCR 6.4.0

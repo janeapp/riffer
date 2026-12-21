@@ -15,10 +15,10 @@ http_interactions:
         or zip code\"},\"country\":{\"type\":\"string\",\"description\":\"Country\"}},\"required\":[\"street\",\"city\"],\"additionalProperties\":false}},\"required\":[\"name\",\"address\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"name\":\"<string>\",\"address\":{\"street\":\"<string>\",\"city\":\"<string>\",\"postal_code\":\"<string>\",\"country\":\"<string>\"}}\n\nOnly
         call tools when the request needs them. If you can answer directly, reply
-        with the JSON object right away."}],"max_tokens":4096}'
+        with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -30,26 +30,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Context-Length:
-      - '100000'
-      Pinnacle-Error-Category:
-      - no_error
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
       Content-Type:
       - application/json
+      Internal-Output-Tokens:
+      - '260'
+      Internal-Context-Length:
+      - '100000'
       Internal-Input-Tokens:
       - '351'
-      Date:
-      - Fri, 13 Nov 2026 22:45:41 GMT
-      Internal-Output-Tokens:
-      - '161'
-      Request-Id:
-      - req_vrtx_011Ch1joipS6N93HkFQi13Aj
       Internal-Weighted-Total-Tokens:
-      - '1156'
+      - '1651'
+      Pinnacle-Error-Category:
+      - no_error
+      Stream-Reported-Http-Code:
+      - '200'
+      Date:
+      - Mon, 21 Dec 2026 20:43:47 GMT
+      Request-Id:
+      - req_vrtx_011CiFXFJVSA6r28E4U88Cgo
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Vary:
       - Origin
       - Referer
@@ -68,7 +68,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1joiqAmS9aFahJmB9sP","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSogYKEggTEAIYAjgBQgh0aGlua2luZxIM/cZDOMyvMYKHlQHNGgwxoYnn19fUe8mZ7OIiMAivHnOuSsv69TF3cxkrB2vR+86n90+tlcwRTD9m+U0aRPe8AcEdb0Zj7P/FGatbNCq9BWvb94wTFXUkKO/q3Yin0114GRdflyTf7i8el6VhuHtC4Hk+HHth4ZUv1RJRihW2abcNFWFIXhcz9K6rtcNPNZdEY86ZXSw5gScfwHTo3R1eNnEABm+//9KuMCf0GDSop8fdhks5QXeMNlt+P8fHg/vprNveH4hp+DUR9P1j6esxmitR8nr2YR6vvsY42zAKCFG+8QTFBSeVLz3+H9h6ql3OPzp8zanfyEanYxgOGsIoYAeXgvWNvLIFOuak/kHii9Y+yAGFn1XjozcYdKrAH7ZC81Lm2rZW/OMLLJ7rZLgLG4p+CR/uBoAYZacx0KTGHrzkvMwB+ugn2VViS+eE8IOztfukxKWXMT56uzbibTapcfKMXVNc23OPBpFgzHIlhg4e8jayyk5pHa47cSAaAf3yTT4qW+X6bXCflkcFj9jego17aKGyHGS51Lv3So6gVhyX6dkm3tKIstlQhf8WgrpWZy3/K20uBmM2qg7np3qGkfCeqfuUTdbk11zDfHSFLxJ4OrQGGSWEJA283Ok1YFCN71g2qkEdiXsTrkvKzjm/YEJlo4kiyPnb3HVYV0hcHY5fUaABOIir/9QPm9edIEHTBgDycIuJh0go2ecGxT3GVPDvJuMRkMsidZKEY3JXAt62kvtJvdSobKyg8NpSZYGA8Iok53R4N+CjZqae8T8HCZt1Am8hmILwFuvrzL7HdsYsLBy/wlBIYB2CJulES8M+CFJsIlCgWynv6wgRSaW9Mj0/2qGwu30TN5qCkKZvnOG4K7l7GONcVvRg9FOZqUbK1Zl99nfSNSZNYMi2oqxDh8EOd6KB4JUw5uQU8Zu8FL83pDRK+sajhWzDBdq6wD8Mu+O4X6DYHi8cZTRKSmqwc7eAyw+jC/eEcjXVTwn5S/08vQ4IEOn+veDE0w6d8YJMMQgfG++nucterNAzGAE="},{"type":"text","text":"{\"name\":\"Jane\",\"address\":{\"street\":\"42
-        King St\",\"city\":\"Vancouver\",\"postal_code\":null,\"country\":null}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":351,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":161,"output_tokens_details":{"thinking_tokens":116},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:45:42 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXFJXfiq4NYdq2oNyFA","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQStgkKEggkEAIYAjgBQgh0aGlua2luZxIM4O66SIsml0WDMBUfGgxRIWHEdRbVxzQ1u18iMBotapgdzPPqKuHArKB4g9VI40ND7BjuARTbSgY78bsLaRkf5YHtKYnVjUih3hlwbSrRCJqnhXyQS9dCTxbTnGI8SoAgj4j++SOcbhXHZZvWrlTzyPCRsR3t9319arGwbYc+8ko9ZJWz/sl9SNrH5ZUp+GSSPNsAw8PkECBPgrx1rhs80+/Ifl/+3AplhLgOnDQUcByMKR/9RHVapwgGAjI/c8ZEzYZqjsfynVhtKdSmIkPb/du6CZm5uu7lSN+lR3g81sbbCWQwV5CMriiugzVJ07MRBAhhq5IG72PUR2x7Zh/9H5AW1c9guEKFdA+WHd9Ueeklfcy/zyCQ8h5x9FAQXi+MFEMilglbOKdb3bw5GVXXi+Nts/DtEadW4VrGyTx8C9ajKbcJ/Xum4tx8QnMT8z4J/KKpFt8Umvf4nvuL/HOJO62q5VZfTCljkYJ1kNQ23iaO3TJSNgHb4i+CKoS8CYh06QXFZpG3CgdmoCLFpNHpJst4wzl5b8iWDqp5wtPTyu96/GhRlJqwZR2z9ijscukRZyaGePmkUWSkjRMVZmiQrpODwaRCo/dirCGEazlezxnbEoLsv82W7sjCEqCqX0XciaDxgocNt8UxC9BQWB79KYw5dAyiY5K1jfMZ/7XiQBui/LGe9YnqzfZmSS/jS0K3Dj9ReGqqfHrR2gcL+aoflhHxplBlwxQ4UoVLNXGkHJ/kMMx4+aON58D0dHYBKUg5miHoIHSfqGMl5SdUWTYjNWlcBHR35y+jfKrAEsLYIZdErRNwV9/U8HKBnuWjxHiVP7YTz/IZRX4tSAPq0ew5GoifL8HVWu61xvYcfnhNlpU1fS0XTbc5cKxbFpfjWDLLWigszvA4Pw6Suivt2cdzC5haFSybngxMBCwZvCeJzSSoxOuSmTwJR2I7vIz1Lf/9OsvW+SaVaSwKPcxesvsZSVwGi+hs2i983IzWXQ9UfRi5JU2IwDVVTghYH5oLWXR0LdJXvEvOnf51sstgwaV76wh8yeFTGgb9n/rDGVr6ngdyQsk0L7c80kUnQ99IK+ht1zkf2KtC7uRH/bnoIYT+Xc7QerspegIG4672YuHzqWY3laAL/ojGsatS3b4NBJA5wLkom+ImQY5m4ZZrKEYtbXWkhFYpkthCuTnFnHNbS1pPk3olJt8opti+HwX1xYWjDz+WdlvAm1p1JPBwJdLxgZ0CSHMkOOU5SnGfuOUAlWNjCxQ7E5ha8cvilMLrGu3xQu4AdAj53Xw42vEittUQeQN8TLfOfD34Atjg6gb1Vf8+wjLwSM5xB8LQacvG1wKoA8DtOYJWksoekfapo0LtCjYcLp746buGCoCG36weCm3ozFEC52Qyj5TELyVspwPAJr+G+Nl2S0ycU3ehtIrrymQGK4C8ZqJpwW0fL+d1PTC05v4V3aVyKVRGFM6/QBbEN7SGrOHJgkuzYIu/SVanlAC733xmbf3jtj7qeeJzFLte+hTIjHYihayXmHJUWzw0RAhWO9cruvbNWP22PTcn0D/l3+9ZuPKKzhaI1sg6rPAYAQ=="},{"type":"text","text":"{\"name\":\"Jane\",\"address\":{\"street\":\"42
+        King St\",\"city\":\"Vancouver\"}}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":351,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":260,"output_tokens_details":{"thinking_tokens":226},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:43:47 GMT
 recorded_with: VCR 6.4.0

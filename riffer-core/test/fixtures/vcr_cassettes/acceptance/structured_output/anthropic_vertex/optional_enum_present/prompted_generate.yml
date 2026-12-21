@@ -12,10 +12,10 @@ http_interactions:
         name\"},\"session_type\":{\"type\":\"string\",\"description\":\"Type of session\",\"enum\":[\"in_person\",\"online\",\"both\"]}},\"required\":[\"name\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"name\":\"<string>\",\"session_type\":\"in_person
         | online | both\"}\n\nOnly call tools when the request needs them. If you
-        can answer directly, reply with the JSON object right away."}],"max_tokens":4096}'
+        can answer directly, reply with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -27,26 +27,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Date:
-      - Fri, 13 Nov 2026 22:46:29 GMT
-      Internal-Output-Tokens:
-      - '23'
-      Content-Type:
-      - application/json
-      Request-Id:
-      - req_vrtx_011Ch1jsGdgtYheD3dbv46R9
-      Stream-Reported-Http-Code:
-      - '200'
-      Internal-Weighted-Total-Tokens:
-      - '332'
       Pinnacle-Error-Category:
       - no_error
-      Internal-Context-Length:
-      - '100000'
+      Internal-Weighted-Total-Tokens:
+      - '332'
       X-Vertex-Ai-Internal-Prediction-Backend:
       - harpoon
+      Internal-Output-Tokens:
+      - '23'
+      Stream-Reported-Http-Code:
+      - '200'
+      Request-Id:
+      - req_vrtx_011CiFXP6ijDW898L6jyNSBd
+      Date:
+      - Mon, 21 Dec 2026 20:45:32 GMT
+      Internal-Context-Length:
+      - '100000'
       Internal-Input-Tokens:
       - '217'
+      Content-Type:
+      - application/json
       Vary:
       - Origin
       - Referer
@@ -65,7 +65,7 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jsGew26iNRFprkuGEX","type":"message","role":"assistant","content":[{"type":"text","text":"{\"name\":\"Yoga
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXP6kxkNUaMJ2RtGwTZ","type":"message","role":"assistant","content":[{"type":"text","text":"{\"name\":\"Yoga
         class\",\"session_type\":\"in_person\"}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":217,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":23,"output_tokens_details":{"thinking_tokens":0},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:29 GMT
+  recorded_at: Mon, 21 Dec 2026 20:45:32 GMT
 recorded_with: VCR 6.4.0

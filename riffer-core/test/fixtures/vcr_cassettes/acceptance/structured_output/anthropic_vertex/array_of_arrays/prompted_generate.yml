@@ -14,10 +14,10 @@ http_interactions:
         boards\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"x\",\"o\"]}}}}},\"required\":[\"rows\"],\"additionalProperties\":false}\n\nExample
         of the shape (placeholder values):\n{\"rows\":[[\"<integer>\"]],\"boards\":[[[\"x
         | o\"]]]}\n\nOnly call tools when the request needs them. If you can answer
-        directly, reply with the JSON object right away."}],"max_tokens":4096}'
+        directly, reply with the JSON object right away."}],"max_tokens":16000}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Content-Type:
       - application/json
       Accept-Encoding:
@@ -29,26 +29,26 @@ http_interactions:
       code: 200
       message: OK
     headers:
-      Pinnacle-Error-Category:
-      - no_error
-      X-Vertex-Ai-Internal-Prediction-Backend:
-      - harpoon
-      Internal-Input-Tokens:
-      - '354'
-      Internal-Context-Length:
-      - '100000'
-      Content-Type:
-      - application/json
-      Internal-Output-Tokens:
-      - '218'
-      Internal-Weighted-Total-Tokens:
-      - '1444'
-      Date:
-      - Fri, 13 Nov 2026 22:46:12 GMT
-      Request-Id:
-      - req_vrtx_011Ch1jqz2nGvfHrBm2NAGa5
       Stream-Reported-Http-Code:
       - '200'
+      Internal-Output-Tokens:
+      - '292'
+      Internal-Weighted-Total-Tokens:
+      - '1814'
+      Content-Type:
+      - application/json
+      Request-Id:
+      - req_vrtx_011CiFXPV9rp4DTwd5D86Np4
+      Internal-Input-Tokens:
+      - '354'
+      Pinnacle-Error-Category:
+      - no_error
+      Date:
+      - Mon, 21 Dec 2026 20:45:38 GMT
+      Internal-Context-Length:
+      - '100000'
+      X-Vertex-Ai-Internal-Prediction-Backend:
+      - harpoon
       Vary:
       - Origin
       - Referer
@@ -67,6 +67,6 @@ http_interactions:
       - chunked
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011Ch1jqzChPqkkj49BPkmiV","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSwQUKEggTEAIYAjgBQgh0aGlua2luZxIMMOiNFLPnAJ/mIZfgGgwUA/AG2cmMuSBmcYAiMNT9qOt6leXbfxQwNc5uD2hRKoehUX3Emfwv7mexMvwL77K5+sLoAFFdnc+cD5JmeCrcBO/P8BPOhio5IYQcqMuL8tMHYjeGsC/hJ1tq5QTY4WCtMHR/eipitFNio9cN8s7IlRB8Vc0r1+RIASFnHDQPNmVEw5+3ZLG3tILRZtnJwMo02M/gsMiv6MlcoRFwxKPC3myf69Uec2EjUtssPgiYBJJX//D6CzIVD1+TTZ9zxVxYD0gXMvF3lVoPhP674kdgTj7qM+UVR0hJPfiqXIZmHh1OLhaEVRRBhuofBQcLulNUWuaTBFxX69p62ikkgTvUBBH76qQQtd6XLaZLKzhwYB0QnEQ/NplM/xKhNrjod9hXX7MAskTNVBB0GeHQO1bE9IgE28L5jcSydIH7Wn6FRtwFPqmG9XmqEMMsK1Lop1zkUpZEDn1+czVwv/e7EoQwLiKeR78/MNq4Eqv1IgX1NJFEF7CXOHBpG6osVdJFxYzIxuy/a1IumhnjkaTJlLsVuVpx1I3fXvLNpZxboebh0vJSZlSwX+x7836r+POBrV9/AvspEjgHGUxpmwo+N29XHMp4CDuxUDc7yhwX8RgqGGIHOXVSh8xf2OlGAlW0PiLsORm0kGWMJ9Rz6Ouq793XVEK4MOikdCkgUcBZTFa7jHLb4Ij62QJ32swpsMB51kUhVpH62ydp2fmECGEmOJHN6SG/uZCKm41vsRm1b5WPRrEsggVqGl5Mg/0a9hbe9nhdugsAJg8zV41X88IMUbY8tnhPIy7Tt4g1QQAjhP4WorFf6oqgQXtcQTPbgqhdimuv+GRwWt3Sl9RN7zLkswNUKsz1CkfKRfTF1tc0+/IYs2DtyJ6URhCZzziK6cYYAQ=="},{"type":"text","text":"{\"rows\":[[1,2,3],[4,5]],\"boards\":[[[\"x\",\"o\",\"x\"],[\"o\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]],[[\"o\",\"o\",\"x\"],[\"x\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]]]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":354,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":218,"output_tokens_details":{"thinking_tokens":138},"speed":"standard"}}'
-  recorded_at: Fri, 13 Nov 2026 22:46:12 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_vrtx_011CiFXPVC67qhgCdvny31ip","type":"message","role":"assistant","content":[{"type":"thinking","thinking":"","signature":"CAQSvgcKEggkEAIYAjgBQgh0aGlua2luZxIM2+FOjVgKLYHE5pjpGgzOpoRN0BtNU3b71qUiMFELzVtowJ9XqNxcn5tpx1aQaA4vcTsdPJC+oSBOOhTSosB3HaXQVuHPaR/IDlQ98yrZBq5rEl6DZ20/tct/ffcaoF9JruH8Yus74vaeeHdR4V8Fx31gYQlGMya5xayLRaZH1hxwcwko4MvMTfx2sjcTAP1IvYgnme0MmwEbQKN+2FGlZQQOQKRVb6URJiz3Qx7WEqX8kBPJnH/FZncX90/cBsNgBQpezJ1fzl9cCkoprX1qHgx5RWyEYbEjYHYXBIU8BGtUU9D5xWM5LocMa1sPaaX4D6EQayS6gbjJo5gJljVa3Ne0DZqbYQxbmNlMt2cXLhQ2AV8Lwt3aEXyn2yyl3+VRILO9W7V6m69mFK3eYWttmKu4/xhIrIIg927BfFP1oeoLRizp7O9ujb26B5uv7i6otyZ2l9a/Oz4cUAiK1pMu6pW3qrbmKjQs0tmR0FsHmgto1foV5tuECwi/9aCV9TJFDvlizPiqjUI7ozuoxYRJKDzLGoKGXKLNOyQZ/oWPJAd2ptJG/Ac2U8Q9HOsE9LsrHKNQ0WsxWj/BAUubXJhR/9HD+aBQI2PKXVT/zDnvaFVKOQh63OtF+Q72Y35TcbM+VC19ZfSu9fWkqlxhByfnFVK5rjeURdiQcVS+1nbm7HvETeGRn0Awdxjo0pUCoNwVbntXvPDLAYusBjBq6ROmriJZfSiByGJdVCvj4U8zZygiw3YsL0G4Y7xzNsGEhq7wtYN3/ZQ8E69d5c1KXlaoAdmMAgYQBXkZQ2MhdU8iVtuy8akwZ0XCSZ3DUtpDpbT5uAq7e1DFLK7oWdpasC+m+Ba8wV0lj/seYk5S2lJI1SvpOgibgk77OYjRoKElR/Zro4IObJkmzR79Ub81vjdw7dCbWjPDy9Qpc2hQfpF4FD5eb2etR+lp/ZFyNOC1QQzfFx74cMv4YdjdN81R1rageMoRvfKNAwchBm3kK7XFbgkXbjl/ivWjhDX1CtbGvwfVA+YhsaHO2bJqgls+feT4olVKKU0j/snEmP3lGkz7sOG/yzn37+icAbM6p+l749cJH+p1loyy6yZPmRfiNGsnyi2QpTVPrq4rik4D5CeUzeakrQB5YFXfXeuZ/zL3jq/HIcHN0ngJ+yERwoLzoYDCW16FPOEqqu234azalDtDzWWrv7MDYMhimxg571vHYaeQqfYiWTnAhsUxPbBTUOzONMyDbpZMLW8bGAE="},{"type":"text","text":"{\"rows\":[[1,2,3],[4,5]],\"boards\":[[[\"x\",\"o\",\"x\"],[\"o\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]],[[\"o\",\"o\",\"x\"],[\"x\",\"x\",\"o\"],[\"o\",\"x\",\"x\"]]]}"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":354,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":292,"output_tokens_details":{"thinking_tokens":212},"speed":"standard"}}'
+  recorded_at: Mon, 21 Dec 2026 20:45:38 GMT
 recorded_with: VCR 6.4.0

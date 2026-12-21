@@ -6,13 +6,13 @@ http_interactions:
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What
-        is tomorrow''s forecast for Toronto? If the tool fails, say so."}],"max_tokens":4096,"system":[{"type":"text","text":"Use
+        is tomorrow''s forecast for Toronto? If the tool fails, say so."}],"max_tokens":16000,"system":[{"type":"text","text":"Use
         the tools to answer. Be concise."}],"tools":[{"name":"get_forecast","description":"Get
         tomorrow''s forecast for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -27,51 +27,56 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:36:31 GMT
+      - Mon, 21 Dec 2026 20:42:27 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQYqDAvhSHsfNsPVHEn
+      - req_011CiFX9WbnRyK6gWwT6ZaaL
       Traceresponse:
-      - 00-df69e30f9e8334cf81f0c6f787f9ce6f-c94f113b8f2daa21-01
+      - 00-59f7b8df07d6c5a12d1ff12fc0595c7b-040e7599641320c0-01
       Vary:
       - Accept-Encoding
-      Server:
-      - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=727
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=490.495
+      - x-originResponse;dur=429
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a52600bab9d2af49-SEA
+      - a6d9b6a1685c981c-YVR
+      Cf-Team:
+      - 333bf078e0000399de56c29400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQYqbVPbz3J2BtGVBD2","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01LxDazyLnseMQPrDSXJhBZG","name":"get_forecast","input":{"city":"Toronto"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":431,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":52,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:36:31 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX9WmwqAY3twJh7kSRC","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01MqBW4WihRrC97fxeJR6TCZ","name":"get_forecast","input":{"city":"Toronto"},"caller":{"type":"direct"}}],"container":null,"stop_reason":"tool_use","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":431,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":52,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:42:27 GMT
 - request:
     method: post
     uri: https://api.anthropic.com/v1/messages
     body:
       encoding: UTF-8
       string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"What
-        is tomorrow''s forecast for Toronto? If the tool fails, say so."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01LxDazyLnseMQPrDSXJhBZG","name":"get_forecast","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01LxDazyLnseMQPrDSXJhBZG","content":"The
-        forecast service for Toronto is down"}]}],"max_tokens":4096,"system":[{"type":"text","text":"Use
+        is tomorrow''s forecast for Toronto? If the tool fails, say so."},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01MqBW4WihRrC97fxeJR6TCZ","name":"get_forecast","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01MqBW4WihRrC97fxeJR6TCZ","content":"The
+        forecast service for Toronto is down"}]}],"max_tokens":16000,"system":[{"type":"text","text":"Use
         the tools to answer. Be concise."}],"tools":[{"name":"get_forecast","description":"Get
         tomorrow''s forecast for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
         city name"}},"required":["city"],"additionalProperties":false}}]}'
     headers:
       User-Agent:
-      - Faraday v2.14.4
+      - Faraday v2.16.0
       Anthropic-Version:
       - '2026-10-21'
       Content-Type:
@@ -86,37 +91,43 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Thu, 29 Oct 2026 23:36:32 GMT
+      - Mon, 21 Dec 2026 20:42:28 GMT
       Content-Type:
       - application/json
       Transfer-Encoding:
       - chunked
       Connection:
       - keep-alive
+      Accept-Encoding:
+      - gzip, identity
       Strict-Transport-Security:
       - max-age=31536000; includeSubDomains; preload
       Request-Id:
-      - req_011CgXQYtrgz5jfxewQhk6kH
+      - req_011CiFX9ZQwkVypcmWY8jMoz
       Traceresponse:
-      - 00-2b12116cc6035c1c8b5c46cd2d17d862-46994bbf734d44e1-01
+      - 00-4bfe2655c316572915683dc32fe0e35b-a7478cac23410ef8-01
       Vary:
       - Accept-Encoding
-      Server:
-      - cloudflare
-      Server-Timing:
-      - x-originResponse;dur=667
-      X-Robots-Tag:
-      - none
       Content-Security-Policy:
       - default-src 'none'; frame-ancestors 'none'
+      Server-Timing:
+      - cfReqDur;dur=730.191
+      - x-originResponse;dur=649
+      Server:
+      - cloudflare
       Cf-Cache-Status:
       - DYNAMIC
+      X-Robots-Tag:
+      - none
       Cf-Ray:
-      - a52600bfef5bec2b-SEA
+      - a6d9b6a59a9a981c-YVR
+      Cf-Team:
+      - 333bf07b7a000399de56c92400000001
     body:
       encoding: ASCII-8BIT
-      string: '{"model":"claude-haiku-5-5","id":"msg_011CgXQYuB3BF9A44WmSv2z1","type":"message","role":"assistant","content":[{"type":"text","text":"The
-        forecast tool failed: the forecast service for Toronto is down, so I can''t
-        give you tomorrow''s forecast. Please try again later or check a weather website."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":500,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":52,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
-  recorded_at: Thu, 29 Oct 2026 23:36:32 GMT
+      string: '{"model":"claude-haiku-5-5","id":"msg_011CiFX9Za81AmJEyTfZwwYu","type":"message","role":"assistant","content":[{"type":"text","text":"The
+        forecast tool failed: the forecast service for Toronto is down. I can''t give
+        you tomorrow''s forecast right now. Please try again later or check a weather
+        website or app."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":500,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":55,"output_tokens_details":{"thinking_tokens":0},"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}'
+  recorded_at: Mon, 21 Dec 2026 20:42:28 GMT
 recorded_with: VCR 6.4.0
