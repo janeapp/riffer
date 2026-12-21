@@ -6,8 +6,9 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   FINISH_REASONS: Hash[String, Symbol]
 
-  # Only parts carrying this tag are replayed, so reasoning captured by another
-  # adapter, whose signatures Converse cannot verify, never reaches the request.
+  # Only reasoning parts carrying this tag are replayed, so reasoning captured by
+  # another adapter, whose signatures Converse cannot verify, never reaches the
+  # request.
   REASONING_FORMAT: String
 
   # --

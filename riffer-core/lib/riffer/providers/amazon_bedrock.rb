@@ -19,8 +19,9 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     "model_context_window_exceeded" => :context_window,
   }.freeze #: Hash[String, Symbol]
 
-  # Only parts carrying this tag are replayed, so reasoning captured by another
-  # adapter, whose signatures Converse cannot verify, never reaches the request.
+  # Only reasoning parts carrying this tag are replayed, so reasoning captured by
+  # another adapter, whose signatures Converse cannot verify, never reaches the
+  # request.
   REASONING_FORMAT = "bedrock-converse-v1" #: String
 
   #--
@@ -244,11 +245,13 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   #--
   #: (untyped) -> Riffer::Messages::Assistant::ReasoningPart?
   def extract_reasoning_part(reasoning)
-    case reasoning
+    typed_reasoning = reasoning #: Aws::BedrockRuntime::Types::ReasoningContentBlock
+    case typed_reasoning
     when Aws::BedrockRuntime::Types::ReasoningContentBlock::RedactedContent
-      build_reasoning_part(redacted_content: reasoning.redacted_content)
+      build_reasoning_part(redacted_content: typed_reasoning.redacted_content)
     when Aws::BedrockRuntime::Types::ReasoningContentBlock::ReasoningText
-      build_reasoning_part(text: reasoning.reasoning_text.text, signature: reasoning.reasoning_text.signature)
+      reasoning_text = typed_reasoning.reasoning_text
+      build_reasoning_part(text: reasoning_text.text, signature: reasoning_text.signature)
     end
   end
 
