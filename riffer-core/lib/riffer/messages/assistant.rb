@@ -157,6 +157,24 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     texts.empty? ? nil : texts.join("\n\n")
   end
 
+  # @rbs parts: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs return: Riffer::Messages::Assistant
+  def with_parts(parts) # :nodoc:
+    self.class.new(
+      id: id,
+      parts: parts,
+      token_usage: token_usage,
+      structured_output: structured_output,
+      finish_reason: finish_reason,
+      finish_reason_raw: finish_reason_raw,
+      provider_metadata: provider_metadata,
+      model: model,
+    )
+  end
+
   # @rbs other: Riffer::Messages::Assistant
   # @rbs return: Riffer::Messages::Assistant
   def +(other)

@@ -1,6 +1,8 @@
 # Generated from lib/riffer/agent/run.rb with RBS::Inline
 
 module Riffer::Agent::Run
+  UNSAFE_TOOL_CALL_REASONS: Array[Symbol]
+
   # @rbs agent: Riffer::Agent
   # @rbs prompt: String?
   # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
@@ -77,6 +79,13 @@ module Riffer::Agent::Run
   # @rbs interrupt_reason: (String | Symbol)?
   # @rbs return: Riffer::Agent::Outcome
   def final_outcome: (Riffer::Messages::Assistant? message, Riffer::Agent::StructuredOutput::Result? result, interrupted: bool, interrupt_reason: (String | Symbol)?) -> Riffer::Agent::Outcome
+
+  # The provider rejected the response, so its tool calls may be cut short. They
+  # leave the turn before it is saved, or the next run would execute them as pending.
+  #
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs return: Riffer::Messages::Assistant
+  def drop_unsafe_tool_calls: (Riffer::Messages::Assistant message) -> Riffer::Messages::Assistant
 
   # @rbs agent: Riffer::Agent
   # @rbs tags: Hash[String, String]

@@ -6,6 +6,9 @@ require "base64"
 module Riffer::Agent::Run
   extend self
 
+  UNSAFE_TOOL_CALL_REASONS = %i[content_filter malformed_output].freeze #: Array[Symbol]
+  private_constant :UNSAFE_TOOL_CALL_REASONS
+
   # @rbs agent: Riffer::Agent
   # @rbs prompt: String?
   # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
@@ -100,6 +103,7 @@ module Riffer::Agent::Run
           step += 1
           run_steps += 1
           record_usage.call(response.token_usage)
+          response = drop_unsafe_tool_calls(response)
 
           processed_response = run_after_guardrails(
             agent,
@@ -301,6 +305,17 @@ module Riffer::Agent::Run
     else
       Riffer::Agent::Outcome.new(reason: :completed)
     end
+  end
+
+  # The provider rejected the response, so its tool calls may be cut short. They
+  # leave the turn before it is saved, or the next run would execute them as pending.
+  #
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs return: Riffer::Messages::Assistant
+  def drop_unsafe_tool_calls(message)
+    return message unless message.has_tool_calls? && UNSAFE_TOOL_CALL_REASONS.include?(message.finish_reason)
+
+    message.with_parts(message.parts.grep_v(Riffer::Messages::Assistant::ToolCall))
   end
 
   # @rbs agent: Riffer::Agent

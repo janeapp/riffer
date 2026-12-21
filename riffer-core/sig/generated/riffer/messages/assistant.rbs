@@ -78,6 +78,13 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   # @rbs return: String?
   def reasoning_text: () -> String?
 
+  # @rbs parts: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs return: Riffer::Messages::Assistant
+  def with_parts: (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart] parts) -> Riffer::Messages::Assistant
+
   # @rbs other: Riffer::Messages::Assistant
   # @rbs return: Riffer::Messages::Assistant
   def +: (Riffer::Messages::Assistant other) -> Riffer::Messages::Assistant
