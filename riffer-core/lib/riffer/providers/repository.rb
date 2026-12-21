@@ -11,7 +11,7 @@ module Riffer::Providers::Repository
     amazon_bedrock: -> { Riffer::Providers::AmazonBedrock },
     anthropic: -> { Riffer::Providers::Anthropic },
     anthropic_vertex: -> { Riffer::Providers::AnthropicVertex },
-    azure_openai: -> { Riffer::Providers::AzureOpenAI },
+    azure: -> { Riffer::Providers::Azure },
     gemini: -> { Riffer::Providers::Gemini },
     google_cloud: -> { Riffer::Providers::GoogleCloud },
     openai: -> { Riffer::Providers::OpenAI },
@@ -41,7 +41,10 @@ module Riffer::Providers::Repository
   #: ((String | Symbol)) -> singleton(Riffer::Providers::Base)?
   def find(identifier)
     key = identifier.to_sym
-    (@registrations[key] || REPO[key])&.call
+    factory = @registrations[key] || REPO[key]
+    return factory.call if factory
+
+    find_deprecated(key)
   end
 
   #--
@@ -51,6 +54,19 @@ module Riffer::Providers::Repository
   end
 
   private
+
+  #--
+  #: (Symbol) -> singleton(Riffer::Providers::Base)?
+  def find_deprecated(key)
+    return unless key == :azure_openai
+
+    Riffer::Deprecation.warn(
+      id: :azure_openai_prefix,
+      message: "The azure_openai provider identifier is deprecated and will be removed; use azure, as in " \
+               "\"azure/my-deployment\".",
+    )
+    Riffer::Providers::Azure
+  end
 
   #--
   #: () -> Hash[singleton(Riffer::Providers::Base), Symbol]

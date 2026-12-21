@@ -7,7 +7,7 @@ Providers are adapters that connect Riffer to LLM services. They implement a com
 | Provider              | Identifier         | Gem Required             |
 | --------------------- | ------------------ | ------------------------ |
 | OpenAI                | `openai`           | None                     |
-| Azure OpenAI          | `azure_openai`     | None                     |
+| Azure                 | `azure`            | None                     |
 | Amazon Bedrock        | `amazon_bedrock`   | `aws-sdk-bedrockruntime` |
 | Anthropic             | `anthropic`        | None                     |
 | Gemini                | `gemini`           | None                     |
@@ -23,7 +23,7 @@ Agents specify providers using the `provider/model` format:
 ```ruby
 class MyAgent < Riffer::Agent
   model 'openai/gpt-5-mini'                                           # OpenAI
-  model 'azure_openai/gpt-5-mini'                                     # Azure OpenAI
+  model 'azure/gpt-5-mini'                                            # Azure
   model 'amazon_bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0'  # Bedrock
   model 'anthropic/claude-haiku-4-5-20251001'                         # Anthropic
   model 'gemini/gemini-3.5-flash-lite'                                # Gemini
@@ -38,15 +38,15 @@ end
 
 Every credential comes from configuration: `Riffer::Providers::OpenAI.new` takes no arguments.
 
-| Provider                       | Configured credentials                                            |
-| ------------------------------ | ----------------------------------------------------------------- |
-| OpenAI                         | `config.openai.api_key`, `config.openai.base_url`                 |
-| Azure OpenAI                   | `config.azure_openai.api_key`, `config.azure_openai.endpoint`     |
-| Anthropic                      | `config.anthropic.api_key`, `config.anthropic.base_url`           |
-| Amazon Bedrock                 | `config.amazon_bedrock.api_token`, `config.amazon_bedrock.region` |
-| Gemini                         | `config.gemini.api_key`, `config.gemini.base_url`                 |
-| Google Cloud (Gemini, Claude)  | `config.google_cloud.project_id`, `.location`, `.credentials`     |
-| OpenRouter                     | `config.openrouter.api_key`                                       |
+| Provider                      | Configured credentials                                            |
+| ----------------------------- | ----------------------------------------------------------------- |
+| OpenAI                        | `config.openai.api_key`, `config.openai.base_url`                 |
+| Azure                         | `config.azure.api_key`, `config.azure.endpoint`                   |
+| Anthropic                     | `config.anthropic.api_key`, `config.anthropic.base_url`           |
+| Amazon Bedrock                | `config.amazon_bedrock.api_token`, `config.amazon_bedrock.region` |
+| Gemini                        | `config.gemini.api_key`, `config.gemini.base_url`                 |
+| Google Cloud (Gemini, Claude) | `config.google_cloud.project_id`, `.location`, `.credentials`     |
+| OpenRouter                    | `config.openrouter.api_key`                                       |
 
 Out of the box, each provider builds an SDK client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a `Proc` resolved on every LLM call) to `Riffer.config.<provider>.client`. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
 
@@ -175,8 +175,8 @@ Riffer uses a registry to find providers by identifier:
 Riffer::Providers::Repository.find(:openai)
 # => Riffer::Providers::OpenAI
 
-Riffer::Providers::Repository.find(:azure_openai)
-# => Riffer::Providers::AzureOpenAI
+Riffer::Providers::Repository.find(:azure)
+# => Riffer::Providers::Azure
 
 Riffer::Providers::Repository.find(:amazon_bedrock)
 # => Riffer::Providers::AmazonBedrock
@@ -205,7 +205,7 @@ Riffer::Providers::Repository.find(:mock)
 - [Amazon Bedrock](AMAZON_BEDROCK.md) - Claude and other models via AWS
 - [Anthropic](ANTHROPIC.md) - Claude models via Anthropic API
 - [OpenAI](OPENAI.md) - GPT models
-- [Azure OpenAI](AZURE_OPENAI.md) - GPT models via Azure
+- [Azure](AZURE.md) - OpenAI and other models hosted on Azure
 - [Mock](MOCK_PROVIDER.md) - Mock provider for testing
 - [Custom Providers](CUSTOM_PROVIDERS.md) - Creating your own provider
 - [Gemini](GEMINI.md) - Gemini models via Google GenAI API

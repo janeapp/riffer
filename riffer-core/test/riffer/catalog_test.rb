@@ -65,6 +65,38 @@ describe Riffer::Catalog do
     end
   end
 
+  describe "azure_openai ids" do
+    it "reports a deprecation when an azure id matches one" do
+      catalog = Riffer::Catalog.load([write_catalog("a.json", { "azure_openai/my-gpt" => { "pricing" => prices } })])
+      error = expect { catalog.rates_for("azure/my-gpt") }.must_raise Riffer::DeprecationError
+
+      expect(error.message).must_include '[azure_openai_catalog] The catalog id "azure_openai/my-gpt" is deprecated'
+    end
+
+    it "matches a model key" do
+      catalog = Riffer::Catalog.load([write_catalog("a.json", { "azure_openai/my-gpt" => { "pricing" => prices } })])
+
+      expect(allow_deprecations { catalog.rates_for("azure/my-gpt") }.input).must_equal 1.0
+    end
+
+    it "matches an alias" do
+      entry = { "aliases" => ["azure_openai/my-gpt"], "pricing" => prices }
+      catalog = Riffer::Catalog.load([write_catalog("a.json", { "openai/gpt-5.1" => entry })])
+
+      expect(allow_deprecations { catalog.rates_for("azure/my-gpt") }.input).must_equal 1.0
+    end
+
+    it "prefers an azure id without a deprecation" do
+      models = {
+        "azure_openai/my-gpt" => { "pricing" => prices },
+        "azure/my-gpt" => { "pricing" => { "input" => 3, "output" => 4 } },
+      }
+      catalog = Riffer::Catalog.load([write_catalog("a.json", models)])
+
+      expect(catalog.rates_for("azure/my-gpt").input).must_equal 3.0
+    end
+  end
+
   describe "aliases" do
     it "resolves an alias to its entry" do
       entry = { "aliases" => ["openai/gpt-5.1-2025-11-13"], "pricing" => prices }
@@ -74,10 +106,10 @@ describe Riffer::Catalog do
     end
 
     it "resolves an alias across providers" do
-      entry = { "aliases" => ["azure_openai/my-gpt-prod"], "reasoning" => { "low" => { "reasoning" => "low" } } }
+      entry = { "aliases" => ["azure/my-gpt-prod"], "reasoning" => { "low" => { "reasoning" => "low" } } }
       catalog = Riffer::Catalog.load([write_catalog("a.json", { "openai/gpt-5.1" => entry })])
 
-      expect(catalog.reasoning_options("azure_openai/my-gpt-prod", :low)).must_equal({ reasoning: "low" })
+      expect(catalog.reasoning_options("azure/my-gpt-prod", :low)).must_equal({ reasoning: "low" })
     end
 
     it "raises when two entries in one file list the same alias" do
@@ -122,11 +154,11 @@ describe Riffer::Catalog do
     it "combines alias arrays across files" do
       base_entry = { "aliases" => ["openai/gpt-5.1-2025-11-13"], "pricing" => prices }
       base = write_catalog("base.json", { "openai/gpt-5.1" => base_entry })
-      override = write_catalog("override.json", { "openai/gpt-5.1" => { "aliases" => ["azure_openai/my-gpt-prod"] } })
+      override = write_catalog("override.json", { "openai/gpt-5.1" => { "aliases" => ["azure/my-gpt-prod"] } })
       catalog = Riffer::Catalog.load([base, override])
 
       expect(catalog.rates_for("openai/gpt-5.1-2025-11-13")).wont_be_nil
-      expect(catalog.rates_for("azure_openai/my-gpt-prod")).wont_be_nil
+      expect(catalog.rates_for("azure/my-gpt-prod")).wont_be_nil
     end
 
     it "lets a later file win an alias an earlier file claimed" do

@@ -18,7 +18,7 @@ end
 
 Providers take no constructor arguments — these settings are the only way to give a provider its credentials.
 
-Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure_openai.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
+Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
 
 ## Accessing Configuration
 
@@ -61,7 +61,7 @@ Every provider accepts a client instance or a `Proc` returning one:
 | Provider       | Setting                        | Default client built from credentials                                                          |
 | -------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
 | OpenAI         | `config.openai.client`         | `Riffer::Providers::OpenAI::Client` (riffer-owned)                                             |
-| Azure OpenAI   | `config.azure_openai.client`   | `Riffer::Providers::AzureOpenAI::Client` (riffer-owned)                                        |
+| Azure          | `config.azure.client`          | `Riffer::Providers::Azure::Client` (riffer-owned)                                              |
 | Anthropic      | `config.anthropic.client`      | `Riffer::Providers::Anthropic::Client` (riffer-owned)                                          |
 | Amazon Bedrock | `config.amazon_bedrock.client` | `Aws::BedrockRuntime::Client`                                                                  |
 | Gemini         | `config.gemini.client`         | `Riffer::Providers::Gemini::Client` (riffer-owned, see below)                                  |
@@ -81,8 +81,8 @@ Riffer.configure do |config|
   }
 
   # Re-resolved before the token goes stale.
-  config.azure_openai.client = -> {
-    Riffer::Providers::AzureOpenAI::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
+  config.azure.client = -> {
+    Riffer::Providers::Azure::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
   }
 end
 ```
@@ -95,7 +95,7 @@ A configured client always wins over configured credentials: once `config.<provi
 
 A credential you leave unset in riffer is omitted from the default client rather than passed as `nil`, so each vendor SDK still applies its own resolution. The AWS chains — region from `AWS_REGION` / `AWS_DEFAULT_REGION` / shared config, credentials from the environment, the shared credentials file, or an instance/task IAM role — all work with no riffer configuration at all.
 
-The OpenAI and Azure OpenAI providers use no vendor SDK. Riffer reads `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID` itself for the OpenAI provider when the matching `config.openai` setting is unset, and only `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` for Azure, raising `Riffer::ArgumentError` when a required one is missing. Their clients, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::AzureOpenAI::Client`, take `headers:` and a `connection:` (see [Connections](#connections), [OpenAI](providers/OPENAI.md) and [Azure OpenAI](providers/AZURE_OPENAI.md)).
+The OpenAI and Azure providers use no vendor SDK. Riffer reads `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID` itself for the OpenAI provider when the matching `config.openai` setting is unset, and only `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` for Azure, raising `Riffer::ArgumentError` when a required one is missing. Their clients, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::Azure::Client`, take `headers:` and a `connection:` (see [Connections](#connections), [OpenAI](providers/OPENAI.md) and [Azure](providers/AZURE.md)).
 
 The OpenRouter provider uses no vendor SDK. Riffer reads `OPENROUTER_API_KEY` itself when `config.openrouter.api_key` is unset, and raises `Riffer::ArgumentError` when neither is set. It builds a `Riffer::Providers::OpenAI::Client` pointed at OpenRouter, which takes `headers:` and a `connection:` (see [Connections](#connections) and [OpenRouter](providers/OPENROUTER.md)).
 
@@ -366,11 +366,11 @@ A flag goes through three stages:
 2. **Default.** A [breaking release](STABILITY.md#breaking-releases) makes the new behaviour the default. The flag always reads as on, and setting it reports a [deprecation](#deprecations) saying it's no longer needed and can be removed.
 3. **Removed.** A release later the flag is gone, and setting it raises `NoMethodError`.
 
-| Flag                     | Stage   | Description                                                                                                                                               |
-| ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `file_downloads`         | Default | The agent downloads files before the model call, with an `:after_files_download` guardrail phase. See [File Downloads](#file-downloads).                  |
-| `openai_http_client`     | Default | OpenAI and Azure OpenAI send requests through riffer's own client instead of the openai gem. See [OpenAI → HTTP Client](providers/OPENAI.md#http-client). |
-| `openrouter_http_client` | Default | OpenRouter sends requests through riffer's own client instead of the openai gem. See [OpenRouter → HTTP Client](providers/OPENROUTER.md#http-client).     |
+| Flag                     | Stage   | Description                                                                                                                                           |
+| ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file_downloads`         | Default | The agent downloads files before the model call, with an `:after_files_download` guardrail phase. See [File Downloads](#file-downloads).              |
+| `openai_http_client`     | Default | OpenAI and Azure send requests through riffer's own client instead of the openai gem. See [OpenAI → HTTP Client](providers/OPENAI.md#http-client).    |
+| `openrouter_http_client` | Default | OpenRouter sends requests through riffer's own client instead of the openai gem. See [OpenRouter → HTTP Client](providers/OPENROUTER.md#http-client). |
 
 ### Message ID Strategy
 

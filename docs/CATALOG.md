@@ -75,11 +75,11 @@ end
 
 Each model entry can have any of these keys:
 
-| Key         | Description                                                                                                                                                       |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `aliases`   | Other `provider/model` ids that share this entry, pricing included. An alias may name a different provider, e.g. `"azure_openai/my-gpt-prod"` on an OpenAI entry. |
-| `pricing`   | Per-million-token rates. See [Pricing](#pricing).                                                                                                                 |
-| `reasoning` | An object keyed by level (`off`, `low`, `medium`, `high`, `xhigh`, `max`). Each value is a `model_options` fragment. See [Reasoning](#reasoning).                 |
+| Key         | Description                                                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aliases`   | Other `provider/model` ids that share this entry, pricing included. An alias may name a different provider, e.g. `"azure/my-gpt-prod"` on an OpenAI entry. |
+| `pricing`   | Per-million-token rates. See [Pricing](#pricing).                                                                                                          |
+| `reasoning` | An object keyed by level (`off`, `low`, `medium`, `high`, `xhigh`, `max`). Each value is a `model_options` fragment. See [Reasoning](#reasoning).          |
 
 ### Lookup
 
@@ -106,7 +106,7 @@ The defaults send the level name as the provider's effort value:
 
 | Provider                         | `:off`                                                                | Other levels                                                                                                |
 | -------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| OpenAI, Azure OpenAI             | `reasoning: "none"`                                                   | `reasoning: "<level>"`                                                                                      |
+| OpenAI, Azure                    | `reasoning: "none"`                                                   | `reasoning: "<level>"`                                                                                      |
 | OpenRouter                       | `reasoning: "none"`                                                   | `reasoning: "<level>"`                                                                                      |
 | Anthropic, Google Cloud (Claude) | `thinking: { type: "disabled" }`                                      | `thinking: { type: "adaptive" }, output_config: { effort: "<level>" }`                                      |
 | Amazon Bedrock                   | `additional_model_request_fields: { thinking: { type: "disabled" } }` | `additional_model_request_fields: { thinking: { type: "adaptive" }, output_config: { effort: "<level>" } }` |
@@ -184,7 +184,7 @@ Later files override earlier ones, so you can keep shared data in one file and l
       "pricing": { "input": 0.8, "output": 4.0 }
     },
     "openai/gpt-5.1": {
-      "aliases": ["azure_openai/my-gpt-prod"]
+      "aliases": ["azure/my-gpt-prod"]
     }
   }
 }

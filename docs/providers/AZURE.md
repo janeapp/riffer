@@ -1,33 +1,33 @@
-# Azure OpenAI Provider
+# Azure Provider
 
-The Azure OpenAI provider connects to OpenAI models hosted on Azure. It is a thin subclass of the OpenAI provider that configures the Azure-specific endpoint and API key — all request building, streaming, and extraction logic is inherited.
+The Azure provider connects to models hosted on Azure: OpenAI models, and models from other vendors that Azure serves through the same Responses API. It is a thin subclass of the OpenAI provider that configures the Azure-specific endpoint and API key — all request building, streaming, and extraction logic is inherited.
 
 ## Configuration
 
 Credentials are resolved in order:
 
-1. Global config (`Riffer.config.azure_openai.api_key` / `.endpoint`)
+1. Global config (`Riffer.config.azure.api_key` / `.endpoint`)
 2. Environment variables (`AZURE_OPENAI_API_KEY` / `AZURE_OPENAI_ENDPOINT`)
 
-The provider never reads `OPENAI_API_KEY` or `OPENAI_BASE_URL`, so an OpenAI key is never sent to Azure. A missing key or endpoint raises `Riffer::ArgumentError`. The provider needs no OpenAI gem: it sends requests through `Riffer::Providers::AzureOpenAI::Client`, built on `Riffer::HTTP::Client`.
+The provider never reads `OPENAI_API_KEY` or `OPENAI_BASE_URL`, so an OpenAI key is never sent to Azure. A missing key or endpoint raises `Riffer::ArgumentError`. The provider needs no OpenAI gem: it sends requests through `Riffer::Providers::Azure::Client`, built on `Riffer::HTTP::Client`.
 
 ### Global config
 
 ```ruby
 Riffer.configure do |config|
-  config.azure_openai.api_key = ENV['AZURE_OPENAI_API_KEY']
-  config.azure_openai.endpoint = ENV['AZURE_OPENAI_ENDPOINT']
+  config.azure.api_key = ENV['AZURE_OPENAI_API_KEY']
+  config.azure.endpoint = ENV['AZURE_OPENAI_ENDPOINT']
 end
 ```
 
 ### Custom client
 
-Azure AD token auth, timeouts, and retries are configured on your own client. A `Proc` is the right shape for expiring AD tokens — it is resolved on every LLM call. Use `Riffer::Providers::AzureOpenAI::Client`, the [OpenAI client](OPENAI.md#http-client) with a required `base_url` and errors labelled `Azure OpenAI API error`:
+Azure AD token auth, timeouts, and retries are configured on your own client. A `Proc` is the right shape for expiring AD tokens — it is resolved on every LLM call. Use `Riffer::Providers::Azure::Client`, the [OpenAI client](OPENAI.md#http-client) with a required `base_url` and errors labelled `Azure API error`:
 
 ```ruby
 Riffer.configure do |config|
-  config.azure_openai.client = -> {
-    Riffer::Providers::AzureOpenAI::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
+  config.azure.client = -> {
+    Riffer::Providers::Azure::Client.new(api_key: AzureAd.current_token, base_url: ENV['AZURE_OPENAI_ENDPOINT'])
   }
 end
 ```
@@ -42,17 +42,17 @@ If `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` are set, no explicit confi
 
 ```ruby
 class MyAgent < Riffer::Agent
-  model 'azure_openai/gpt-5-mini'
+  model 'azure/gpt-5-mini'
 end
 ```
 
 ## Supported Models
 
-Use any model deployed to your Azure OpenAI resource in the `azure_openai/model` format:
+Use any model deployed to your Azure resource that supports the Responses API, in the `azure/model` format, where `model` is the deployment name:
 
 ```ruby
-model 'azure_openai/gpt-5.4'
-model 'azure_openai/gpt-5-mini'
+model 'azure/gpt-5.4'
+model 'azure/gpt-5-mini'
 ```
 
 ## Model Options
@@ -95,12 +95,12 @@ Structured JSON output works identically to the OpenAI provider.
 
 ```ruby
 Riffer.configure do |config|
-  config.azure_openai.api_key = ENV['AZURE_OPENAI_API_KEY']
-  config.azure_openai.endpoint = ENV['AZURE_OPENAI_ENDPOINT']
+  config.azure.api_key = ENV['AZURE_OPENAI_API_KEY']
+  config.azure.endpoint = ENV['AZURE_OPENAI_ENDPOINT']
 end
 
 class SummaryAgent < Riffer::Agent
-  model 'azure_openai/gpt-5-mini'
+  model 'azure/gpt-5-mini'
   instructions 'You are a summarization assistant. Be concise.'
   model_options temperature: 0.3
 end
@@ -146,7 +146,7 @@ class CalculatorTool < Riffer::Tool
 end
 
 class MathAgent < Riffer::Agent
-  model 'azure_openai/gpt-5-mini'
+  model 'azure/gpt-5-mini'
   uses_tools [CalculatorTool]
 end
 ```
@@ -160,7 +160,7 @@ With the [gateway strategy](../AGENTS.md#deferred-tools-strategy-experimental), 
 ## Direct Provider Usage
 
 ```ruby
-provider = Riffer::Providers::AzureOpenAI.new
+provider = Riffer::Providers::Azure.new
 
 response = provider.generate_text(
   prompt: "Hello!",

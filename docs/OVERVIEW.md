@@ -65,7 +65,7 @@ See the [structured output section in Agents](AGENTS.md#structured_output) for d
 Providers are adapters that connect to LLM services. Riffer supports:
 
 - **OpenAI** - GPT models via the OpenAI API
-- **Azure OpenAI** - GPT models via Azure
+- **Azure** - OpenAI and other models hosted on Azure
 - **Amazon Bedrock** - Claude and other models via AWS Bedrock
 - **Anthropic** - Claude models via the Anthropic API
 - **Mock** - Mock provider for testing
