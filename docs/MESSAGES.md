@@ -106,7 +106,7 @@ The cache buckets are subsets of `input_tokens`, never additions to it — summi
 | `:tool_calls`       | The model stopped to call tools.                                                                                             |
 | `:content_filter`   | A provider safety system blocked or cut the response.                                                                        |
 | `:context_window`   | Input plus output hit the model's context window; trim or compact history rather than raising `max_tokens`.                  |
-| `:malformed_output` | The model emitted output the provider could not parse, such as an invalid tool call, or that never matched the requested schema; retry or nudge rather than backing off. |
+| `:malformed_output` | The model's output was invalid, such as a broken tool call or a schema mismatch; retry or nudge rather than backing off.     |
 | `:error`            | The provider reported an error finish.                                                                                       |
 | `:other`            | A provider-specific value with no normalized equivalent.                                                                     |
 
@@ -117,7 +117,16 @@ response = agent.generate("Summarize this document")
 retry_with_higher_limit if agent.session.messages.last.finish_reason == :length
 ```
 
-On `:content_filter` and `:malformed_output`, the agent loop doesn't run the response's tool calls, since they may be cut short. It leaves them out of the saved message and ends the run with that reason as its [outcome](AGENT_LIFECYCLE.md#responseoutcome). If that leaves nothing the provider can take back, the message stays in the session but later requests skip it. When streaming, their `ToolCallDelta` and `ToolCallDone` events may already have been emitted.
+##### Rejected responses
+
+When a response finishes as `:content_filter` or `:malformed_output`, its tool calls may be cut short, so the agent:
+
+- doesn't run them, and leaves them out of the saved message. Text and reasoning stay.
+- ends the run with that reason as its [outcome](AGENT_LIFECYCLE.md#responseoutcome).
+
+If nothing is left that the provider can take back, the message stays in the session but later requests skip it.
+
+When streaming, the `ToolCallDelta` and `ToolCallDone` events for those calls may already have been emitted.
 
 #### Provider Metadata
 
