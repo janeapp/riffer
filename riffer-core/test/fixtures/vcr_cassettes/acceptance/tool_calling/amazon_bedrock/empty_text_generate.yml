@@ -1,0 +1,57 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
+    body:
+      encoding: UTF-8
+      string: '{"messages":[{"role":"user","content":[{"text":"What is the weather
+        in Toronto?"}]},{"role":"assistant","content":[{"toolUse":{"toolUseId":"toolu_01A","name":"get_weather","input":{"city":"Toronto"}}}]},{"role":"user","content":[{"toolResult":{"toolUseId":"toolu_01A","content":[{"text":"It
+        is 15 degrees Celsius in Toronto."}]}}]}],"system":[],"toolConfig":{"tools":[{"toolSpec":{"name":"get_weather","description":"Get
+        the current weather for a city","inputSchema":{"json":{"type":"object","properties":{"city":{"type":"string","description":"The
+        city name"}},"required":["city"],"additionalProperties":false}}}}]}}'
+    headers:
+      Accept-Encoding:
+      - ''
+      Amz-Sdk-Invocation-Id:
+      - 66fe712b-6446-4557-8b31-598874892d7d
+      Content-Type:
+      - application/json
+      Amz-Sdk-Request:
+      - attempt=1; max=3
+      X-Amz-Date:
+      - 20261221T231634Z
+      X-Amz-Content-Sha256:
+      - 6016855b1f473a39b840b5d90327949c96afae067ce1e6e25a636fd4ee9a6c12
+      User-Agent:
+      - aws-sdk-ruby3/3.276.0 ua/2.1 api/bedrock_runtime#1.99.0 os/macos#27 md/arm64
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,E,g
+      Content-Length:
+      - '617'
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 21 Dec 2026 23:16:35 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '346'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - 4f7e52f7-4304-4fd3-97b3-4c8cef9e879e
+      Server-Timing:
+      - cfReqDur;dur=851.067
+      Cf-Team:
+      - 333c7d92d600039a10ed3d7400000001
+    body:
+      encoding: ASCII-8BIT
+      string: !binary |-
+        eyJtZXRyaWNzIjp7ImxhdGVuY3lNcyI6NjU3fSwib3V0cHV0Ijp7Im1lc3NhZ2UiOnsiY29udGVudCI6W3sidGV4dCI6Ikl0J3MgY3VycmVudGx5IDE1wrBDIGluIFRvcm9udG8uIn1dLCJyb2xlIjoiYXNzaXN0YW50In19LCJzdG9wUmVhc29uIjoiZW5kX3R1cm4iLCJ1c2FnZSI6eyJjYWNoZVJlYWRJbnB1dFRva2VuQ291bnQiOjAsImNhY2hlUmVhZElucHV0VG9rZW5zIjowLCJjYWNoZVdyaXRlSW5wdXRUb2tlbkNvdW50IjowLCJjYWNoZVdyaXRlSW5wdXRUb2tlbnMiOjAsImlucHV0VG9rZW5zIjo0NjgsIm91dHB1dFRva2VucyI6MTYsInNlcnZlclRvb2xVc2FnZSI6e30sInRvdGFsVG9rZW5zIjo0ODR9fQ==
+  recorded_at: Mon, 21 Dec 2026 23:16:35 GMT
+recorded_with: VCR 6.4.0

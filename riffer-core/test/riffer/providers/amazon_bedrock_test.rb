@@ -915,9 +915,9 @@ describe Riffer::Providers::AmazonBedrock do
         ]
       end
 
-      it "leaves out text parts that are only whitespace" do
+      it "leaves out empty text parts" do
         assistant = Riffer::Messages::Assistant.new(
-          parts: [Riffer::Messages::Assistant::TextPart.new("\n\n"), Riffer::Messages::Assistant::TextPart.new("42")],
+          parts: [Riffer::Messages::Assistant::TextPart.new(""), Riffer::Messages::Assistant::TextPart.new("42")],
         )
 
         expect(provider.send(:convert_assistant_to_bedrock_format, assistant)[:content]).must_equal [{ text: "42" }]

@@ -467,8 +467,8 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   def convert_part_to_bedrock_format(part)
     case part
     when Riffer::Messages::Assistant::TextPart
-      # Converse rejects text blocks that are empty or only whitespace.
-      { text: part.text } unless part.text.strip.empty?
+      # Converse rejects empty text blocks.
+      { text: part.text } unless part.text.empty?
     when Riffer::Messages::Assistant::ToolCall
       {
         tool_use: {

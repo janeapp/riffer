@@ -152,6 +152,22 @@ describe "Acceptance: tool calling" do
           expect(answer.finish_reason).must_equal :stop
         end
 
+        it "answers from a tool result when the call follows an empty text part (#{mode})" do
+          question = Riffer::Messages::User.new("What is the weather in Toronto?")
+          tool_call = Riffer::Messages::Assistant::ToolCall.new(
+            call_id: "toolu_01A",
+            name: "get_weather",
+            arguments: '{"city":"Toronto"}',
+          )
+          turn = Riffer::Messages::Assistant.new(parts: [Riffer::Messages::Assistant::TextPart.new(""), tool_call])
+          answer = acceptance_cassette("#{cassette_prefix}/empty_text_#{mode}") do
+            history = [question, turn, weather_result(tool_call)]
+            call_provider(provider, mode, messages: history, model: model, tools: [weather_tool])
+          end
+
+          expect(answer.content).must_include "15"
+        end
+
         it "answers from parallel tool results sent back in one turn (#{mode})" do
           question = Riffer::Messages::User.new("What is the weather in Toronto and in Paris?")
           answer = acceptance_cassette("#{cassette_prefix}/parallel_round_trip_#{mode}") do
