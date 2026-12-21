@@ -122,8 +122,8 @@ Riffer.config.deprecations = :raise
 Every deprecated call then raises `Riffer::DeprecationError`, naming the line that made it. A test that uses a deprecated call on purpose wraps it in `allow_deprecations`:
 
 ```ruby
-it 'still handles the old file error' do
-  error_class = allow_deprecations { Riffer::FileTooLargeError }
+it 'still supports the deprecated call' do
+  result = allow_deprecations { Riffer.example_method }
 
   # ...
 end
@@ -136,7 +136,7 @@ To keep `:raise` on while exempting specific deprecations you can't move off yet
 ```ruby
 # test/test_helper.rb
 Riffer.config.deprecations = :raise
-Riffer.config.silenced_deprecations = %i[file_error_constants]
+Riffer.config.silenced_deprecations = %i[example_method]
 ```
 
 Prefer this to a `config.deprecations` callable that raises. A callable is called once per deprecation per calling line, so it fails only the first test to reach that line, and which test that is depends on run order.
