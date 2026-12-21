@@ -34,12 +34,8 @@ class Riffer::Params::Param
   attr_reader variants: Array[Riffer::Params | Riffer::Params::Param]?
 
   # --
-  # : (untyped) -> Symbol?
-  def self.resolve_type: (untyped) -> Symbol?
-
-  # --
-  # : (untyped, String, Array[Symbol]) -> Symbol
-  def self.resolve_type!: (untyped, String, Array[Symbol]) -> Symbol
+  # : (untyped, String, Array[Symbol]) -> void
+  def self.validate_type!: (untyped, String, Array[Symbol]) -> void
 
   # --
   # : (Symbol, untyped) -> bool

@@ -3,62 +3,39 @@
 require "test_helper"
 
 describe Riffer::Params do
-  describe "Ruby class types" do
-    after { reset_riffer_config! }
+  describe "unsupported types" do
+    it "raises ArgumentError naming the symbol to use for a Ruby class" do
+      {
+        String => :string, Integer => :integer, Float => :number, TrueClass => :boolean, FalseClass => :boolean,
+        Array => :array, Hash => :object, Riffer::Params::AnyOf => :any_of,
+      }.each do |type, symbol|
+        error = expect { Riffer::Params.new.required(:on, type) }.must_raise Riffer::ArgumentError
+        expect(error.message).must_equal(
+          "type must be one of :string, :integer, :number, :boolean, :array, :object, :any_of, " \
+          "got #{type}; use #{symbol.inspect}",
+        )
+      end
+    end
 
-    it "raises the param_class_types deprecation in :raise mode" do
-      error = expect { Riffer::Params.new.required(:city, String) }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include(
-        "String as a param type is deprecated and will be removed in a future version, " \
-        "not before 1 December 2026; use :string.",
+    it "names the symbol to use for a Ruby class nested in of:" do
+      error = expect { Riffer::Params.new.required(:tags, :array, of: [String]) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_equal(
+        "of: must be one of :string, :integer, :number, :boolean, got String; use :string",
       )
     end
 
-    it "reports the line that declares the param" do
-      events = []
-      Riffer.config.deprecations = ->(event) { events << event }
-      line = __LINE__ + 1
-      Riffer::Params.new.optional(:city, String)
-
-      expect(events.map { |event| [event.id, event.location] }).must_equal [[:param_class_types, "#{__FILE__}:#{line}"]]
+    it "names the symbol to use for a Ruby class passed to variant" do
+      error = expect do
+        Riffer::Params.new.required(:quantity, :any_of) { variant Integer }
+      end.must_raise Riffer::ArgumentError
+      expect(error.message).must_equal(
+        "variant type must be one of :string, :integer, :number, :boolean, got Integer; use :integer",
+      )
     end
 
-    it "resolves each class to its type symbol" do
-      params = Riffer::Params.new
-      classes = [String, Integer, Float, Riffer::Params::Boolean, TrueClass, FalseClass, Array, Hash]
-      allow_deprecations { classes.each.with_index { |type, i| params.required(:"param_#{i}", type) } }
-
-      expect(params.parameters.map(&:type)).must_equal %i[string integer number boolean boolean boolean array object]
-    end
-
-    it "resolves classes passed to of: and variant" do
-      params = Riffer::Params.new
-      allow_deprecations do
-        params.required(:tags, Array, of: [String])
-        params.required(:quantity, Riffer::Params::AnyOf) do
-          variant Integer
-          variant String
-        end
-      end
-      tags, quantity = params.parameters
-
-      expect([tags.type, tags.item_type, tags.dimensions]).must_equal [:array, :string, 2]
-      expect([quantity.type, *quantity.variants.map(&:type)]).must_equal %i[any_of integer string]
-    end
-
-    it "reports nothing for symbol types or params read from JSON Schema" do
-      events = []
-      Riffer.config.deprecations = ->(event) { events << event }
-      params = Riffer::Params.new
-      params.required(:tags, :array, of: [:string])
-      params.optional(:quantity, :any_of) do
-        variant :integer
-        variant :string
-      end
-      Riffer::Params.from_json_schema(params.to_json_schema)
-
-      expect(events).must_be_empty
+    it "names no symbol when the class's type isn't allowed there" do
+      error = expect { Riffer::Params.new.required(:rows, :array, of: Hash) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_equal "of: must be one of :string, :integer, :number, :boolean, :any_of, got Hash"
     end
 
     it "raises ArgumentError for an unsupported type" do

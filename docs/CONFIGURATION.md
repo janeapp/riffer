@@ -323,7 +323,7 @@ See [Model Catalog](CATALOG.md) for the file format, lookup, layering, and valid
 A deprecated riffer call reports itself at least one release before it is removed. The report names the line in your code that made the call:
 
 ```
-riffer: [param_class_types] String as a param type is deprecated and will be removed in a future version, not before 1 December 2026; use :string. Called from app/tools/weather_tool.rb:5.
+riffer: [file_error_constants] Riffer::FileTooLargeError is deprecated and will be removed; riffer no longer raises it. Called from app/tools/report_tool.rb:5.
 ```
 
 `config.deprecations` decides what happens:
@@ -343,12 +343,12 @@ end
 
 Any other value raises `Riffer::ArgumentError`.
 
-Each report starts with its deprecation id in brackets (`param_class_types` above), which is also `event.id`. `config.silenced_deprecations` takes a list of ids that every mode skips, callables included, so you can keep `:raise` on for everything except the deprecations you can't move off yet:
+Each report starts with its deprecation id in brackets (`file_error_constants` above), which is also `event.id`. `config.silenced_deprecations` takes a list of ids that every mode skips, callables included, so you can keep `:raise` on for everything except the deprecations you can't move off yet:
 
 ```ruby
 Riffer.configure do |config|
   config.deprecations = :raise if Rails.env.local?
-  config.silenced_deprecations = %i[param_class_types file_error_constants]
+  config.silenced_deprecations = %i[file_error_constants files_sha256_check]
 end
 ```
 

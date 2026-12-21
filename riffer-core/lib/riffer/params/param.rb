@@ -14,7 +14,6 @@ class Riffer::Params::Param
     String => :string,
     Integer => :integer,
     Float => :number,
-    Riffer::Params::Boolean => :boolean,
     TrueClass => :boolean,
     FalseClass => :boolean,
     Array => :array,
@@ -47,28 +46,14 @@ class Riffer::Params::Param
   attr_reader :variants #: Array[Riffer::Params | Riffer::Params::Param]? # @dynamic variants
 
   #--
-  #: (untyped) -> Symbol?
-  def self.resolve_type(type)
-    return type if TYPES.include?(type)
+  #: (untyped, String, Array[Symbol]) -> void
+  def self.validate_type!(type, subject, allowed)
+    return if allowed.include?(type)
 
-    symbol = CLASS_TYPES[type] #: Symbol?
-    return unless symbol
-
-    Riffer::Deprecation.warn(
-      id: :param_class_types,
-      message: "#{type.name} as a param type is deprecated and will be removed in a future version, " \
-               "not before 1 December 2026; use #{symbol.inspect}.",
-    )
-    symbol
-  end
-
-  #--
-  #: (untyped, String, Array[Symbol]) -> Symbol
-  def self.resolve_type!(type, subject, allowed)
-    resolved = resolve_type(type)
-    return resolved if resolved && allowed.include?(resolved)
-
-    raise Riffer::ArgumentError, "#{subject} must be one of #{allowed.map(&:inspect).join(', ')}, got #{type.inspect}"
+    message = "#{subject} must be one of #{allowed.map(&:inspect).join(', ')}, got #{type.inspect}"
+    symbol = CLASS_TYPES[type]
+    message += "; use #{symbol.inspect}" if allowed.include?(symbol)
+    raise Riffer::ArgumentError, message
   end
 
   #--

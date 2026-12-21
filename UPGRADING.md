@@ -21,6 +21,36 @@ The `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` environment variables, th
 
 `defined?(Riffer::Providers::AzureOpenAI)` now returns nil and `Riffer::Providers.const_defined?(:AzureOpenAI)` returns false; referencing the constant still works.
 
+### Params no longer accept Ruby classes as types
+
+`required`, `optional`, `of:` and `variant` take only type symbols, in tool params and structured output alike. 0.57.0 deprecated the Ruby classes. Passing one now raises `Riffer::ArgumentError` naming the symbol to use, and `Riffer::Params::Boolean` is gone, so referencing it raises `NameError`.
+
+| Before                                               | Now        |
+| ---------------------------------------------------- | ---------- |
+| `String`                                             | `:string`  |
+| `Integer`                                            | `:integer` |
+| `Float`                                              | `:number`  |
+| `Riffer::Params::Boolean`, `TrueClass`, `FalseClass` | `:boolean` |
+| `Array`                                              | `:array`   |
+| `Hash`                                               | `:object`  |
+| `Riffer::Params::AnyOf`                              | `:any_of`  |
+
+```ruby
+# Before
+params do
+  required :city, String
+  optional :tags, Array, of: String
+end
+
+# After
+params do
+  required :city, :string
+  optional :tags, :array, of: :string
+end
+```
+
+Saved agents and JSON Schemas already use the symbols, so they load unchanged. Drop `:param_class_types` from `config.silenced_deprecations`; nothing reports it any more.
+
 ## 0.68.0
 
 ### OpenAI, Azure OpenAI and OpenRouter no longer use the openai gem
