@@ -129,6 +129,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
         arguments_delta: delta[:partial_json],
       )
     when "thinking_delta"
+      # While Claude thinks, the API sends empty deltas to keep the connection open.
+      return if delta[:thinking].empty?
+
       block[:thinking] << delta[:thinking]
       yielder << Riffer::StreamEvents::ReasoningDelta.new(delta[:thinking])
     when "signature_delta"

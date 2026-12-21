@@ -60,6 +60,7 @@ describe "Acceptance: reasoning" do
         finish = events.grep(Riffer::StreamEvents::FinishReasonDone).last
 
         expect(done).wont_be_empty
+        expect(deltas.map(&:content)).wont_include ""
         expect(done.all? { |event| event.part.format && (event.part.data || event.part.text) }).must_equal true
         expect(deltas.all? { |delta| events.index(delta) < events.index(done.last) }).must_equal true
         expect(events.index(done.last)).must_be :<, events.index(finish)
