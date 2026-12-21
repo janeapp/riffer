@@ -436,6 +436,14 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
   end
 
+  # Gemini takes a signature only on the text or call it belongs to.
+  #
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs return: bool
+  def replayable?(message)
+    !message.content.empty? || message.has_tool_calls?
+  end
+
   # @rbs message: Riffer::Messages::Assistant
   # @rbs return: Hash[Symbol, untyped]
   def convert_assistant_to_gemini_format(message)

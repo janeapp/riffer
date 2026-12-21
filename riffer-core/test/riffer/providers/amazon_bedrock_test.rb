@@ -1443,4 +1443,44 @@ describe Riffer::Providers::AmazonBedrock do
       expect(schema[:properties]["age"][:type]).must_equal %w[integer null]
     end
   end
+
+  describe "replaying a turn with nothing left to send" do
+    let(:provider) { Riffer::Providers::AmazonBedrock.new }
+    let(:own_reasoning) do
+      Riffer::Messages::Assistant::ReasoningPart.new(
+        type: :text,
+        text: "Think",
+        signature: "sig",
+        format: Riffer::Providers::AmazonBedrock::REASONING_FORMAT,
+      )
+    end
+
+    def history(parts)
+      [
+        Riffer::Messages::User.new("Email Ada"),
+        Riffer::Messages::Assistant.new(parts: parts, finish_reason: :malformed_output),
+        Riffer::Messages::User.new("Try again"),
+      ]
+    end
+
+    def sent_messages(parts)
+      client = stub_converse
+      provider.generate_text(messages: history(parts), model: "us.anthropic.claude-haiku-4-5-20251001-v1:0")
+      client.api_requests.last[:params][:messages]
+    end
+
+    it "skips a turn with nothing left in it" do
+      expect(sent_messages([])).must_equal [{ role: "user", content: [{ text: "Email Ada\n\nTry again" }] }]
+    end
+
+    it "skips a turn with only another provider's reasoning" do
+      foreign = Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: "Think", format: "mock-v1")
+
+      expect(sent_messages([foreign]).map { |message| message[:role] }).must_equal ["user"]
+    end
+
+    it "keeps a turn with only its own reasoning" do
+      expect(sent_messages([own_reasoning]).map { |message| message[:role] }).must_equal %w[user assistant user]
+    end
+  end
 end

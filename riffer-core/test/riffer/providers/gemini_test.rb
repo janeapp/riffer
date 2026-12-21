@@ -848,4 +848,41 @@ describe Riffer::Providers::Gemini do
       )
     end
   end
+
+  describe "replaying a turn with nothing left to send" do
+    let(:provider) { Riffer::Providers::Gemini.new }
+    let(:own_reasoning) do
+      Riffer::Messages::Assistant::ReasoningPart.new(
+        type: :encrypted,
+        data: "sig",
+        id: "call_1",
+        format: Riffer::Providers::Gemini::REASONING_FORMAT,
+      )
+    end
+
+    def history(parts)
+      [
+        Riffer::Messages::User.new("Email Ada"),
+        Riffer::Messages::Assistant.new(parts: parts, finish_reason: :malformed_output),
+        Riffer::Messages::User.new("Try again"),
+      ]
+    end
+
+    def sent_contents(parts)
+      body = nil
+      stub_request(:post, /generativelanguage\.googleapis\.com/).
+        with { |request| body = JSON.parse(request.body, symbolize_names: true) }.
+        to_return(status: 200, body: { candidates: [{ content: { parts: [{ text: "OK" }] } }] }.to_json)
+      provider.generate_text(messages: history(parts), model: "gemini-2.5-flash")
+      body[:contents]
+    end
+
+    it "skips a turn with nothing left in it" do
+      expect(sent_contents([])).must_equal [{ role: "user", parts: [{ text: "Email Ada\n\nTry again" }] }]
+    end
+
+    it "skips a turn with only the signature of a missing call" do
+      expect(sent_contents([own_reasoning]).map { |content| content[:role] }).must_equal ["user"]
+    end
+  end
 end
