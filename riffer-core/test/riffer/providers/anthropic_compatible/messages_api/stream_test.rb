@@ -34,6 +34,20 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream do
     ]
   end
 
+  it "yields no ReasoningDelta for the empty thinking deltas sent as keepalives" do
+    events = feed(
+      block_start(0, { type: "thinking", thinking: "", signature: "" }),
+      delta(0, { type: "thinking_delta", thinking: "" }),
+      delta(0, { type: "thinking_delta", thinking: "Hmm" }),
+      delta(0, { type: "signature_delta", signature: "sig" }),
+      block_stop(0),
+      message_delta("end_turn"),
+    )
+
+    expect(events.grep(Riffer::StreamEvents::ReasoningDelta).map(&:content)).must_equal ["Hmm"]
+    expect(events.grep(Riffer::StreamEvents::ReasoningDone).map { |e| e.part.text }).must_equal ["Hmm"]
+  end
+
   it "yields text deltas and leaves TextDone to the caller" do
     events = feed(
       *text_block(0, "Let me ", "check. "),

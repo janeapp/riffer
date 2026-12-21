@@ -443,7 +443,7 @@ The schema sends the items as `anyOf`, with one branch per variant, so the model
 
 #### Limitations
 
-Anthropic and Bedrock reject a structured output schema with more than 16 union-type fields. Every `:any_of` field and every `:array` with `of: :any_of` counts, and so does every optional field, since strict mode sends it as nullable.
+Claude 5.5 and earlier models, on Anthropic and Bedrock, reject a structured output schema with more than 16 union-type fields. Every `:any_of` field and every `:array` with `of: :any_of` counts, and so does every optional field, since strict mode sends it as nullable.
 
 An `:object` param requires a block, and an `:array` param requires a block or `of:`. Using both a primitive `of:` and a block raises `Riffer::ArgumentError`. Using `of:` with a non-primitive type other than `:any_of` (e.g. `of: :object` or `of: [:object]`), with `:any_of` inside brackets (`of: [:any_of]`), or with more than one type (`of: [:integer, :string]`), also raises `Riffer::ArgumentError`. An `:any_of` param and an `:array` with `of: :any_of` each require a block with at least two `variant`s, and can't be used with `enum:` or `format:`. An `:any_of` param can't be used with `of:`. A `variant` takes either a primitive type, with optional `description:`, `enum:` or `format:`, or a block. Anything else raises `Riffer::ArgumentError`, and so does an `:integer` variant after a `:number` variant without `enum:`, since that `:number` variant accepts every number and the first match wins. Using `enum:` on an `:object`, or on an `:array` without `of:`, also raises `Riffer::ArgumentError`. So does `format:` with an unsupported format, on a type other than `:string` or an `:array` whose innermost type is `:string`, or together with `enum:`.
 

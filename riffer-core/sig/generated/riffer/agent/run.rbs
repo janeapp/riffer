@@ -1,6 +1,8 @@
 # Generated from lib/riffer/agent/run.rb with RBS::Inline
 
 module Riffer::Agent::Run
+  UNSAFE_TOOL_CALL_REASONS: Array[Symbol]
+
   # --
   # : (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
   def generate: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[String | Symbol, untyped]) -> Riffer::Agent::Response
@@ -43,6 +45,12 @@ module Riffer::Agent::Run
   # --
   # : (Riffer::Messages::Assistant?, Riffer::Agent::StructuredOutput::Result?, interrupted: bool, interrupt_reason: (String | Symbol)?) -> Riffer::Agent::Outcome
   def final_outcome: (Riffer::Messages::Assistant?, Riffer::Agent::StructuredOutput::Result?, interrupted: bool, interrupt_reason: (String | Symbol)?) -> Riffer::Agent::Outcome
+
+  # The provider rejected the response, so its tool calls may be cut short. They
+  # leave the turn before it is saved, or the next run would execute them as pending.
+  # --
+  # : (Riffer::Messages::Assistant) -> Riffer::Messages::Assistant
+  def drop_unsafe_tool_calls: (Riffer::Messages::Assistant) -> Riffer::Messages::Assistant
 
   # --
   # : (Riffer::Agent, ?Hash[String, String]) -> Riffer::Messages::Assistant

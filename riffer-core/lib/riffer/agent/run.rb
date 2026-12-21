@@ -6,6 +6,9 @@ require "base64"
 module Riffer::Agent::Run
   extend self
 
+  UNSAFE_TOOL_CALL_REASONS = %i[content_filter malformed_output].freeze #: Array[Symbol]
+  private_constant :UNSAFE_TOOL_CALL_REASONS
+
   #--
   #: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
   def generate(agent:, prompt: nil, files: nil, tags: {})
@@ -95,6 +98,7 @@ module Riffer::Agent::Run
           run_steps += 1
           track_token_usage(agent, response.token_usage)
           run_usage = sum_usage(run_usage, response.token_usage)
+          response = drop_unsafe_tool_calls(response)
 
           processed_response = run_after_guardrails(
             agent,
@@ -272,6 +276,25 @@ module Riffer::Agent::Run
     else
       Riffer::Agent::Outcome.new(reason: :completed)
     end
+  end
+
+  # The provider rejected the response, so its tool calls may be cut short. They
+  # leave the turn before it is saved, or the next run would execute them as pending.
+  #--
+  #: (Riffer::Messages::Assistant) -> Riffer::Messages::Assistant
+  def drop_unsafe_tool_calls(message)
+    return message unless message.has_tool_calls? && UNSAFE_TOOL_CALL_REASONS.include?(message.finish_reason)
+
+    Riffer::Messages::Assistant.new(
+      id: message.id,
+      parts: message.parts.grep_v(Riffer::Messages::Assistant::ToolCall),
+      token_usage: message.token_usage,
+      structured_output: message.structured_output,
+      finish_reason: message.finish_reason,
+      finish_reason_raw: message.finish_reason_raw,
+      provider_metadata: message.provider_metadata,
+      model: message.model,
+    )
   end
 
   #--

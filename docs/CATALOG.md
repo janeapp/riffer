@@ -121,6 +121,23 @@ Add a catalog entry for models that need different params, for example:
 
 A [custom provider](providers/CUSTOM_PROVIDERS.md#reasoning-level) can supply its own default.
 
+### Models that always think
+
+Claude Opus 5.6 and Claude Sonnet 5.6 can't turn thinking off, so they reject the default `:off` params with a 400. To keep using `:off` with them, map it to low effort. The model still thinks, but less:
+
+```json
+{
+  "version": 1,
+  "models": {
+    "anthropic/claude-sonnet-5-6": {
+      "reasoning": {
+        "off": { "output_config": { "effort": "low" } }
+      }
+    }
+  }
+}
+```
+
 ### Merging with model_options
 
 The agent's `model_options` always win. Riffer deep-merges them over the fragment: nested objects merge key by key, and any other value (including arrays) replaces the fragment's. So you can override one field without repeating the rest:

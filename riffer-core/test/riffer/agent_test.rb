@@ -1266,4 +1266,74 @@ describe Riffer::Agent do
       expect(tool_result.content).must_equal "done"
     end
   end
+
+  describe "tool calls in a response the provider rejected" do
+    let(:ran) { [] }
+    let(:agent) do
+      log = ran
+      tool = stub_tool("SendEmail") do
+        description "Send an email"
+        define_method(:call) do |context:|
+          log << :sent
+          text("sent")
+        end
+      end
+      stub_agent("RejectedToolCallAgent") do
+        model "mock/riffer-1"
+        uses_tools [tool]
+      end.new
+    end
+
+    def stub_tool_call(finish_reason)
+      agent.provider.stub_response(
+        "Sending.",
+        tool_calls: [{ id: "c_1", name: "send_email", arguments: "{}" }],
+        reasoning: [{ type: :text, text: "Think", signature: "sig", format: "mock-v1" }],
+        finish_reason: finish_reason,
+      )
+    end
+
+    %i[content_filter malformed_output].each do |finish_reason|
+      it "ends the run without running them on #{finish_reason}" do
+        stub_tool_call(finish_reason)
+
+        response = agent.generate("Email Ada")
+
+        expect(ran).must_be_empty
+        expect(response.outcome.reason).must_equal finish_reason
+        expect(response.steps).must_equal 1
+      end
+
+      it "ends a streamed run without running them on #{finish_reason}" do
+        stub_tool_call(finish_reason)
+
+        agent.stream("Email Ada").to_a
+
+        expect(ran).must_be_empty
+        expect(agent.session.messages.last.finish_reason).must_equal finish_reason
+      end
+    end
+
+    it "keeps the rest of the turn and leaves nothing pending for the next run" do
+      stub_tool_call(:malformed_output)
+      agent.generate("Email Ada")
+      saved = agent.session.messages.last
+
+      agent.provider.stub_response("Hello!")
+      response = agent.generate("Hi")
+
+      expect([saved.content, saved.reasoning_text, saved.tool_calls]).must_equal ["Sending.", "Think", []]
+      expect(ran).must_be_empty
+      expect(response.content).must_equal "Hello!"
+    end
+
+    it "still runs tool calls when the output hit the token limit" do
+      stub_tool_call(:length)
+      agent.provider.stub_response("Done.")
+
+      agent.generate("Email Ada")
+
+      expect(ran).must_equal [:sent]
+    end
+  end
 end
