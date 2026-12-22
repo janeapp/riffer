@@ -121,6 +121,29 @@ Add a catalog entry for models that need different params, for example:
 
 A [custom provider](providers/CUSTOM_PROVIDERS.md#reasoning-level) can supply its own default.
 
+### Models that always think
+
+Some Claude models, such as Opus 5.5, Opus 5.6 and Sonnet 5.6, can't turn thinking off. An agent that sets `reasoning :off` on one of them gets a 400, because riffer asks the model to turn thinking off. Agents that don't set `reasoning` aren't affected. To keep using `:off` with these models, map it to low effort. The model still thinks, but less:
+
+```json
+{
+  "version": 1,
+  "models": {
+    "anthropic/claude-sonnet-5-6": {
+      "reasoning": {
+        "off": { "output_config": { "effort": "low" } }
+      }
+    }
+  }
+}
+```
+
+On Amazon Bedrock, key the entry by the model's `amazon_bedrock/...` id and nest the fields:
+
+```json
+"off": { "additional_model_request_fields": { "output_config": { "effort": "low" } } }
+```
+
 ### Merging with model_options
 
 The agent's `model_options` always win. Riffer deep-merges them over the fragment: nested objects merge key by key, and any other value (including arrays) replaces the fragment's. So you can override one field without repeating the rest:
