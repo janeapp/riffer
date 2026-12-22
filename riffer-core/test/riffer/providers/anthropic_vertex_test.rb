@@ -34,6 +34,38 @@ describe Riffer::Providers::AnthropicVertex do
     end
   end
 
+  describe "constructor arguments" do
+    it "uses a client passed in over a configured one" do
+      Riffer.config.google_cloud.client = Object.new
+      client = Object.new
+
+      expect(Riffer::Providers::AnthropicVertex.new(client: client).send(:client)).must_be_same_as client
+    end
+
+    it "ignores a configured client when given its own settings" do
+      Riffer.config.google_cloud.client = Object.new
+      provider = Riffer::Providers::AnthropicVertex.new(location: "eu")
+
+      expect(provider.send(:client)).wont_be_same_as Riffer.config.google_cloud.client
+    end
+
+    it "sends constructor settings over configured ones" do
+      Riffer.config.google_cloud.location = "us-central1"
+      stub = stub_request(:post, "https://aiplatform.eu.rep.googleapis.com/v1/projects/own-project/locations/eu/x").
+        with(headers: { "authorization" => "Bearer own_token" }).
+        to_return(status: 200, body: "{}")
+      provider = Riffer::Providers::AnthropicVertex.new(
+        project_id: "own-project",
+        location: "eu",
+        credentials: Google::Auth::BearerTokenCredentials.new(token: "own_token"),
+      )
+
+      provider.send(:client).post("x", {})
+
+      assert_requested stub
+    end
+  end
+
   describe "client resolution" do
     it "builds a GoogleCloud::Client from config.google_cloud" do
       Riffer.config.google_cloud.location = "europe-west4"

@@ -8,6 +8,13 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
     "anthropic"
   end
 
+  #--
+  #: (?api_key: String?, ?base_url: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize(api_key: nil, base_url: nil, client: nil, catalog: nil)
+    super(client: client, catalog: catalog)
+    @constructor_settings = string_settings(api_key: api_key, base_url: base_url)
+  end
+
   private
 
   #--
@@ -16,29 +23,29 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
     resolved = super
     if defined?(::Anthropic::Client) && resolved.is_a?(::Anthropic::Client) # steep:ignore UnknownConstant
       raise Riffer::ArgumentError,
-            "config.anthropic.client now takes a Riffer::Providers::Anthropic::Client; pass timeouts, retries " \
-            "and proxies through its connection: (see the Anthropic provider docs)"
+            "client: and config.anthropic.client take a Riffer::Providers::Anthropic::Client; pass timeouts, " \
+            "retries and proxies through its connection: (see the Anthropic provider docs)"
     end
 
     resolved
   end
 
   #--
-  #: () -> untyped
-  def global_client
-    Riffer.config.anthropic.client
+  #: () -> Riffer::Config::Anthropic
+  def config_section
+    Riffer.config.anthropic
   end
 
   #--
   #: () -> Riffer::Providers::Anthropic::Client
   def build_client
-    config = Riffer.config.anthropic
-    api_key = config.api_key || ENV.fetch("ANTHROPIC_API_KEY", nil)
+    api_key = resolve_setting(:api_key, env: "ANTHROPIC_API_KEY")
     unless api_key
-      raise Riffer::ArgumentError, "Anthropic requires an API key: set config.anthropic.api_key or ANTHROPIC_API_KEY"
+      raise Riffer::ArgumentError,
+            "Anthropic requires an API key: pass api_key:, or set config.anthropic.api_key or ANTHROPIC_API_KEY"
     end
 
-    base_url = config.base_url || ENV.fetch("ANTHROPIC_BASE_URL", nil) || Client::DEFAULT_BASE_URL
+    base_url = resolve_setting(:base_url, env: "ANTHROPIC_BASE_URL") || Client::DEFAULT_BASE_URL
     Client.new(api_key: api_key, base_url: base_url)
   end
 end

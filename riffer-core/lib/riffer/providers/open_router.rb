@@ -31,6 +31,13 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     "openrouter"
   end
 
+  #--
+  #: (?api_key: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize(api_key: nil, client: nil, catalog: nil)
+    super(client: client, catalog: catalog)
+    @constructor_settings = string_settings(api_key: api_key)
+  end
+
   private
 
   #--
@@ -47,27 +54,21 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: () -> untyped
-  def global_client
-    Riffer.config.openrouter.client
+  #: () -> Riffer::Config::OpenRouter
+  def config_section
+    Riffer.config.openrouter
   end
 
   #--
   #: () -> Riffer::Providers::OpenAI::Client
   def build_client
-    key = api_key
-    unless key
+    api_key = resolve_setting(:api_key, env: "OPENROUTER_API_KEY")
+    unless api_key
       raise Riffer::ArgumentError,
-            "OpenRouter requires an API key: set config.openrouter.api_key or OPENROUTER_API_KEY"
+            "OpenRouter requires an API key: pass api_key:, or set config.openrouter.api_key or OPENROUTER_API_KEY"
     end
 
-    Riffer::Providers::OpenAI::Client.new(api_key: key, base_url: BASE_URL, label: "OpenRouter")
-  end
-
-  #--
-  #: () -> String?
-  def api_key
-    Riffer.config.openrouter.api_key || ENV.fetch("OPENROUTER_API_KEY", nil)
+    Riffer::Providers::OpenAI::Client.new(api_key: api_key, base_url: BASE_URL, label: "OpenRouter")
   end
 
   #--

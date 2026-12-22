@@ -5,21 +5,19 @@ class Riffer::Providers::Azure < Riffer::Providers::OpenAI
   # : () -> String
   def self.semconv_provider_name: () -> String
 
+  # --
+  # : (?api_key: String?, ?endpoint: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize: (?api_key: String?, ?endpoint: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+
   private
 
   # --
-  # : () -> untyped
-  def global_client: () -> untyped
+  # : () -> Riffer::Config::Azure
+  def config_section: () -> Riffer::Config::Azure
 
   # --
   # : () -> Riffer::Providers::Azure::Client
   def build_client: () -> Riffer::Providers::Azure::Client
-
-  # Reads only Azure's own settings, never OPENAI_API_KEY or OPENAI_BASE_URL, so an OpenAI key is never sent to
-  # Azure.
-  # --
-  # : () -> [String?, String?]
-  def credentials: () -> [ String?, String? ]
 
   # Azure resolves and decrypts reasoning items only within the resource that produced them.
   # --

@@ -47,12 +47,19 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   end
 
   #--
-  #: (Riffer::Config::GoogleCloud) -> Riffer::Providers::GoogleCloud::Client
-  def self.from_config(config)
-    project_id = config.project_id
-    raise Riffer::ArgumentError, "Riffer.config.google_cloud.project_id must be set" unless project_id
+  #: (Riffer::Config::GoogleCloud, ?project_id: String?, ?location: String?, ?credentials: untyped) -> Riffer::Providers::GoogleCloud::Client
+  def self.from_config(config, project_id: nil, location: nil, credentials: nil)
+    project_id ||= config.project_id
+    unless project_id
+      raise Riffer::ArgumentError,
+            "Google Cloud requires a project: pass project_id:, or set config.google_cloud.project_id"
+    end
 
-    new(project_id: project_id, location: config.location, credentials: config.credentials)
+    new(
+      project_id: project_id,
+      location: location || config.location,
+      credentials: credentials || config.credentials,
+    )
   end
 
   # +credentials+ is a googleauth credentials object (anything responding to

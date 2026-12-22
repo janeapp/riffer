@@ -6,8 +6,9 @@ The Azure provider connects to models hosted on Azure: OpenAI models, and models
 
 Credentials are resolved in order:
 
-1. Global config (`Riffer.config.azure.api_key` / `.endpoint`)
-2. Environment variables (`AZURE_OPENAI_API_KEY` / `AZURE_OPENAI_ENDPOINT`)
+1. [Constructor arguments](../CONFIGURATION.md#provider-constructor-arguments) (`Riffer::Providers::Azure.new(api_key:, endpoint:)`)
+2. Global config (`Riffer.config.azure.api_key` / `.endpoint`)
+3. Environment variables (`AZURE_OPENAI_API_KEY` / `AZURE_OPENAI_ENDPOINT`)
 
 The provider never reads `OPENAI_API_KEY` or `OPENAI_BASE_URL`, so an OpenAI key is never sent to Azure. A missing key or endpoint raises `Riffer::ArgumentError`. The provider needs no OpenAI gem: it sends requests through `Riffer::Providers::Azure::Client`, built on `Riffer::HTTP::Client`.
 

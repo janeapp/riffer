@@ -140,12 +140,34 @@ describe Riffer::Providers::AmazonBedrock do
       expect(provider).must_be_instance_of Riffer::Providers::AmazonBedrock
     end
 
-    it "takes no arguments" do
-      expect { Riffer::Providers::AmazonBedrock.new(region: "us-east-1") }.must_raise ArgumentError
-    end
-
     it "raises on unknown constructor options" do
       expect { Riffer::Providers::AmazonBedrock.new(retry_limit: 60) }.must_raise ArgumentError
+    end
+  end
+
+  describe "constructor arguments" do
+    it "uses a client passed in over a configured one" do
+      Riffer.config.amazon_bedrock.client = Object.new
+      client = Object.new
+
+      expect(Riffer::Providers::AmazonBedrock.new(client: client).send(:client)).must_be_same_as client
+    end
+
+    it "ignores a configured client when given its own settings" do
+      Riffer.config.amazon_bedrock.client = Object.new
+      provider = Riffer::Providers::AmazonBedrock.new(region: "eu-west-1")
+
+      expect(provider.send(:client)).wont_be_same_as Riffer.config.amazon_bedrock.client
+    end
+
+    it "uses constructor settings over configured ones" do
+      Riffer.config.amazon_bedrock.region = "us-east-1"
+      Riffer.config.amazon_bedrock.api_token = "configured_token"
+      provider = Riffer::Providers::AmazonBedrock.new(region: "eu-west-1", api_token: "own_token")
+      config = provider.send(:client).config
+
+      expect(config.region).must_equal "eu-west-1"
+      expect(config.token_provider.token.token).must_equal "own_token"
     end
   end
 

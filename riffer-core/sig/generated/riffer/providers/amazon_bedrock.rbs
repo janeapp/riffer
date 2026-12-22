@@ -20,8 +20,8 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   def self.semconv_provider_name: () -> String
 
   # --
-  # : () -> void
-  def initialize: () -> void
+  # : (?api_token: String?, ?region: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize: (?api_token: String?, ?region: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
   # --
   # : (Riffer::Messages::User::FilePart) -> Symbol
@@ -30,8 +30,8 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   private
 
   # --
-  # : () -> untyped
-  def global_client: () -> untyped
+  # : () -> Riffer::Config::AmazonBedrock
+  def config_section: () -> Riffer::Config::AmazonBedrock
 
   # --
   # : () -> untyped

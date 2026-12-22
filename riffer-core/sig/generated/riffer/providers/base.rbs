@@ -3,6 +3,12 @@
 class Riffer::Providers::Base
   self.@semconv_provider_name: String?
 
+  @constructor_settings: Hash[Symbol, untyped]?
+
+  @constructor_catalog: Riffer::Catalog?
+
+  @constructor_client: untyped
+
   @client: untyped
 
   @current_model: String?
@@ -18,6 +24,15 @@ class Riffer::Providers::Base
   # --
   # : () -> String
   def self.semconv_provider_name: () -> String
+
+  # --
+  # : (?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize: (?client: untyped, ?catalog: Riffer::Catalog?) -> void
+
+  # Subclasses hold credentials in ivars, which the default inspect would print.
+  # --
+  # : () -> String
+  def inspect: () -> String
 
   # --
   # : (?prompt: String?, ?system: String?, ?messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?, ?model: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, **untyped) -> Riffer::Messages::Assistant
@@ -48,7 +63,35 @@ class Riffer::Providers::Base
 
   # --
   # : () -> untyped
+  def fallback_client: () -> untyped
+
+  # --
+  # : () -> untyped
   def global_client: () -> untyped
+
+  # --
+  # : () -> void
+  def warn_global_client_override: () -> void
+
+  # --
+  # : () -> untyped
+  def config_section: () -> untyped
+
+  # --
+  # : () -> Hash[Symbol, untyped]
+  def constructor_settings: () -> Hash[Symbol, untyped]
+
+  # --
+  # : (**untyped) -> Hash[Symbol, String]
+  def string_settings: (**untyped) -> Hash[Symbol, String]
+
+  # --
+  # : (Symbol, ?env: String?) -> untyped
+  def resolve_setting: (Symbol, ?env: String?) -> untyped
+
+  # --
+  # : () -> Riffer::Catalog
+  def model_catalog: () -> Riffer::Catalog
 
   # --
   # : () -> untyped

@@ -126,12 +126,35 @@ describe Riffer::Providers::OpenRouter do
       expect(provider).must_be_instance_of Riffer::Providers::OpenRouter
     end
 
-    it "takes no arguments" do
-      expect { Riffer::Providers::OpenRouter.new(api_key: api_key) }.must_raise ArgumentError
-    end
-
     it "raises on unknown constructor options" do
       expect { Riffer::Providers::OpenRouter.new(timeout: 60) }.must_raise ArgumentError
+    end
+  end
+
+  describe "constructor arguments" do
+    it "uses a client passed in over a configured one" do
+      Riffer.config.openrouter.client = Object.new
+      client = Object.new
+
+      expect(Riffer::Providers::OpenRouter.new(client: client).send(:client)).must_be_same_as client
+    end
+
+    it "ignores a configured client when given its own settings" do
+      Riffer.config.openrouter.client = Object.new
+      provider = Riffer::Providers::OpenRouter.new(api_key: "own_key")
+
+      expect(provider.send(:client)).wont_be_same_as Riffer.config.openrouter.client
+    end
+
+    it "sends constructor settings over configured ones" do
+      stub = stub_request(:post, "https://openrouter.ai/api/v1/chat/completions").
+        with(headers: { "authorization" => "Bearer own_key" }).
+        to_return(status: 200, body: "{}")
+      provider = Riffer::Providers::OpenRouter.new(api_key: "own_key")
+
+      provider.send(:client).post("chat/completions", {})
+
+      assert_requested stub
     end
   end
 

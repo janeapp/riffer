@@ -8,35 +8,34 @@ class Riffer::Providers::Azure < Riffer::Providers::OpenAI
     "azure.ai.openai"
   end
 
+  #--
+  #: (?api_key: String?, ?endpoint: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize(api_key: nil, endpoint: nil, client: nil, catalog: nil)
+    super(client: client, catalog: catalog)
+    @constructor_settings = string_settings(api_key: api_key, endpoint: endpoint)
+  end
+
   private
 
   #--
-  #: () -> untyped
-  def global_client
-    Riffer.config.azure.client
+  #: () -> Riffer::Config::Azure
+  def config_section
+    Riffer.config.azure
   end
 
   #--
   #: () -> Riffer::Providers::Azure::Client
   def build_client
-    api_key, endpoint = credentials
+    # Only Azure's own settings, never OPENAI_API_KEY or OPENAI_BASE_URL, so an OpenAI key is never sent to Azure.
+    api_key = resolve_setting(:api_key, env: "AZURE_OPENAI_API_KEY")
+    endpoint = resolve_setting(:endpoint, env: "AZURE_OPENAI_ENDPOINT")
     unless api_key && endpoint
       raise Riffer::ArgumentError,
-            "Azure requires an API key and endpoint: set config.azure.api_key and " \
+            "Azure requires an API key and endpoint: pass api_key: and endpoint:, or set config.azure.api_key and " \
             "config.azure.endpoint, or AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT"
     end
 
     Client.new(api_key: api_key, base_url: endpoint)
-  end
-
-  # Reads only Azure's own settings, never OPENAI_API_KEY or OPENAI_BASE_URL, so an OpenAI key is never sent to
-  # Azure.
-  #--
-  #: () -> [String?, String?]
-  def credentials
-    config = Riffer.config.azure
-    [config.api_key || ENV.fetch("AZURE_OPENAI_API_KEY", nil),
-     config.endpoint || ENV.fetch("AZURE_OPENAI_ENDPOINT", nil),]
   end
 
   # Azure resolves and decrypts reasoning items only within the resource that produced them.

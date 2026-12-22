@@ -27,7 +27,7 @@ Each falls back to `OPENAI_ORG_ID` / `OPENAI_PROJECT_ID`, and with neither set n
 
 ## HTTP Client
 
-The provider needs no OpenAI gem. Riffer ships its own Responses API transport, `Riffer::Providers::OpenAI::Client`, built on `Riffer::HTTP::Client`, and the provider builds one from the configured credentials by default. When `config.openai.api_key` is unset it reads `OPENAI_API_KEY`, and with neither set it raises `Riffer::ArgumentError`. `config.openai.base_url` falls back to `OPENAI_BASE_URL`, then `https://api.openai.com/v1`. `config.openai.organization` and `config.openai.project` fall back to `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID`, and whichever is set is sent as the `OpenAI-Organization` or `OpenAI-Project` header. No other `OPENAI_*` variables are read; custom headers go in the client's `headers:`.
+The provider needs no OpenAI gem. Riffer ships its own Responses API transport, `Riffer::Providers::OpenAI::Client`, built on `Riffer::HTTP::Client`, and the provider builds one from the configured credentials by default. When `config.openai.api_key` is unset it reads `OPENAI_API_KEY`, and with neither set, and no `api_key:` passed to the [constructor](../CONFIGURATION.md#provider-constructor-arguments), it raises `Riffer::ArgumentError`. `config.openai.base_url` falls back to `OPENAI_BASE_URL`, then `https://api.openai.com/v1`. `config.openai.organization` and `config.openai.project` fall back to `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID`, and whichever is set is sent as the `OpenAI-Organization` or `OpenAI-Project` header. No other `OPENAI_*` variables are read; custom headers go in the client's `headers:`.
 
 To change timeouts, add retries or go through a proxy, build your own client and assign it to `config.openai.client`:
 

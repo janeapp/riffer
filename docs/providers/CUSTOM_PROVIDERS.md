@@ -117,14 +117,24 @@ The base class builds the assistant message from the response: `extract_content`
 
 ## Client resolution
 
-Riffer constructs providers with `provider_class.new`, so `initialize` takes no arguments; read credentials from configuration inside `build_client`. `Riffer::Providers::Base` provides a private `client` method for your `execute_generate`/`execute_stream` to call. It resolves, in order:
+An agent builds its provider with `provider_class.new`, so every argument your `initialize` takes needs a default. `Riffer::Providers::Base` accepts `client:` and `catalog:` (see [Provider constructor arguments](../CONFIGURATION.md#provider-constructor-arguments)) and provides a private `client` method for your `execute_generate`/`execute_stream` to call. It resolves, in order:
 
-1. **A configured client** — whatever `global_client` returns: a client instance, or a no-argument `Proc` resolved on **every** call. Override that hook to read the client off your own configuration; it defaults to `nil`.
-2. **A memoized client** from `build_client` — implement this hook to build your SDK client from configured credentials.
+1. **The `client:` argument** — a client instance, or a no-argument `Proc` resolved on **every** call.
+2. **A memoized client** from `build_client` — implement this hook to build your SDK client from your own configuration or environment.
+
+To read a client off your own configuration, make it the default for `client:`:
+
+```ruby
+class Riffer::Providers::MyProvider < Riffer::Providers::Base
+  def initialize(client: MyProviderConfig.client, **)
+    super
+  end
+end
+```
 
 This gives your provider the same "works out of the box, bring your own client in production" behavior as the built-ins. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
 
-Client and credential setup is changing. A coming breaking release builds providers from constructor arguments instead, and `build_client` and `global_client` change with it ([#532](https://github.com/janeapp/riffer/issues/532)). Its upgrade guide covers updating a custom provider.
+Overriding the `global_client` hook is deprecated: it still works, below `client:`, and reports `provider_global_client`. A coming breaking release removes it and changes `build_client` ([#532](https://github.com/janeapp/riffer/issues/532)). Its upgrade guide covers updating a custom provider.
 
 ## Using depends_on
 
@@ -132,7 +142,7 @@ For lazy loading of external gems:
 
 ```ruby
 class Riffer::Providers::MyProvider < Riffer::Providers::Base
-  def initialize
+  def initialize(client: nil, catalog: nil)
     super
     depends_on "my_provider_gem"  # Only loaded when provider is used
   end
@@ -605,7 +615,7 @@ Raise `Riffer::ArgumentError` for a request your provider can't send, such as an
 # lib/riffer/providers/my_provider.rb
 
 class Riffer::Providers::MyProvider < Riffer::Providers::Base
-  def initialize
+  def initialize(client: nil, catalog: nil)
     super
     depends_on "my_provider_gem"
   end

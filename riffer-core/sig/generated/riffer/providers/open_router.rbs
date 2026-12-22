@@ -14,6 +14,10 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   # : () -> String
   def self.semconv_provider_name: () -> String
 
+  # --
+  # : (?api_key: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize: (?api_key: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+
   private
 
   # --
@@ -21,16 +25,12 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   def client: () -> untyped
 
   # --
-  # : () -> untyped
-  def global_client: () -> untyped
+  # : () -> Riffer::Config::OpenRouter
+  def config_section: () -> Riffer::Config::OpenRouter
 
   # --
   # : () -> Riffer::Providers::OpenAI::Client
   def build_client: () -> Riffer::Providers::OpenAI::Client
-
-  # --
-  # : () -> String?
-  def api_key: () -> String?
 
   # --
   # : (untyped) -> Hash[Symbol, untyped]

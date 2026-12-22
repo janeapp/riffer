@@ -7,6 +7,10 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   # : () -> String
   def self.semconv_provider_name: () -> String
 
+  # --
+  # : (?api_key: String?, ?base_url: String?, ?organization: String?, ?project: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize: (?api_key: String?, ?base_url: String?, ?organization: String?, ?project: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+
   private
 
   # --
@@ -14,8 +18,8 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   def client: () -> untyped
 
   # --
-  # : () -> untyped
-  def global_client: () -> untyped
+  # : () -> Riffer::Config::OpenAI
+  def config_section: () -> Riffer::Config::OpenAI
 
   # --
   # : () -> Riffer::Providers::OpenAI::Client
@@ -23,8 +27,8 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
   # A key with access to several organizations or projects bills its default one unless these name another.
   # --
-  # : (Riffer::Config::OpenAI) -> Hash[String, String]
-  def account_headers: (Riffer::Config::OpenAI) -> Hash[String, String]
+  # : () -> Hash[String, String]
+  def account_headers: () -> Hash[String, String]
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.

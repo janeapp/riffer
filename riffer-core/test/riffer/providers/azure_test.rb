@@ -38,12 +38,35 @@ describe Riffer::Providers::Azure do
       expect(provider).must_be_kind_of Riffer::Providers::OpenAI
     end
 
-    it "takes no arguments" do
-      expect { Riffer::Providers::Azure.new(endpoint: endpoint) }.must_raise ArgumentError
-    end
-
     it "raises on unknown constructor options" do
       expect { Riffer::Providers::Azure.new(base_url: endpoint) }.must_raise ArgumentError
+    end
+  end
+
+  describe "constructor arguments" do
+    it "uses a client passed in over a configured one" do
+      Riffer.config.azure.client = Object.new
+      client = Object.new
+
+      expect(Riffer::Providers::Azure.new(client: client).send(:client)).must_be_same_as client
+    end
+
+    it "ignores a configured client when given its own settings" do
+      Riffer.config.azure.client = Object.new
+      provider = Riffer::Providers::Azure.new(api_key: "own_key")
+
+      expect(provider.send(:client)).wont_be_same_as Riffer.config.azure.client
+    end
+
+    it "sends constructor settings over configured ones" do
+      stub = stub_request(:post, "https://own.example/v1/responses").
+        with(headers: { "authorization" => "Bearer own_key" }).
+        to_return(status: 200, body: "{}")
+      provider = Riffer::Providers::Azure.new(api_key: "own_key", endpoint: "https://own.example/v1")
+
+      provider.send(:client).post("responses", {})
+
+      assert_requested stub
     end
   end
 

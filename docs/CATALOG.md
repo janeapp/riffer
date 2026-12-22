@@ -18,6 +18,7 @@ end
 - `catalog_files` takes an Array of paths (Strings or Pathnames). Files load in the order listed.
 - `Riffer.configure` builds the catalog at the end of the block, so a missing file or invalid data raises `Riffer::ArgumentError` at boot.
 - Calling `configure` again rebuilds the catalog from scratch.
+- To give one provider its own catalog, pass `catalog:` to its [constructor](CONFIGURATION.md#provider-constructor-arguments).
 - Files load at boot only. There is no API to add entries at runtime. The built catalog is frozen.
 
 ## File format
