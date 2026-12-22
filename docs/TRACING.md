@@ -110,11 +110,11 @@ Any tags passed to `#generate` / `#stream` via `tags:` are stamped on **all five
 | `gen_ai.provider.name`                     | string | Always — see [provider names](#provider-names)                              |
 | `gen_ai.request.model`                     | string | Always — the agent's configured model                                       |
 | `riffer.steps`                             | int    | Always — number of LLM calls in the run                                     |
-| `gen_ai.usage.input_tokens`                | int    | When the run made an LLM call that reported usage                           |
-| `gen_ai.usage.output_tokens`               | int    | When the run made an LLM call that reported usage                           |
-| `gen_ai.usage.cache_read.input_tokens`     | int    | When the provider reported cache reads                                      |
-| `gen_ai.usage.cache_creation.input_tokens` | int    | When the provider reported cache writes                                     |
-| `riffer.cost`                              | float  | When every call in the run was priced                                       |
+| `gen_ai.usage.input_tokens`                | int    | When an LLM call or a tool in the run reported usage                        |
+| `gen_ai.usage.output_tokens`               | int    | When an LLM call or a tool in the run reported usage                        |
+| `gen_ai.usage.cache_read.input_tokens`     | int    | When an LLM call or a tool reported cache reads                             |
+| `gen_ai.usage.cache_creation.input_tokens` | int    | When an LLM call or a tool reported cache writes                            |
+| `riffer.cost`                              | float  | When every LLM call and all tool-reported usage was priced                  |
 | `riffer.outcome.reason`                    | string | Always — the `response.outcome.reason`                                      |
 | `riffer.outcome.detail`                    | string | When `response.outcome.detail` is present                                   |
 | `riffer.interrupt.reason`                  | string | On interrupt (e.g. approval needed, max steps)                              |
@@ -265,7 +265,7 @@ cache_read.input_tokens      =  800   → 800 of the 1000 were cache hits
 
 Riffer normalizes this across providers, so the number may differ from a provider's native API field. Anthropic's raw `input_tokens` _excludes_ the cache buckets — Riffer folds them in. OpenAI's already includes them. Either way the span value means the same thing.
 
-**Don't double-count across spans.** Usage on a `chat` span is per-call; usage on the enclosing `invoke_agent` span is the run total already summed across every `chat`, plus any usage its [tools reported](TOOLS.md#reporting-token-usage). Aggregate one level or the other, never both. A tool that runs another agent and reports its usage counts it on both agents' `invoke_agent` spans, so when adding up runs, skip any `invoke_agent` span whose usage a tool reported to an enclosing one.
+**Don't double-count across spans.** Usage on a `chat` span is per-call; usage on the enclosing `invoke_agent` span is the run total already summed across every `chat`, plus any usage its [tools reported](TOOLS.md#reporting-token-usage). Aggregate one level or the other, never both. Summing `chat` spans leaves out usage from a tool that calls a model outside Riffer, because `execute_tool` spans carry no usage; the `invoke_agent` total includes it when the tool reports it. A tool that runs another agent and reports its usage counts it on both agents' `invoke_agent` spans, so when adding up runs, skip any `invoke_agent` span whose usage a tool reported to an enclosing one.
 
 ### Cost
 
