@@ -1,0 +1,61 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.openai.com/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"input":[{"role":"user","content":"What is the weather in Toronto?"},{"type":"function_call","call_id":"toolu_01A","name":"get_weather","arguments":"{\"city\":\"Toronto\"}"},{"type":"function_call_output","call_id":"toolu_01A","output":"It
+        is 15 degrees Celsius in Toronto."}],"model":"gpt-6-luna","tools":[{"type":"function","name":"get_weather","description":"Get
+        the current weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string","description":"The
+        city name"}},"required":["city"],"additionalProperties":false},"strict":true}]}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 21 Dec 2026 23:16:35 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Cf-Ray:
+      - a6da9866b81358e5-YVR
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      Access-Control-Expose-Headers:
+      - CF-Ray
+      - CF-Ray
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
+      Openai-Processing-Ms:
+      - '482'
+      Openai-Version:
+      - '2020-10-01'
+      X-Request-Id:
+      - req_d9cffdab02744df680601d038058e2a6
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: ASCII-8BIT
+      string: !binary |-
+        ewogICJhY2Nlc3NfcHJvZ3JhbXMiOiBudWxsLAogICJiYWNrZ3JvdW5kIjogZmFsc2UsCiAgImJpbGxpbmciOiB7CiAgICAicGF5ZXIiOiAiZGV2ZWxvcGVyIgogIH0sCiAgImNvbXBsZXRlZF9hdCI6IDE3OTc4OTQ5OTUsCiAgImNyZWF0ZWRfYXQiOiAxNzk3ODk0OTk1LAogICJlcnJvciI6IG51bGwsCiAgImZyZXF1ZW5jeV9wZW5hbHR5IjogMC4wLAogICJpZCI6ICJyZXNwXzAwOGRkY2QzNzUyNDI4MmIwMTZiMjliMzUzMTNkYzg3ZDI4ZGRhOThhNTVhMDZiZDdmIiwKICAiaW1hZ2UiOiB7CiAgICAiY29udGV4dF9jb21wcmVzc2lvbiI6ICJkaXNhYmxlZCIKICB9LAogICJpbmNvbXBsZXRlX2RldGFpbHMiOiBudWxsLAogICJpbnB1dF90cmFuc2Zvcm1hdGlvbnMiOiBbXSwKICAiaW5zdHJ1Y3Rpb25zIjogbnVsbCwKICAibWF4X291dHB1dF90b2tlbnMiOiBudWxsLAogICJtYXhfdG9vbF9jYWxscyI6IG51bGwsCiAgIm1vZGVsIjogImdwdC02LWx1bmEiLAogICJtb2RlcmF0aW9uIjogbnVsbCwKICAib2JqZWN0IjogInJlc3BvbnNlIiwKICAib3V0cHV0IjogWwogICAgewogICAgICAiY29udGVudCI6IFsKICAgICAgICB7CiAgICAgICAgICAiYW5ub3RhdGlvbnMiOiBbXSwKICAgICAgICAgICJsb2dwcm9icyI6IFtdLAogICAgICAgICAgInRleHQiOiAiSXTigJlzIDE1wrBDIGluIFRvcm9udG8uIiwKICAgICAgICAgICJ0eXBlIjogIm91dHB1dF90ZXh0IgogICAgICAgIH0KICAgICAgXSwKICAgICAgImlkIjogIm1zZ18wMDhkZGNkMzc1MjQyODJiMDE2YjI5YjM1MzRiOWM4N2QyYjhhZTA0MGFkODQwMzI4OCIsCiAgICAgICJwaGFzZSI6ICJmaW5hbF9hbnN3ZXIiLAogICAgICAicm9sZSI6ICJhc3Npc3RhbnQiLAogICAgICAic3RhdHVzIjogImNvbXBsZXRlZCIsCiAgICAgICJ0eXBlIjogIm1lc3NhZ2UiCiAgICB9CiAgXSwKICAicGFyYWxsZWxfdG9vbF9jYWxscyI6IHRydWUsCiAgInByZXNlbmNlX3BlbmFsdHkiOiAwLjAsCiAgInByZXZpb3VzX3Jlc3BvbnNlX2lkIjogbnVsbCwKICAicHJvbXB0X2NhY2hlX2tleSI6IG51bGwsCiAgInByb21wdF9jYWNoZV9yZXRlbnRpb24iOiAiMjRoIiwKICAicmVhc29uaW5nIjogewogICAgImNvbnRleHQiOiAiYWxsX3R1cm5zIiwKICAgICJlZmZvcnQiOiAibWVkaXVtIiwKICAgICJtb2RlIjogInN0YW5kYXJkIiwKICAgICJzdW1tYXJ5IjogbnVsbAogIH0sCiAgInNhZmV0eV9pZGVudGlmaWVyIjogbnVsbCwKICAic2VydmljZV90aWVyIjogImRlZmF1bHQiLAogICJzdGF0dXMiOiAiY29tcGxldGVkIiwKICAic3RvcmUiOiBmYWxzZSwKICAidGVtcGVyYXR1cmUiOiAxLjAsCiAgInRleHQiOiB7CiAgICAiZm9ybWF0IjogewogICAgICAidHlwZSI6ICJ0ZXh0IgogICAgfSwKICAgICJ2ZXJib3NpdHkiOiAibWVkaXVtIgogIH0sCiAgInRvb2xfY2hvaWNlIjogImF1dG8iLAogICJ0b29sX3VzYWdlIjogewogICAgImltYWdlX2dlbiI6IHsKICAgICAgImlucHV0X3Rva2VucyI6IDAsCiAgICAgICJpbnB1dF90b2tlbnNfZGV0YWlscyI6IHsKICAgICAgICAiaW1hZ2VfdG9rZW5zIjogMCwKICAgICAgICAidGV4dF90b2tlbnMiOiAwCiAgICAgIH0sCiAgICAgICJvdXRwdXRfdG9rZW5zIjogMCwKICAgICAgIm91dHB1dF90b2tlbnNfZGV0YWlscyI6IHsKICAgICAgICAiaW1hZ2VfdG9rZW5zIjogMCwKICAgICAgICAidGV4dF90b2tlbnMiOiAwCiAgICAgIH0sCiAgICAgICJ0b3RhbF90b2tlbnMiOiAwCiAgICB9LAogICAgIndlYl9zZWFyY2giOiB7CiAgICAgICJudW1fcmVxdWVzdHMiOiAwCiAgICB9CiAgfSwKICAidG9vbHMiOiBbCiAgICB7CiAgICAgICJkZXNjcmlwdGlvbiI6ICJHZXQgdGhlIGN1cnJlbnQgd2VhdGhlciBmb3IgYSBjaXR5IiwKICAgICAgIm5hbWUiOiAiZ2V0X3dlYXRoZXIiLAogICAgICAib3V0cHV0X3NjaGVtYSI6IG51bGwsCiAgICAgICJwYXJhbWV0ZXJzIjogewogICAgICAgICJhZGRpdGlvbmFsUHJvcGVydGllcyI6IGZhbHNlLAogICAgICAgICJwcm9wZXJ0aWVzIjogewogICAgICAgICAgImNpdHkiOiB7CiAgICAgICAgICAgICJkZXNjcmlwdGlvbiI6ICJUaGUgY2l0eSBuYW1lIiwKICAgICAgICAgICAgInR5cGUiOiAic3RyaW5nIgogICAgICAgICAgfQogICAgICAgIH0sCiAgICAgICAgInJlcXVpcmVkIjogWwogICAgICAgICAgImNpdHkiCiAgICAgICAgXSwKICAgICAgICAidHlwZSI6ICJvYmplY3QiCiAgICAgIH0sCiAgICAgICJzdHJpY3QiOiB0cnVlLAogICAgICAidHlwZSI6ICJmdW5jdGlvbiIKICAgIH0KICBdLAogICJ0b3BfbG9ncHJvYnMiOiAwLAogICJ0b3BfcCI6IDAuOTgsCiAgInRydW5jYXRpb24iOiAiZGlzYWJsZWQiLAogICJ1c2FnZSI6IHsKICAgICJpbnB1dF90b2tlbnMiOiA5NCwKICAgICJpbnB1dF90b2tlbnNfZGV0YWlscyI6IHsKICAgICAgImNhY2hlX3dyaXRlX3Rva2VucyI6IDAsCiAgICAgICJjYWNoZV93cml0ZV90b2tlbnNfZGV0YWlscyI6IHsKICAgICAgICAidHRsXzEyaF90b2tlbnMiOiAwLAogICAgICAgICJ0dGxfMzBtX3Rva2VucyI6IDAKICAgICAgfSwKICAgICAgImNhY2hlZF90b2tlbnMiOiAwCiAgICB9LAogICAgIm91dHB1dF90b2tlbnMiOiAxMiwKICAgICJvdXRwdXRfdG9rZW5zX2RldGFpbHMiOiB7CiAgICAgICJyZWFzb25pbmdfdG9rZW5zIjogMAogICAgfSwKICAgICJ0b3RhbF90b2tlbnMiOiAxMDYKICB9LAogICJ1c2VyIjogbnVsbCwKICAibWV0YWRhdGEiOiB7fQp9
+  recorded_at: Mon, 21 Dec 2026 23:16:35 GMT
+recorded_with: VCR 6.4.0

@@ -19,8 +19,9 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     "model_context_window_exceeded" => :context_window,
   }.freeze #: Hash[String, Symbol]
 
-  # Only parts carrying this tag are replayed, so reasoning captured by another
-  # adapter, whose signatures Converse cannot verify, never reaches the request.
+  # Only reasoning parts carrying this tag are replayed, so reasoning captured by
+  # another adapter, whose signatures Converse cannot verify, never reaches the
+  # request.
   REASONING_FORMAT = "bedrock-converse-v1" #: String
 
   #--
@@ -217,57 +218,40 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     Riffer::Providers::FinishReason.new(reason: FINISH_REASONS.fetch(raw, :other), raw: raw)
   end
 
+  # Claude signs each reasoning block over every block before it in the turn, so
+  # the blocks go back in the order they came.
   #--
-  #: (untyped) -> String
-  def extract_content(response)
-    typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
-    content_blocks = typed_response.output&.message&.content
-    return "" if content_blocks.nil? || content_blocks.empty?
-
-    text_content = ""
-
-    content_blocks.each do |block|
-      text_content += block.text if block.respond_to?(:text) && block.text
-    end
-
-    text_content
-  end
-
-  #--
-  #: (untyped) -> Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response)
-    typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
-    content_blocks = typed_response.output&.message&.content
-    return [] if content_blocks.nil? || content_blocks.empty?
-
-    tool_calls = [] #: Array[Riffer::Messages::Assistant::ToolCall]
-
-    content_blocks.each do |block|
-      next unless block.respond_to?(:tool_use) && block.tool_use
-
-      tool_calls << Riffer::Messages::Assistant::ToolCall.new(
-        call_id: block.tool_use.tool_use_id,
-        name: decode_tool_name(block.tool_use.name, tools: @current_tools),
-        arguments: block.tool_use.input.to_json,
-      )
-    end
-
-    tool_calls
-  end
-
-  #--
-  #: (untyped) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(response)
+  #: (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts(response)
     typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
     content_blocks = typed_response.output&.message&.content || []
 
     content_blocks.filter_map do |block|
-      case (reasoning = block.reasoning_content)
-      when Aws::BedrockRuntime::Types::ReasoningContentBlock::RedactedContent
-        build_reasoning_part(redacted_content: reasoning.redacted_content)
-      when Aws::BedrockRuntime::Types::ReasoningContentBlock::ReasoningText
-        build_reasoning_part(text: reasoning.reasoning_text.text, signature: reasoning.reasoning_text.signature)
+      case block
+      when Aws::BedrockRuntime::Types::ContentBlock::Text
+        Riffer::Messages::Assistant::TextPart.new(block.text)
+      when Aws::BedrockRuntime::Types::ContentBlock::ToolUse
+        Riffer::Messages::Assistant::ToolCall.new(
+          call_id: block.tool_use.tool_use_id,
+          name: decode_tool_name(block.tool_use.name, tools: @current_tools),
+          arguments: block.tool_use.input.to_json,
+        )
+      when Aws::BedrockRuntime::Types::ContentBlock::ReasoningContent
+        extract_reasoning_part(block.reasoning_content)
       end
+    end
+  end
+
+  #--
+  #: (untyped) -> Riffer::Messages::Assistant::ReasoningPart?
+  def extract_reasoning_part(reasoning)
+    typed_reasoning = reasoning #: Aws::BedrockRuntime::Types::ReasoningContentBlock
+    case typed_reasoning
+    when Aws::BedrockRuntime::Types::ReasoningContentBlock::RedactedContent
+      build_reasoning_part(redacted_content: typed_reasoning.redacted_content)
+    when Aws::BedrockRuntime::Types::ReasoningContentBlock::ReasoningText
+      reasoning_text = typed_reasoning.reasoning_text
+      build_reasoning_part(text: reasoning_text.text, signature: reasoning_text.signature)
     end
   end
 
@@ -475,22 +459,27 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   #--
   #: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
   def convert_assistant_to_bedrock_format(message)
-    content = message.reasoning.filter_map do |part|
-      convert_reasoning_part_to_bedrock_format(part) if part.format == REASONING_FORMAT
-    end
-    content << { text: message.content } if message.content && !message.content.empty?
+    { role: "assistant", content: message.parts.filter_map { |part| convert_part_to_bedrock_format(part) } }
+  end
 
-    message.tool_calls.each do |tc|
-      content << {
+  #--
+  #: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
+  def convert_part_to_bedrock_format(part)
+    case part
+    when Riffer::Messages::Assistant::TextPart
+      # Converse rejects empty text blocks.
+      { text: part.text } unless part.text.empty?
+    when Riffer::Messages::Assistant::ToolCall
+      {
         tool_use: {
-          tool_use_id: tc.call_id,
-          name: replayable_tool_name(tc.name),
-          input: parse_tool_arguments(tc.arguments),
+          tool_use_id: part.call_id,
+          name: replayable_tool_name(part.name),
+          input: parse_tool_arguments(part.arguments),
         },
       }
+    when Riffer::Messages::Assistant::ReasoningPart
+      convert_reasoning_part_to_bedrock_format(part) if part.format == REASONING_FORMAT
     end
-
-    { role: "assistant", content: content }
   end
 
   VALID_TOOL_NAME = /\A[a-zA-Z0-9_-]{1,64}\z/ #: Regexp
