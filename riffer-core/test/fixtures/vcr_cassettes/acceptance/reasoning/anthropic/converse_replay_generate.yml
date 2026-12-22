@@ -1,0 +1,119 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://bedrock-runtime.us-east-1.amazonaws.com/model/us.anthropic.claude-haiku-5-5/converse
+    body:
+      encoding: UTF-8
+      string: '{"messages":[{"role":"user","content":[{"text":"Which Canadian provincial
+        capital has the largest population? Get the weather there."}]}],"system":[],"toolConfig":{"tools":[{"toolSpec":{"name":"get_weather","description":"Get
+        the current weather for a city","inputSchema":{"json":{"type":"object","properties":{"city":{"type":"string","description":"The
+        city name"}},"required":["city"],"additionalProperties":false}}}}]},"additionalModelRequestFields":{"thinking":{"type":"adaptive"},"output_config":{"effort":"max"}}}'
+    headers:
+      Accept-Encoding:
+      - ''
+      Amz-Sdk-Invocation-Id:
+      - a13e3e8c-408d-47a9-98a4-5815457d553b
+      Content-Type:
+      - application/json
+      Amz-Sdk-Request:
+      - attempt=1; max=3
+      X-Amz-Date:
+      - 20261222T223647Z
+      X-Amz-Content-Sha256:
+      - 771e9fdc48a9e68d645333de6494aafe425dc2476e0d44f9c744a2a430dbe6ed
+      User-Agent:
+      - aws-sdk-ruby3/3.276.0 ua/2.1 api/bedrock_runtime#1.99.0 os/macos#27 md/arm64
+        lang/ruby#4.0.10 md/4.0.10 m/Z,b,E,g
+      Content-Length:
+      - '519'
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Tue, 22 Dec 2026 22:36:50 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '2867'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - 8283e849-087a-4b08-a089-bc65f27f611c
+      Server-Timing:
+      - cfReqDur;dur=2990.299
+      Cf-Team:
+      - 33417f83f800039a27ad72b400000001
+    body:
+      encoding: UTF-8
+      string: '{"metrics":{"latencyMs":2805},"output":{"message":{"content":[{"reasoningContent":{"reasoningText":{"signature":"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","text":""}}},{"toolUse":{"input":{"city":"Toronto"},"name":"get_weather","toolUseId":"tooluse_gRI8ms9A1u4RDly4SdJ3sF","type":"tool_use"}}],"role":"assistant"}},"stopReason":"tool_use","usage":{"cacheReadInputTokenCount":0,"cacheReadInputTokens":0,"cacheWriteInputTokenCount":0,"cacheWriteInputTokens":0,"inputTokens":407,"outputTokens":542,"serverToolUsage":{},"totalTokens":949}}'
+  recorded_at: Tue, 22 Dec 2026 22:36:50 GMT
+- request:
+    method: post
+    uri: https://api.anthropic.com/v1/messages
+    body:
+      encoding: UTF-8
+      string: '{"model":"claude-haiku-5-5","messages":[{"role":"user","content":"Which
+        Canadian provincial capital has the largest population? Get the weather there."},{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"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"},{"type":"tool_use","id":"tooluse_gRI8ms9A1u4RDly4SdJ3sF","name":"get_weather","input":{"city":"Toronto"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"tooluse_gRI8ms9A1u4RDly4SdJ3sF","content":"It
+        is 15 degrees Celsius in Toronto."}]}],"max_tokens":16000,"thinking":{"type":"adaptive"},"output_config":{"effort":"max"},"tools":[{"name":"get_weather","description":"Get
+        the current weather for a city","input_schema":{"type":"object","properties":{"city":{"type":"string","description":"The
+        city name"}},"required":["city"],"additionalProperties":false}}]}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Anthropic-Version:
+      - '2026-10-21'
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Tue, 22 Dec 2026 22:36:55 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Accept-Encoding:
+      - gzip, identity
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Request-Id:
+      - req_011CiHZgP4TRG5bex84muTpC
+      Traceresponse:
+      - 00-f4d1df376801efed955d0b6f57ad7e5e-0620161dd8fa73f9-01
+      Vary:
+      - Accept-Encoding
+      Server-Timing:
+      - cfReqDur;dur=3995.636
+      - x-originResponse;dur=3923
+      Server:
+      - cloudflare
+      X-Robots-Tag:
+      - none
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Cf-Cache-Status:
+      - DYNAMIC
+      Cf-Ray:
+      - a6e29b93b8352c5d-YVR
+      Cf-Team:
+      - 33417f905100039a27ad840400000001
+    body:
+      encoding: ASCII-8BIT
+      string: !binary |-
+        eyJtb2RlbCI6ImNsYXVkZS1oYWlrdS01LTUiLCJpZCI6Im1zZ18wMTFDaUhaZ1BFOFVxYkRtMWY1YlE5QzYiLCJ0eXBlIjoibWVzc2FnZSIsInJvbGUiOiJhc3Npc3RhbnQiLCJjb250ZW50IjpbeyJ0eXBlIjoidGhpbmtpbmciLCJ0aGlua2luZyI6IiIsInNpZ25hdHVyZSI6IkNBUVNtaFFLRUFna0dBSTRBVUlJZEdocGJtdHBibWNTRE10TklWRS9PQUZmLzJ5eERob00wS2pwNlM4a2VjM0ZTVWVLSWpBbDA2aXovdWJBN3d1Q3dNM2lONkZUYnNQbStGWkh2RWk1OFo0aXFwanZnc2RDQzJqZEVDNGhlSHpxNE9iN0hZRXF0eE9RdTVlLzA2eUJwQ1NlZmlScklLSi9kTnNxMmhXN2krc2U3WEhmZEczTGIwcll3NnNNWllpUnhYdy84NGV4Qi9wZ1JVVnNUcjVHV2Q5dC9kK2dqWWxoZnZaNTNxVnVGZGxUU1lQVk5FMUVCcUFiR2hIV3Q4TlhBcS9NVmJucjd1ZytSVVRTZzM4ZGZjci82MTV2RGRldTZHamorNDhFdWh3Z253V2pTNDdMOE5jNzdDd3YzUERJMzN5cmNZdjhGQ0JEYUFRZmwvZDI3MWdha2tlT085SFVJcCt5eDFUQWNJYXBpTTNQZnpqSzY0T3hhVExNRzhWSE9aL29TclBnbWhoVHFsRlBsWkpWVE9lUjRoaUJXd2RNNlhPQzZ1Q2NtVFRpYXNTS3lBdFhqbVBCa3B3aHcyaXpPRGZuSmhQNnAyZ1dsSUp6dmdrM3IxQmduZDF0K3FVbDgxeVRnSklaMWhmdG9IdnJtbDlabFhHem9OTW9jR25VanI0OTFnMWJmV2ZQU2ExbWNHaHNCZzVLbmU2UUE0UnJ4K2hIY1BQWWdTMFRFUHVuVjZKS0NXdXdtc1J5NFlnUENQb2FMaUhId2VZQlA0Z09DTFF0NDhBRVJ4d3ZyVjJma2NYaVVpdE1ncC8wSEg2SVV0aTBNb2pDUVJjU3ZZRjB6MHBkWS9aRSs3WU5LajFPbEs3eFhDK1I2VHFzRVk1dVlZVkE3Mit5WXptWUR1TU1nTy9wQmVmVDUzQkNScUFEdXNacC9rUW1xSGxyaWhKSmlQVW81Wm45TVp2WEduN2RNbjlXbUErekUxUzUwRFFzSUIxcXRaNDV5OC9pMG8rMzdrRzh2cXd1MXA0NzB2VEpIb0ZJSEI1Zllqei9ZN2FHQ1laNmJsQkwrQWFrVXI1SG0rU1ptSnVTVVVNWUltUWVBNHB6V25BSzQvdzFKM3pRMUhyaGI3OHg0N0QxRjhmWWs4dGFLUUhJZE9GMDB1L0VCV01XYjRPSWVXTzN5UGlnbFRrQytoSy92RFp2Ti9ZWlBoS1oxdDZqWVZjUXlDbEVHSWZLVE1mTWwybUE1Q0xFWWJucFNONWcvT1g4OG1vdEFReFE5OXVEVFBsRy9YbHBVaWx5YzhvQXpXc3Q5QTQ5enhLeWoyeVRFRGVvR2ptS0EwdHI5WFFBd1djS0luZzBjeFZQSnlBVUVTSUd6SWtaSXBDUVBxWmRjenNCZ01HTXcwVEJCVTEzRHE1T1hrYXRRMUZoTzhhRGRPTDZZTDVWbjBrdzlYNm9BNHBVZnNjc0xGcHNRcGE3SnJuSG9HMVNRWGxGeFpTMnd2Q01QbGVZS1Q4dmFDcG1JSTVlajhESjhqcEhJUWtVdmJVMVZ4L0hNbU82QjlkN0JWNGt0bVpyL0hVWENQVEE4akpHeVVjR1FRQkl6OWNTd1IwckJGWnVYVUcxRXgzT1VCc2FuT2ZRVWljV3g3ZDBLS2VrbDRkZENTNi8xazlnTjlnaVAra2JxSk4zUExXb3hxQ3RSQkxxSEhJZ0UzVWtWR2FLOEZNcTJzYVJnVWtacUQ5R0Y1c3Y0QUNZdUM1cWM3VHhBQVBMNHRmMExieFhKTEVuVE9NRmFCUGhjMXFkMUpSVUp6aFJWaWhEaFVLelZUVnpHZUFBcjhxVmRvZ1dQYTN1YXpWUU1rVEU1L1BhZjhycnNHODUwbjVqUGdqdzVLTWlNVXppeEt5R3BlYzVFZWlFUkZ3dURaempoK05leEZaaXZtWjVNTjFDZ3c5K2ROblYzQjRGaFArU0lVR1pneWxYWXlPWFNhY250QWFIZkc0N3l4b3hKelB6Rm9IUllkN3d5VjdQcjRNMzZ1MmNsQjR4Znl1MldlK1I1MTkwMnpPKzRnRDk1L2E1ZlBnMTJVSkpMQnFFaVNEQ01CV0JOQVZEbXlpOGtDeTFQcEFUS2ZEcU43TVBwMFVGdTFBd0FkcmpVSzZOMmhLYXJIZXYzQWFIZFhKMnJ3dTQvL3VGRnh5bDVkVnFpQmhMcll5Y1NIWEpQMk9IMk85M1A5akIycGRrd3hPZWxQSFppOGVTQWg4ZWhpRjVjU05CaVVkUFVDUk5UdUVXbjNyeHd4eFNiL2orSEUvRldqQmoyanBjT2tlUnV0eFlVbURlaDVUeDhSVXhmZlgyVjVJNndFWE1aTjk2M20vYTFoN1dOaml4WG4yQWhibjV0RHRKcTNUcFRkamo0Y1huUWpTM0hXZDRtb0lZWnZ5U3ZzVlFoa3lxcm1KanZKcXoyV0VMbk02TkdhbXpVMjhrRnorZGhWYVBzOElRZG9qbk1SYTVuVlgxNkFKNXZrZE5nczFVWUxlSSt0T3FSbW5VU0tvelRVenAzZjlKR0c3RWxkUnZLbzBDMGN3N0hDbzF0NjdMekVuRXUyTlAyYW1VVXIxOGF3NFdSaG1aQlBtTXVyUmVYd2NIYm9pV0hUSWpNY1hKNFlXWEhWZzFraVc5emNtNDM5WWFvZmRBbEEwU1VVcHg1R1dEdk03em1vN2ViQ0JpdVBTZURUZ0Y1QXNNNUZPbXEyd2NlS0JHVUgyWSswQTZJQjFIS05qMEFJQnc3VmpKL3ErRFo0N005eWFQSFUzS2U2MURuM09jWTNzQklnN0dkYlNTYUpoN2d0U1g4Z2NGSnJKcDhYT0lyVnJIUXdGYmI1Um9KdlcydzFHRGZlVHBOUkJEVXlWY3dHY2swUDNFbWpSZWxtODQzblF5ZmxQaUJQcEdaaFRhUjZXYVdpbEdYS0U3eG1JWTBWZFNrWHA2WDgrdWlyR0lXWjJndGRpTy9tNEt4SFh1TXVscm5jQjNUNXQwbTJZTGFrNjNhNHVPVzg2d0cycnVGdDNGL0RDY2tyWEtneFB0YzdHR0Q4WUtUb1dmL3NkZ1RjUmpzdHMwV0w0eTIva1JrS0NqSE45YXNORlIzd3d4UHpNZFVrclp5bXdBY1JHdFlGbTViNFdtbHVyV0Z5Nk9sT1J4Wmp5d0I1V3NHZEprQmR5OUR3R2h3K3VVUFU0Tjg2ZnJXeENTK0NUSjVhTWJDZDlmUC9OVFV5ZTRCZE1RMXBjVThLdU5BR2NtMTV4anVDTWV6Mzk1U05PSUFPblJXcnhSSTRqZ2c3VDdKY0RZbFlYN1dSUStUdTB4dHlUMjJ2MDVVUDB6UVpWQ3BmdjI3VE9wSlJldWpKVWNmdzlNRHpqdEF0OVpScmR0c1VLUVBNdjhUWDB0OW9qYllSc2lpdU9Kc0dNcGZpbkMzakx4WENCbjNEcDBrTFhCQVFYVU9zRmtmRHIweGgzdVJ6bHFQOVhYL1lJOGwvUjdlVU9GMEhrSnBsUEZkb1VKTmZncVU5aUlkRXJEQ0Z2cWMrSmgwN0UwdHhHSVdEejBTOTJGVUFwb0U5cWpzUW1JTEI0U3o1RzNqU1JLOWFpTnpDUW9Zd0tOWFVIdW12U3NZRXZZU1YwWHFPbExrTmhnR2JKZDlvTnF3Zm5UZkp5U3V0dG1OMlFoWlpwN0ovTkMwdStVTWJWZ0RCOVJYZ0JtaVZPZEZHanhPa05Zd0IzMGtGejRLUFVSQzE3SThvdnZhV2lxd3ErbVdnNU15NFVqWWd3aXRJVkdYd0ZmbWlmZEN6d05JN0ZMSzE2Z1BBaUpyRmVzQ3luS24yUVJGMEhPcUJNcjBoTUM4U01iTG05a29XSUJ6cmljWmdacFFKKzNNWkpZVjNteW1BUWplWkhYK0NjeEJVaWphQldKZThzTnlhQ2JhaWVQQTVBbTRUOUI2Q0VNTkJBQ3dNdjNwQmJieXpyalpxU0M3Rlg5UDY5TURRcVIva3JVcGlEc2wxai9SZUptbHVVcmtnQXNWNDRoZTQ1N2xCaUQvVktQS1BMWjFVMVZrbXc5NjZDSWxGNDRCcGdzb0xncTJiQXJWbm1GWXFMaktlQTV4RVV3RjY0YmlnbFg3NHc0NXBxenZTdDZCZ2tnQVRnN2F1NHg4R0hZYkthdlg0U3c0emVKQlo4TWE5UDJsU2pnK0dEN2xQc0NWWW5XUVFqRVBtenQza3NmQ3ZKZ0RNd2FLaytKSlRKemRpWmdTSHN4VU83a3ZnVjlORHpGT1d1YUVJam90K2xQaUc0NmtQaTQ0VklrTG5idDlybzZnVVlzSEhrbXRqQzNMWnEya3NzdXNtcFJxRWY2emQxR09USFRMRkcyR3VkUWg3eUxaNFZhVlVIL2NJQVdCV3V4MW1oMkg3Z2s1am9NL3kwZll4RHVHYkxseWtmV0pJc3lDS0Vid0xaRVpmRHQ4N0dXS2NqWjQ5blhpeHVQcWNoTjJxTWtRMVVNNzYvd3lJNnlnclM3U0kveFJRRThkS211NDFueUxiS1lEbHR0d20yVlhvSStheUtPVWdrdEdKQkxXSUx6dGtJcUx1ZkFGVkxnRkNrWUFRPT0ifSx7InR5cGUiOiJ0ZXh0IiwidGV4dCI6IlRvcm9udG8sIHRoZSBjYXBpdGFsIG9mIE9udGFyaW8sIGhhcyB0aGUgbGFyZ2VzdCBwb3B1bGF0aW9uIG9mIGFueSBDYW5hZGlhbiBwcm92aW5jaWFsIGNhcGl0YWwsIGF0IGFib3V0IDIuOCBtaWxsaW9uIHBlb3BsZSBpbiB0aGUgMjAyMSBjZW5zdXMuIEl0J3MgY3VycmVudGx5IDE1wrBDIHRoZXJlLiJ9XSwiY29udGFpbmVyIjpudWxsLCJzdG9wX3JlYXNvbiI6ImVuZF90dXJuIiwic3RvcF9zZXF1ZW5jZSI6bnVsbCwic3RvcF9kZXRhaWxzIjpudWxsLCJ1c2FnZSI6eyJpbnB1dF90b2tlbnMiOjQ4MSwiY2FjaGVfY3JlYXRpb25faW5wdXRfdG9rZW5zIjowLCJjYWNoZV9yZWFkX2lucHV0X3Rva2VucyI6MCwiY2FjaGVfY3JlYXRpb24iOnsiZXBoZW1lcmFsXzVtX2lucHV0X3Rva2VucyI6MCwiZXBoZW1lcmFsXzFoX2lucHV0X3Rva2VucyI6MH0sIm91dHB1dF90b2tlbnMiOjgzOCwib3V0cHV0X3Rva2Vuc19kZXRhaWxzIjp7InRoaW5raW5nX3Rva2VucyI6Nzc4fSwic2VydmljZV90aWVyIjoic3RhbmRhcmQiLCJpbmZlcmVuY2VfZ2VvIjoiZ2xvYmFsIiwic3BlZWQiOiJzdGFuZGFyZCJ9LCJkaWFnbm9zdGljcyI6bnVsbH0=
+  recorded_at: Tue, 22 Dec 2026 22:36:55 GMT
+recorded_with: VCR 6.4.0

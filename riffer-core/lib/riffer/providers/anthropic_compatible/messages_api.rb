@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require "base64"
+
 class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::Base
   WEB_SEARCH_TOOL_TYPE = "web_search_20250305" #: String
 
@@ -22,9 +24,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   PAUSE_TURN_CONTINUATIONS = 8 #: Integer
   private_constant :PAUSE_TURN_CONTINUATIONS
 
-  # Only parts carrying this tag are replayed, so reasoning captured by another
-  # adapter, whose signatures the Messages API may not accept, never reaches the
-  # request. Server tool parts and text parts that keep their block carry it too.
+  # Only parts carrying this tag are replayed, plus Claude's reasoning from the
+  # Bedrock adapter, so reasoning whose signatures the Messages API may not accept
+  # never reaches the request. Server tool parts and text parts that keep their
+  # block carry it too.
   REASONING_FORMAT = "anthropic-messages-v1" #: String
 
   #--
@@ -355,12 +358,12 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   #--
   #: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
   def convert_assistant(message)
-    { role: "assistant", content: message.parts.filter_map { |part| convert_part(part) } }
+    { role: "assistant", content: message.parts.filter_map { |part| convert_part(part, message.model) } }
   end
 
   #--
-  #: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
-  def convert_part(part)
+  #: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart, String?) -> Hash[Symbol, untyped]?
+  def convert_part(part, model)
     case part
     when Riffer::Messages::Assistant::TextPart then convert_text_part(part)
     when Riffer::Messages::Assistant::ToolCall
@@ -373,7 +376,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     when Riffer::Messages::Assistant::ServerToolPart
       JSON.parse(part.data, symbolize_names: true) if part.format == REASONING_FORMAT
     when Riffer::Messages::Assistant::ReasoningPart
-      convert_reasoning_part(part) if part.format == REASONING_FORMAT
+      case part.format
+      when REASONING_FORMAT then convert_reasoning_part(part)
+      when Riffer::Providers::AmazonBedrock::REASONING_FORMAT then convert_converse_reasoning_part(part, model)
+      end
     end
   end
 
@@ -395,6 +401,21 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     return { type: "redacted_thinking", data: part.data } if part.type == :encrypted
 
     { type: "thinking", thinking: part.text.to_s, signature: part.signature }
+  end
+
+  # Claude's signatures are the same in Converse and the Messages API. Other
+  # Bedrock models return signed or encrypted reasoning under the same tag, and
+  # the API rejects the whole request over it, so the turn must be Claude's.
+  #--
+  #: (Riffer::Messages::Assistant::ReasoningPart, String?) -> Hash[Symbol, untyped]?
+  def convert_converse_reasoning_part(part, model)
+    return nil unless model && Riffer::Providers::AmazonBedrock::ANTHROPIC_MODEL_PATTERN.match?(model)
+
+    # Converse returns the payload as bytes, which its adapter stores Base64-encoded.
+    data = part.data
+    return { type: "redacted_thinking", data: Base64.strict_decode64(data).force_encoding(Encoding::UTF_8) } if data
+
+    convert_reasoning_part(part) unless part.signature.to_s.empty?
   end
 
   #--

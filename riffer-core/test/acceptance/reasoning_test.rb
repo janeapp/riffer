@@ -121,4 +121,45 @@ describe "Acceptance: reasoning" do
       end
     end
   end
+
+  # The Messages API accepts signatures Claude made through Converse. Outside the
+  # AWS organization that made them, it ignores the reasoning instead.
+  acceptance_providers(only: %i[anthropic anthropic_vertex]).each do |provider_name|
+    describe "#{provider_name} after amazon_bedrock" do
+      let(:configured) { [:amazon_bedrock, provider_name] }
+
+      before { configured.each { |name| configure_acceptance_provider(name) } }
+      after { configured.each { |name| reset_acceptance_provider(name) } }
+
+      ACCEPTANCE_MODES.each do |mode|
+        it "sends back Claude's reasoning from Converse and answers (#{mode})" do
+          question = Riffer::Messages::User.new(
+            "Which Canadian provincial capital has the largest population? Get the weather there.",
+          )
+          history = [question]
+          tools = [acceptance_weather_tool]
+
+          first, second = acceptance_cassette("reasoning/#{provider_name}/converse_replay_#{mode}") do
+            configured.map do |name|
+              message = call_provider(
+                Riffer::Providers::Repository.find(name).new,
+                mode,
+                messages: history,
+                model: acceptance_setting(name, :model),
+                tools: tools,
+                **acceptance_setting(name, :thinking_options),
+              )
+              history += [message, *message.tool_calls.map { |tool_call| weather_result(tool_call) }]
+              message
+            end
+          end
+          replayed = acceptance_request_bodies.last["messages"][1]["content"].select { |b| b["type"] == "thinking" }
+
+          expect(replayed.map { |block| block["signature"] }).must_equal first.reasoning.map(&:signature)
+          expect(replayed).wont_be_empty
+          expect(second.content).must_include "15"
+        end
+      end
+    end
+  end
 end

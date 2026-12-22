@@ -10,9 +10,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   PAUSE_TURN_CONTINUATIONS: Integer
 
-  # Only parts carrying this tag are replayed, so reasoning captured by another
-  # adapter, whose signatures the Messages API may not accept, never reaches the
-  # request. Server tool parts and text parts that keep their block carry it too.
+  # Only parts carrying this tag are replayed, plus Claude's reasoning from the
+  # Bedrock adapter, so reasoning whose signatures the Messages API may not accept
+  # never reaches the request. Server tool parts and text parts that keep their
+  # block carry it too.
   REASONING_FORMAT: String
 
   # --
@@ -136,8 +137,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   def convert_assistant: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
-  def convert_part: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
+  # : (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart, String?) -> Hash[Symbol, untyped]?
+  def convert_part: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart, String?) -> Hash[Symbol, untyped]?
 
   # The API rejects text blocks that are empty or only whitespace.
   # --
@@ -147,6 +148,13 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # --
   # : (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
   def convert_reasoning_part: (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
+
+  # Claude's signatures are the same in Converse and the Messages API. Other
+  # Bedrock models return signed or encrypted reasoning under the same tag, and
+  # the API rejects the whole request over it, so the turn must be Claude's.
+  # --
+  # : (Riffer::Messages::Assistant::ReasoningPart, String?) -> Hash[Symbol, untyped]?
+  def convert_converse_reasoning_part: (Riffer::Messages::Assistant::ReasoningPart, String?) -> Hash[Symbol, untyped]?
 
   # --
   # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]

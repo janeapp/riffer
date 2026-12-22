@@ -1104,6 +1104,48 @@ describe Riffer::Providers::Anthropic do
         ]
       end
 
+      describe "from the Bedrock Converse adapter" do
+        let(:signed) { part(type: :text, text: "Think", signature: "sig", format: "bedrock-converse-v1") }
+        let(:text) { { type: "text", text: "42" } }
+
+        def convert_converse(*reasoning, model: "us.anthropic.claude-haiku-5-5")
+          message = Riffer::Messages::Assistant.new("42", reasoning: reasoning, model: model)
+          restored = Riffer::Messages::Base.from_hash(JSON.parse(JSON.generate(message.to_h), symbolize_names: true))
+          provider.send(:convert_assistant, restored)[:content]
+        end
+
+        it "sends Claude's signed reasoning as a thinking block" do
+          expect(convert_converse(signed)).must_equal [{ type: "thinking", thinking: "Think", signature: "sig" }, text]
+        end
+
+        it "sends Claude's redacted reasoning as the payload Converse returned" do
+          redacted = part(type: :encrypted, data: Base64.strict_encode64("EssGCoQB"), format: "bedrock-converse-v1")
+          content = convert_converse(redacted)
+
+          expect(content).must_equal [{ type: "redacted_thinking", data: "EssGCoQB" }, text]
+          expect(content.first[:data].encoding).must_equal Encoding::UTF_8
+        end
+
+        it "skips reasoning without a signature" do
+          unsigned = [nil, ""].map do |signature|
+            part(type: :text, text: "Think", signature: signature, format: "bedrock-converse-v1")
+          end
+
+          expect(convert_converse(*unsigned)).must_equal [text]
+        end
+
+        it "skips signed and encrypted reasoning from other Bedrock models" do
+          encrypted = part(type: :encrypted, data: Base64.strict_encode64("opaque"), format: "bedrock-converse-v1")
+
+          expect(convert_converse(signed, model: "us.xai.grok-4.7")).must_equal [text]
+          expect(convert_converse(encrypted, model: "us.openai.gpt-5.6-luna")).must_equal [text]
+        end
+
+        it "skips reasoning when the message doesn't name its model" do
+          expect(convert_converse(signed, model: nil)).must_equal [text]
+        end
+      end
+
       it "omits thinking blocks when no part is replayable" do
         expect(convert([part(type: :text, text: "legacy", format: "mock-v1")])[:content]).must_equal [
           { type: "text", text: "42" },
