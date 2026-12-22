@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.69.0](https://github.com/janeapp/riffer/compare/riffer/v0.68.0...riffer/v0.69.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **files:** config.future.file_downloads, config.files max_bytes, timeout, max_per_message and runner, and Riffer::TooManyFilesError, FileTooLargeError and FileChecksumMismatchError are removed. They were deprecated in 0.60.0 and ignored since 0.64.0. Setting a removed option raises NoMethodError and referencing a removed constant raises NameError.
+* **params:** passing a Ruby class (String, Integer, Riffer::Params::AnyOf, ...) to required, optional, of: or variant raises Riffer::ArgumentError, and Riffer::Params::Boolean is removed. Use the type symbols instead. See UPGRADING.md.
+
+### Features
+
+* **anthropic:** raise the default max_tokens to 16000 ([#702](https://github.com/janeapp/riffer/issues/702)) ([bb72fba](https://github.com/janeapp/riffer/commit/bb72fba41ebf3307473b5fc8f6835fae844ac197))
+* **anthropic:** replay Claude's reasoning from Bedrock Converse ([#711](https://github.com/janeapp/riffer/issues/711)) ([e870bbb](https://github.com/janeapp/riffer/commit/e870bbb0d4df9b5fa1b0689177363b14c7646d5d))
+* **files:** remove the file_downloads flag and the old file path ([#662](https://github.com/janeapp/riffer/issues/662)) ([c8a12ba](https://github.com/janeapp/riffer/commit/c8a12ba1a1b9780b91510412d5e5ce55213b6104))
+* **params:** remove Ruby class param types ([#703](https://github.com/janeapp/riffer/issues/703)) ([6a41abf](https://github.com/janeapp/riffer/commit/6a41abf1c10b727d5c1f4a6e38da86534c279c0c))
+* **providers:** rename AzureOpenAI to Azure ([#704](https://github.com/janeapp/riffer/issues/704)) ([91fcf4a](https://github.com/janeapp/riffer/commit/91fcf4aab1b06f222c2416ca7e8be0858fda99f3)), refs [#694](https://github.com/janeapp/riffer/issues/694)
+
+
+### Bug Fixes
+
+* **anthropic:** skip empty thinking deltas ([#708](https://github.com/janeapp/riffer/issues/708)) ([382ee03](https://github.com/janeapp/riffer/commit/382ee03258dfe9c85941254bfaad69f062294885))
+* **bedrock:** keep response blocks in the order they arrived ([#701](https://github.com/janeapp/riffer/issues/701)) ([26b3f60](https://github.com/janeapp/riffer/commit/26b3f6091d331df447acf479c46e137176260eda))
+
 ## [0.68.0](https://github.com/janeapp/riffer/compare/riffer/v0.67.0...riffer/v0.68.0) (2026-12-18)
 
 
