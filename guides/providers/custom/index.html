@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -211,8 +211,8 @@
               <li><a href="#registering-your-provider">Registering Your Provider</a></li>
               <li><a href="#using-your-provider">Using Your Provider</a></li>
               <li><a href="#anthropic-compatible-endpoints">Anthropic-Compatible Endpoints</a></li>
-              <li><a href="#openai-responses-compatible-endpoints">OpenAI Responses-Compatible Endpoints</a></li>
-              <li><a href="#openai-chat-completions-compatible-endpoints">OpenAI Chat Completions-Compatible Endpoints</a></li>
+              <li><a href="#openai-compatible-endpoints">OpenAI-Compatible Endpoints</a></li>
+              <li><a href="#overriding-the-compatible-bases">Overriding the Compatible Bases</a></li>
               <li><a href="#tool-support">Tool Support</a></li>
               <li><a href="#stream-events">Stream Events</a></li>
               <li><a href="#token-usage-semantics">Token Usage Semantics</a></li>
@@ -233,7 +233,7 @@
 
 <h2 id="basic-structure">Basic Structure</h2>
 
-<p>Extend <code>Riffer::Providers::Base</code> and implement the five required hook methods:</p>
+<p>Extend <code>Riffer::Providers::Base</code>, implement <code>build_client</code> and the six required hook methods:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Riffer::Providers::MyProvider</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Base</span>
   <span class="kp">private</span>
@@ -294,15 +294,20 @@
     <span class="p">)</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_assistant_message</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">token_usage</span> <span class="o">=</span> <span class="kp">nil</span><span class="p">)</span>
-    <span class="n">text</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">text</span>
-    <span class="n">tool_calls</span> <span class="o">=</span> <span class="n">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_content</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+    <span class="n">response</span><span class="p">.</span><span class="nf">text</span> <span class="o">||</span> <span class="s2">""</span>
+  <span class="k">end</span>
 
-    <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
-      <span class="n">text</span><span class="p">,</span>
-      <span class="ss">tool_calls: </span><span class="n">tool_calls</span><span class="p">,</span>
-      <span class="ss">token_usage: </span><span class="n">token_usage</span>
-    <span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[]</span> <span class="k">unless</span> <span class="n">response</span><span class="p">.</span><span class="nf">tool_calls</span>
+
+    <span class="n">response</span><span class="p">.</span><span class="nf">tool_calls</span><span class="p">.</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">tc</span><span class="o">|</span>
+      <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ToolCall</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+        <span class="ss">call_id: </span><span class="n">tc</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span>
+        <span class="ss">name: </span><span class="n">tc</span><span class="p">.</span><span class="nf">name</span><span class="p">,</span>
+        <span class="ss">arguments: </span><span class="n">tc</span><span class="p">.</span><span class="nf">arguments</span>
+      <span class="p">)</span>
+    <span class="k">end</span>
   <span class="k">end</span>
 
   <span class="c1"># Helper methods (provider-specific)</span>
@@ -333,21 +338,10 @@
       <span class="ss">parameters: </span><span class="n">tool</span><span class="p">.</span><span class="nf">parameters_schema</span>
     <span class="p">}</span>
   <span class="k">end</span>
-
-  <span class="k">def</span> <span class="nf">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">[]</span> <span class="k">unless</span> <span class="n">response</span><span class="p">.</span><span class="nf">tool_calls</span>
-
-    <span class="n">response</span><span class="p">.</span><span class="nf">tool_calls</span><span class="p">.</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">tc</span><span class="o">|</span>
-      <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ToolCall</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
-        <span class="ss">id: </span><span class="n">tc</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span>
-        <span class="ss">call_id: </span><span class="n">tc</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span>
-        <span class="ss">name: </span><span class="n">tc</span><span class="p">.</span><span class="nf">name</span><span class="p">,</span>
-        <span class="ss">arguments: </span><span class="n">tc</span><span class="p">.</span><span class="nf">arguments</span>
-      <span class="p">)</span>
-    <span class="k">end</span>
-  <span class="k">end</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<p>The base class builds the assistant message from the response: <code>extract_content</code> returns its text, <code>extract_tool_calls</code> its tool calls, and <code>extract_token_usage</code> its token usage. Optional hooks fill in the rest: <a href="#finish-reasons">finish reason</a>, <a href="#reasoning">reasoning</a>, <a href="#response-model">response model</a> and <a href="#provider-metadata">provider metadata</a>. To return the response’s blocks in the order they came, override <a href="#ordered-parts"><code>extract_parts</code></a> instead of <code>extract_content</code> and <code>extract_tool_calls</code>.</p>
 
 <h2 id="client-resolution">Client resolution</h2>
 
@@ -359,6 +353,8 @@
 </ol>
 
 <p>This gives your provider the same “works out of the box, bring your own client in production” behavior as the built-ins. See <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
+
+<p>Client and credential setup is changing. A coming breaking release builds providers from constructor arguments instead, and <code>build_client</code> and <code>global_client</code> change with it (<a href="https://github.com/janeapp/riffer/issues/532">#532</a>). Its upgrade guide covers updating a custom provider.</p>
 
 <h2 id="using-depends_on">Using depends_on</h2>
 
@@ -398,7 +394,11 @@
 
 <h2 id="anthropic-compatible-endpoints">Anthropic-Compatible Endpoints</h2>
 
-<p>For a service that speaks the Anthropic Messages API, subclass <code>Riffer::Providers::AnthropicCompatible::MessagesAPI</code> instead of <code>Base</code>. It brings the request building, response parsing and streaming of the Anthropic provider; you supply the client. An endpoint that takes a bearer key can use <code>Riffer::Providers::Anthropic::Client</code> with its own <code>base_url</code>. For other auth, subclass <code>Riffer::HTTP::Client</code>:</p>
+<p>For a service that speaks the Anthropic Messages API, subclass <code>Riffer::Providers::AnthropicCompatible::MessagesAPI</code> instead of <code>Base</code>. It brings the request building, response parsing and streaming of the Anthropic provider; you supply the client.</p>
+
+<p>Requests send <code>max_tokens: 16000</code> unless the caller sets it. Set it explicitly for a model with a lower output limit.</p>
+
+<p>An endpoint that takes a bearer key can use <code>Riffer::Providers::Anthropic::Client</code> with its own <code>base_url</code>. For other auth, subclass <code>Riffer::HTTP::Client</code>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">AcmeClaude</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">AnthropicCompatible</span><span class="o">::</span><span class="no">MessagesAPI</span>
   <span class="k">class</span> <span class="nc">Client</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">HTTP</span><span class="o">::</span><span class="no">Client</span>
@@ -430,9 +430,18 @@
 
 <p><code>messages_path</code> returns the path relative to the client’s base URL; <code>request_body</code> returns the JSON body actually sent, and by default adds <code>stream: true</code> when streaming. Read credentials from your own configuration or environment in <code>build_client</code>, never from <code>ANTHROPIC_API_KEY</code>, so an Anthropic key is never sent to another vendor.</p>
 
-<h2 id="openai-responses-compatible-endpoints">OpenAI Responses-Compatible Endpoints</h2>
+<h2 id="openai-compatible-endpoints">OpenAI-Compatible Endpoints</h2>
 
-<p>For a service that speaks the OpenAI Responses API, subclass <code>Riffer::Providers::OpenAICompatible::ResponsesAPI</code> instead of <code>Base</code>. It brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI’s own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use <code>Riffer::Providers::OpenAI::Client</code> with its own <code>base_url</code>, and a <code>label</code> so its errors name the vendor. For other auth, subclass <code>Riffer::HTTP::Client</code>, as in the <a href="#anthropic-compatible-endpoints">Anthropic example</a>:</p>
+<p>For a service that speaks an OpenAI API, subclass one of two bases instead of <code>Base</code>, one per API:</p>
+
+<ul>
+  <li><strong><code>Riffer::Providers::OpenAICompatible::ResponsesAPI</code></strong> for the Responses API. It’s the API the OpenAI provider uses, and it brings encrypted reasoning that’s replayed across turns, native <a href="#deferred-tools-experimental">deferred tool</a> loading and web search, where the vendor supports them. Pick it when the vendor offers a stable Responses API.</li>
+  <li><strong><code>Riffer::Providers::OpenAICompatible::ChatCompletionsAPI</code></strong> for the Chat Completions API. It’s the API most OpenAI-compatible vendors offer, and the one OpenRouter uses. Pick it where a vendor’s Responses API is missing or in beta.</li>
+</ul>
+
+<h3 id="responses-api">Responses API</h3>
+
+<p><code>ResponsesAPI</code> brings the request building, response parsing and streaming of the OpenAI provider, without OpenAI’s own request fields, and needs no OpenAI gem; you supply the client and a reasoning format. An endpoint that takes a bearer key can use <code>Riffer::Providers::OpenAI::Client</code> with its own <code>base_url</code>, and a <code>label</code> so its errors name the vendor. For other auth, subclass <code>Riffer::HTTP::Client</code>, as in the <a href="#anthropic-compatible-endpoints">Anthropic example</a>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">AcmeGPT</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAICompatible</span><span class="o">::</span><span class="no">ResponsesAPI</span>
   <span class="kp">private</span>
@@ -487,9 +496,9 @@
   </tbody>
 </table>
 
-<h2 id="openai-chat-completions-compatible-endpoints">OpenAI Chat Completions-Compatible Endpoints</h2>
+<h3 id="chat-completions-api">Chat Completions API</h3>
 
-<p>For a service that speaks the OpenAI Chat Completions API, subclass <code>Riffer::Providers::OpenAICompatible::ChatCompletionsAPI</code> instead of <code>Base</code>. It brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter’s own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use <code>Riffer::Providers::OpenAI::Client</code> with its own <code>base_url</code>, and a <code>label</code> so its errors name the vendor. For other auth, subclass <code>Riffer::HTTP::Client</code>, as in the <a href="#anthropic-compatible-endpoints">Anthropic example</a>:</p>
+<p><code>ChatCompletionsAPI</code> brings the message, tool and file conversion, response and stream parsing, finish reasons, token usage and structured output of the OpenRouter provider, without OpenRouter’s own request fields, and needs no OpenAI gem; you supply the client. An endpoint that takes a bearer key can use <code>Riffer::Providers::OpenAI::Client</code> with its own <code>base_url</code>, and a <code>label</code> so its errors name the vendor. For other auth, subclass <code>Riffer::HTTP::Client</code>, as in the <a href="#anthropic-compatible-endpoints">Anthropic example</a>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">AcmeChat</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAICompatible</span><span class="o">::</span><span class="no">ChatCompletionsAPI</span>
   <span class="kp">private</span>
@@ -564,6 +573,18 @@
   <span class="n">text</span> <span class="p">?</span> <span class="p">[</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ReasoningPart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">type: :text</span><span class="p">,</span> <span class="ss">text: </span><span class="n">text</span><span class="p">)]</span> <span class="p">:</span> <span class="p">[]</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<h2 id="overriding-the-compatible-bases">Overriding the Compatible Bases</h2>
+
+<p>The request and response hooks of the three compatible bases are <a href="/guides/stability/#public-api">public API</a>: override them, and they change only through deprecation. They are:</p>
+
+<ul>
+  <li><code>AnthropicCompatible::MessagesAPI</code>: <code>messages_path</code> and <code>request_body</code>.</li>
+  <li><code>OpenAICompatible::ResponsesAPI</code>: <code>responses_path</code>, <code>request_body</code>, <code>reasoning_format</code> and the hooks in <a href="#responses-api">its table</a>.</li>
+  <li><code>OpenAICompatible::ChatCompletionsAPI</code>: <code>chat_completions_path</code>, <code>request_body</code> and the hooks in <a href="#chat-completions-api">its table</a>.</li>
+</ul>
+
+<p>The hooks every provider has, documented on the rest of this page, apply to all three as well, such as <a href="#provider-metadata"><code>extract_provider_metadata</code></a> and <a href="#reasoning-level"><code>default_reasoning_options</code></a>. Everything else in a base is internal, even though a subclass can reach it.</p>
 
 <h2 id="tool-support">Tool Support</h2>
 
@@ -842,17 +863,16 @@
 
 <h2 id="error-handling">Error Handling</h2>
 
-<p>Raise appropriate Riffer errors:</p>
+<p>Turn your SDK’s errors into Riffer errors, so callers rescue the same classes whatever the provider. An API failure becomes a <code>Riffer::APIError</code> carrying the HTTP status and body, like the built-in providers raise:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_assistant_message</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">token_usage</span> <span class="o">=</span> <span class="kp">nil</span><span class="p">)</span>
-  <span class="n">content</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">content</span>
-  <span class="k">raise</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Error</span><span class="p">,</span> <span class="s2">"No content returned from provider"</span> <span class="k">if</span> <span class="n">content</span><span class="p">.</span><span class="nf">nil?</span> <span class="o">||</span> <span class="n">content</span><span class="p">.</span><span class="nf">empty?</span>
-
-  <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="ss">token_usage: </span><span class="n">token_usage</span><span class="p">)</span>
-<span class="k">rescue</span> <span class="no">MyProviderGem</span><span class="o">::</span><span class="no">AuthError</span> <span class="o">=&gt;</span> <span class="n">e</span>
-  <span class="k">raise</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">ArgumentError</span><span class="p">,</span> <span class="s2">"Authentication failed: </span><span class="si">#{</span><span class="n">e</span><span class="p">.</span><span class="nf">message</span><span class="si">}</span><span class="s2">"</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">execute_generate</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+  <span class="n">client</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
+<span class="k">rescue</span> <span class="no">MyProviderGem</span><span class="o">::</span><span class="no">APIError</span> <span class="o">=&gt;</span> <span class="n">e</span>
+  <span class="k">raise</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">APIError</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"MyProvider API error (</span><span class="si">#{</span><span class="n">e</span><span class="p">.</span><span class="nf">status</span><span class="si">}</span><span class="s2">): </span><span class="si">#{</span><span class="n">e</span><span class="p">.</span><span class="nf">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="ss">status: </span><span class="n">e</span><span class="p">.</span><span class="nf">status</span><span class="p">,</span> <span class="ss">body: </span><span class="n">e</span><span class="p">.</span><span class="nf">body</span><span class="p">)</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<p>Raise <code>Riffer::ArgumentError</code> for a request your provider can’t send, such as an option it doesn’t support.</p>
 
 <h2 id="complete-example">Complete Example</h2>
 
@@ -927,27 +947,18 @@
     <span class="p">)</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_assistant_message</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">token_usage</span> <span class="o">=</span> <span class="kp">nil</span><span class="p">)</span>
-    <span class="n">text</span> <span class="o">=</span> <span class="s2">""</span>
-    <span class="n">tool_calls</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="k">def</span> <span class="nf">extract_content</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+    <span class="n">response</span><span class="p">.</span><span class="nf">content</span><span class="p">.</span><span class="nf">select</span> <span class="p">{</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span> <span class="n">block</span><span class="p">.</span><span class="nf">type</span> <span class="o">==</span> <span class="s2">"text"</span> <span class="p">}.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:text</span><span class="p">).</span><span class="nf">join</span>
+  <span class="k">end</span>
 
-    <span class="n">response</span><span class="p">.</span><span class="nf">content</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span>
-      <span class="k">case</span> <span class="n">block</span><span class="p">.</span><span class="nf">type</span>
-      <span class="k">when</span> <span class="s2">"text"</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="n">block</span><span class="p">.</span><span class="nf">text</span>
-      <span class="k">when</span> <span class="s2">"tool_use"</span>
-        <span class="n">tool_calls</span> <span class="o">&lt;&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ToolCall</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
-          <span class="ss">id: </span><span class="n">block</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span>
-          <span class="ss">call_id: </span><span class="n">block</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span>
-          <span class="ss">name: </span><span class="n">block</span><span class="p">.</span><span class="nf">name</span><span class="p">,</span>
-          <span class="ss">arguments: </span><span class="n">block</span><span class="p">.</span><span class="nf">input</span><span class="p">.</span><span class="nf">to_json</span>
-        <span class="p">)</span>
-      <span class="k">end</span>
+  <span class="k">def</span> <span class="nf">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+    <span class="n">response</span><span class="p">.</span><span class="nf">content</span><span class="p">.</span><span class="nf">select</span> <span class="p">{</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span> <span class="n">block</span><span class="p">.</span><span class="nf">type</span> <span class="o">==</span> <span class="s2">"tool_use"</span> <span class="p">}.</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span>
+      <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ToolCall</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+        <span class="ss">call_id: </span><span class="n">block</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span>
+        <span class="ss">name: </span><span class="n">block</span><span class="p">.</span><span class="nf">name</span><span class="p">,</span>
+        <span class="ss">arguments: </span><span class="n">block</span><span class="p">.</span><span class="nf">input</span><span class="p">.</span><span class="nf">to_json</span>
+      <span class="p">)</span>
     <span class="k">end</span>
-
-    <span class="k">raise</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Error</span><span class="p">,</span> <span class="s2">"No content returned from provider"</span> <span class="k">if</span> <span class="n">text</span><span class="p">.</span><span class="nf">empty?</span> <span class="o">&amp;&amp;</span> <span class="n">tool_calls</span><span class="p">.</span><span class="nf">empty?</span>
-
-    <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="ss">tool_calls: </span><span class="n">tool_calls</span><span class="p">,</span> <span class="ss">token_usage: </span><span class="n">token_usage</span><span class="p">)</span>
   <span class="k">end</span>
 
   <span class="c1"># Helper methods</span>

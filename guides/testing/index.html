@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -328,10 +328,8 @@
 
 <p>Every deprecated call then raises <code>Riffer::DeprecationError</code>, naming the line that made it. A test that uses a deprecated call on purpose wraps it in <code>allow_deprecations</code>:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">it</span> <span class="s1">'still accepts class param types'</span> <span class="k">do</span>
-  <span class="n">tool</span> <span class="o">=</span> <span class="n">allow_deprecations</span> <span class="k">do</span>
-    <span class="no">Class</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Tool</span><span class="p">)</span> <span class="p">{</span> <span class="n">params</span> <span class="p">{</span> <span class="n">required</span> <span class="ss">:city</span><span class="p">,</span> <span class="no">String</span> <span class="p">}</span> <span class="p">}</span>
-  <span class="k">end</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">it</span> <span class="s1">'still supports the deprecated call'</span> <span class="k">do</span>
+  <span class="n">result</span> <span class="o">=</span> <span class="n">allow_deprecations</span> <span class="p">{</span> <span class="no">Riffer</span><span class="p">.</span><span class="nf">example_method</span> <span class="p">}</span>
 
   <span class="c1"># ...</span>
 <span class="k">end</span>
@@ -343,7 +341,7 @@
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># test/test_helper.rb</span>
 <span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">deprecations</span> <span class="o">=</span> <span class="ss">:raise</span>
-<span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[param_class_types]</span>
+<span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[example_method]</span>
 </code></pre></div></div>
 
 <p>Prefer this to a <code>config.deprecations</code> callable that raises. A callable is called once per deprecation per calling line, so it fails only the first test to reach that line, and which test that is depends on run order.</p>

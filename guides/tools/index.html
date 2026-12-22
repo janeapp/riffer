@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -325,7 +325,6 @@
       <th>Type</th>
       <th>JSON Schema type</th>
       <th>Validated value</th>
-      <th>Deprecated class</th>
     </tr>
   </thead>
   <tbody>
@@ -333,48 +332,39 @@
       <td><code>:string</code></td>
       <td><code>string</code></td>
       <td><code>String</code></td>
-      <td><code>String</code></td>
     </tr>
     <tr>
       <td><code>:integer</code></td>
       <td><code>integer</code></td>
-      <td><code>Integer</code></td>
       <td><code>Integer</code></td>
     </tr>
     <tr>
       <td><code>:number</code></td>
       <td><code>number</code></td>
       <td><code>Float</code></td>
-      <td><code>Float</code></td>
     </tr>
     <tr>
       <td><code>:boolean</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> or <code>false</code></td>
-      <td><code>Riffer::Params::Boolean</code>, <code>TrueClass</code>, <code>FalseClass</code></td>
     </tr>
     <tr>
       <td><code>:array</code></td>
       <td><code>array</code></td>
-      <td><code>Array</code></td>
       <td><code>Array</code></td>
     </tr>
     <tr>
       <td><code>:object</code></td>
       <td><code>object</code></td>
       <td><code>Hash</code> with symbol keys</td>
-      <td><code>Hash</code></td>
     </tr>
     <tr>
       <td><code>:any_of</code></td>
       <td><code>anyOf</code> of objects or primitives</td>
       <td>The value of the matching variant</td>
-      <td><code>Riffer::Params::AnyOf</code></td>
     </tr>
   </tbody>
 </table>
-
-<p><code>required</code>, <code>optional</code>, <code>of:</code> and <code>variant</code> still accept the deprecated Ruby classes, and each line that uses one reports a <a href="/guides/configuration/#deprecations">deprecation</a>. They won’t be removed before 1 December 2026.</p>
 
 <p>A <code>:number</code> param accepts a whole number too, since JSON Schema’s <code>number</code> covers integers — a model returning <code>120</code> for a <code>:number</code> is valid, and the validated value is coerced to <code>120.0</code>. <code>:integer</code> stays strict: <code>1.0</code> is rejected, matching JSON Schema’s <code>integer</code>.</p>
 
@@ -609,7 +599,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>How a load reaches the model depends on the agent’s <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a>. By default <a href="/guides/providers/anthropic/#deferred-tools">Anthropic</a>, Anthropic Vertex, <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a>, <a href="/guides/providers/azure-openai/#deferred-tools-experimental">Azure OpenAI</a> and Mock load deferred tools natively, and a request with deferred tools on Gemini, Google Cloud, Amazon Bedrock or OpenRouter raises <code>Riffer::ArgumentError</code>; with <code>strategy: :gateway</code>, any provider goes through the <a href="#the-gateway-strategy">gateway</a>.</p>
+<p>How a load reaches the model depends on the agent’s <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a>. By default <a href="/guides/providers/anthropic/#deferred-tools">Anthropic</a>, Anthropic Vertex, <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a>, <a href="/guides/providers/azure/#deferred-tools-experimental">Azure</a> and Mock load deferred tools natively, and a request with deferred tools on Gemini, Google Cloud, Amazon Bedrock or OpenRouter raises <code>Riffer::ArgumentError</code>; with <code>strategy: :gateway</code>, any provider goes through the <a href="#the-gateway-strategy">gateway</a>.</p>
 
 <p>A load takes effect from the model’s next turn. The model made every call in a turn before it saw any of that turn’s results, so a call to a tool loaded in the same turn is refused like any other unloaded call; the model calls it again once it has seen the load.</p>
 

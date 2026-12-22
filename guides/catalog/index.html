@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -315,7 +315,7 @@
   <tbody>
     <tr>
       <td><code>aliases</code></td>
-      <td>Other <code>provider/model</code> ids that share this entry, pricing included. An alias may name a different provider, e.g. <code>"azure_openai/my-gpt-prod"</code> on an OpenAI entry.</td>
+      <td>Other <code>provider/model</code> ids that share this entry, pricing included. An alias may name a different provider, e.g. <code>"azure/my-gpt-prod"</code> on an OpenAI entry.</td>
     </tr>
     <tr>
       <td><code>pricing</code></td>
@@ -363,7 +363,7 @@
   </thead>
   <tbody>
     <tr>
-      <td>OpenAI, Azure OpenAI</td>
+      <td>OpenAI, Azure</td>
       <td><code>reasoning: "none"</code></td>
       <td><code>reasoning: "&lt;level&gt;"</code></td>
     </tr>
@@ -404,6 +404,27 @@
 </ul>
 
 <p>A <a href="/guides/providers/custom/#reasoning-level">custom provider</a> can supply its own default.</p>
+
+<h3 id="models-that-always-think">Models that always think</h3>
+
+<p>Some Claude models, such as Opus 5.5, Opus 5.6 and Sonnet 5.6, can’t turn thinking off. An agent that sets <code>reasoning :off</code> on one of them gets a 400, because riffer asks the model to turn thinking off. Agents that don’t set <code>reasoning</code> aren’t affected. To keep using <code>:off</code> with these models, map it to low effort. The model still thinks, but less:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"models"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"anthropic/claude-sonnet-5-6"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"reasoning"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"off"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"output_config"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"effort"</span><span class="p">:</span><span class="w"> </span><span class="s2">"low"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>On Amazon Bedrock, key the entry by the model’s <code>amazon_bedrock/...</code> id and nest the fields:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nl">"off"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"additional_model_request_fields"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"output_config"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"effort"</span><span class="p">:</span><span class="w"> </span><span class="s2">"low"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
 
 <h3 id="merging-with-model_options">Merging with model_options</h3>
 
@@ -486,7 +507,7 @@
       </span><span class="nl">"pricing"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"input"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8</span><span class="p">,</span><span class="w"> </span><span class="nl">"output"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.0</span><span class="w"> </span><span class="p">}</span><span class="w">
     </span><span class="p">},</span><span class="w">
     </span><span class="nl">"openai/gpt-5.1"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
-      </span><span class="nl">"aliases"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"azure_openai/my-gpt-prod"</span><span class="p">]</span><span class="w">
+      </span><span class="nl">"aliases"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"azure/my-gpt-prod"</span><span class="p">]</span><span class="w">
     </span><span class="p">}</span><span class="w">
   </span><span class="p">}</span><span class="w">
 </span><span class="p">}</span><span class="w">

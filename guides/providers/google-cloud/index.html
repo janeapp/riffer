@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -629,7 +629,9 @@
 
 <h2 id="claude-models-anthropic_vertex">Claude Models (<code>anthropic_vertex</code>)</h2>
 
-<p>Claude models use Agent Platform’s Anthropic endpoints (<code>rawPredict</code> and <code>streamRawPredict</code>), which take the Anthropic Messages API body. Riffer builds the same body as the <a href="/guides/providers/anthropic/">Anthropic provider</a>, so the same <a href="/guides/providers/anthropic/#model-options">model options</a> apply (<code>max_tokens</code>, defaulting to <code>4096</code>, <code>thinking</code>, <code>output_config</code>, <code>web_search</code>, …). The model goes in the URL, and <code>anthropic_version: "2026-10-21"</code>, the Anthropic provider’s API version, goes in the body in place of the <code>anthropic-version</code> header. That version rejects <code>temperature</code>, <code>top_p</code> and <code>top_k</code>. Enable each Claude model for your project in Model Garden before calling it.</p>
+<p>Claude models use Agent Platform’s Anthropic endpoints (<code>rawPredict</code> and <code>streamRawPredict</code>), which take the Anthropic Messages API body. Riffer builds the same body as the <a href="/guides/providers/anthropic/">Anthropic provider</a>, so the same <a href="/guides/providers/anthropic/#model-options">model options</a> apply (<code>max_tokens</code>, defaulting to <code>16000</code>, <code>thinking</code>, <code>output_config</code>, <code>web_search</code>, <a href="/guides/providers/anthropic/#cache_control"><code>cache_control</code></a>, …). The model goes in the URL, and <code>anthropic_version: "2026-10-21"</code>, the Anthropic provider’s API version, goes in the body in place of the <code>anthropic-version</code> header. That version rejects <code>temperature</code>, <code>top_p</code> and <code>top_k</code>. Enable each Claude model for your project in Model Garden before calling it.</p>
+
+<p>The prompt cache is held in the region that wrote it. The <code>global</code> endpoint routes only <a href="https://cloud.google.com/blog/products/ai-machine-learning/global-endpoint-for-claude-models-generally-available-on-vertex-ai">identical requests</a> to that region, so a request that shares just a prefix, such as a new question under the same system prompt or the next step of a tool loop, often reads nothing from cache. The <code>us</code> and <code>eu</code> multi-region endpoints <a href="https://cloud.google.com/blog/products/ai-machine-learning/multi-region-endpoints-for-claude-available-on-vertex-ai">attempt to route a request to the region holding its cache</a> within their geography, and balance it to another region under heavy load.</p>
 
 <p>To send another version, subclass the provider, override <code>anthropic_version</code>, and register the subclass under <code>anthropic_vertex</code>. A registration replaces the built-in under the same identifier, so models and <a href="/guides/catalog/">catalog</a> entries keep their <code>anthropic_vertex/...</code> names:</p>
 

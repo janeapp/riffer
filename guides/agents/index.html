@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -353,7 +353,7 @@
 
 <p>Any tool loads deferred tools by returning <code>load_tools(...)</code>; see <a href="/guides/tools/#loading-deferred-tools-experimental">Tools → Loading deferred tools</a>. Riffer records each load in the conversation, so a loaded tool stays loaded for the rest of it, including after the agent and its session are <a href="/guides/serialization/">serialized</a> and restored. A call to a deferred tool that hasn’t been loaded is refused.</p>
 
-<p>By default deferred tools load natively. <code>anthropic</code> and <code>anthropic_vertex</code> (see <a href="/guides/providers/anthropic/#deferred-tools">Anthropic → Deferred Tools</a>), <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a> and <a href="/guides/providers/azure-openai/#deferred-tools-experimental">Azure OpenAI</a> load them natively, and the <a href="/guides/providers/mock/">Mock provider</a> does too, for tests. The agent builds on any provider, but on one without native loading in riffer, each <code>generate</code> or <code>stream</code> raises <code>Riffer::ArgumentError</code> before sending a request, pointing at the <a href="#deferred-tools-strategy-experimental">gateway strategy</a>; a <a href="/guides/providers/custom/#deferred-tools-experimental">custom provider</a> decides for itself. Native loading is per model, and riffer doesn’t check which models support it, so an unsupported model on one of those providers gets the provider’s own error.</p>
+<p>By default deferred tools load natively. <code>anthropic</code> and <code>anthropic_vertex</code> (see <a href="/guides/providers/anthropic/#deferred-tools">Anthropic → Deferred Tools</a>), <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a> and <a href="/guides/providers/azure/#deferred-tools-experimental">Azure</a> load them natively, and the <a href="/guides/providers/mock/">Mock provider</a> does too, for tests. The agent builds on any provider, but on one without native loading in riffer, each <code>generate</code> or <code>stream</code> raises <code>Riffer::ArgumentError</code> before sending a request, pointing at the <a href="#deferred-tools-strategy-experimental">gateway strategy</a>; a <a href="/guides/providers/custom/#deferred-tools-experimental">custom provider</a> decides for itself. Native loading is per model, and riffer doesn’t check which models support it, so an unsupported model on one of those providers gets the provider’s own error.</p>
 
 <p>Only one of the agent’s own tools can load a deferred tool, so an agent with deferred tools and no tool in <code>uses_tools</code> or from skills raises <code>Riffer::InvalidToolsError</code> when it’s built. Web search and the <a href="#deferred-tools-strategy-experimental">gateway</a> don’t count: neither loads tools.</p>
 
@@ -419,7 +419,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>Riffer turns the level into the provider’s own params. It uses the model’s <a href="/guides/catalog/#reasoning">catalog</a> entry when one defines the level, and otherwise the provider’s default, which sends the level name as the provider’s effort value (for example <code>output_config: { effort: "low" }</code> with adaptive thinking on Anthropic). Riffer doesn’t check whether the model supports the level; a model that rejects it returns the provider’s error.</p>
+<p>Riffer turns the level into the provider’s own params. It uses the model’s <a href="/guides/catalog/#reasoning">catalog</a> entry when one defines the level, and otherwise the provider’s default, which sends the level name as the provider’s effort value (for example <code>output_config: { effort: "low" }</code> with adaptive thinking on Anthropic). Riffer doesn’t check whether the model supports the level; a model that rejects it returns the provider’s error. Some newer models can’t turn thinking off and reject <code>:off</code>; use <code>:low</code> with those (see <a href="/guides/catalog/#models-that-always-think">Models that always think</a>).</p>
 
 <p><code>model_options</code> are deep-merged over those params, so they override single fields rather than whole blocks. For example, <code>model_options max_tokens: 8000</code> keeps the catalog’s thinking budget and replaces only its <code>max_tokens</code>.</p>
 
@@ -657,7 +657,7 @@
 
 <h4 id="limitations">Limitations</h4>
 
-<p>Anthropic and Bedrock reject a structured output schema with more than 16 union-type fields. Every <code>:any_of</code> field and every <code>:array</code> with <code>of: :any_of</code> counts, and so does every optional field, since strict mode sends it as nullable.</p>
+<p>Claude 5.5 and earlier models, on Anthropic and Bedrock, reject a structured output schema with more than 16 union-type fields. Every <code>:any_of</code> field and every <code>:array</code> with <code>of: :any_of</code> counts, and so does every optional field, since strict mode sends it as nullable.</p>
 
 <p>An <code>:object</code> param requires a block, and an <code>:array</code> param requires a block or <code>of:</code>. Using both a primitive <code>of:</code> and a block raises <code>Riffer::ArgumentError</code>. Using <code>of:</code> with a non-primitive type other than <code>:any_of</code> (e.g. <code>of: :object</code> or <code>of: [:object]</code>), with <code>:any_of</code> inside brackets (<code>of: [:any_of]</code>), or with more than one type (<code>of: [:integer, :string]</code>), also raises <code>Riffer::ArgumentError</code>. An <code>:any_of</code> param and an <code>:array</code> with <code>of: :any_of</code> each require a block with at least two <code>variant</code>s, and can’t be used with <code>enum:</code> or <code>format:</code>. An <code>:any_of</code> param can’t be used with <code>of:</code>. A <code>variant</code> takes either a primitive type, with optional <code>description:</code>, <code>enum:</code> or <code>format:</code>, or a block. Anything else raises <code>Riffer::ArgumentError</code>, and so does an <code>:integer</code> variant after a <code>:number</code> variant without <code>enum:</code>, since that <code>:number</code> variant accepts every number and the first match wins. Using <code>enum:</code> on an <code>:object</code>, or on an <code>:array</code> without <code>of:</code>, also raises <code>Riffer::ArgumentError</code>. So does <code>format:</code> with an unsupported format, on a type other than <code>:string</code> or an <code>:array</code> whose innermost type is <code>:string</code>, or together with <code>enum:</code>.</p>
 
@@ -854,7 +854,7 @@
       <td>Ordinary entry; no dedicated user field</td>
     </tr>
     <tr>
-      <td>OpenAI / Azure OpenAI</td>
+      <td>OpenAI / Azure</td>
       <td><code>metadata</code> (all tags)</td>
       <td>Also mapped to <code>safety_identifier</code></td>
     </tr>

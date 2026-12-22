@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Azure OpenAI Provider — Riffer</title>
+    <title>Azure Provider — Riffer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/" class="active" aria-current="page"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/" class="active" aria-current="page"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -201,11 +201,10 @@
       <main>
         <article>
           <p class="kicker"><span class="chapter">Providers · 05</span></p>
-          <h1>Azure OpenAI Provider</h1>
+          <h1>Azure Provider</h1>
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
             <ul>
-              <li><a href="#installation">Installation</a></li>
               <li><a href="#configuration">Configuration</a></li>
               <li><a href="#supported-models">Supported Models</a></li>
               <li><a href="#model-options">Model Options</a></li>
@@ -217,57 +216,39 @@
             </ul>
           </nav>
           
-<p>The Azure OpenAI provider connects to OpenAI models hosted on Azure. It is a thin subclass of the OpenAI provider that configures the Azure-specific endpoint and API key — all request building, streaming, and extraction logic is inherited.</p>
-
-<h2 id="installation">Installation</h2>
-
-<p>By default the provider sends requests through the openai gem (the same gem as the OpenAI provider), so add it to your Gemfile:</p>
-
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gem</span> <span class="s1">'openai'</span>
-</code></pre></div></div>
-
-<p>That path is deprecated and prints a deprecation warning. The <a href="/guides/providers/openai/#http-client"><code>openai_http_client</code> future flag</a> switches Azure, like OpenAI, to riffer’s own client, which needs no gem.</p>
+<p>The Azure provider connects to models hosted on Azure: OpenAI models, and models from other vendors that Azure serves through the same Responses API. It is a thin subclass of the OpenAI provider that configures the Azure-specific endpoint and API key — all request building, streaming, and extraction logic is inherited.</p>
 
 <h2 id="configuration">Configuration</h2>
 
 <p>Credentials are resolved in order:</p>
 
 <ol>
-  <li>Global config (<code>Riffer.config.azure_openai.api_key</code> / <code>.endpoint</code>)</li>
+  <li>Global config (<code>Riffer.config.azure.api_key</code> / <code>.endpoint</code>)</li>
   <li>Environment variables (<code>AZURE_OPENAI_API_KEY</code> / <code>AZURE_OPENAI_ENDPOINT</code>)</li>
 </ol>
 
-<p>The provider never reads <code>OPENAI_API_KEY</code> or <code>OPENAI_BASE_URL</code>, so an OpenAI key is never sent to Azure. With <code>config.future.openai_http_client</code> on, a missing key or endpoint raises <code>Riffer::ArgumentError</code>.</p>
+<p>The provider never reads <code>OPENAI_API_KEY</code> or <code>OPENAI_BASE_URL</code>, so an OpenAI key is never sent to Azure. A missing key or endpoint raises <code>Riffer::ArgumentError</code>. The provider needs no OpenAI gem: it sends requests through <code>Riffer::Providers::Azure::Client</code>, built on <code>Riffer::HTTP::Client</code>.</p>
 
 <h3 id="global-config">Global config</h3>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">api_key</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_API_KEY'</span><span class="p">]</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">endpoint</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">]</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">azure</span><span class="p">.</span><span class="nf">api_key</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_API_KEY'</span><span class="p">]</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">azure</span><span class="p">.</span><span class="nf">endpoint</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">]</span>
 <span class="k">end</span>
 </code></pre></div></div>
 
 <h3 id="custom-client">Custom client</h3>
 
-<p>Azure AD token auth, timeouts, and retries are configured on your own client. A <code>Proc</code> is the right shape for expiring AD tokens — it is resolved on every LLM call. With <code>config.future.openai_http_client</code> on, use <code>Riffer::Providers::AzureOpenAI::Client</code>, the <a href="/guides/providers/openai/#http-client">OpenAI client</a> with a required <code>base_url</code> and errors labelled <code>Azure OpenAI API error</code>:</p>
+<p>Azure AD token auth, timeouts, and retries are configured on your own client. A <code>Proc</code> is the right shape for expiring AD tokens — it is resolved on every LLM call. Use <code>Riffer::Providers::Azure::Client</code>, the <a href="/guides/providers/openai/#http-client">OpenAI client</a> with a required <code>base_url</code> and errors labelled <code>Azure API error</code>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
-    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">AzureOpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">azure</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Azure</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
   <span class="p">}</span>
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>The key or token is sent as <code>Authorization: Bearer</code>, and requests go to <code>&lt;endpoint&gt;/responses</code>. A riffer client you assign is used with or without the flag. On the deprecated openai gem path, assign an <code>OpenAI::Client</code> instead:</p>
-
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
-    <span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
-  <span class="p">}</span>
-<span class="k">end</span>
-</code></pre></div></div>
-
-<p>With the flag on, an <code>OpenAI::Client</code> raises <code>Riffer::ArgumentError</code>.</p>
+<p>The key or token is sent as <code>Authorization: Bearer</code>, and requests go to <code>&lt;endpoint&gt;/responses</code>. An <code>OpenAI::Client</code> from the openai gem raises <code>Riffer::ArgumentError</code>; see <a href="https://github.com/janeapp/riffer/blob/main/UPGRADING.md">UPGRADING.md</a> to move off it.</p>
 
 <p>See <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
 
@@ -276,16 +257,16 @@
 <p>If <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> are set, no explicit configuration is needed:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">MyAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
-  <span class="n">model</span> <span class="s1">'azure_openai/gpt-5-mini'</span>
+  <span class="n">model</span> <span class="s1">'azure/gpt-5-mini'</span>
 <span class="k">end</span>
 </code></pre></div></div>
 
 <h2 id="supported-models">Supported Models</h2>
 
-<p>Use any model deployed to your Azure OpenAI resource in the <code>azure_openai/model</code> format:</p>
+<p>Use any model deployed to your Azure resource that supports the Responses API, in the <code>azure/model</code> format, where <code>model</code> is the deployment name:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model</span> <span class="s1">'azure_openai/gpt-5.4'</span>
-<span class="n">model</span> <span class="s1">'azure_openai/gpt-5-mini'</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model</span> <span class="s1">'azure/gpt-5.4'</span>
+<span class="n">model</span> <span class="s1">'azure/gpt-5-mini'</span>
 </code></pre></div></div>
 
 <h2 id="model-options">Model Options</h2>
@@ -324,12 +305,12 @@
 <h2 id="example">Example</h2>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">api_key</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_API_KEY'</span><span class="p">]</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">endpoint</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">]</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">azure</span><span class="p">.</span><span class="nf">api_key</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_API_KEY'</span><span class="p">]</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">azure</span><span class="p">.</span><span class="nf">endpoint</span> <span class="o">=</span> <span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">]</span>
 <span class="k">end</span>
 
 <span class="k">class</span> <span class="nc">SummaryAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
-  <span class="n">model</span> <span class="s1">'azure_openai/gpt-5-mini'</span>
+  <span class="n">model</span> <span class="s1">'azure/gpt-5-mini'</span>
   <span class="n">instructions</span> <span class="s1">'You are a summarization assistant. Be concise.'</span>
   <span class="n">model_options</span> <span class="ss">temperature: </span><span class="mf">0.3</span>
 <span class="k">end</span>
@@ -373,7 +354,7 @@
 <span class="k">end</span>
 
 <span class="k">class</span> <span class="nc">MathAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
-  <span class="n">model</span> <span class="s1">'azure_openai/gpt-5-mini'</span>
+  <span class="n">model</span> <span class="s1">'azure/gpt-5-mini'</span>
   <span class="n">uses_tools</span> <span class="p">[</span><span class="no">CalculatorTool</span><span class="p">]</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -386,7 +367,7 @@
 
 <h2 id="direct-provider-usage">Direct Provider Usage</h2>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">provider</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">AzureOpenAI</span><span class="p">.</span><span class="nf">new</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">provider</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Azure</span><span class="p">.</span><span class="nf">new</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">provider</span><span class="p">.</span><span class="nf">generate_text</span><span class="p">(</span>
   <span class="ss">prompt: </span><span class="s2">"Hello!"</span><span class="p">,</span>

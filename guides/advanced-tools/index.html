@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -492,6 +492,12 @@
 
 <p>The fibers runtime is safe to use inside an existing reactor. When called from plain Ruby it starts its own reactor and blocks until every tool call finishes. When the process is already inside an Async task — for example under Falcon, or inside an <code>Async do ... end</code> block — it joins the current task instead of starting a nested reactor, so it is safe to call from request handlers.</p>
 
+<h3 id="concurrent-runtimes-and-streaming">Concurrent Runtimes and Streaming</h3>
+
+<p>Under <code>stream</code>, the agent reports each call as it starts and finishes with <a href="/guides/stream-events/#toolexecutionstart"><code>ToolExecutionStart</code> and <code>ToolExecutionDone</code></a>. The stream can only be written from its own fiber, which a concurrent runtime keeps waiting until the whole batch ends, so a non-<code>Inline</code> runtime runs the batch on a separate thread and hands each event to the stream as it arrives. The calls still run concurrently, but under the fibers runtime they then run in a reactor of their own on that thread rather than joining the caller’s, so they don’t share the caller’s thread-scoped state: thread variables, <code>CurrentAttributes</code> under thread isolation, or the caller’s ActiveRecord connection. <code>generate</code> runs the batch where it always has.</p>
+
+<p>If you leave an <code>each</code> block partway through a batch (with a <code>break</code>, say), the rest of the batch still runs before control returns to you. If you read the stream with <code>next</code> and stop calling it, the stream stays suspended and the rest of the batch runs in the background. Either way, that batch’s results aren’t recorded, so resuming the agent runs those calls again.</p>
+
 <h3 id="custom-runtimes">Custom Runtimes</h3>
 
 <p>Create a custom runtime by subclassing <code>Riffer::Tools::Runtime</code> and overriding the private <code>dispatch_tool_call</code> method:</p>
@@ -519,20 +525,28 @@
 
 <h3 id="around-call-hook">Around-Call Hook</h3>
 
-<p>Each tool call is wrapped by the <code>around_tool_call</code> method, which yields by default. Override it in a subclass to add instrumentation, logging, or other cross-cutting concerns:</p>
+<p>Each tool call is wrapped by the <code>around_tool_call</code> method, which yields by default. Override it in a subclass to add cross-cutting concerns such as setting up per-call state or enforcing a policy:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">InstrumentedRuntime</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Tools</span><span class="o">::</span><span class="no">Runtime</span><span class="o">::</span><span class="no">Inline</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">TenantScopedRuntime</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Tools</span><span class="o">::</span><span class="no">Runtime</span><span class="o">::</span><span class="no">Threaded</span>
   <span class="kp">private</span>
 
   <span class="k">def</span> <span class="nf">around_tool_call</span><span class="p">(</span><span class="n">tool_call</span><span class="p">,</span> <span class="n">context</span><span class="p">:,</span> <span class="ss">assistant_message: </span><span class="kp">nil</span><span class="p">)</span>
-    <span class="n">start</span> <span class="o">=</span> <span class="no">Time</span><span class="p">.</span><span class="nf">now</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="k">yield</span>
-    <span class="n">duration</span> <span class="o">=</span> <span class="no">Time</span><span class="p">.</span><span class="nf">now</span> <span class="o">-</span> <span class="n">start</span>
-    <span class="no">Rails</span><span class="p">.</span><span class="nf">logger</span><span class="p">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Tool </span><span class="si">#{</span><span class="n">tool_call</span><span class="p">.</span><span class="nf">name</span><span class="si">}</span><span class="s2"> took </span><span class="si">#{</span><span class="n">duration</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
-    <span class="n">result</span>
+    <span class="no">Tenant</span><span class="p">.</span><span class="nf">with</span><span class="p">(</span><span class="n">context</span><span class="p">[</span><span class="ss">:tenant_id</span><span class="p">])</span> <span class="p">{</span> <span class="k">yield</span> <span class="p">}</span>
   <span class="k">end</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<p>To log or time tool calls while streaming, you don’t need a custom runtime: every call gets a <a href="/guides/stream-events/#toolexecutionstart"><code>ToolExecutionStart</code> and a <code>ToolExecutionDone</code></a> event, and the done event carries the result and the call’s <code>duration</code> in seconds:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">agent</span><span class="p">.</span><span class="nf">stream</span><span class="p">(</span><span class="s2">"What's on today?"</span><span class="p">).</span><span class="nf">each</span> <span class="k">do</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span>
+  <span class="k">case</span> <span class="n">event</span>
+  <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolExecutionDone</span>
+    <span class="no">Rails</span><span class="p">.</span><span class="nf">logger</span><span class="p">.</span><span class="nf">info</span><span class="p">(</span><span class="s2">"Tool </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">name</span><span class="si">}</span><span class="s2"> took </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">duration</span><span class="p">.</span><span class="nf">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">s</span><span class="si">#{</span><span class="s2">" (</span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">error_type</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">event</span><span class="p">.</span><span class="nf">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>For timing in <code>generate</code> as well, use <a href="/guides/tracing/">tracing</a>: each call gets an <code>execute_tool</code> span.</p>
 
 <p>Subclasses inherit the hook and can override it further.</p>
 

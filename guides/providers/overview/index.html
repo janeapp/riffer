@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -233,12 +233,12 @@
     <tr>
       <td>OpenAI</td>
       <td><code>openai</code></td>
-      <td><code>openai</code></td>
+      <td>None</td>
     </tr>
     <tr>
-      <td>Azure OpenAI</td>
-      <td><code>azure_openai</code></td>
-      <td><code>openai</code></td>
+      <td>Azure</td>
+      <td><code>azure</code></td>
+      <td>None</td>
     </tr>
     <tr>
       <td>Amazon Bedrock</td>
@@ -268,7 +268,7 @@
     <tr>
       <td>OpenRouter</td>
       <td><code>openrouter</code></td>
-      <td><code>openai</code></td>
+      <td>None</td>
     </tr>
     <tr>
       <td>Mock</td>
@@ -284,7 +284,7 @@
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">MyAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
   <span class="n">model</span> <span class="s1">'openai/gpt-5-mini'</span>                                           <span class="c1"># OpenAI</span>
-  <span class="n">model</span> <span class="s1">'azure_openai/gpt-5-mini'</span>                                     <span class="c1"># Azure OpenAI</span>
+  <span class="n">model</span> <span class="s1">'azure/gpt-5-mini'</span>                                            <span class="c1"># Azure</span>
   <span class="n">model</span> <span class="s1">'amazon_bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0'</span>  <span class="c1"># Bedrock</span>
   <span class="n">model</span> <span class="s1">'anthropic/claude-haiku-4-5-20251001'</span>                         <span class="c1"># Anthropic</span>
   <span class="n">model</span> <span class="s1">'gemini/gemini-3.5-flash-lite'</span>                                <span class="c1"># Gemini</span>
@@ -312,8 +312,8 @@
       <td><code>config.openai.api_key</code>, <code>config.openai.base_url</code></td>
     </tr>
     <tr>
-      <td>Azure OpenAI</td>
-      <td><code>config.azure_openai.api_key</code>, <code>config.azure_openai.endpoint</code></td>
+      <td>Azure</td>
+      <td><code>config.azure.api_key</code>, <code>config.azure.endpoint</code></td>
     </tr>
     <tr>
       <td>Anthropic</td>
@@ -486,8 +486,8 @@
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">find</span><span class="p">(</span><span class="ss">:openai</span><span class="p">)</span>
 <span class="c1"># =&gt; Riffer::Providers::OpenAI</span>
 
-<span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">find</span><span class="p">(</span><span class="ss">:azure_openai</span><span class="p">)</span>
-<span class="c1"># =&gt; Riffer::Providers::AzureOpenAI</span>
+<span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">find</span><span class="p">(</span><span class="ss">:azure</span><span class="p">)</span>
+<span class="c1"># =&gt; Riffer::Providers::Azure</span>
 
 <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">find</span><span class="p">(</span><span class="ss">:amazon_bedrock</span><span class="p">)</span>
 <span class="c1"># =&gt; Riffer::Providers::AmazonBedrock</span>
@@ -517,7 +517,7 @@
   <li><a href="/guides/providers/amazon-bedrock/">Amazon Bedrock</a> - Claude and other models via AWS</li>
   <li><a href="/guides/providers/anthropic/">Anthropic</a> - Claude models via Anthropic API</li>
   <li><a href="/guides/providers/openai/">OpenAI</a> - GPT models</li>
-  <li><a href="/guides/providers/azure-openai/">Azure OpenAI</a> - GPT models via Azure</li>
+  <li><a href="/guides/providers/azure/">Azure</a> - OpenAI and other models hosted on Azure</li>
   <li><a href="/guides/providers/mock/">Mock</a> - Mock provider for testing</li>
   <li><a href="/guides/providers/custom/">Custom Providers</a> - Creating your own provider</li>
   <li><a href="/guides/providers/gemini/">Gemini</a> - Gemini models via Google GenAI API</li>

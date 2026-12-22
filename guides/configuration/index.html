@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -232,7 +232,7 @@
 
 <p>Providers take no constructor arguments — these settings are the only way to give a provider its credentials.</p>
 
-<p>Credential and endpoint settings — <code>amazon_bedrock.api_token</code> / <code>.region</code>, <code>anthropic.api_key</code> / <code>.base_url</code>, <code>azure_openai.api_key</code> / <code>.endpoint</code>, <code>gemini.api_key</code> / <code>.base_url</code>, <code>google_cloud.project_id</code> / <code>.location</code>, <code>openai.api_key</code> / <code>.base_url</code> / <code>.organization</code> / <code>.project</code>, <code>openrouter.api_key</code> — accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. <code>client</code> is not validated (see <a href="#provider-clients">Provider Clients</a>).</p>
+<p>Credential and endpoint settings — <code>amazon_bedrock.api_token</code> / <code>.region</code>, <code>anthropic.api_key</code> / <code>.base_url</code>, <code>azure.api_key</code> / <code>.endpoint</code>, <code>gemini.api_key</code> / <code>.base_url</code>, <code>google_cloud.project_id</code> / <code>.location</code>, <code>openai.api_key</code> / <code>.base_url</code> / <code>.organization</code> / <code>.project</code>, <code>openrouter.api_key</code> — accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. <code>client</code> is not validated (see <a href="#provider-clients">Provider Clients</a>).</p>
 
 <h2 id="accessing-configuration">Accessing Configuration</h2>
 
@@ -282,12 +282,12 @@
     <tr>
       <td>OpenAI</td>
       <td><code>config.openai.client</code></td>
-      <td><code>OpenAI::Client</code>; <code>Riffer::Providers::OpenAI::Client</code> with <code>config.future.openai_http_client</code></td>
+      <td><code>Riffer::Providers::OpenAI::Client</code> (riffer-owned)</td>
     </tr>
     <tr>
-      <td>Azure OpenAI</td>
-      <td><code>config.azure_openai.client</code></td>
-      <td><code>OpenAI::Client</code> (with the Azure endpoint as <code>base_url</code>); <code>Riffer::Providers::AzureOpenAI::Client</code> with <code>config.future.openai_http_client</code></td>
+      <td>Azure</td>
+      <td><code>config.azure.client</code></td>
+      <td><code>Riffer::Providers::Azure::Client</code> (riffer-owned)</td>
     </tr>
     <tr>
       <td>Anthropic</td>
@@ -312,7 +312,7 @@
     <tr>
       <td>OpenRouter</td>
       <td><code>config.openrouter.client</code></td>
-      <td><code>OpenAI::Client</code> (pinned to the OpenRouter endpoint); <code>Riffer::Providers::OpenAI::Client</code> (with the OpenRouter endpoint as <code>base_url</code>) with <code>config.future.openrouter_http_client</code></td>
+      <td><code>Riffer::Providers::OpenAI::Client</code> (riffer-owned, with the OpenRouter endpoint as <code>base_url</code>)</td>
     </tr>
   </tbody>
 </table>
@@ -331,8 +331,8 @@
   <span class="p">}</span>
 
   <span class="c1"># Re-resolved before the token goes stale.</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">azure_openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
-    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">AzureOpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">azure</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="o">-&gt;</span> <span class="p">{</span>
+    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Azure</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">AzureAd</span><span class="p">.</span><span class="nf">current_token</span><span class="p">,</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">[</span><span class="s1">'AZURE_OPENAI_ENDPOINT'</span><span class="p">])</span>
   <span class="p">}</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -343,13 +343,11 @@
 
 <h3 id="falling-through-to-the-sdk">Falling through to the SDK</h3>
 
-<p>A credential you leave unset in riffer is omitted from the default client rather than passed as <code>nil</code>, so each vendor SDK still applies its own resolution. <code>OPENAI_API_KEY</code> / <code>OPENAI_BASE_URL</code> and the AWS chains — region from <code>AWS_REGION</code> / <code>AWS_DEFAULT_REGION</code> / shared config, credentials from the environment, the shared credentials file, or an instance/task IAM role — all work with no riffer configuration at all.</p>
+<p>A credential you leave unset in riffer is omitted from the default client rather than passed as <code>nil</code>, so each vendor SDK still applies its own resolution. The AWS chains — region from <code>AWS_REGION</code> / <code>AWS_DEFAULT_REGION</code> / shared config, credentials from the environment, the shared credentials file, or an instance/task IAM role — all work with no riffer configuration at all.</p>
 
-<p>Two providers deliberately opt out: <code>OpenRouter</code> and <code>AzureOpenAI</code> borrow <code>OpenAI::Client</code> to reach a <strong>different</strong> vendor, so they always pass their credential and endpoint explicitly. Falling through would let the OpenAI SDK pick up <code>OPENAI_API_KEY</code> / <code>OPENAI_BASE_URL</code> and send an OpenAI credential to <code>openrouter.ai</code> or your Azure endpoint. With nothing configured they raise instead — set <code>config.openrouter.api_key</code> / <code>OPENROUTER_API_KEY</code>, or <code>config.azure_openai.api_key</code> and <code>.endpoint</code> / <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code>.</p>
+<p>The OpenAI and Azure providers use no vendor SDK. Riffer reads <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code> itself for the OpenAI provider when the matching <code>config.openai</code> setting is unset, and only <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> for Azure, raising <code>Riffer::ArgumentError</code> when a required one is missing. Their clients, <code>Riffer::Providers::OpenAI::Client</code> and <code>Riffer::Providers::Azure::Client</code>, take <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a>, <a href="/guides/providers/openai/">OpenAI</a> and <a href="/guides/providers/azure/">Azure</a>).</p>
 
-<p>With <code>config.future.openai_http_client</code> on, the OpenAI and Azure OpenAI providers use no vendor SDK. Riffer reads <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code> itself for the OpenAI provider when the matching <code>config.openai</code> setting is unset, and only <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> for Azure, raising <code>Riffer::ArgumentError</code> when a required one is missing. Their clients, <code>Riffer::Providers::OpenAI::Client</code> and <code>Riffer::Providers::AzureOpenAI::Client</code>, take <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a>, <a href="/guides/providers/openai/">OpenAI</a> and <a href="/guides/providers/azure-openai/">Azure OpenAI</a>).</p>
-
-<p>With <code>config.future.openrouter_http_client</code> on, the OpenRouter provider uses no vendor SDK. Riffer reads <code>OPENROUTER_API_KEY</code> itself when <code>config.openrouter.api_key</code> is unset, and raises <code>Riffer::ArgumentError</code> when neither is set. It builds a <code>Riffer::Providers::OpenAI::Client</code> pointed at OpenRouter, which takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/openrouter/">OpenRouter</a>).</p>
+<p>The OpenRouter provider uses no vendor SDK. Riffer reads <code>OPENROUTER_API_KEY</code> itself when <code>config.openrouter.api_key</code> is unset, and raises <code>Riffer::ArgumentError</code> when neither is set. It builds a <code>Riffer::Providers::OpenAI::Client</code> pointed at OpenRouter, which takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/openrouter/">OpenRouter</a>).</p>
 
 <p>The Anthropic provider uses no vendor SDK. Riffer reads <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_BASE_URL</code> itself when <code>config.anthropic.api_key</code> / <code>.base_url</code> are unset, and raises <code>Riffer::ArgumentError</code> when no key is found. Its client, <code>Riffer::Providers::Anthropic::Client</code>, takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/anthropic/">Anthropic</a>).</p>
 
@@ -526,8 +524,6 @@
 
 <p>A file that riffer can’t send raises a <code>Riffer::FileError</code> subclass: <code>Riffer::FileUnsupportedError</code>, <code>Riffer::FileDownloadsDisabledError</code>, <code>Riffer::FileDownloadError</code>, <code>Riffer::FileDataMissingError</code> or <code>Riffer::FileEncodingError</code>.</p>
 
-<p><code>max_bytes</code>, <code>timeout</code>, <code>runner</code> and <code>max_per_message</code> are deprecated and have no effect; setting one reports a <a href="#deprecations">deprecation</a> (<code>files_max_bytes</code>, <code>files_timeout</code>, <code>files_runner</code>, <code>files_max_per_message</code>). <code>Riffer::TooManyFilesError</code>, <code>Riffer::FileTooLargeError</code> and <code>Riffer::FileChecksumMismatchError</code> are deprecated too: riffer never raises them, and referencing one reports the <code>file_error_constants</code> deprecation.</p>
-
 <h4 id="the-default-downloader">The default downloader</h4>
 
 <p><code>Riffer::Files::Downloader</code> fetches each file over http or https with Faraday’s default adapter (<code>net_http</code> unless your app changes it), one file at a time, on a new connection each time. It:</p>
@@ -630,7 +626,7 @@
 
 <p>A deprecated riffer call reports itself at least one release before it is removed. The report names the line in your code that made the call:</p>
 
-<pre><code>riffer: [param_class_types] String as a param type is deprecated and will be removed in a future version, not before 1 December 2026; use :string. Called from app/tools/weather_tool.rb:5.
+<pre><code>riffer: [example_method] Riffer.example_method is deprecated and will be removed; use Riffer.new_example_method. Called from app/agents/example_agent.rb:5.
 </code></pre>
 
 <p><code>config.deprecations</code> decides what happens:</p>
@@ -669,11 +665,11 @@
 
 <p>Any other value raises <code>Riffer::ArgumentError</code>.</p>
 
-<p>Each report starts with its deprecation id in brackets (<code>param_class_types</code> above), which is also <code>event.id</code>. <code>config.silenced_deprecations</code> takes a list of ids that every mode skips, callables included, so you can keep <code>:raise</code> on for everything except the deprecations you can’t move off yet:</p>
+<p>Each report starts with its deprecation id in brackets (<code>example_method</code> above), which is also <code>event.id</code>. <code>config.silenced_deprecations</code> takes a list of ids that every mode skips, callables included, so you can keep <code>:raise</code> on for everything except the deprecations you can’t move off yet:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">deprecations</span> <span class="o">=</span> <span class="ss">:raise</span> <span class="k">if</span> <span class="no">Rails</span><span class="p">.</span><span class="nf">env</span><span class="p">.</span><span class="nf">local?</span>
-  <span class="n">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[param_class_types file_error_constants]</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">silenced_deprecations</span> <span class="o">=</span> <span class="sx">%i[example_method other_example]</span>
 <span class="k">end</span>
 </code></pre></div></div>
 
@@ -681,7 +677,7 @@
 
 <h3 id="future-flags">Future flags</h3>
 
-<p><code>config.future</code> lets you turn on new behaviour before it becomes the default, so you can try it and adapt ahead of the breaking release that switches it on for everyone. Each flag in the table below has a setter named after it, so a flag named <code>example</code> is turned on with <code>config.future.example = true</code> inside <code>Riffer.configure</code>.</p>
+<p><code>config.future</code> lets you turn on new behaviour before it becomes the default, so you can try it and adapt ahead of the breaking release that switches it on for everyone. Each flag has a setter named after it, so a flag named <code>example</code> is turned on with <code>config.future.example = true</code> inside <code>Riffer.configure</code>.</p>
 
 <p>A flag accepts booleans, <code>'true'</code>/<code>'false'</code>/<code>'1'</code>/<code>'0'</code>, <code>1</code>/<code>0</code>, or <code>nil</code> (which turns an opt-in flag off); any other value raises <code>Riffer::ArgumentError</code>. Setting a flag Riffer doesn’t know raises <code>NoMethodError</code>.</p>
 
@@ -703,18 +699,13 @@
   </thead>
   <tbody>
     <tr>
-      <td><code>file_downloads</code></td>
-      <td>Default</td>
-      <td>The agent downloads files before the model call, with an <code>:after_files_download</code> guardrail phase. See <a href="#file-downloads">File Downloads</a>.</td>
-    </tr>
-    <tr>
       <td><code>openai_http_client</code></td>
-      <td>Opt-in</td>
-      <td>OpenAI and Azure OpenAI send requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openai/#http-client">OpenAI → HTTP Client</a>.</td>
+      <td>Default</td>
+      <td>OpenAI and Azure send requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openai/#http-client">OpenAI → HTTP Client</a>.</td>
     </tr>
     <tr>
       <td><code>openrouter_http_client</code></td>
-      <td>Opt-in</td>
+      <td>Default</td>
       <td>OpenRouter sends requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openrouter/#http-client">OpenRouter → HTTP Client</a>.</td>
     </tr>
   </tbody>

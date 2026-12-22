@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -404,11 +404,11 @@
 
 <p>The reasoning is kept on the assistant message as <a href="/guides/messages/#reasoning">reasoning parts</a>, whether you call <code>generate</code> or <code>stream</code>. Read it with <code>response.reasoning</code>, or as plain text with <code>reasoning_text</code> on the message. Bedrock sometimes redacts part of Claude’s reasoning. Those parts are stored and sent back like any other, but they have no readable text, so <code>reasoning_text</code> leaves them out.</p>
 
-<p>The agent-level <a href="/guides/agents/#reasoning"><code>reasoning</code></a> setting defaults to Claude’s fields inside <code>additional_model_request_fields</code>: adaptive thinking at the level’s effort, and <code>thinking: {type: "disabled"}</code> for <code>:off</code>. Other model families (Nova, OpenAI) and Claude 4.5 and earlier need a <a href="/guides/catalog/#reasoning">catalog</a> entry with their own fields.</p>
+<p>When an agent sets <a href="/guides/agents/#reasoning"><code>reasoning</code></a>, riffer sends Claude’s fields inside <code>additional_model_request_fields</code>: adaptive thinking at that level’s effort, or <code>thinking: {type: "disabled"}</code> for <code>:off</code>. When it isn’t set, riffer sends nothing and the model’s own default applies. Some models can’t turn thinking off and reject <code>:off</code>; see <a href="/guides/catalog/#models-that-always-think">Models that always think</a>. Other model families (Nova, OpenAI) and Claude 4.5 and earlier need a <a href="/guides/catalog/#reasoning">catalog</a> entry with their own fields.</p>
 
 <h3 id="reasoning-replay">Reasoning Replay</h3>
 
-<p>Riffer sends the reasoning back to Bedrock on every later turn. How much of it Claude uses depends on the model; some only use the reasoning from the current tool-calling turn. For tool calls, sending it back is required: when thinking is enabled, Claude needs its earlier reasoning back to carry on after a tool result. You don’t have to do anything; it happens as long as the assistant messages stay in the history.</p>
+<p>Riffer sends the reasoning back to Bedrock on every later turn, with the turn’s reasoning, text and tool calls in the order Bedrock returned them. Claude signs each reasoning block over everything before it, so some models reject a reordered or edited history with a 400. How much of it Claude uses depends on the model; some only use the reasoning from the current tool-calling turn. For tool calls, sending it back is required: when thinking is enabled, Claude needs its earlier reasoning back to carry on after a tool result. You don’t have to do anything; it happens as long as the assistant messages stay in the history.</p>
 
 <p>If you persist sessions, keep the reasoning when you store messages (see <a href="/guides/messages/#reasoning">Messages — Reasoning</a>). If you drop it, later turns lose the model’s earlier reasoning, and a tool-calling turn with thinking enabled may be rejected.</p>
 

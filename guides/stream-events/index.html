@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -232,6 +232,8 @@
     <span class="c1"># Tool call being built</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolCallDone</span>
     <span class="nb">puts</span> <span class="s2">"[Tool: </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">name</span><span class="si">}</span><span class="s2">]"</span>
+  <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolExecutionDone</span>
+    <span class="nb">puts</span> <span class="s2">"[Tool </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">name</span><span class="si">}</span><span class="s2"> finished in </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">duration</span><span class="p">.</span><span class="nf">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">s]"</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">WebSearchStatus</span>
     <span class="nb">puts</span> <span class="s2">"[Searching: </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">status</span><span class="si">}</span><span class="s2">]"</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">WebSearchDone</span>
@@ -302,7 +304,54 @@
 <span class="n">event</span><span class="p">.</span><span class="nf">arguments</span>  <span class="c1"># =&gt; '{"city":"Tokyo"}'</span>
 </code></pre></div></div>
 
-<p>Contains the complete tool call information.</p>
+<p>Contains the complete tool call information. The model has finished writing the call, but the tool has not run yet: <code>ToolExecutionStart</code> and <code>ToolExecutionDone</code> follow when it does.</p>
+
+<h3 id="toolexecutionstart">ToolExecutionStart</h3>
+
+<p>Emitted by the agent loop when a tool call starts running:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">event</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolExecutionStart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+  <span class="ss">call_id: </span><span class="s2">"call_456"</span><span class="p">,</span>
+  <span class="ss">name: </span><span class="s2">"weather_tool"</span><span class="p">,</span>
+  <span class="ss">arguments: </span><span class="s1">'{"city":"Tokyo"}'</span>
+<span class="p">)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">role</span>       <span class="c1"># =&gt; :tool</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">call_id</span>    <span class="c1"># =&gt; "call_456"</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">name</span>       <span class="c1"># =&gt; "weather_tool"</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">arguments</span>  <span class="c1"># =&gt; '{"city":"Tokyo"}'</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">to_h</span>       <span class="c1"># =&gt; {role: :tool, call_id: "call_456", name: "weather_tool", arguments: '{"city":"Tokyo"}'}</span>
+</code></pre></div></div>
+
+<h3 id="toolexecutiondone">ToolExecutionDone</h3>
+
+<p>Emitted by the agent loop when a tool call finishes running, with its result and how long it took:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">event</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolExecutionDone</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+  <span class="ss">call_id: </span><span class="s2">"call_456"</span><span class="p">,</span>
+  <span class="ss">name: </span><span class="s2">"weather_tool"</span><span class="p">,</span>
+  <span class="ss">arguments: </span><span class="s1">'{"city":"Tokyo"}'</span><span class="p">,</span>
+  <span class="ss">content: </span><span class="s2">"Sunny, 22°C"</span><span class="p">,</span>
+  <span class="ss">error: </span><span class="kp">nil</span><span class="p">,</span>
+  <span class="ss">error_type: </span><span class="kp">nil</span><span class="p">,</span>
+  <span class="ss">duration: </span><span class="mf">0.84</span>
+<span class="p">)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">role</span>        <span class="c1"># =&gt; :tool</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">call_id</span>     <span class="c1"># =&gt; "call_456"</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">content</span>     <span class="c1"># =&gt; "Sunny, 22°C" (what the tool returned)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">error</span>       <span class="c1"># =&gt; nil (the error message when the call failed)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">error_type</span>  <span class="c1"># =&gt; nil (the error type when the call failed, e.g. :timeout_error)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">duration</span>    <span class="c1"># =&gt; 0.84 (seconds)</span>
+</code></pre></div></div>
+
+<p>Every call gets one <code>ToolExecutionStart</code> and one <code>ToolExecutionDone</code>, matched by <code>call_id</code>, including calls riffer refuses itself: an unknown tool comes back with <code>error_type: :unknown_tool</code> and a deferred tool that hasn’t been loaded with <code>:tool_not_loaded</code> (see <a href="/guides/advanced-tools/#error-handling">Tools — Error Handling</a>). <code>duration</code> measures the call in the <a href="/guides/advanced-tools/#tool-runtime">tool runtime</a>, including any <code>around_tool_call</code> hook.</p>
+
+<p>With the <code>Threaded</code> or <code>Fibers</code> runtime the calls in a batch run concurrently, so their events interleave and each <code>ToolExecutionDone</code> arrives when that call finishes: a fast call’s done event comes before a slow call’s, whatever order the model made them in. With <code>Inline</code>, each call’s pair arrives before the next call starts.</p>
+
+<p>The done event reports what the tool returned, before the agent checks it. A tool that loads a tool which isn’t one of the agent’s deferred tools reports success here, but the agent sends the model an <code>:invalid_tool_load</code> error instead (see <a href="/guides/tools/#loading-deferred-tools-experimental">Tools — Loading Deferred Tools</a>); read the result the model saw from the <code>Riffer::Messages::Tool</code> in the session.</p>
+
+<p>If you stop reading the stream partway through a batch, none of that batch’s results are added to the session: they look pending, so resuming the agent runs those calls again. See <a href="/guides/advanced-tools/#concurrent-runtimes-and-streaming">Concurrent Runtimes and Streaming</a> for when the rest of the batch runs.</p>
+
+<p>Only <code>stream</code> emits these. A call that raises past the runtime (from host code in <code>around_tool_call</code>, say) gets no <code>ToolExecutionDone</code>, since the stream raises instead.</p>
 
 <h3 id="reasoningdelta">ReasoningDelta</h3>
 
@@ -506,7 +555,7 @@
 
 <p>If a provider’s stream ends before its terminal event, the enumerator raises <code>Riffer::IncompleteStreamError</code> (a <code>Riffer::Error</code> subclass) instead of finishing normally, so a truncated or empty response is never returned as a complete message. Events already yielded before the raise were delivered as usual, but nothing from the failed step is added to the session: there is no partial assistant message to resume from, and messages from earlier completed steps (tool calls and their results) are untouched.</p>
 
-<p>Supported on Amazon Bedrock, Anthropic, and OpenAI / Azure OpenAI.</p>
+<p>Supported on Amazon Bedrock, Anthropic, and OpenAI / Azure.</p>
 
 <p>The user prompt is added to the session before the run starts and stays there after the failure, so retry with <code>agent.stream</code> and no prompt. Passing the prompt again would add a second user turn.</p>
 
@@ -531,7 +580,7 @@
 <ol>
   <li><code>TextDelta</code>, <code>ToolCallDelta</code> and <code>ToolCallDone</code> events stream in, in whatever order the model produces them. Text can come before, between or after tool calls.</li>
   <li>If the response contained any text, one <code>TextDone</code> follows with the full text. A response that only calls tools has no <code>TextDone</code>.</li>
-  <li>Agent executes tools internally</li>
+  <li>Agent executes the tools: a <code>ToolExecutionStart</code> and a <code>ToolExecutionDone</code> per call, as each one starts and finishes</li>
   <li>Agent sends results back to LLM</li>
   <li>More text events stream in</li>
   <li>Repeat until no more tool calls</li>
@@ -546,12 +595,18 @@
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">TextDelta</span>
     <span class="nb">print</span> <span class="n">event</span><span class="p">.</span><span class="nf">content</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolCallDone</span>
-    <span class="nb">puts</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">[Calling </span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">name</span><span class="si">}</span><span class="s2">...]"</span>
+    <span class="nb">puts</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">[</span><span class="si">#{</span><span class="n">event</span><span class="p">.</span><span class="nf">name</span><span class="si">}</span><span class="s2"> requested]"</span>
+  <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolExecutionStart</span>
+    <span class="n">ui</span><span class="p">.</span><span class="nf">spinner</span><span class="p">(</span><span class="n">event</span><span class="p">.</span><span class="nf">call_id</span><span class="p">,</span> <span class="n">event</span><span class="p">.</span><span class="nf">name</span><span class="p">)</span>
+  <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ToolExecutionDone</span>
+    <span class="n">ui</span><span class="p">.</span><span class="nf">finish</span><span class="p">(</span><span class="n">event</span><span class="p">.</span><span class="nf">call_id</span><span class="p">,</span> <span class="ss">failed: </span><span class="o">!</span><span class="n">event</span><span class="p">.</span><span class="nf">error</span><span class="p">.</span><span class="nf">nil?</span><span class="p">,</span> <span class="ss">seconds: </span><span class="n">event</span><span class="p">.</span><span class="nf">duration</span><span class="p">)</span>
   <span class="k">when</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">TextDone</span>
     <span class="nb">puts</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
   <span class="k">end</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<p>Tool results reach <code>session.on_message</code> only once the whole batch has run, so use the execution events to show which tools are still running.</p>
 
 <h2 id="complete-example">Complete Example</h2>
 

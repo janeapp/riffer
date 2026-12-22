@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -306,9 +306,9 @@
 
 <h3 id="max_tokens">max_tokens</h3>
 
-<p>Maximum tokens in response:</p>
+<p>Maximum tokens in the response, including thinking. Defaults to <code>16000</code>:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model_options</span> <span class="ss">max_tokens: </span><span class="mi">4096</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model_options</span> <span class="ss">max_tokens: </span><span class="mi">32000</span>
 </code></pre></div></div>
 
 <h3 id="thinking">thinking</h3>
@@ -329,6 +329,24 @@
 <span class="c1"># With custom configuration</span>
 <span class="n">model_options</span> <span class="ss">web_search: </span><span class="p">{</span><span class="ss">max_uses: </span><span class="mi">3</span><span class="p">}</span>
 </code></pre></div></div>
+
+<h3 id="cache_control">cache_control</h3>
+
+<p>Enable prompt caching. Riffer sends the value as the top-level <code>cache_control</code> field and also puts it on one block, giving the request two cache breakpoints:</p>
+
+<ul>
+  <li>A <strong>static</strong> breakpoint on the last system block, or on the last of the agent’s own tools when there is no system prompt. The tools come before the system prompt in the cached prefix, so a request that starts a new conversation or asks a different question still reads the system prompt and tool definitions from cache. Web search and deferred tools never carry it.</li>
+  <li>A <strong>moving</strong> breakpoint from the top-level field, which the API places on the request’s last block. The second and later calls in a tool loop, and later turns in a conversation, read the accumulated conversation from cache.</li>
+</ul>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 5-minute TTL (default)</span>
+<span class="n">model_options</span> <span class="ss">cache_control: </span><span class="p">{</span><span class="ss">type: </span><span class="s2">"ephemeral"</span><span class="p">}</span>
+
+<span class="c1"># 1-hour TTL</span>
+<span class="n">model_options</span> <span class="ss">cache_control: </span><span class="p">{</span><span class="ss">type: </span><span class="s2">"ephemeral"</span><span class="p">,</span> <span class="ss">ttl: </span><span class="s2">"1h"</span><span class="p">}</span>
+</code></pre></div></div>
+
+<p>Both breakpoints share the same <code>ttl</code>. Caching is opt-in: omit <code>cache_control</code> and no breakpoint is sent. A breakpoint is only honored once the content before it reaches the model’s minimum cacheable length (see <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a>), and is silently ignored below it. Verify hits via <code>response.token_usage.cache_read_tokens</code>.</p>
 
 <h2 id="example">Example</h2>
 
@@ -398,7 +416,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>The agent-level <a href="/guides/agents/#reasoning"><code>reasoning</code></a> setting defaults to adaptive thinking at the level’s effort (<code>thinking: {type: "adaptive"}, output_config: {effort: "low"}</code>), and <code>:off</code> sends <code>thinking: {type: "disabled"}</code>. Claude 4.5 and earlier need a <code>budget_tokens</code> mapping in a <a href="/guides/catalog/#reasoning">catalog</a> entry instead.</p>
+<p>When an agent sets <a href="/guides/agents/#reasoning"><code>reasoning</code></a>, riffer sends adaptive thinking at that level’s effort (for <code>:low</code>, <code>thinking: {type: "adaptive"}, output_config: {effort: "low"}</code>), or <code>thinking: {type: "disabled"}</code> for <code>:off</code>. When it isn’t set, riffer sends nothing and the model’s own default applies. Claude 4.5 and earlier need a <code>budget_tokens</code> mapping in a <a href="/guides/catalog/#reasoning">catalog</a> entry instead. Some models can’t turn thinking off and reject <code>:off</code> with a 400; see <a href="/guides/catalog/#models-that-always-think">Models that always think</a>.</p>
 
 <p>When streaming with extended thinking enabled, you’ll receive <code>ReasoningDelta</code> events containing the model’s thought process, followed by a <code>ReasoningDone</code> event when thinking completes:</p>
 
@@ -420,13 +438,21 @@
 
 <h3 id="reasoning-replay">Reasoning Replay</h3>
 
-<p>Riffer sends every earlier turn back to Anthropic as the API returned it: the <code>thinking</code>, <code>redacted_thinking</code>, text, web search and <code>tool_use</code> blocks, in their original order and unchanged (see <a href="/guides/messages/#parts">Messages — Parts</a>). Order matters because Claude signs each thinking block over everything before it, including earlier blocks of the same turn. A turn sent back in a different order loses that reasoning, or is rejected with a 400 on accounts that enforce the binding. For tool calls, sending the reasoning back is required: when thinking is enabled, Claude needs its earlier thinking blocks back to carry on after a tool result. You don’t have to do anything; it happens as long as the assistant messages stay in the history.</p>
+<p>Riffer sends every earlier turn back to Anthropic as the API returned it: the <code>thinking</code>, <code>redacted_thinking</code>, text, web search and <code>tool_use</code> blocks, in their original order and unchanged (see <a href="/guides/messages/#parts">Messages — Parts</a>). Order matters because Claude signs each thinking block over everything before it, including earlier blocks of the same turn. A turn sent back in a different order loses that reasoning, or is rejected with a 400. Claude Opus 5.6 and Claude Sonnet 5.6 reject it on every account; Claude 5.5 models only on some. For tool calls, sending the reasoning back is required: when thinking is enabled, Claude needs its earlier thinking blocks back to carry on after a tool result. You don’t have to do anything; it happens as long as the assistant messages stay in the history.</p>
+
+<p>The same check covers the system prompt, the tools and every earlier message. On these models, changing the instructions, the tools or an earlier message partway through a conversation makes the thinking after it invalid, and the next request fails with <code>bound to a different conversation</code>. Make such a change in a new conversation, or drop the reasoning from each assistant message that follows it, keeping the other parts:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">parts</span> <span class="o">=</span> <span class="n">message</span><span class="p">.</span><span class="nf">parts</span><span class="p">.</span><span class="nf">grep_v</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ReasoningPart</span><span class="p">)</span>
+<span class="n">agent</span><span class="p">.</span><span class="nf">session</span><span class="p">.</span><span class="nf">update</span><span class="p">(</span><span class="ss">id: </span><span class="n">message</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span> <span class="ss">parts: </span><span class="n">parts</span><span class="p">)</span>
+</code></pre></div></div>
 
 <p>If you persist sessions, <code>to_h</code> keeps the web search results and the turn’s block order (see <a href="/guides/messages/#parts">Messages — Parts</a>). Dropping the reasoning loses the model’s earlier thinking, and a tool-calling turn with thinking enabled may be rejected.</p>
 
 <p>If you change a turn’s text, drop that turn’s reasoning yourself; see <a href="/guides/messages/#parts">Editing a turn</a>.</p>
 
-<p>Only reasoning that this provider produced is sent back to Anthropic. A conversation that switches providers midway still works: reasoning from other providers (including OpenRouter’s <code>anthropic-claude-v1</code> parts) is kept on the messages but left out of Anthropic requests.</p>
+<p>Only reasoning that this provider produced is sent back to Anthropic, plus Claude’s reasoning from the <a href="/guides/providers/amazon-bedrock/#reasoning-replay"><code>amazon_bedrock</code></a> provider. A conversation that switches providers midway still works: reasoning from other providers (including OpenRouter’s <code>anthropic-claude-v1</code> parts) is kept on the messages but left out of Anthropic requests.</p>
+
+<p>Claude’s reasoning from <code>amazon_bedrock</code> is used when the Messages API request also ends up at Bedrock, for example through a gateway. The Anthropic API and Agent Platform accept it too, but newer Claude models ignore reasoning signed for another organization. Riffer recognizes a Claude turn by the message’s <a href="/guides/messages/#response-model"><code>model</code></a>: when it’s missing or doesn’t contain <code>anthropic.</code>, as with an application inference profile ARN, the reasoning is left out.</p>
 
 <h2 id="web-search">Web Search</h2>
 
@@ -486,7 +512,7 @@
 
 <ul>
   <li>At least one tool in the request must not be deferred, or the API returns a 400. Riffer raises <code>Riffer::InvalidToolsError</code> before sending such a request, for example from a direct <code>generate_text</code> or <code>stream_text</code> call with <code>deferred_tools:</code> and no <code>tools:</code>; web search counts as a tool that isn’t deferred. An agent can’t get there, since <a href="/guides/agents/#deferred_tools-experimental">building one</a> with deferred tools and no tool to load them raises the same error.</li>
-  <li>A deferred tool can’t carry <code>cache_control</code> (400). Riffer never sets it on a tool; the top-level <code>model_options cache_control: {type: "ephemeral"}</code> works with deferred tools.</li>
+  <li>A deferred tool can’t carry <code>cache_control</code> (400). Riffer never sets it on a deferred tool, so <a href="#cache_control"><code>cache_control</code></a> works with deferred tools.</li>
   <li>Deferred loading needs Claude Haiku 4.5, Sonnet 4.5, Opus 4.5 or a later model. An older model gets the API’s own error.</li>
 </ul>
 

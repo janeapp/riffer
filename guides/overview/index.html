@@ -23,7 +23,7 @@
             <a href="/guides/overview/">Guides</a>
             <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.67.0</span>
+            <span class="version">v0.69.0</span>
           </div>
         </nav>
       </div>
@@ -151,8 +151,8 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure-openai/"
-                  ><span class="num">05</span> Azure OpenAI Provider</a
+                <a href="/guides/providers/azure/"
+                  ><span class="num">05</span> Azure Provider</a
                 >
               </li>
               <li>
@@ -274,7 +274,7 @@
 
 <ul>
   <li><strong>OpenAI</strong> - GPT models via the OpenAI API</li>
-  <li><strong>Azure OpenAI</strong> - GPT models via Azure</li>
+  <li><strong>Azure</strong> - OpenAI and other models hosted on Azure</li>
   <li><strong>Amazon Bedrock</strong> - Claude and other models via AWS Bedrock</li>
   <li><strong>Anthropic</strong> - Claude models via the Anthropic API</li>
   <li><strong>Mock</strong> - Mock provider for testing</li>
@@ -304,6 +304,8 @@
   <li><code>TextDone</code> - Complete text</li>
   <li><code>ToolCallDelta</code> - Incremental tool call arguments</li>
   <li><code>ToolCallDone</code> - Complete tool call</li>
+  <li><code>ToolExecutionStart</code> - Tool call started running</li>
+  <li><code>ToolExecutionDone</code> - Tool call finished, with its result and duration</li>
   <li><code>WebSearchStatus</code> - Web search progress updates</li>
   <li><code>WebSearchDone</code> - Web search completion with sources</li>
 </ul>
