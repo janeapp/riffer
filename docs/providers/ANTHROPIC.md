@@ -219,7 +219,9 @@ If you persist sessions, `to_h` keeps the web search results and the turn's bloc
 
 If you change a turn's text, drop that turn's reasoning yourself; see [Editing a turn](../MESSAGES.md#parts).
 
-Only reasoning that this provider produced is sent back to Anthropic. A conversation that switches providers midway still works: reasoning from other providers (including OpenRouter's `anthropic-claude-v1` parts) is kept on the messages but left out of Anthropic requests.
+Only reasoning that this provider produced is sent back to Anthropic, plus Claude's reasoning from the [`amazon_bedrock`](AMAZON_BEDROCK.md#reasoning-replay) provider. A conversation that switches providers midway still works: reasoning from other providers (including OpenRouter's `anthropic-claude-v1` parts) is kept on the messages but left out of Anthropic requests.
+
+Claude's reasoning from `amazon_bedrock` is used when the Messages API request also ends up at Bedrock, for example through a gateway. The Anthropic API and Agent Platform accept it too, but newer Claude models ignore reasoning signed for another organization. Riffer recognizes a Claude turn by the message's [`model`](../MESSAGES.md#response-model): when it's missing or doesn't contain `anthropic.`, as with an application inference profile ARN, the reasoning is left out.
 
 ## Web Search
 

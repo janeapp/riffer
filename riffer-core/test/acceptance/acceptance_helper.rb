@@ -198,11 +198,12 @@ def acceptance_cassette(name, &)
 end
 
 # +except+ maps each excluded provider to the reason it can't run the feature.
-def acceptance_providers(except: {})
-  unknown = except.keys - ACCEPTANCE_PROVIDERS.keys
+# +only+ lists the providers a scenario specific to them runs against.
+def acceptance_providers(except: {}, only: ACCEPTANCE_PROVIDERS.keys)
+  unknown = (except.keys + only) - ACCEPTANCE_PROVIDERS.keys
   raise ArgumentError, "Unknown acceptance providers: #{unknown.inspect}" unless unknown.empty?
 
-  ACCEPTANCE_PROVIDERS.keys - except.keys
+  only - except.keys
 end
 
 def acceptance_setting(provider_name, key)
