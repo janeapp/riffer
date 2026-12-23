@@ -28,6 +28,7 @@ class Riffer::Messages::User::FilePart
   # +bytes+ is held, not copied, so a large file isn't duplicated in memory;
   # don't mutate it afterwards: base64 providers encode it once and keep
   # sending that encoding.
+  #
   # @rbs media_type: String
   # @rbs data: String?
   # @rbs bytes: String?
@@ -70,10 +71,12 @@ class Riffer::Messages::User::FilePart
 
   # A file loaded without its content has no URL, so whatever bytes the
   # downloader supplies for it can only be sent inline.
+  #
   # @rbs return: bool
   def inline_data?: () -> bool
 
   # +delivery+ is a Riffer::Providers::Base#file_delivery result.
+  #
   # @rbs delivery: Symbol
   # @rbs return: bool
   def missing_data_for?: (Symbol delivery) -> bool
@@ -98,6 +101,7 @@ class Riffer::Messages::User::FilePart
   def text?: () -> bool
 
   # The first extension registered for the media type, e.g. ".jpg" for image/jpeg.
+  #
   # @rbs return: String
   def extension: () -> String
 

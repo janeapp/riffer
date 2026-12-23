@@ -25,6 +25,7 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   private
 
   # Tags go out as request labels, merged over any +labels+ model option.
+  #
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
@@ -39,6 +40,7 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   # Rewrites tags into valid labels (downcased, invalid characters replaced by
   # an underscore, cut to 63 characters) and drops keys that don't start with
   # a letter, so a tag like agent: "support/triage_agent" can't fail the call.
+  #
   # @rbs tags: Hash[untyped, untyped]
   # @rbs return: Hash[String, String]
   def tag_labels(tags)
@@ -64,6 +66,7 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   end
 
   # Agent Platform declares responseFormat as a repeated field.
+  #
   # @rbs json_schema: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def structured_output_config(json_schema)

@@ -36,6 +36,7 @@ module Riffer::Agent::Serializer
   end
 
   # Raises Riffer::Agent::Serializer::VersionError on an unsupported +schema_version+.
+  #
   # @rbs hash: Hash[Symbol, untyped]
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
@@ -141,6 +142,7 @@ module Riffer::Agent::Serializer
   # The strict form of a saved schema, or nil when Riffer::Params can't express
   # it exactly. +from_json_schema+ skips keywords it doesn't know, such as
   # +minimum+, so only a rebuild that renders back the same schema is safe.
+  #
   # @rbs schema: Hash[Symbol, untyped]?
   # @rbs return: Hash[Symbol, untyped]?
   def strict_tool_schema(schema)
@@ -155,6 +157,7 @@ module Riffer::Agent::Serializer
   end
 
   # Saved schemas key properties by symbol after a JSON round trip; Params renders them as strings.
+  #
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: Hash[String, untyped]
   def plain_json(schema)

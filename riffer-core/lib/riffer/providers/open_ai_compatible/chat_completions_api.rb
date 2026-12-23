@@ -25,6 +25,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
   # The spec has no reasoning field, so a vendor that streams reasoning overrides this and +streamed_reasoning+.
   # +accumulated+ starts empty for each stream; return the text fragments to emit as they arrive.
+  #
   # @rbs (Hash[Symbol, untyped] _delta, Hash[untyped, untyped] _accumulated) -> Array[String]
   def accumulate_reasoning_delta(_delta, _accumulated)
     []
@@ -41,12 +42,14 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   end
 
   # The upstream model's own finish reason, for a vendor that reports one beside the normalized one.
+  #
   # @rbs (Hash[Symbol, untyped] _choice) -> String?
   def native_finish_reason(_choice)
     nil
   end
 
   # Relative to the client's base URL.
+  #
   # @rbs (String? _model, stream: bool) -> String
   def chat_completions_path(_model, stream:)
     "chat/completions"

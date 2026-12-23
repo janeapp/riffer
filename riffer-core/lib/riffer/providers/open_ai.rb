@@ -58,6 +58,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   end
 
   # A key with access to several organizations or projects bills its default one unless these name another.
+  #
   # @rbs return: Hash[String, String]
   def account_headers
     {
@@ -68,6 +69,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.
+  #
   # @rbs return: String
   def reasoning_format
     "openai-v1"

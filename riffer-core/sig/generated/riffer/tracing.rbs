@@ -12,10 +12,12 @@ module Riffer::Tracing
   def in_span: [R] (String name, ?attributes: Hash[String, untyped]?, ?kind: Symbol) { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
 
   # For re-attachment across fiber or thread boundaries.
+  #
   # @rbs return: untyped
   def current_context: () -> untyped
 
   # +nil+ passes through so captures taken while tracing was off stay harmless.
+  #
   # @rbs [R] (untyped context) { () -> R } -> R
   def with_context: [R] (untyped context) { () -> R } -> R
 

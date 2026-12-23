@@ -8,6 +8,7 @@ module Riffer::Providers::OpenAICompatible::Shared
   private
 
   # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
+  #
   # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params: (String _user_id) -> Hash[Symbol, untyped]
 
@@ -34,6 +35,7 @@ module Riffer::Providers::OpenAICompatible::Shared
   def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
   # The API rejects file data without a filename.
+  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: String
   def document_filename: (Riffer::Messages::User::FilePart file) -> String

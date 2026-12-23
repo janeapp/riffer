@@ -25,6 +25,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   AUTH_LOCK = Mutex.new #: Thread::Mutex
 
   # Memoized process-wide so every client shares one token cache.
+  #
   # @rbs return: untyped
   def self.application_default_credentials
     AUTH_LOCK.synchronize do
@@ -66,6 +67,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
 
   # +credentials+ is a googleauth credentials object (anything responding to
   # +updater_proc+); +nil+ resolves Application Default Credentials.
+  #
   # @rbs project_id: String
   # @rbs location: String
   # @rbs credentials: untyped
@@ -106,6 +108,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   # behind a refresh reuse its result. +updater_proc+ rather than +apply!+,
   # whose return value is the header String for some credential types and the
   # headers Hash for others (self-signed JWTs).
+  #
   # @rbs return: Hash[String, String]
   def headers
     credentials = @credentials || self.class.application_default_credentials

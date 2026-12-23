@@ -82,6 +82,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # Claude's fields, since application inference profile ARNs hide the model
   # family; other families need a catalog entry.
+  #
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options(level)
@@ -224,6 +225,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # Claude signs each reasoning block over every block before it in the turn, so
   # the blocks go back in the order they came.
+  #
   # @rbs response: untyped
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
@@ -264,6 +266,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # +redacted_content+ is raw bytes; it is stored Base64-encoded so the part
   # survives JSON persistence.
+  #
   # @rbs text: String?
   # @rbs signature: String?
   # @rbs redacted_content: String?
@@ -400,6 +403,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # A reasoning block streams its text in pieces, then its signature (or its
   # redacted bytes) in a delta of its own.
+  #
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
@@ -510,6 +514,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # Bedrock validates toolUse names in replayed history, so a name the model made up
   # would fail every later request. The toolResult pairs by id, so the placeholder loses nothing.
   # Stripping characters instead could produce a real tool's name.
+  #
   # @rbs name: String
   # @rbs return: String
   def replayable_tool_name(name)
@@ -547,6 +552,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # +document_names+ collects the names already used in the request, which
   # Converse requires to be unique across every message.
+  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs document_names: Array[String]
   # @rbs return: Hash[Symbol, untyped]
@@ -569,6 +575,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # and square brackets in a document name, up to 200 characters, so
   # +invoice.pdf+ is sent as +invoice+ and a repeated name gets a counter:
   # +invoice (2)+.
+  #
   # @rbs filename: String?
   # @rbs document_names: Array[String]
   # @rbs return: String

@@ -38,6 +38,7 @@ class Riffer::Tool
   def self.parameters_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
+  #
   # @rbs return: bool
   def self.strict_schema?: () -> bool
 

@@ -310,6 +310,7 @@ class Riffer::Params::Param
   # +dup+ would leave the copy sharing this one's nested Params, enum list and
   # default, so defining a parameter or editing either value on one would reach
   # the other.
+  #
   # @rbs source: Riffer::Params::Param
   # @rbs return: void
   def initialize_copy(source)
@@ -321,6 +322,7 @@ class Riffer::Params::Param
   end
 
   # The first matching variant wins, and a :number variant without an enum accepts any number.
+  #
   # @rbs return: void
   def validate_variant_order!
     primitives = Array(variants).grep(Riffer::Params::Param) #: Array[Riffer::Params::Param]

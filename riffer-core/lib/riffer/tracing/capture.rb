@@ -81,6 +81,7 @@ module Riffer::Tracing::Capture
 
   # Semconv's tool_call part carries arguments as a JSON object, so a string
   # would be double-encoded.
+  #
   # @rbs arguments: String
   # @rbs return: untyped
   def parse_arguments(arguments)

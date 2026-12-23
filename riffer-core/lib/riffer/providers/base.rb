@@ -39,6 +39,7 @@ class Riffer::Providers::Base
   end
 
   # Subclasses hold credentials in ivars, which the default inspect would print.
+  #
   # @rbs return: String
   def inspect
     "#<#{self.class.name}>"
@@ -135,6 +136,7 @@ class Riffer::Providers::Base
 
   # The agent downloads before calling the provider, so a file still missing
   # its data here is the caller's to supply.
+  #
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: void
   def validate_files!(messages)
@@ -231,6 +233,7 @@ class Riffer::Providers::Base
   end
 
   # The model calls a loaded deferred tool, and the gateway, by its wire name too.
+  #
   # @rbs options: Hash[Symbol, untyped]
   # @rbs return: Array[singleton(Riffer::Tool)]
   def decodable_tools(options)
@@ -348,6 +351,7 @@ class Riffer::Providers::Base
 
   # A catalog fragment beats the provider default per level; the caller's
   # options are merged over either, so +model_options+ always wins.
+  #
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
@@ -375,6 +379,7 @@ class Riffer::Providers::Base
 
   # Maps a level onto the provider's own reasoning params when the catalog has
   # no entry; +nil+ means riffer raises before the request.
+  #
   # @rbs (Symbol _level) -> Hash[Symbol, untyped]?
   def default_reasoning_options(_level)
     nil
@@ -397,6 +402,7 @@ class Riffer::Providers::Base
 
   # For an adapter that knows more about the response than riffer does, such as which upstream
   # served it. +params+ is the request, for an adapter that decides the upstream from it.
+  #
   # @rbs (untyped _response, Hash[Symbol, untyped] _params) -> Hash[String, String]
   def extract_provider_metadata(_response, _params)
     {}
@@ -409,6 +415,7 @@ class Riffer::Providers::Base
   end
 
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
+  #
   # @rbs response: untyped
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
@@ -595,6 +602,7 @@ class Riffer::Providers::Base
 
   # The streaming counterpart of +extract_provider_metadata+: a stream has no single response to
   # read it from, so the adapter calls this from +execute_stream+.
+  #
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs provider_metadata: Hash[String, String]
   # @rbs return: void

@@ -36,6 +36,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   # URL sources take only images and PDFs, so riffer downloads text files.
+  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Symbol
   def file_delivery(file)
@@ -53,6 +54,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   # Relative to the client's base URL.
+  #
   # @rbs (String? _model, stream: bool) -> String
   def messages_path(_model, stream:)
     "v1/messages"
@@ -75,6 +77,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # The done events cover the whole turn, so they wait until every paused
   # response has been continued.
+  #
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -104,6 +107,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # To resume a paused turn, resend the same request with the paused response's
   # content array appended as an assistant message, copied as-is and with nothing after it.
+  #
   # @rbs params: Hash[Symbol, untyped]
   # @rbs &: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
@@ -131,6 +135,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # Each request is billed for its own input and output, so the counts add up.
   # A nil count in the later response would replace the running total, so it's dropped.
+  #
   # @rbs first: Hash[Symbol, untyped]?
   # @rbs second: Hash[Symbol, untyped]?
   # @rbs return: Hash[Symbol, untyped]?
@@ -142,6 +147,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # Claude signs each thinking block over every block before it in the turn, so
   # the blocks go back in the order they came.
+  #
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
@@ -165,6 +171,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # The block is kept only when it carries citations, which point into the
   # search results and go back with the text.
+  #
   # @rbs block: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant::TextPart
   def text_part(block)
@@ -274,6 +281,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # tools, lets a request with a new tail read the shared prefix. Reusing the
   # caller's value keeps both breakpoints on one ttl, as the API requires.
   # Deferred tools reject cache_control.
+  #
   # @rbs system: Array[Hash[Symbol, untyped]]?
   # @rbs client_tools: Array[Hash[Symbol, untyped]]
   # @rbs cache_control: untyped
@@ -357,6 +365,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # with text. Only this request's deferred tools are referenced: the API rejects
   # a reference to a tool missing from +tools+, and a restored history may name
   # tools the agent no longer defers.
+  #
   # @rbs message: Riffer::Messages::Tool
   # @rbs deferred_names: Array[String]
   # @rbs return: String | Array[Hash[Symbol, untyped]]
@@ -400,6 +409,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   # The API rejects text blocks that are empty or only whitespace.
+  #
   # @rbs part: Riffer::Messages::Assistant::TextPart
   # @rbs return: Hash[Symbol, untyped]?
   def convert_text_part(part)
@@ -422,6 +432,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # Claude's signatures are the same in Converse and the Messages API. Other
   # Bedrock models return signed or encrypted reasoning under the same tag, and
   # the API rejects the whole request over it, so the turn must be Claude's.
+  #
   # @rbs part: Riffer::Messages::Assistant::ReasoningPart
   # @rbs model: String?
   # @rbs return: Hash[Symbol, untyped]?
@@ -453,6 +464,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # Base64 document sources take only PDFs and text sources only text/plain,
   # so every text type goes as text/plain.
+  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Hash[Symbol, untyped]
   def text_source(file)

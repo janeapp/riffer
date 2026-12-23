@@ -14,7 +14,7 @@ Every `lib/**/*.rb` file in a gem starts with the two-line header `# frozen_stri
 
 Use **`# @rbs`** wherever rbs-inline accepts it, and a trailing **`#:`** only where it doesn't.
 
-**Methods** take one `# @rbs` line per parameter, in the order of the `def`, then the block, then the return. Don't mark optional parameters: rbs-inline reads that from the `def`.
+**Methods** take one `# @rbs` line per parameter, in the order of the `def`, then the block, then the return. Don't mark optional parameters: rbs-inline reads that from the `def`. When a prose comment comes first, separate it from the annotations with a bare `#` line.
 
 ```ruby
 # @rbs name: String
@@ -84,6 +84,7 @@ def extract_token_usage(response)
 end
 
 # When the return value IS the SDK object, type the return `untyped` (no body assertion needed):
+#
 # @rbs params: Hash[Symbol, untyped]
 # @rbs return: untyped
 def execute_generate(params)

@@ -39,6 +39,7 @@ class Riffer::Providers::Azure < Riffer::Providers::OpenAI
   end
 
   # Azure resolves and decrypts reasoning items only within the resource that produced them.
+  #
   # @rbs return: String
   def reasoning_format
     "azure-openai-v1"

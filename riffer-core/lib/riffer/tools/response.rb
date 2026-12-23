@@ -61,6 +61,7 @@ class Riffer::Tools::Response
   private_class_method :single_result
 
   # No text alongside: Anthropic rejects a tool result that mixes +tool_reference+ blocks with text.
+  #
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs return: Riffer::Tools::Response

@@ -27,6 +27,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
+  #
   # @rbs name: String
   # @rbs return: String
   def read(name)
@@ -36,6 +37,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
+  #
   # @rbs name: String
   # @rbs return: String
   def activate(name)
@@ -48,6 +50,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
+  #
   # @rbs name: String
   # @rbs return: String
   def activation_prompt(name)
@@ -56,6 +59,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
+  #
   # @rbs name: String
   # @rbs return: void
   def preactivate(name)
@@ -64,6 +68,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
+  #
   # @rbs name: String
   # @rbs return: void
   def deactivate(name)

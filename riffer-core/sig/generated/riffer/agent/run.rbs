@@ -36,6 +36,7 @@ module Riffer::Agent::Run
   def accumulate_streamed_response: (Riffer::Agent agent, Enumerator::Yielder stream_yielder, ?Hash[String, String] tags) -> Riffer::Messages::Assistant
 
   # TextDone is the adapter's authoritative full text, so it wins over the deltas.
+  #
   # @rbs parts: Array[String
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall

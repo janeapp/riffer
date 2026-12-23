@@ -164,6 +164,7 @@ class Riffer::Agent::Session
 
   # Providers require tool results to directly follow their tool_use, but a
   # resumed turn appends the new user message before pending calls execute.
+  #
   # @rbs message: Riffer::Messages::Base
   # @rbs return: Integer
   def insertion_index(message)
@@ -224,6 +225,7 @@ class Riffer::Agent::Session
 
   # A +content+, +tool_calls+ or +reasoning+ edit rebuilds the parts in the default order, which
   # drops server tool parts; +parts:+ replaces them as given.
+  #
   # @rbs old: Riffer::Messages::Assistant
   # @rbs attrs: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant

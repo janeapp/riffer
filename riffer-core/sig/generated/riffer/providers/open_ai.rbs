@@ -27,11 +27,13 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   def build_client: () -> Riffer::Providers::OpenAI::Client
 
   # A key with access to several organizations or projects bills its default one unless these name another.
+  #
   # @rbs return: Hash[String, String]
   def account_headers: () -> Hash[String, String]
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.
+  #
   # @rbs return: String
   def reasoning_format: () -> String
 

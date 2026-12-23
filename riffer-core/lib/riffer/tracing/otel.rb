@@ -51,6 +51,7 @@ class Riffer::Tracing::Otel
 
   class << self
     # Returns +nil+ so resolution falls back to NoOp.
+    #
     # @rbs provider: untyped
     # @rbs return: Riffer::Tracing::Otel?
     def build(provider: nil)
@@ -76,6 +77,7 @@ class Riffer::Tracing::Otel
 
     # opentelemetry-api is undeclared, so this is the only protection against
     # an incompatible API.
+    #
     # @rbs version: Gem::Version
     # @rbs return: bool
     def supported?(version)

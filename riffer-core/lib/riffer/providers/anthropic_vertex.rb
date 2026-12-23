@@ -19,6 +19,7 @@ class Riffer::Providers::AnthropicVertex < Riffer::Providers::AnthropicCompatibl
   end
 
   # Agent Platform rejects URL sources, so riffer downloads the file and sends it inline.
+  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Symbol
   def file_delivery(file)
@@ -29,12 +30,14 @@ class Riffer::Providers::AnthropicVertex < Riffer::Providers::AnthropicCompatibl
 
   # Agent Platform takes the API version in the body, in place of the
   # anthropic-version header. Override in a subclass to send another version.
+  #
   # @rbs return: String
   def anthropic_version
     DEFAULT_ANTHROPIC_VERSION
   end
 
   # The model goes in the URL rather than the body.
+  #
   # @rbs model: String?
   # @rbs stream: bool
   # @rbs return: String

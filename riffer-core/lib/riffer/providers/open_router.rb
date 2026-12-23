@@ -77,6 +77,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
 
   # OpenRouter exposes the legacy Chat Completions user field rather than
   # safety_identifier.
+  #
   # @rbs user_id: String
   # @rbs return: Hash[Symbol, untyped]
   def user_id_params(user_id)
@@ -150,6 +151,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   # +index+: prose and payload arrive in pieces to concatenate, while the
   # signature, id, and format arrive once, often on the last fragment. Keying
   # on +type+ as well keeps index-less fragments of different kinds apart.
+  #
   # @rbs accumulated: Hash[untyped, untyped]
   # @rbs detail: Hash[Symbol, untyped]
   # @rbs return: void

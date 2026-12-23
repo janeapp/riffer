@@ -13,6 +13,7 @@ class Riffer::Skills::Backend
 
   # Returns the SKILL.md body without frontmatter. Raises Riffer::ArgumentError
   # if the skill is not found.
+  #
   # @rbs name: String
   # @rbs return: String
   def read_skill(name)

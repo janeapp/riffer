@@ -202,6 +202,7 @@ module Riffer::Agent::Run
   end
 
   # TextDone is the adapter's authoritative full text, so it wins over the deltas.
+  #
   # @rbs parts: Array[String
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall

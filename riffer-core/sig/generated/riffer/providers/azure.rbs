@@ -20,6 +20,7 @@ class Riffer::Providers::Azure < Riffer::Providers::OpenAI
   def build_client: () -> Riffer::Providers::Azure::Client
 
   # Azure resolves and decrypts reasoning items only within the resource that produced them.
+  #
   # @rbs return: String
   def reasoning_format: () -> String
 end

@@ -275,6 +275,7 @@ class Riffer::Agent
 
   # The +*+ absorbs JSON's generator-state argument so
   # <tt>JSON.generate(agent)</tt> works.
+  #
   # @rbs *: untyped
   # @rbs return: String
   def to_json(*)

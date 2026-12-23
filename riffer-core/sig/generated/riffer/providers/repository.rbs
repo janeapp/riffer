@@ -9,6 +9,7 @@ module Riffer::Providers::Repository
 
   # Not synchronized — register during boot, before concurrent generation
   # begins.
+  #
   # @rbs identifier: String | Symbol
   # @rbs &factory: () -> singleton(Riffer::Providers::Base)
   # @rbs return: void

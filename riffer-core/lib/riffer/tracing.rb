@@ -19,6 +19,7 @@ module Riffer::Tracing
   end
 
   # For re-attachment across fiber or thread boundaries.
+  #
   # @rbs return: untyped
   def current_context
     return NoOp.current_context unless Riffer.config.tracing.enabled
@@ -27,6 +28,7 @@ module Riffer::Tracing
   end
 
   # +nil+ passes through so captures taken while tracing was off stay harmless.
+  #
   # @rbs [R] (untyped context) { () -> R } -> R
   def with_context(context, &)
     return NoOp.with_context(context, &) unless Riffer.config.tracing.enabled

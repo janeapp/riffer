@@ -11,6 +11,7 @@ class Riffer::Params
 
   # The inverse of +to_json_schema(strict: false)+. Raises Riffer::ArgumentError
   # on features outside the Params-expressible subset of JSON Schema.
+  #
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: Riffer::Params
   def self.from_json_schema(schema)
@@ -109,6 +110,7 @@ class Riffer::Params
 
   # Without this, +dup+ shares parameters, so defining one on either copy
   # would reach the other.
+  #
   # @rbs source: Riffer::Params
   # @rbs return: void
   def initialize_copy(source)
@@ -313,6 +315,7 @@ class Riffer::Params
 
   # Validation drops keys a Params doesn't declare, at any depth, so they are
   # the keys in the input that are missing from the output.
+  #
   # @rbs value: untyped
   # @rbs validated: untyped
   # @rbs path: String?

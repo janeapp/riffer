@@ -27,6 +27,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # Each vendor resolves and decrypts only the reasoning items it produced, so its parts carry its own format and
   # another vendor's are never replayed to it.
+  #
   # @rbs return: String
   def reasoning_format
     raise NotImplementedError, "Subclasses must implement #reasoning_format"
@@ -49,6 +50,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   # Relative to the client's base URL.
+  #
   # @rbs (String? _model, stream: bool) -> String
   def responses_path(_model, stream:)
     "responses"
@@ -192,6 +194,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # The trailing +:encrypted+ part is always present, even without a payload, so the item's id
   # survives for replay: with +store+ on, OpenAI resolves the item from the id alone.
+  #
   # @rbs item: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def build_reasoning_parts(item)
@@ -311,6 +314,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # Emitted from the finished item rather than function_call_arguments.done, because only the
   # item's status marks a call cut off by max_output_tokens, whose arguments can't be run.
+  #
   # @rbs item: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void

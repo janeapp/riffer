@@ -45,6 +45,7 @@ class Riffer::Tools::Runtime
   end
 
   # Overrides must +yield+ and return its Response.
+  #
   # @rbs (Riffer::Messages::Assistant::ToolCall _tool_call, context: Riffer::Agent::Context?,
   #         ?assistant_message: Riffer::Messages::Assistant?)
   #        { () -> Riffer::Tools::Response } -> Riffer::Tools::Response
@@ -129,6 +130,7 @@ class Riffer::Tools::Runtime
   end
 
   # Subclasses override this to dispatch elsewhere (e.g. HTTP, gRPC).
+  #
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs context: Riffer::Agent::Context?

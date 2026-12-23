@@ -82,6 +82,7 @@ module Riffer
   end
 
   # Builds the catalog after the block, so a bad catalog file fails boot.
+  #
   # @rbs &: ?(Riffer::Config) -> void
   # @rbs return: void
   def configure(&)

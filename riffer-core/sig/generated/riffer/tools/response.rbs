@@ -44,6 +44,7 @@ class Riffer::Tools::Response
   def self.single_result: (Array[untyped] results, Hash[untyped, untyped] pairs) -> untyped
 
   # No text alongside: Anthropic rejects a tool result that mixes +tool_reference+ blocks with text.
+  #
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs return: Riffer::Tools::Response

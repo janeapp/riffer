@@ -47,6 +47,7 @@ class Riffer::Providers::TokenUsage
 
   # nil is absorbing, not zero: one unpriced call makes the run total nil
   # rather than silently under-reporting.
+  #
   # @rbs left: Float?
   # @rbs right: Float?
   # @rbs return: Float?

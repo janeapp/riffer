@@ -45,6 +45,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
 
   # Without +parts:+, the parts are built in a fixed order: reasoning, then the content as one
   # text part, then tool calls.
+  #
   # @rbs content: String?
   # @rbs id: String?
   # @rbs parts: Array[Riffer::Messages::Assistant::TextPart

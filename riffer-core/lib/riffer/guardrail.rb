@@ -26,6 +26,7 @@ class Riffer::Guardrail
 
   # Used as the tracing span suffix and the <tt>riffer.guardrail.name</tt>
   # attribute.
+  #
   # @rbs return: String
   def name
     Riffer::Helpers::Identifier.for(self.class)

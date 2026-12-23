@@ -40,6 +40,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
   def normalize_response: (Hash[Symbol, untyped] response) -> Hash[Symbol, untyped]
 
   # Never raises, so test suites can set +reasoning+ without catalog entries.
+  #
   # @rbs (Symbol _level) -> Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol _level) -> Hash[Symbol, untyped]
 

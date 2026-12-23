@@ -59,6 +59,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   # Raises Riffer::APIError on a stream +error+ event.
+  #
   # @rbs event: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -76,6 +77,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   # The caller reads the text, finish reason and usage from here, since one turn
   # can take several streams.
+  #
   # @rbs return: Hash[Symbol, untyped]
   def finish!
     raise Riffer::IncompleteStreamError, "Anthropic stream ended without a message_stop event" unless @completed
@@ -195,6 +197,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   # A response cut off by max_tokens can end a block mid-input, leaving JSON
   # that does not parse.
+  #
   # @rbs raw: String
   # @rbs return: Hash[String, untyped]?
   def parse_input(raw)

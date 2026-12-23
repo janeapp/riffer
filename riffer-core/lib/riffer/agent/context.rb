@@ -7,6 +7,7 @@ class Riffer::Agent::Context
   RESERVED_KEYS = %i[skills token_usage deferred_tools].freeze #: Array[Symbol]
 
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
+  #
   # @rbs data: Hash[Symbol, untyped]
   # @rbs return: void
   def initialize(data = {})
@@ -38,6 +39,7 @@ class Riffer::Agent::Context
   end
 
   # Cumulative across every run on this agent.
+  #
   # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage
     @data[:token_usage]

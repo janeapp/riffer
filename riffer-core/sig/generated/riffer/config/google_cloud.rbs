@@ -21,6 +21,7 @@ class Riffer::Config::GoogleCloud
   def project_id=: (untyped value) -> void
 
   # +nil+ restores the +"global"+ default.
+  #
   # @rbs value: untyped
   # @rbs return: void
   def location=: (untyped value) -> void

@@ -138,6 +138,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # gemini-2.x models on the Developer API silently ignore responseFormat and
   # return prose; structured output needs gemini-3 or later.
+  #
   # @rbs json_schema: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def structured_output_config(json_schema)
@@ -191,6 +192,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # Gemini 3 needs each thoughtSignature back on the part it came on, and
   # rejects a function call in the current turn that lost it. The reasoning
   # part's id names the tool call it belongs to; nil means the text.
+  #
   # @rbs part: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def build_signature_part(part)
@@ -210,6 +212,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # Distinct from GoogleCloud's: the Developer API and Agent Platform each
   # reject the other's signatures.
+  #
   # @rbs return: String
   def reasoning_format
     REASONING_FORMAT
@@ -219,6 +222,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # riffer makes its own and appends Gemini's, which gemini_call_id reads back
   # on replay. A signed call's id comes from its signature, so
   # extract_tool_calls and extract_reasoning agree on it.
+  #
   # @rbs part: Hash[Symbol, untyped]
   # @rbs return: String
   def tool_call_id(part)
@@ -230,6 +234,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # Gemini matches each functionResponse to its functionCall by this id, which
   # parallel calls to the same function need.
+  #
   # @rbs call_id: String
   # @rbs return: String?
   def gemini_call_id(call_id)
@@ -363,6 +368,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # Gemini reports every query and source of the turn together, without saying
   # which query found which source, so they become one WebSearchDone.
+  #
   # @rbs grounding: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -409,6 +415,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   # Gemini needs every result for one call turn in a single content, one part each.
+  #
   # @rbs contents: Array[Hash[Symbol, untyped]]
   # @rbs message: Riffer::Messages::Tool
   # @rbs return: void

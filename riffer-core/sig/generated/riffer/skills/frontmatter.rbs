@@ -17,11 +17,13 @@ class Riffer::Skills::Frontmatter
 
   # Public so custom backends needn't reimplement parsing. Raises
   # Riffer::ArgumentError if the frontmatter is invalid.
+  #
   # @rbs raw: String
   # @rbs return: [Riffer::Skills::Frontmatter, String]
   def self.parse: (String raw) -> [ Riffer::Skills::Frontmatter, String ]
 
   # Raises Riffer::ArgumentError if the frontmatter is invalid.
+  #
   # @rbs raw: String
   # @rbs return: Riffer::Skills::Frontmatter
   def self.parse_frontmatter: (String raw) -> Riffer::Skills::Frontmatter
@@ -31,6 +33,7 @@ class Riffer::Skills::Frontmatter
   def self.split_frontmatter: (String raw) -> [ Hash[Symbol, untyped], String ]
 
   # Raises Riffer::ArgumentError if +name+ or +description+ is invalid.
+  #
   # @rbs name: String
   # @rbs description: String
   # @rbs disable_model_invocation: bool

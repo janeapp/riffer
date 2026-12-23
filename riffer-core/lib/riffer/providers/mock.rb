@@ -82,6 +82,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
   end
 
   # Never raises, so test suites can set +reasoning+ without catalog entries.
+  #
   # @rbs (Symbol _level) -> Hash[Symbol, untyped]
   def default_reasoning_options(_level)
     {}

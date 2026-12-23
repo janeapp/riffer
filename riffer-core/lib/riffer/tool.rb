@@ -63,6 +63,7 @@ class Riffer::Tool
     end
 
     # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
+    #
     # @rbs return: bool
     def strict_schema?
       true

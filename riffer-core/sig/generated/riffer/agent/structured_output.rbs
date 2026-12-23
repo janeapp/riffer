@@ -18,6 +18,7 @@ class Riffer::Agent::StructuredOutput
   def json_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   # Worded for the final answer only, so the model can still call tools first.
+  #
   # @rbs return: String
   def prompt_instructions: () -> String
 

@@ -27,6 +27,7 @@ class Riffer::Agent::StructuredOutput
   end
 
   # Worded for the final answer only, so the model can still call tools first.
+  #
   # @rbs return: String
   def prompt_instructions
     schema = json_schema

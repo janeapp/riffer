@@ -29,6 +29,7 @@ class Riffer::Config::GoogleCloud
   end
 
   # +nil+ restores the +"global"+ default.
+  #
   # @rbs value: untyped
   # @rbs return: void
   def location=(value)

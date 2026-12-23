@@ -6,6 +6,7 @@ class Riffer::Agent::Context
   RESERVED_KEYS: Array[Symbol]
 
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
+  #
   # @rbs data: Hash[Symbol, untyped]
   # @rbs return: void
   def initialize: (?Hash[Symbol, untyped] data) -> void
@@ -18,6 +19,7 @@ class Riffer::Agent::Context
   def skills=: (Riffer::Skills::Context? value) -> Riffer::Skills::Context?
 
   # Cumulative across every run on this agent.
+  #
   # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage: () -> Riffer::Providers::TokenUsage?
 
