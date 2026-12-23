@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.70.0](https://github.com/janeapp/riffer/compare/riffer/v0.69.0...riffer/v0.70.0) (2026-12-23)
+
+
+### Features
+
+* **http:** stream large request bodies ([#716](https://github.com/janeapp/riffer/issues/716)) ([e8d1eb1](https://github.com/janeapp/riffer/commit/e8d1eb1f7064ebde05f22ef704cbfb5899a99e11))
+* **providers:** pass each request to the provider hooks ([#715](https://github.com/janeapp/riffer/issues/715)) ([7a783d0](https://github.com/janeapp/riffer/commit/7a783d02bcc1da22b05662bec896b6ce5baa683e))
+* **providers:** take settings, client and catalog as arguments ([#710](https://github.com/janeapp/riffer/issues/710)) ([cc4856b](https://github.com/janeapp/riffer/commit/cc4856b79612444bc3c16aac8e22ddc8cd450252))
+* **tools:** let tools report their own token usage ([#705](https://github.com/janeapp/riffer/issues/705)) ([c9fccb4](https://github.com/janeapp/riffer/commit/c9fccb4c5859a36f5fed4e66fc049614cbd43f72))
+
+
+### Bug Fixes
+
+* **agent:** don't run tool calls from responses the provider rejected ([#707](https://github.com/janeapp/riffer/issues/707)) ([17a2d6a](https://github.com/janeapp/riffer/commit/17a2d6a5dfb7d313b6067f0deaa427e6d5da68cf))
+
 ## [0.69.0](https://github.com/janeapp/riffer/compare/riffer/v0.68.0...riffer/v0.69.0) (2026-12-22)
 
 
