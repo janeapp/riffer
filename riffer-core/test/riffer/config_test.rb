@@ -52,20 +52,6 @@ describe Riffer::Config do
     end
   end
 
-  describe "#azure_openai" do
-    it "reports a deprecation" do
-      error = expect { Riffer::Config.new.azure_openai }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include "[azure_openai_config] config.azure_openai is deprecated"
-    end
-
-    it "returns the azure section" do
-      config = Riffer::Config.new
-
-      expect(allow_deprecations { config.azure_openai }).must_be_same_as config.azure
-    end
-  end
-
   describe "tool_runtime" do
     it "defaults to Inline instance" do
       config = Riffer::Config.new
@@ -176,20 +162,20 @@ describe Riffer::Config do
 
     it "stores a frozen copy of the ids" do
       config = Riffer::Config.new
-      ids = [:azure_openai_config]
+      ids = [:example_method]
       config.silenced_deprecations = ids
-      ids << :azure_openai_class
+      ids << :other_example
 
-      expect(config.silenced_deprecations).must_equal [:azure_openai_config]
+      expect(config.silenced_deprecations).must_equal [:example_method]
       expect(config.silenced_deprecations).must_be :frozen?
     end
 
     it "raises for anything but an Array of Symbols" do
       config = Riffer::Config.new
 
-      error = expect { config.silenced_deprecations = :azure_openai_config }.must_raise Riffer::ArgumentError
+      error = expect { config.silenced_deprecations = :example_method }.must_raise Riffer::ArgumentError
       expect(error.message).must_include "silenced_deprecations must be an Array of Symbols"
-      expect { config.silenced_deprecations = [:azure_openai_config, "azure_openai_class"] }.must_raise Riffer::ArgumentError
+      expect { config.silenced_deprecations = [:example_method, "other_example"] }.must_raise Riffer::ArgumentError
       expect { config.silenced_deprecations = nil }.must_raise Riffer::ArgumentError
     end
   end

@@ -2,10 +2,9 @@
 # rbs_inline: enabled
 
 class Riffer::Config::Future
-  FLAGS = {
-    openai_http_client: { default: true },
-    openrouter_http_client: { default: true },
-  }.freeze #: Hash[Symbol, { default: bool }]
+  no_flags = {} #: Hash[Symbol, { default: bool }]
+
+  FLAGS = no_flags.freeze #: Hash[Symbol, { default: bool }]
 
   # @rbs @flags: Hash[Symbol, { default: bool }]
   # @rbs @enabled: Hash[Symbol, bool]

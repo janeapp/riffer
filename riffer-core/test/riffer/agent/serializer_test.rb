@@ -143,14 +143,6 @@ describe Riffer::Agent::Serializer do
   end
 
   describe ".from_h" do
-    it "loads an agent saved with the azure_openai prefix and keeps the prefix" do
-      saved = build_agent_class.new.to_h.merge(model: "azure_openai/gpt-5-mini")
-      agent = allow_deprecations { Riffer::Agent::Serializer.from_h(saved) }
-
-      expect(agent.provider).must_be_instance_of Riffer::Providers::Azure
-      expect(agent.to_h[:model]).must_equal "azure_openai/gpt-5-mini"
-    end
-
     it "rebuilds a runnable tool-less agent" do
       dict = build_agent_class.new.to_h
       agent = Riffer::Agent.from_h(dict, context: nil)

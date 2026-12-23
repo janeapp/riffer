@@ -50,18 +50,6 @@ class RawFinishReasonProvider < Riffer::Providers::Mock
   end
 end
 
-class GlobalClientProvider < Riffer::Providers::Base
-  private
-
-  def global_client
-    :overridden
-  end
-
-  def build_client
-    :built
-  end
-end
-
 class NoSuperProvider < Riffer::Providers::Base
   def initialize; end # rubocop:disable Lint/MissingSuper
 
@@ -127,18 +115,8 @@ describe Riffer::Providers::Base do
       expect(NoSuperProvider.new.send(:client)).must_equal :built
     end
 
-    it "reports a deprecation for a global_client override" do
-      error = expect { GlobalClientProvider.new.send(:client) }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include "[provider_global_client] GlobalClientProvider overrides global_client"
-    end
-
-    it "still uses a global_client override" do
-      expect(allow_deprecations { GlobalClientProvider.new.send(:client) }).must_equal :overridden
-    end
-
-    it "uses a client passed in without calling a global_client override" do
-      expect(GlobalClientProvider.new(client: :given).send(:client)).must_equal :given
+    it "uses a client passed in" do
+      expect(Riffer::Providers::Base.new(client: :given).send(:client)).must_equal :given
     end
   end
 

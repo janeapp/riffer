@@ -1,7 +1,4 @@
 # Generated from lib/riffer/providers.rb with RBS::Inline
 
 module Riffer::Providers
-  # @rbs name: Symbol
-  # @rbs return: untyped
-  def self.const_missing: (Symbol name) -> untyped
 end

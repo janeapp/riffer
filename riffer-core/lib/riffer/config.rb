@@ -12,15 +12,6 @@ class Riffer::Config
 
   attr_reader :azure #: Riffer::Config::Azure # @dynamic azure
 
-  # @rbs return: Riffer::Config::Azure
-  def azure_openai
-    Riffer::Deprecation.warn(
-      id: :azure_openai_config,
-      message: "config.azure_openai is deprecated and will be removed; use config.azure.",
-    )
-    azure
-  end
-
   attr_reader :gemini #: Riffer::Config::Gemini # @dynamic gemini
 
   attr_reader :google_cloud #: Riffer::Config::GoogleCloud # @dynamic google_cloud

@@ -43,10 +43,7 @@ module Riffer::Providers::Repository
   # @rbs return: singleton(Riffer::Providers::Base)?
   def find(identifier)
     key = identifier.to_sym
-    factory = @registrations[key] || REPO[key]
-    return factory.call if factory
-
-    find_deprecated(key)
+    (@registrations[key] || REPO[key])&.call
   end
 
   # @rbs provider_class: singleton(Riffer::Providers::Base)
@@ -56,19 +53,6 @@ module Riffer::Providers::Repository
   end
 
   private
-
-  # @rbs key: Symbol
-  # @rbs return: singleton(Riffer::Providers::Base)?
-  def find_deprecated(key)
-    return unless key == :azure_openai
-
-    Riffer::Deprecation.warn(
-      id: :azure_openai_prefix,
-      message: "The azure_openai provider identifier is deprecated and will be removed; use azure, as in " \
-               "\"azure/my-deployment\".",
-    )
-    Riffer::Providers::Azure
-  end
 
   # @rbs return: Hash[singleton(Riffer::Providers::Base), Symbol]
   def build_key_index

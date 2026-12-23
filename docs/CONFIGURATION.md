@@ -390,10 +390,7 @@ A flag goes through three stages:
 2. **Default.** A [breaking release](STABILITY.md#breaking-releases) makes the new behaviour the default. The flag always reads as on, and setting it reports a [deprecation](#deprecations) saying it's no longer needed and can be removed.
 3. **Removed.** A release later the flag is gone, and setting it raises `NoMethodError`.
 
-| Flag                     | Stage   | Description                                                                                                                                           |
-| ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `openai_http_client`     | Default | OpenAI and Azure send requests through riffer's own client instead of the openai gem. See [OpenAI → HTTP Client](providers/OPENAI.md#http-client).    |
-| `openrouter_http_client` | Default | OpenRouter sends requests through riffer's own client instead of the openai gem. See [OpenRouter → HTTP Client](providers/OPENROUTER.md#http-client). |
+Riffer has no future flags right now.
 
 ### Message ID Strategy
 
