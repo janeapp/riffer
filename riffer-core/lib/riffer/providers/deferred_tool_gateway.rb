@@ -119,10 +119,18 @@ module Riffer::Providers::DeferredToolGateway
   def wrap_assistant(message, call_ids)
     return message if message.tool_calls.none? { |tool_call| call_ids.include?(tool_call.call_id) }
 
-    parts = message.parts.map do |part|
-      part.is_a?(Riffer::Messages::Assistant::ToolCall) ? wrap_tool_call(part, call_ids) : part
-    end
-    message.with_parts(parts)
+    Riffer::Messages::Assistant.new(
+      id: message.id,
+      parts: message.parts.map do |part|
+        part.is_a?(Riffer::Messages::Assistant::ToolCall) ? wrap_tool_call(part, call_ids) : part
+      end,
+      token_usage: message.token_usage,
+      structured_output: message.structured_output,
+      finish_reason: message.finish_reason,
+      finish_reason_raw: message.finish_reason_raw,
+      provider_metadata: message.provider_metadata,
+      model: message.model,
+    )
   end
 
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall

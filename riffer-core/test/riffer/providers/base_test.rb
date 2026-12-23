@@ -769,18 +769,6 @@ describe Riffer::Providers::Base do
       expect(result.first.tool_calls).must_equal [tc]
     end
 
-    it "skips an empty assistant turn and merges the user messages around it" do
-      messages = [
-        Riffer::Messages::User.new("Email Ada"),
-        Riffer::Messages::Assistant.new(parts: [], finish_reason: :malformed_output),
-        Riffer::Messages::User.new("Try again"),
-      ]
-
-      result = provider.send(:merge_consecutive_messages, messages)
-
-      expect(result.map { |msg| [msg.role, msg.content] }).must_equal [[:user, "Email Ada\n\nTry again"]]
-    end
-
     it "does not merge consecutive tool messages" do
       messages = [
         Riffer::Messages::Tool.new("Result A", tool_call_id: "1", name: "foo"),

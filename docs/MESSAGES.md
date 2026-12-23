@@ -119,14 +119,15 @@ retry_with_higher_limit if agent.session.messages.last.finish_reason == :length
 
 ##### Rejected responses
 
-When a response finishes as `:content_filter` or `:malformed_output`, its tool calls may be cut short, so the agent:
+When a response finishes as `:content_filter` or `:malformed_output`, it may be cut short, so the agent:
 
-- doesn't run them, and leaves them out of the saved message. Text and reasoning stay.
+- doesn't run its tool calls.
+- doesn't save it to the session or pass it to `on_message`. Its text and reasoning are on the returned [response](AGENT_LIFECYCLE.md#response-attributes).
 - ends the run with that reason as its [outcome](AGENT_LIFECYCLE.md#responseoutcome).
 
-If nothing is left that the provider can take back, the message stays in the session but later requests skip it.
+The user message stays in the session, so calling `generate` without a prompt tries again. A provider may keep refusing while a declined request is in the history; remove it with [`session.remove`](AGENT_LIFECYCLE.md#mutating-history) to carry on without it.
 
-When streaming, the `ToolCallDelta` and `ToolCallDone` events for those calls may already have been emitted.
+When streaming, the events for the rejected response, including `ToolCallDone`, may already have been emitted.
 
 #### Provider Metadata
 

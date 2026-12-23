@@ -6,8 +6,8 @@ require "base64"
 module Riffer::Agent::Run
   extend self
 
-  UNSAFE_TOOL_CALL_REASONS = %i[content_filter malformed_output].freeze #: Array[Symbol]
-  private_constant :UNSAFE_TOOL_CALL_REASONS
+  REJECTED_FINISH_REASONS = %i[content_filter malformed_output].freeze #: Array[Symbol]
+  private_constant :REJECTED_FINISH_REASONS
 
   # @rbs agent: Riffer::Agent
   # @rbs prompt: String?
@@ -103,7 +103,6 @@ module Riffer::Agent::Run
           step += 1
           run_steps += 1
           record_usage.call(response.token_usage)
-          response = drop_unsafe_tool_calls(response)
 
           processed_response = run_after_guardrails(
             agent,
@@ -117,6 +116,19 @@ module Riffer::Agent::Run
               stream_yielder,
               tripwire,
               all_modifications,
+              token_usage: run_usage,
+              steps: run_steps,
+            )
+          end
+
+          finish_reason = response.finish_reason
+          # Never saved: its tool calls would count as pending on the next run, and later requests would resend it.
+          if finish_reason && REJECTED_FINISH_REASONS.include?(finish_reason)
+            return rejected_response(
+              agent,
+              processed_response,
+              all_modifications,
+              outcome: Riffer::Agent::Outcome.new(reason: finish_reason, detail: response.finish_reason_raw),
               token_usage: run_usage,
               steps: run_steps,
             )
@@ -264,6 +276,28 @@ module Riffer::Agent::Run
     )
   end
 
+  # The outcome comes from the provider's response, since a guardrail may return a message without its finish reason.
+  #
+  # @rbs agent: Riffer::Agent
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs outcome: Riffer::Agent::Outcome
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs steps: Integer
+  # @rbs return: Riffer::Agent::Response
+  def rejected_response(agent, message, all_modifications, outcome:, token_usage:, steps:)
+    build_response(
+      agent,
+      message.content,
+      outcome: outcome,
+      modifications: all_modifications,
+      reasoning: message.reasoning,
+      model: message.model,
+      token_usage: token_usage,
+      steps: steps,
+    )
+  end
+
   # @rbs agent: Riffer::Agent
   # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
   # @rbs interrupted: bool
@@ -305,17 +339,6 @@ module Riffer::Agent::Run
     else
       Riffer::Agent::Outcome.new(reason: :completed)
     end
-  end
-
-  # The provider rejected the response, so its tool calls may be cut short. They
-  # leave the turn before it is saved, or the next run would execute them as pending.
-  #
-  # @rbs message: Riffer::Messages::Assistant
-  # @rbs return: Riffer::Messages::Assistant
-  def drop_unsafe_tool_calls(message)
-    return message unless message.has_tool_calls? && UNSAFE_TOOL_CALL_REASONS.include?(message.finish_reason)
-
-    message.with_parts(message.parts.grep_v(Riffer::Messages::Assistant::ToolCall))
   end
 
   # @rbs agent: Riffer::Agent

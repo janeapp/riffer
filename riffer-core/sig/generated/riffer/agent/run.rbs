@@ -1,7 +1,7 @@
 # Generated from lib/riffer/agent/run.rb with RBS::Inline
 
 module Riffer::Agent::Run
-  UNSAFE_TOOL_CALL_REASONS: Array[Symbol]
+  REJECTED_FINISH_REASONS: Array[Symbol]
 
   # @rbs agent: Riffer::Agent
   # @rbs prompt: String?
@@ -65,6 +65,17 @@ module Riffer::Agent::Run
   # @rbs return: Riffer::Agent::Response
   def tripwire_response: (Riffer::Agent agent, Enumerator::Yielder? stream_yielder, Riffer::Guardrails::Tripwire tripwire, Array[Riffer::Guardrails::Modification] all_modifications, ?token_usage: Riffer::Providers::TokenUsage?, ?steps: Integer) -> Riffer::Agent::Response
 
+  # The outcome comes from the provider's response, since a guardrail may return a message without its finish reason.
+  #
+  # @rbs agent: Riffer::Agent
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs outcome: Riffer::Agent::Outcome
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs steps: Integer
+  # @rbs return: Riffer::Agent::Response
+  def rejected_response: (Riffer::Agent agent, Riffer::Messages::Assistant message, Array[Riffer::Guardrails::Modification] all_modifications, outcome: Riffer::Agent::Outcome, token_usage: Riffer::Providers::TokenUsage?, steps: Integer) -> Riffer::Agent::Response
+
   # @rbs agent: Riffer::Agent
   # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
   # @rbs interrupted: bool
@@ -79,13 +90,6 @@ module Riffer::Agent::Run
   # @rbs interrupt_reason: (String | Symbol)?
   # @rbs return: Riffer::Agent::Outcome
   def final_outcome: (Riffer::Messages::Assistant? message, Riffer::Agent::StructuredOutput::Result? result, interrupted: bool, interrupt_reason: (String | Symbol)?) -> Riffer::Agent::Outcome
-
-  # The provider rejected the response, so its tool calls may be cut short. They
-  # leave the turn before it is saved, or the next run would execute them as pending.
-  #
-  # @rbs message: Riffer::Messages::Assistant
-  # @rbs return: Riffer::Messages::Assistant
-  def drop_unsafe_tool_calls: (Riffer::Messages::Assistant message) -> Riffer::Messages::Assistant
 
   # @rbs agent: Riffer::Agent
   # @rbs tags: Hash[String, String]
