@@ -45,9 +45,13 @@ class Riffer::HTTP::JSONBody
     skeleton = extract(params, placeholder, strings)
     return if strings.empty?
 
-    # Binary, because bytesplice rejects a slice that ends inside a multibyte character.
-    segments = skeleton.to_json.split(placeholder).map(&:b)
-    new(segments.zip(strings).flatten.compact)
+    # Numbered, because a replaced to_json may drop or reorder values.
+    segments = skeleton.to_json.split(/#{placeholder}-(\d+)-/)
+    parts = segments.each_slice(2).flat_map do |json, index|
+      # Binary, because bytesplice rejects a slice that ends inside a multibyte character.
+      index ? [json.b, strings.fetch(index.to_i)] : [json.b]
+    end
+    new(parts)
   end
 
   # @rbs value: untyped
@@ -62,12 +66,12 @@ class Riffer::HTTP::JSONBody
       return value unless streamable?(value.data)
 
       strings << value.data
-      "#{value.prefix}#{placeholder}"
+      "#{value.prefix}#{placeholder}-#{strings.size - 1}-"
     when String
       return value unless streamable?(value)
 
       strings << value
-      placeholder
+      "#{placeholder}-#{strings.size - 1}-"
     else value
     end
   end

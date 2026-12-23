@@ -110,6 +110,29 @@ describe Riffer::HTTP::JSONBody do
     end
   end
 
+  describe "with an encoder that merges Symbol and String keys" do
+    let(:merging_hash) do
+      Class.new(Hash) do
+        def transform_values(&) = self.class[super]
+
+        def to_json(*) = transform_keys(&:to_s).to_json(*)
+      end
+    end
+
+    it "leaves out a large string the encoder drops" do
+      params = merging_hash[{ note: large, "note" => "small" }]
+
+      expect(build(params).read).must_equal '{"note":"small"}'
+    end
+
+    it "follows large strings the encoder reorders" do
+      other = "REVG" * 20_000
+      params = merging_hash[{ note: "small", file: large, "note" => other }]
+
+      expect(build(params).read).must_equal %({"note":"#{other}","file":"#{large}"})
+    end
+  end
+
   describe "#to_s" do
     it "returns the whole JSON without moving the read position" do
       body = build(params)
