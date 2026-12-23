@@ -5,13 +5,19 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   WEB_SEARCH_TOOL_TYPE = "web_search_preview" #: String
 
   #--
-  #: () -> String
+  # @rbs return: String
   def self.semconv_provider_name
     "openai"
   end
 
   #--
-  #: (?api_key: String?, ?base_url: String?, ?organization: String?, ?project: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  # @rbs api_key: String?
+  # @rbs base_url: String?
+  # @rbs organization: String?
+  # @rbs project: String?
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize(api_key: nil, base_url: nil, organization: nil, project: nil, client: nil, catalog: nil)
     super(client: client, catalog: catalog)
     @constructor_settings = string_settings(
@@ -25,7 +31,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   private
 
   #--
-  #: () -> untyped
+  # @rbs return: untyped
   def client
     # A configured client is unchecked until here: it can still be the openai gem's, or a proxy or fake shaped like
     # it, so match the gem's interface rather than its class.
@@ -38,13 +44,13 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   end
 
   #--
-  #: () -> Riffer::Config::OpenAI
+  # @rbs return: Riffer::Config::OpenAI
   def config_section
     Riffer.config.openai
   end
 
   #--
-  #: () -> Riffer::Providers::OpenAI::Client
+  # @rbs return: Riffer::Providers::OpenAI::Client
   def build_client
     api_key = resolve_setting(:api_key, env: "OPENAI_API_KEY")
     unless api_key
@@ -58,7 +64,7 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
   # A key with access to several organizations or projects bills its default one unless these name another.
   #--
-  #: () -> Hash[String, String]
+  # @rbs return: Hash[String, String]
   def account_headers
     {
       "openai-organization" => resolve_setting(:organization, env: "OPENAI_ORG_ID"),
@@ -69,25 +75,27 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.
   #--
-  #: () -> String
+  # @rbs return: String
   def reasoning_format
     "openai-v1"
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def native_deferred_tools?
     true
   end
 
   #--
-  #: (String) -> Hash[Symbol, untyped]
+  # @rbs user_id: String
+  # @rbs return: Hash[Symbol, untyped]
   def user_id_params(user_id)
     { safety_identifier: user_id }
   end
 
   #--
-  #: (untyped) -> Hash[Symbol, untyped]
+  # @rbs web_search: untyped
+  # @rbs return: Hash[Symbol, untyped]
   def web_search_tool(web_search)
     { type: WEB_SEARCH_TOOL_TYPE, **(web_search.is_a?(Hash) ? web_search : {}) }
   end

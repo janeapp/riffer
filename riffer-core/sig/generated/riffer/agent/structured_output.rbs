@@ -6,29 +6,34 @@ class Riffer::Agent::StructuredOutput
   attr_reader strategy: Symbol
 
   # --
-  # : (Riffer::Params, ?strategy: Symbol) -> void
-  def initialize: (Riffer::Params, ?strategy: Symbol) -> void
+  #  @rbs params: Riffer::Params
+  #  @rbs strategy: Symbol
+  #  @rbs return: void
+  def initialize: (Riffer::Params params, ?strategy: Symbol) -> void
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def prompted?: () -> bool
 
   # --
-  # : (?strict: bool) -> Hash[Symbol, untyped]
+  #  @rbs strict: bool
+  #  @rbs return: Hash[Symbol, untyped]
   def json_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   # Worded for the final answer only, so the model can still call tools first.
   # --
-  # : () -> String
+  # @rbs return: String
   def prompt_instructions: () -> String
 
   # --
-  # : (String) -> Riffer::Agent::StructuredOutput::Result
-  def parse_and_validate: (String) -> Riffer::Agent::StructuredOutput::Result
+  #  @rbs json_string: String
+  #  @rbs return: Riffer::Agent::StructuredOutput::Result
+  def parse_and_validate: (String json_string) -> Riffer::Agent::StructuredOutput::Result
 
   private
 
   # --
-  # : (Hash[Symbol, untyped]) -> untyped
-  def placeholder: (Hash[Symbol, untyped]) -> untyped
+  #  @rbs schema: Hash[Symbol, untyped]
+  #  @rbs return: untyped
+  def placeholder: (Hash[Symbol, untyped] schema) -> untyped
 end

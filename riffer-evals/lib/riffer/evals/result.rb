@@ -16,7 +16,13 @@ class Riffer::Evals::Result
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
   #--
-  #: (evaluator: singleton(Riffer::Evals::Evaluator), score: Float, ?reason: String?, ?metadata: Hash[Symbol, untyped], ?higher_is_better: bool, ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  # @rbs evaluator: singleton(Riffer::Evals::Evaluator)
+  # @rbs score: Float
+  # @rbs reason: String?
+  # @rbs metadata: Hash[Symbol, untyped]
+  # @rbs higher_is_better: bool
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: void
   def initialize(evaluator:, score:, reason: nil, metadata: {}, higher_is_better: true, token_usage: nil)
     @evaluator = evaluator
     @score = score.to_f
@@ -28,7 +34,7 @@ class Riffer::Evals::Result
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
       evaluator: evaluator.name,
@@ -43,7 +49,7 @@ class Riffer::Evals::Result
   private
 
   #--
-  #: () -> void
+  # @rbs return: void
   def validate_score!
     return if score.is_a?(Numeric) && score >= 0.0 && score <= 1.0
 

@@ -13,7 +13,10 @@ class Riffer::Evals::Judge
   attr_reader :structured_output_strategy #: Symbol # @dynamic structured_output_strategy
 
   #--
-  #: (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
+  # @rbs model: String
+  # @rbs identifier: String
+  # @rbs structured_output_strategy: Symbol
+  # @rbs return: void
   def initialize(model:, identifier: Riffer::Evals::Evaluator::DEFAULT_IDENTIFIER, structured_output_strategy: :native)
     @model = model
     @identifier = identifier
@@ -21,7 +24,11 @@ class Riffer::Evals::Judge
   end
 
   #--
-  #: (instructions: String, input: String, output: String, ?ground_truth: String?) -> Hash[Symbol, untyped]
+  # @rbs instructions: String
+  # @rbs input: String
+  # @rbs output: String
+  # @rbs ground_truth: String?
+  # @rbs return: Hash[Symbol, untyped]
   def evaluate(instructions:, input:, output:, ground_truth: nil)
     config = Riffer::Agent::Config.new(
       identifier: identifier,
@@ -45,7 +52,8 @@ class Riffer::Evals::Judge
   private
 
   #--
-  #: (String) -> String
+  # @rbs instructions: String
+  # @rbs return: String
   def build_system_message(instructions)
     <<~SYSTEM.strip
       You are an evaluation assistant. Score the output based on the instructions below.
@@ -57,7 +65,10 @@ class Riffer::Evals::Judge
   end
 
   #--
-  #: (input: String, output: String, ?ground_truth: String?) -> String
+  # @rbs input: String
+  # @rbs output: String
+  # @rbs ground_truth: String?
+  # @rbs return: String
   def build_user_message(input:, output:, ground_truth: nil)
     [
       "## Input\n\n#{input}",

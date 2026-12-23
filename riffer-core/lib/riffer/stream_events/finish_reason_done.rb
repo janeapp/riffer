@@ -11,7 +11,11 @@ class Riffer::StreamEvents::FinishReasonDone < Riffer::StreamEvents::Base
   attr_reader :model #: String? # @dynamic model
 
   #--
-  #: (finish_reason: Symbol, ?raw_finish_reason: String?, ?model: String?, ?role: Symbol) -> void
+  # @rbs finish_reason: Symbol
+  # @rbs raw_finish_reason: String?
+  # @rbs model: String?
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(finish_reason:, raw_finish_reason: nil, model: nil, role: :assistant)
     unless Riffer::Providers::FinishReason::VALUES.include?(finish_reason)
       values = Riffer::Providers::FinishReason::VALUES.inspect
@@ -25,7 +29,7 @@ class Riffer::StreamEvents::FinishReasonDone < Riffer::StreamEvents::Base
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: @role, finish_reason: @finish_reason } #: Hash[Symbol, untyped]
     hash[:raw_finish_reason] = @raw_finish_reason if @raw_finish_reason

@@ -10,30 +10,37 @@ class Riffer::Guardrails::Result
   attr_reader metadata: Hash[Symbol, untyped]?
 
   # --
-  # : (untyped) -> Riffer::Guardrails::Result
-  def self.pass: (untyped) -> Riffer::Guardrails::Result
+  #  @rbs data: untyped
+  #  @rbs return: Riffer::Guardrails::Result
+  def self.pass: (untyped data) -> Riffer::Guardrails::Result
 
   # --
-  # : (untyped) -> Riffer::Guardrails::Result
-  def self.transform: (untyped) -> Riffer::Guardrails::Result
+  #  @rbs data: untyped
+  #  @rbs return: Riffer::Guardrails::Result
+  def self.transform: (untyped data) -> Riffer::Guardrails::Result
 
   # --
-  # : (String, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
-  def self.block: (String, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
+  #  @rbs reason: String
+  #  @rbs metadata: Hash[Symbol, untyped]?
+  #  @rbs return: Riffer::Guardrails::Result
+  def self.block: (String reason, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
 
   # --
-  # : (Symbol, untyped, ?metadata: Hash[Symbol, untyped]?) -> void
-  def initialize: (Symbol, untyped, ?metadata: Hash[Symbol, untyped]?) -> void
+  #  @rbs type: Symbol
+  #  @rbs data: untyped
+  #  @rbs metadata: Hash[Symbol, untyped]?
+  #  @rbs return: void
+  def initialize: (Symbol type, untyped data, ?metadata: Hash[Symbol, untyped]?) -> void
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def pass?: () -> bool
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def transform?: () -> bool
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def block?: () -> bool
 end

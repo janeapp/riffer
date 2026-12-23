@@ -5,14 +5,16 @@ class Riffer::StreamEvents::TextDone < Riffer::StreamEvents::Base
   attr_reader :content #: String # @dynamic content
 
   #--
-  #: (String, ?role: Symbol) -> void
+  # @rbs content: String
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(content, role: :assistant)
     super(role: role)
     @content = content
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, content: @content }
   end

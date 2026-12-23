@@ -10,26 +10,33 @@ class Riffer::Guardrails::Result
 
   class << self
     #--
-    #: (untyped) -> Riffer::Guardrails::Result
+    # @rbs data: untyped
+    # @rbs return: Riffer::Guardrails::Result
     def pass(data)
       new(:pass, data)
     end
 
     #--
-    #: (untyped) -> Riffer::Guardrails::Result
+    # @rbs data: untyped
+    # @rbs return: Riffer::Guardrails::Result
     def transform(data)
       new(:transform, data)
     end
 
     #--
-    #: (String, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
+    # @rbs reason: String
+    # @rbs metadata: Hash[Symbol, untyped]?
+    # @rbs return: Riffer::Guardrails::Result
     def block(reason, metadata: nil)
       new(:block, reason, metadata: metadata)
     end
   end
 
   #--
-  #: (Symbol, untyped, ?metadata: Hash[Symbol, untyped]?) -> void
+  # @rbs type: Symbol
+  # @rbs data: untyped
+  # @rbs metadata: Hash[Symbol, untyped]?
+  # @rbs return: void
   def initialize(type, data, metadata: nil)
     raise Riffer::ArgumentError, "Invalid result type: #{type}" unless TYPES.include?(type)
 
@@ -39,19 +46,19 @@ class Riffer::Guardrails::Result
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def pass?
     type == :pass
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def transform?
     type == :transform
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def block?
     type == :block
   end

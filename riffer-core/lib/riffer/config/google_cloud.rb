@@ -15,7 +15,7 @@ class Riffer::Config::GoogleCloud
   attr_accessor :client #: untyped # @dynamic client, client=
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @project_id = nil
     @location = "global"
@@ -24,14 +24,16 @@ class Riffer::Config::GoogleCloud
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def project_id=(value)
     @project_id = Riffer::Helpers::Validate.optional_string(value, attribute: "project_id")
   end
 
   # +nil+ restores the +"global"+ default.
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def location=(value)
     @location = Riffer::Helpers::Validate.optional_string(value, attribute: "location") || "global"
   end

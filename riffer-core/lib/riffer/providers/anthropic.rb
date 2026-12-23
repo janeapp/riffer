@@ -3,13 +3,17 @@
 
 class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::MessagesAPI
   #--
-  #: () -> String
+  # @rbs return: String
   def self.semconv_provider_name
     "anthropic"
   end
 
   #--
-  #: (?api_key: String?, ?base_url: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  # @rbs api_key: String?
+  # @rbs base_url: String?
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize(api_key: nil, base_url: nil, client: nil, catalog: nil)
     super(client: client, catalog: catalog)
     @constructor_settings = string_settings(api_key: api_key, base_url: base_url)
@@ -18,7 +22,7 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
   private
 
   #--
-  #: () -> untyped
+  # @rbs return: untyped
   def client
     resolved = super
     if defined?(::Anthropic::Client) && resolved.is_a?(::Anthropic::Client) # steep:ignore UnknownConstant
@@ -31,13 +35,13 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
   end
 
   #--
-  #: () -> Riffer::Config::Anthropic
+  # @rbs return: Riffer::Config::Anthropic
   def config_section
     Riffer.config.anthropic
   end
 
   #--
-  #: () -> Riffer::Providers::Anthropic::Client
+  # @rbs return: Riffer::Providers::Anthropic::Client
   def build_client
     api_key = resolve_setting(:api_key, env: "ANTHROPIC_API_KEY")
     unless api_key

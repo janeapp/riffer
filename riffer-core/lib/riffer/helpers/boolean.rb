@@ -5,7 +5,9 @@ module Riffer::Helpers::Boolean
   extend self
 
   #--
-  #: (untyped, attribute: String) -> bool
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: bool
   def coerce(value, attribute:)
     case value
     when true, "true", 1, "1" then true

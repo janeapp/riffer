@@ -13,13 +13,14 @@ module Riffer::Evals
   # @rbs @config: Riffer::Evals::Config?
 
   #--
-  #: () -> Riffer::Evals::Config
+  # @rbs return: Riffer::Evals::Config
   def config
     @config ||= Config.new
   end
 
   #--
-  #: () ?{ (Riffer::Evals::Config) -> void } -> void
+  # @rbs &: ?(Riffer::Evals::Config) -> void
+  # @rbs return: void
   def configure
     yield config if block_given?
   end

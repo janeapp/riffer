@@ -7,19 +7,21 @@ module Riffer::Registrable
   # @rbs @explicit_registrations: Hash[String, Class]?
 
   #--
-  #: (String | Symbol) -> Class?
+  # @rbs identifier: String | Symbol
+  # @rbs return: Class?
   def find(identifier)
     identifier_registry[identifier.to_s]
   end
 
   #--
-  #: () -> Array[Class]
+  # @rbs return: Array[Class]
   def all
     identifier_registry.values
   end
 
   #--
-  #: (Class) -> void
+  # @rbs klass: Class
+  # @rbs return: void
   def register(klass)
     unless klass.superclass.equal?(self)
       raise Riffer::ArgumentError, "#{klass} must be a direct subclass of #{self} to register"
@@ -38,7 +40,8 @@ module Riffer::Registrable
   end
 
   #--
-  #: (Class) -> void
+  # @rbs klass: Class
+  # @rbs return: void
   def unregister(klass)
     key, = explicit_registrations.find { |_key, registered| registered.equal?(klass) }
     return if key.nil?
@@ -50,7 +53,8 @@ module Riffer::Registrable
   private
 
   #--
-  #: (Class) -> void
+  # @rbs subclass: Class
+  # @rbs return: void
   def inherited(subclass)
     super
     # +self+ is the direct superclass — the only registry the new subclass
@@ -59,19 +63,19 @@ module Riffer::Registrable
   end
 
   #--
-  #: () -> Hash[String, Class]
+  # @rbs return: Hash[String, Class]
   def identifier_registry
     @identifier_registry ||= build_identifier_registry
   end
 
   #--
-  #: () -> Hash[String, Class]
+  # @rbs return: Hash[String, Class]
   def explicit_registrations
     @explicit_registrations ||= {}
   end
 
   #--
-  #: () -> Hash[String, Class]
+  # @rbs return: Hash[String, Class]
   def build_identifier_registry
     # Explicit entries skip +live?+ so an ephemeral class stays findable until
     # +unregister+, even once its name no longer resolves.
@@ -89,7 +93,8 @@ module Riffer::Registrable
   end
 
   #--
-  #: (Class) -> bool
+  # @rbs subclass: Class
+  # @rbs return: bool
   def live?(subclass)
     # Class#subclasses keeps returning superseded generations of a reloaded or
     # stubbed class, so a subclass counts only while its own name still
@@ -115,14 +120,18 @@ module Riffer::Registrable
   end
 
   #--
-  #: (Class) -> String
+  # @rbs klass: Class
+  # @rbs return: String
   def identifier_key(klass)
     candidate = klass #: untyped
     candidate.identifier.to_s
   end
 
   #--
-  #: (String, Class, Class) -> void
+  # @rbs key: String
+  # @rbs existing: Class
+  # @rbs klass: Class
+  # @rbs return: void
   def raise_duplicate_identifier!(key, existing, klass)
     raise Riffer::DuplicateIdentifierError,
           "Duplicate identifier #{key.inspect} for #{existing} and #{klass}"

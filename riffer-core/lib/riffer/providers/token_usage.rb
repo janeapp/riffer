@@ -3,7 +3,8 @@
 
 class Riffer::Providers::TokenUsage
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Providers::TokenUsage)) -> Riffer::Providers::TokenUsage
+  # @rbs usage: Hash[Symbol, untyped] | Riffer::Providers::TokenUsage
+  # @rbs return: Riffer::Providers::TokenUsage
   def self.from_hash(usage)
     return usage if usage.is_a?(Riffer::Providers::TokenUsage)
 
@@ -32,7 +33,12 @@ class Riffer::Providers::TokenUsage
   attr_reader :cost #: Float? # @dynamic cost
 
   #--
-  #: (input_tokens: Integer, output_tokens: Integer, ?cache_write_tokens: Integer?, ?cache_read_tokens: Integer?, ?cost: Float?) -> void
+  # @rbs input_tokens: Integer
+  # @rbs output_tokens: Integer
+  # @rbs cache_write_tokens: Integer?
+  # @rbs cache_read_tokens: Integer?
+  # @rbs cost: Float?
+  # @rbs return: void
   def initialize(input_tokens:, output_tokens:, cache_write_tokens: nil, cache_read_tokens: nil, cost: nil)
     @input_tokens = input_tokens
     @output_tokens = output_tokens
@@ -42,13 +48,14 @@ class Riffer::Providers::TokenUsage
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def total_tokens
     input_tokens + output_tokens
   end
 
   #--
-  #: (Riffer::Providers::TokenUsage) -> Riffer::Providers::TokenUsage
+  # @rbs other: Riffer::Providers::TokenUsage
+  # @rbs return: Riffer::Providers::TokenUsage
   def +(other)
     Riffer::Providers::TokenUsage.new(
       input_tokens: input_tokens + other.input_tokens,
@@ -60,7 +67,7 @@ class Riffer::Providers::TokenUsage
   end
 
   #--
-  #: () -> Hash[Symbol, (Integer | Float)]
+  # @rbs return: Hash[Symbol, (Integer | Float)]
   def to_h
     hash = { input_tokens: input_tokens, output_tokens: output_tokens } #: Hash[Symbol, (Integer | Float)]
     hash[:cache_write_tokens] = cache_write_tokens if cache_write_tokens
@@ -72,7 +79,9 @@ class Riffer::Providers::TokenUsage
   private
 
   #--
-  #: (Integer?, Integer?) -> Integer?
+  # @rbs left: Integer?
+  # @rbs right: Integer?
+  # @rbs return: Integer?
   def add_nullable(left, right)
     return nil if left.nil? && right.nil?
 
@@ -82,7 +91,9 @@ class Riffer::Providers::TokenUsage
   # nil is absorbing, not zero: one unpriced call makes the run total nil
   # rather than silently under-reporting.
   #--
-  #: (Float?, Float?) -> Float?
+  # @rbs left: Float?
+  # @rbs right: Float?
+  # @rbs return: Float?
   def add_cost(left, right)
     return nil if left.nil? || right.nil?
 

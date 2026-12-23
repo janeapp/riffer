@@ -7,14 +7,15 @@ class Riffer::Config::OpenRouter
   attr_accessor :client #: untyped # @dynamic client, client=
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @api_key = nil
     @client = nil
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def api_key=(value)
     @api_key = Riffer::Helpers::Validate.optional_string(value, attribute: "api_key")
   end

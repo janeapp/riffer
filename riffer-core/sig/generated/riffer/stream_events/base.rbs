@@ -4,10 +4,11 @@ class Riffer::StreamEvents::Base
   attr_reader role: Symbol
 
   # --
-  # : (?role: Symbol) -> void
+  #  @rbs role: Symbol
+  #  @rbs return: void
   def initialize: (?role: Symbol) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

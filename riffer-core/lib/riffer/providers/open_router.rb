@@ -26,13 +26,16 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   ].freeze #: Array[String]
 
   #--
-  #: () -> String
+  # @rbs return: String
   def self.semconv_provider_name
     "openrouter"
   end
 
   #--
-  #: (?api_key: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  # @rbs api_key: String?
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize(api_key: nil, client: nil, catalog: nil)
     super(client: client, catalog: catalog)
     @constructor_settings = string_settings(api_key: api_key)
@@ -41,7 +44,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   private
 
   #--
-  #: () -> untyped
+  # @rbs return: untyped
   def client
     # A configured client is unchecked until here: it can still be the openai gem's, or a proxy or fake shaped like
     # it, so match the gem's interface rather than its class.
@@ -54,13 +57,13 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: () -> Riffer::Config::OpenRouter
+  # @rbs return: Riffer::Config::OpenRouter
   def config_section
     Riffer.config.openrouter
   end
 
   #--
-  #: () -> Riffer::Providers::OpenAI::Client
+  # @rbs return: Riffer::Providers::OpenAI::Client
   def build_client
     api_key = resolve_setting(:api_key, env: "OPENROUTER_API_KEY")
     unless api_key
@@ -72,7 +75,8 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: (untyped) -> Hash[Symbol, untyped]
+  # @rbs reasoning: untyped
+  # @rbs return: Hash[Symbol, untyped]
   def reasoning_params(reasoning)
     { reasoning: reasoning.is_a?(String) ? { effort: reasoning } : reasoning }
   end
@@ -80,13 +84,15 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   # OpenRouter exposes the legacy Chat Completions user field rather than
   # safety_identifier.
   #--
-  #: (String) -> Hash[Symbol, untyped]
+  # @rbs user_id: String
+  # @rbs return: Hash[Symbol, untyped]
   def user_id_params(user_id)
     { user: user_id }
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def execute_generate(params)
     response = super
     error = response[:error] #: Hash[Symbol, untyped]?
@@ -96,20 +102,24 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> String?
+  # @rbs choice: Hash[Symbol, untyped]
+  # @rbs return: String?
   def native_finish_reason(choice)
     choice[:native_finish_reason]
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning(response)
     details = response.dig(:choices, 0, :message, :reasoning_details) || [] #: Array[Hash[Symbol, untyped]]
     details.filter_map { |detail| build_reasoning_part(detail) }
   end
 
   #--
-  #: (Hash[Symbol, untyped], Hash[untyped, untyped]) -> Array[String]
+  # @rbs delta: Hash[Symbol, untyped]
+  # @rbs accumulated: Hash[untyped, untyped]
+  # @rbs return: Array[String]
   def accumulate_reasoning_delta(delta, accumulated)
     details = delta[:reasoning_details] || [] #: Array[Hash[Symbol, untyped]]
     details.each { |detail| accumulate_reasoning_detail(accumulated, detail) }
@@ -117,13 +127,15 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: (Hash[untyped, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs accumulated: Hash[untyped, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def streamed_reasoning(accumulated)
     accumulated.values.filter_map { |detail| build_reasoning_part(detail) }
   end
 
   #--
-  #: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
+  # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs return: Hash[Symbol, untyped]
   def reasoning_replay_params(reasoning)
     details = reasoning.filter_map do |part|
       convert_reasoning_part_to_detail(part) if REASONING_FORMATS.include?(part.format)
@@ -132,7 +144,8 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ReasoningPart?
+  # @rbs detail: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def build_reasoning_part(detail)
     type = REASONING_TYPES.fetch(detail[:type], nil)
     return nil unless type
@@ -152,7 +165,9 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   # signature, id, and format arrive once, often on the last fragment. Keying
   # on +type+ as well keeps index-less fragments of different kinds apart.
   #--
-  #: (Hash[untyped, untyped], Hash[Symbol, untyped]) -> void
+  # @rbs accumulated: Hash[untyped, untyped]
+  # @rbs detail: Hash[Symbol, untyped]
+  # @rbs return: void
   def accumulate_reasoning_detail(accumulated, detail)
     entry = accumulated[[detail[:index], detail[:type]]] ||= { type: detail[:type] }
     %i[text summary data].each { |key| (entry[key] ||= +"") << detail[key] if detail[key] }
@@ -160,7 +175,8 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   end
 
   #--
-  #: (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
+  # @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  # @rbs return: Hash[Symbol, untyped]
   def convert_reasoning_part_to_detail(part)
     {
       type: REASONING_TYPES.key(part.type),

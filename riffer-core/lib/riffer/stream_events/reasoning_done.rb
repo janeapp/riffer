@@ -6,14 +6,16 @@ class Riffer::StreamEvents::ReasoningDone < Riffer::StreamEvents::Base
   attr_reader :part #: Riffer::Messages::Assistant::ReasoningPart # @dynamic part
 
   #--
-  #: (Riffer::Messages::Assistant::ReasoningPart, ?role: Symbol) -> void
+  # @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(part, role: :assistant)
     super(role: role)
     @part = part
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, part: part.to_h }
   end

@@ -7,7 +7,7 @@ class Riffer::Wire::SSE
   # @rbs @event: String?
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @buffer = +""
     @data = []
@@ -15,7 +15,9 @@ class Riffer::Wire::SSE
   end
 
   #--
-  #: (String) { (String, String?) -> void } -> void
+  # @rbs chunk: String
+  # @rbs &: (String, String?) -> void
+  # @rbs return: void
   def feed(chunk, &)
     @buffer << chunk
 
@@ -30,7 +32,9 @@ class Riffer::Wire::SSE
   private
 
   #--
-  #: (String) { (String, String?) -> void } -> void
+  # @rbs line: String
+  # @rbs &: (String, String?) -> void
+  # @rbs return: void
   def process_line(line)
     if line.empty?
       yield(@data.join("\n"), @event) unless @data.empty?

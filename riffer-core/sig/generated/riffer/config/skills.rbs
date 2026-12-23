@@ -6,14 +6,16 @@ class Riffer::Config::Skills
   attr_reader default_backend: (Riffer::Skills::Backend | Proc)?
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 
   # --
-  # : (singleton(Riffer::Tool)) -> void
-  def default_activate_tool=: (singleton(Riffer::Tool)) -> void
+  #  @rbs value: singleton(Riffer::Tool)
+  #  @rbs return: void
+  def default_activate_tool=: (singleton(Riffer::Tool) value) -> void
 
   # --
-  # : ((Riffer::Skills::Backend | Proc)?) -> void
-  def default_backend=: ((Riffer::Skills::Backend | Proc)?) -> void
+  #  @rbs value: (Riffer::Skills::Backend | Proc)?
+  #  @rbs return: void
+  def default_backend=: ((Riffer::Skills::Backend | Proc)? value) -> void
 end

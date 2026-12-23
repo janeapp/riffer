@@ -7,14 +7,15 @@ class Riffer::Config::Skills
   attr_reader :default_backend #: (Riffer::Skills::Backend | Proc)? # @dynamic default_backend
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @default_activate_tool = Riffer::Skills::ActivateTool
     @default_backend = nil
   end
 
   #--
-  #: (singleton(Riffer::Tool)) -> void
+  # @rbs value: singleton(Riffer::Tool)
+  # @rbs return: void
   def default_activate_tool=(value)
     unless value.is_a?(Class) && value < Riffer::Tool
       raise Riffer::ArgumentError,
@@ -25,7 +26,8 @@ class Riffer::Config::Skills
   end
 
   #--
-  #: ((Riffer::Skills::Backend | Proc)?) -> void
+  # @rbs value: (Riffer::Skills::Backend | Proc)?
+  # @rbs return: void
   def default_backend=(value)
     valid = value.nil? || value.is_a?(Riffer::Skills::Backend) || value.is_a?(Proc)
     unless valid

@@ -15,16 +15,22 @@ class Riffer::Evals::Result
   attr_reader token_usage: Riffer::Providers::TokenUsage?
 
   # --
-  # : (evaluator: singleton(Riffer::Evals::Evaluator), score: Float, ?reason: String?, ?metadata: Hash[Symbol, untyped], ?higher_is_better: bool, ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  #  @rbs evaluator: singleton(Riffer::Evals::Evaluator)
+  #  @rbs score: Float
+  #  @rbs reason: String?
+  #  @rbs metadata: Hash[Symbol, untyped]
+  #  @rbs higher_is_better: bool
+  #  @rbs token_usage: Riffer::Providers::TokenUsage?
+  #  @rbs return: void
   def initialize: (evaluator: singleton(Riffer::Evals::Evaluator), score: Float, ?reason: String?, ?metadata: Hash[Symbol, untyped], ?higher_is_better: bool, ?token_usage: Riffer::Providers::TokenUsage?) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
   private
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def validate_score!: () -> void
 end

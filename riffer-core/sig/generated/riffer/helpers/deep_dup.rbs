@@ -2,12 +2,15 @@
 
 module Riffer::Helpers::DeepDup
   # --
-  # : (untyped) -> untyped
-  def call: (untyped) -> untyped
+  #  @rbs value: untyped
+  #  @rbs return: untyped
+  def call: (untyped value) -> untyped
 
   private
 
   # --
-  # : (untyped, Hash[untyped, untyped]) -> untyped
-  def rebuild: (untyped, Hash[untyped, untyped]) -> untyped
+  #  @rbs value: untyped
+  #  @rbs seen: Hash[untyped, untyped]
+  #  @rbs return: untyped
+  def rebuild: (untyped value, Hash[untyped, untyped] seen) -> untyped
 end

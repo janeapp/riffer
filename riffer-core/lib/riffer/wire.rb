@@ -7,13 +7,16 @@ module Riffer::Wire
   TOOL_NAME_SEPARATOR = "__" #: String
 
   #--
-  #: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
   def encode_tool_name(name)
     name.gsub("/", TOOL_NAME_SEPARATOR)
   end
 
   #--
-  #: (String, tools: Array[singleton(Riffer::Tool)]) -> String
+  # @rbs wire_name: String
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: String
   def decode_tool_name(wire_name, tools:)
     tool = tools.find { |t| encode_tool_name(t.name) == wire_name }
     tool ? tool.name : wire_name

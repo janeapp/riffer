@@ -24,21 +24,25 @@ module Riffer::Providers::Repository
   # Not synchronized — register during boot, before concurrent generation
   # begins.
   #--
-  #: ((String | Symbol)) { () -> singleton(Riffer::Providers::Base) } -> void
+  # @rbs identifier: String | Symbol
+  # @rbs &factory: () -> singleton(Riffer::Providers::Base)
+  # @rbs return: void
   def register(identifier, &factory)
     @registrations[identifier.to_sym] = factory
     @key_for = nil
   end
 
   #--
-  #: ((String | Symbol)) -> void
+  # @rbs identifier: String | Symbol
+  # @rbs return: void
   def unregister(identifier)
     @registrations.delete(identifier.to_sym)
     @key_for = nil
   end
 
   #--
-  #: ((String | Symbol)) -> singleton(Riffer::Providers::Base)?
+  # @rbs identifier: String | Symbol
+  # @rbs return: singleton(Riffer::Providers::Base)?
   def find(identifier)
     key = identifier.to_sym
     factory = @registrations[key] || REPO[key]
@@ -48,7 +52,8 @@ module Riffer::Providers::Repository
   end
 
   #--
-  #: (singleton(Riffer::Providers::Base)) -> Symbol?
+  # @rbs provider_class: singleton(Riffer::Providers::Base)
+  # @rbs return: Symbol?
   def key_for(provider_class)
     (@key_for ||= build_key_index)[provider_class]
   end
@@ -56,7 +61,8 @@ module Riffer::Providers::Repository
   private
 
   #--
-  #: (Symbol) -> singleton(Riffer::Providers::Base)?
+  # @rbs key: Symbol
+  # @rbs return: singleton(Riffer::Providers::Base)?
   def find_deprecated(key)
     return unless key == :azure_openai
 
@@ -69,7 +75,7 @@ module Riffer::Providers::Repository
   end
 
   #--
-  #: () -> Hash[singleton(Riffer::Providers::Base), Symbol]
+  # @rbs return: Hash[singleton(Riffer::Providers::Base), Symbol]
   def build_key_index
     REPO.merge(@registrations).to_h { |key, factory| [factory.call, key] }
   end

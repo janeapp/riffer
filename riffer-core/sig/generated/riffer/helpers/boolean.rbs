@@ -2,6 +2,8 @@
 
 module Riffer::Helpers::Boolean
   # --
-  # : (untyped, attribute: String) -> bool
-  def coerce: (untyped, attribute: String) -> bool
+  #  @rbs value: untyped
+  #  @rbs attribute: String
+  #  @rbs return: bool
+  def coerce: (untyped value, attribute: String) -> bool
 end

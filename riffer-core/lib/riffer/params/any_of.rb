@@ -7,14 +7,20 @@ class Riffer::Params::AnyOf
   attr_reader :variants #: Array[Riffer::Params | Riffer::Params::Param] # @dynamic variants
 
   #--
-  #: (Symbol) -> void
+  # @rbs name: Symbol
+  # @rbs return: void
   def initialize(name)
     @name = name
     @variants = []
   end
 
   #--
-  #: (?Symbol?, ?description: String?, ?enum: Array[untyped]?, ?format: String?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  # @rbs type: Symbol?
+  # @rbs description: String?
+  # @rbs enum: Array[untyped]?
+  # @rbs format: String?
+  # @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+  # @rbs return: void
   def variant(type = nil, description: nil, enum: nil, format: nil, &block)
     if type
       raise Riffer::ArgumentError, "variant takes a type or a block, not both" if block
@@ -36,7 +42,11 @@ class Riffer::Params::AnyOf
   private
 
   #--
-  #: (Symbol, String?, Array[untyped]?, String?) -> Riffer::Params::Param
+  # @rbs type: Symbol
+  # @rbs description: String?
+  # @rbs enum: Array[untyped]?
+  # @rbs format: String?
+  # @rbs return: Riffer::Params::Param
   def primitive(type, description, enum, format)
     Riffer::Params::Param.validate_type!(type, "variant type", Riffer::Params::Param::PRIMITIVE_TYPES)
     Riffer::Params::Param.new(

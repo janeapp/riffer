@@ -19,7 +19,8 @@ class Riffer::Messages::Assistant::ServerToolPart
   attr_reader :format #: String? # @dynamic format
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::ServerToolPart)) -> Riffer::Messages::Assistant::ServerToolPart
+  # @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ServerToolPart
+  # @rbs return: Riffer::Messages::Assistant::ServerToolPart
   def self.from_hash(part)
     return part if part.is_a?(Riffer::Messages::Assistant::ServerToolPart)
 
@@ -37,7 +38,12 @@ class Riffer::Messages::Assistant::ServerToolPart
   end
 
   #--
-  #: (name: String, kind: Symbol, data: String, ?id: String?, ?format: String?) -> void
+  # @rbs name: String
+  # @rbs kind: Symbol
+  # @rbs data: String
+  # @rbs id: String?
+  # @rbs format: String?
+  # @rbs return: void
   def initialize(name:, kind:, data:, id: nil, format: nil)
     unless KINDS.include?(kind)
       raise Riffer::ArgumentError,
@@ -52,25 +58,27 @@ class Riffer::Messages::Assistant::ServerToolPart
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { name: name, kind: kind, data: data, id: id, format: format }.compact
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==(other)
     other.is_a?(Riffer::Messages::Assistant::ServerToolPart) && to_h == other.to_h
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?(other)
     self == other
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def hash
     to_h.hash
   end

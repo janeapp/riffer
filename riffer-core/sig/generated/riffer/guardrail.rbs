@@ -2,32 +2,43 @@
 
 class Riffer::Guardrail
   # --
-  # : (Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
-  def process_input: (Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs context: untyped
+  #  @rbs return: Riffer::Guardrails::Result
+  def process_input: (Array[Riffer::Messages::Base] messages, context: untyped) -> Riffer::Guardrails::Result
 
   # --
-  # : (Riffer::Messages::Assistant, messages: Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
-  def process_output: (Riffer::Messages::Assistant, messages: Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
+  #  @rbs response: Riffer::Messages::Assistant
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs context: untyped
+  #  @rbs return: Riffer::Guardrails::Result
+  def process_output: (Riffer::Messages::Assistant response, messages: Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
 
   # --
-  # : (Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
-  def process_downloaded_files: (Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs context: untyped
+  #  @rbs return: Riffer::Guardrails::Result
+  def process_downloaded_files: (Array[Riffer::Messages::Base] messages, context: untyped) -> Riffer::Guardrails::Result
 
   # Used as the tracing span suffix and the <tt>riffer.guardrail.name</tt>
   # attribute.
   # --
-  # : () -> String
+  # @rbs return: String
   def name: () -> String
 
   # --
-  # : (untyped) -> Riffer::Guardrails::Result
-  def pass: (untyped) -> Riffer::Guardrails::Result
+  #  @rbs data: untyped
+  #  @rbs return: Riffer::Guardrails::Result
+  def pass: (untyped data) -> Riffer::Guardrails::Result
 
   # --
-  # : (untyped) -> Riffer::Guardrails::Result
-  def transform: (untyped) -> Riffer::Guardrails::Result
+  #  @rbs data: untyped
+  #  @rbs return: Riffer::Guardrails::Result
+  def transform: (untyped data) -> Riffer::Guardrails::Result
 
   # --
-  # : (String, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
-  def block: (String, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
+  #  @rbs reason: String
+  #  @rbs metadata: Hash[Symbol, untyped]?
+  #  @rbs return: Riffer::Guardrails::Result
+  def block: (String reason, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
 end

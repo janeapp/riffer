@@ -16,44 +16,58 @@ class Riffer::Evals::Evaluator
   DEFAULT_IDENTIFIER: String
 
   # --
-  # : (?String?) -> String?
-  def self.instructions: (?String?) -> String?
+  #  @rbs value: String?
+  #  @rbs return: String?
+  def self.instructions: (?String? value) -> String?
 
   # --
-  # : (?bool?) -> bool
-  def self.higher_is_better: (?bool?) -> bool
+  #  @rbs value: bool?
+  #  @rbs return: bool
+  def self.higher_is_better: (?bool? value) -> bool
 
   # --
-  # : (?String?) -> String?
-  def self.judge_model: (?String?) -> String?
+  #  @rbs value: String?
+  #  @rbs return: String?
+  def self.judge_model: (?String? value) -> String?
 
   # --
-  # : (?Symbol?) -> Symbol?
-  def self.judge_structured_output_strategy: (?Symbol?) -> Symbol?
+  #  @rbs value: Symbol?
+  #  @rbs return: Symbol?
+  def self.judge_structured_output_strategy: (?Symbol? value) -> Symbol?
 
   # --
-  # : (?String?) -> String
-  def self.identifier: (?String?) -> String
+  #  @rbs value: String?
+  #  @rbs return: String
+  def self.identifier: (?String? value) -> String
 
   # --
-  # : () -> String
+  #  @rbs return: String
   private def self.derived_identifier: () -> String
 
   # --
-  # : (input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base], output: String, ?ground_truth: String?, ?messages: Array[Riffer::Messages::Base]) -> Riffer::Evals::Result
+  #  @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
+  #  @rbs output: String
+  #  @rbs ground_truth: String?
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs return: Riffer::Evals::Result
   def evaluate: (input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base], output: String, ?ground_truth: String?, ?messages: Array[Riffer::Messages::Base]) -> Riffer::Evals::Result
 
   private
 
   # --
-  # : (String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]) -> String
-  def format_input: (String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]) -> String
+  #  @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
+  #  @rbs return: String
+  def format_input: (String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base] input) -> String
 
   # --
-  # : () -> Riffer::Evals::Judge
+  #  @rbs return: Riffer::Evals::Judge
   def judge: () -> Riffer::Evals::Judge
 
   # --
-  # : (score: Float, ?reason: String?, ?metadata: Hash[Symbol, untyped], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Evals::Result
+  #  @rbs score: Float
+  #  @rbs reason: String?
+  #  @rbs metadata: Hash[Symbol, untyped]
+  #  @rbs token_usage: Riffer::Providers::TokenUsage?
+  #  @rbs return: Riffer::Evals::Result
   def result: (score: Float, ?reason: String?, ?metadata: Hash[Symbol, untyped], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Evals::Result
 end

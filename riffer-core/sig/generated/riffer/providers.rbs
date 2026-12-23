@@ -2,6 +2,7 @@
 
 module Riffer::Providers
   # --
-  # : (Symbol) -> untyped
-  def self.const_missing: (Symbol) -> untyped
+  #  @rbs name: Symbol
+  #  @rbs return: untyped
+  def self.const_missing: (Symbol name) -> untyped
 end

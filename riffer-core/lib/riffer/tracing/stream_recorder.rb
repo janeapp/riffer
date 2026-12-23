@@ -15,7 +15,9 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
   attr_reader :tool_calls #: Array[Riffer::Messages::Assistant::ToolCall] # @dynamic tool_calls
 
   #--
-  #: (Enumerator::Yielder, ?clock: ^() -> Float) -> void
+  # @rbs yielder: Enumerator::Yielder
+  # @rbs clock: ^() -> Float
+  # @rbs return: void
   def initialize(yielder, clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) })
     @yielder = yielder
     @clock = clock
@@ -24,7 +26,8 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
   end
 
   #--
-  #: (Riffer::StreamEvents::Base) -> self
+  # @rbs event: Riffer::StreamEvents::Base
+  # @rbs return: self
   def <<(event)
     @time_to_first_chunk ||= @clock.call - @started_at
     record(event)
@@ -35,7 +38,8 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
   private
 
   #--
-  #: (Riffer::StreamEvents::Base) -> void
+  # @rbs event: Riffer::StreamEvents::Base
+  # @rbs return: void
   def record(event)
     case event
     when Riffer::StreamEvents::TextDone

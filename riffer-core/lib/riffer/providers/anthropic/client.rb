@@ -11,7 +11,11 @@ class Riffer::Providers::Anthropic::Client < Riffer::HTTP::Client
   DEFAULT_ANTHROPIC_VERSION = "2026-10-21" #: String
 
   #--
-  #: (api_key: String, ?base_url: String, ?headers: Hash[String, String], ?connection: Faraday::Connection?) -> void
+  # @rbs api_key: String
+  # @rbs base_url: String
+  # @rbs headers: Hash[String, String]
+  # @rbs connection: Faraday::Connection?
+  # @rbs return: void
   def initialize(api_key:, base_url: DEFAULT_BASE_URL, headers: {}, connection: nil)
     super(headers: headers, connection: connection)
     @api_key = api_key
@@ -21,25 +25,28 @@ class Riffer::Providers::Anthropic::Client < Riffer::HTTP::Client
   private
 
   #--
-  #: (String) -> String
+  # @rbs path: String
+  # @rbs return: String
   def url_for(path)
     "#{@base_url}/#{path}"
   end
 
   #--
-  #: () -> Hash[String, String]
+  # @rbs return: Hash[String, String]
   def headers
     { "authorization" => "Bearer #{@api_key}", "anthropic-version" => DEFAULT_ANTHROPIC_VERSION }
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def error_label
     "Anthropic"
   end
 
   #--
-  #: (Hash[Symbol, untyped], String) -> String
+  # @rbs parsed: Hash[Symbol, untyped]
+  # @rbs raw: String
+  # @rbs return: String
   def error_message(parsed, raw)
     error = parsed[:error]
     return super unless error.is_a?(Hash) && error[:type] && error[:message]

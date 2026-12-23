@@ -28,38 +28,42 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # Each vendor resolves and decrypts only the reasoning items it produced, so its parts carry its own format and
   # another vendor's are never replayed to it.
   #--
-  #: () -> String
+  # @rbs return: String
   def reasoning_format
     raise NotImplementedError, "Subclasses must implement #reasoning_format"
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def native_deferred_tools?
     false
   end
 
   #--
-  #: (String) -> Hash[Symbol, untyped]
+  # @rbs effort: String
+  # @rbs return: Hash[Symbol, untyped]
   def reasoning_params(effort)
     { reasoning: { effort: effort, summary: "auto" } }
   end
 
   #--
-  #: (untyped) -> Hash[Symbol, untyped]
+  # @rbs (untyped _web_search) -> Hash[Symbol, untyped]
   def web_search_tool(_web_search)
     raise Riffer::ArgumentError, "#{self.class} does not support web search"
   end
 
   # Relative to the client's base URL.
   #--
-  #: (String?, stream: bool) -> String
+  # @rbs (String? _model, stream: bool) -> String
   def responses_path(_model, stream:)
     "responses"
   end
 
   #--
-  #: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs model: String?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def build_request_params(messages, model, options)
     reject_native_deferred_tools!(options) unless native_deferred_tools?
     reasoning = options[:reasoning]
@@ -104,13 +108,15 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def execute_generate(params)
     client.post(responses_path(params[:model], stream: false), request_body(params, stream: false))
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
+  # @rbs usage: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::TokenUsage
   def build_token_usage(usage)
     apply_pricing(
       Riffer::Providers::TokenUsage.new(
@@ -122,13 +128,15 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason(response)
     build_finish_reason(response)
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::FinishReason?
   def build_finish_reason(response)
     status = response[:status]
     return nil unless status
@@ -143,7 +151,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], String) -> String?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs status: String
+  # @rbs return: String?
   def finish_detail(response, status)
     case status
     when "incomplete" then response.dig(:incomplete_details, :reason)
@@ -152,13 +162,15 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Hash[Symbol, untyped]]
   def output_items(response)
     response[:output] || []
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> String
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: String
   def extract_content(response)
     output_items(response).flat_map do |item|
       next [] unless item[:type] == "message"
@@ -168,7 +180,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls(response)
     output_items(response).filter_map do |item|
       next unless item[:type] == "function_call"
@@ -184,7 +197,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning(response)
     output_items(response).
       select { |item| item[:type] == "reasoning" }.
@@ -194,7 +208,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # The trailing +:encrypted+ part is always present, even without a payload, so the item's id
   # survives for replay: with +store+ on, OpenAI resolves the item from the id alone.
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs item: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def build_reasoning_parts(item)
     id = item[:id]
     summaries = (item[:summary] || []).map do |summary|
@@ -206,13 +221,19 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (type: Symbol, id: String, ?text: String?, ?data: String?) -> Riffer::Messages::Assistant::ReasoningPart
+  # @rbs type: Symbol
+  # @rbs id: String
+  # @rbs text: String?
+  # @rbs data: String?
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart
   def build_reasoning_part(type:, id:, text: nil, data: nil)
     Riffer::Messages::Assistant::ReasoningPart.new(type: type, text: text, data: data, id: id, format: reasoning_format)
   end
 
   #--
-  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def execute_stream(params, yielder)
     state = { text: nil, tool_names: {}, finished: false } #: Hash[Symbol, untyped]
     decoder = Riffer::Wire::SSE.new
@@ -233,7 +254,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_stream_event(event, state:, yielder:)
     case event[:type]
     when "response.output_item.added"
@@ -261,14 +285,19 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped]) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs return: void
   def handle_output_item_added_function_call(event, state:)
     item = event[:item]
     state[:tool_names][item[:id]] = decode_tool_name(item[:name], tools: @current_tools)
   end
 
   #--
-  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_output_text_delta(event, state:, yielder:)
     # << avoids += copying the whole buffer per delta (O(n^2)); safe because
     # nothing reads the buffer before the response finishes and TextDone takes it.
@@ -278,7 +307,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_function_call_arguments_delta(event, state:, yielder:)
     yielder << Riffer::StreamEvents::ToolCallDelta.new(
       item_id: event[:item_id],
@@ -288,7 +320,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs item: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_output_item_done(item, yielder:)
     case item[:type]
     when "function_call" then handle_output_item_done_function_call(item, yielder: yielder)
@@ -301,7 +335,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # Emitted from the finished item rather than function_call_arguments.done, because only the
   # item's status marks a call cut off by max_output_tokens, whose arguments can't be run.
   #--
-  #: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs item: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_output_item_done_function_call(item, yielder:)
     return if item[:status] == "incomplete"
 
@@ -314,7 +350,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_response_finished(event, state:, yielder:)
     yielder << Riffer::StreamEvents::TextDone.new(state[:text]) if state[:text]
 
@@ -330,7 +369,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs item: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_output_item_done_web_search(item, yielder:)
     action = item[:action] || {}
     case action[:type]
@@ -344,7 +385,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Array[Riffer::Messages::Base], deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Array[Hash[Symbol, untyped]]
   def convert_messages_to_openai_format(messages, deferred_tools:)
     messages.flat_map do |message|
       case message
@@ -377,7 +420,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[singleton(Riffer::Tool)]
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Array[singleton(Riffer::Tool)]
   def loaded_deferred_tools(message, deferred_tools)
     return [] if message.error?
 
@@ -386,13 +431,16 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Hash[Symbol, untyped]
   def convert_additional_tools_to_openai_format(tools)
     { type: "additional_tools", role: "developer", tools: tools.map { |tool| convert_tool_to_openai_format(tool) } }
   end
 
   #--
-  #: (Riffer::Messages::Assistant, deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Array[Hash[Symbol, untyped]]
   def convert_assistant_to_openai_format(message, deferred_tools:)
     items = convert_reasoning_to_openai_format(message.reasoning)
 
@@ -421,7 +469,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Array[Hash[Symbol, untyped]]
+  # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs return: Array[Hash[Symbol, untyped]]
   def convert_reasoning_to_openai_format(reasoning)
     reasoning.
       select { |part| part.format == reasoning_format }.
@@ -430,7 +479,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
+  # @rbs parts: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs return: Hash[Symbol, untyped]
   def convert_reasoning_item_to_openai_format(parts)
     summary = parts.filter_map { |part| { type: "summary_text", text: part.text.to_s } if part.type == :summary }
     content = parts.filter_map { |part| { type: "reasoning_text", text: part.text.to_s } if part.type == :text }
@@ -445,7 +495,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Hash[Symbol, untyped]
   def convert_file_part_to_openai_format(file)
     if file.image?
       image_url = file.inline_data? ? "data:#{file.media_type};base64,#{file.data}" : file.url
@@ -457,7 +508,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   end
 
   #--
-  #: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  # @rbs tool: singleton(Riffer::Tool)
+  # @rbs return: Hash[Symbol, untyped]
   def convert_tool_to_openai_format(tool)
     {
       type: "function",

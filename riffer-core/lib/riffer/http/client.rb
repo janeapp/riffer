@@ -14,7 +14,9 @@ class Riffer::HTTP::Client
   # +headers+ are sent on every request and win over the subclass's auth and
   # version headers, as do headers set on the +connection+.
   #--
-  #: (?headers: Hash[String, String], ?connection: Faraday::Connection?) -> void
+  # @rbs headers: Hash[String, String]
+  # @rbs connection: Faraday::Connection?
+  # @rbs return: void
   def initialize(headers: {}, connection: nil)
     @extra_headers = headers
     @connection = connection || Faraday.new(
@@ -24,14 +26,16 @@ class Riffer::HTTP::Client
 
   # Subclasses hold credentials in ivars, which the default inspect would print.
   #--
-  #: () -> String
+  # @rbs return: String
   def inspect
     "#<#{self.class.name}>"
   end
 
   # Raises Riffer::APIError on a non-success status.
   #--
-  #: (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs path: String
+  # @rbs body: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def post(path, body)
     response = request(path, body)
     raise_api_error!(response.status, response.body) unless response.success?
@@ -40,7 +44,10 @@ class Riffer::HTTP::Client
 
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
   #--
-  #: (String, Hash[Symbol, untyped]) { (String) -> void } -> void
+  # @rbs path: String
+  # @rbs body: Hash[Symbol, untyped]
+  # @rbs &: (String) -> void
+  # @rbs return: void
   def post_stream(path, body, &)
     streamed = false
     yielded = false
@@ -79,26 +86,29 @@ class Riffer::HTTP::Client
   private
 
   #--
-  #: (String) -> String
+  # @rbs path: String
+  # @rbs return: String
   def url_for(path)
     raise NotImplementedError, "Subclasses must implement #url_for"
   end
 
   # Called per request so short-lived credentials can refresh.
   #--
-  #: () -> Hash[String, String]
+  # @rbs return: Hash[String, String]
   def headers
     raise NotImplementedError, "Subclasses must implement #headers"
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def error_label
     raise NotImplementedError, "Subclasses must implement #error_label"
   end
 
   #--
-  #: (Hash[Symbol, untyped], String) -> String
+  # @rbs parsed: Hash[Symbol, untyped]
+  # @rbs raw: String
+  # @rbs return: String
   def error_message(parsed, raw)
     error = parsed[:error]
     case error
@@ -114,7 +124,10 @@ class Riffer::HTTP::Client
   # replaces the subclass's whatever its casing. The content and encoding
   # headers below are always riffer's: the body and the stream depend on them.
   #--
-  #: (String, Hash[Symbol, untyped], ?on_data: Proc?) -> Faraday::Response
+  # @rbs path: String
+  # @rbs body: Hash[Symbol, untyped]
+  # @rbs on_data: Proc?
+  # @rbs return: Faraday::Response
   def request(path, body, on_data: nil)
     @connection.post(url_for(path)) do |req|
       req.headers.update(@extra_headers)
@@ -131,7 +144,9 @@ class Riffer::HTTP::Client
   end
 
   #--
-  #: (Integer, String) -> bot
+  # @rbs status: Integer
+  # @rbs raw: String
+  # @rbs return: bot
   def raise_api_error!(status, raw)
     parsed = begin
       JSON.parse(raw, symbolize_names: true)

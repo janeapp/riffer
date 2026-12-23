@@ -46,7 +46,10 @@ class Riffer::Params::Param
   attr_reader :variants #: Array[Riffer::Params | Riffer::Params::Param]? # @dynamic variants
 
   #--
-  #: (untyped, String, Array[Symbol]) -> void
+  # @rbs type: untyped
+  # @rbs subject: String
+  # @rbs allowed: Array[Symbol]
+  # @rbs return: void
   def self.validate_type!(type, subject, allowed)
     return if allowed.include?(type)
 
@@ -57,7 +60,9 @@ class Riffer::Params::Param
   end
 
   #--
-  #: (Symbol, untyped) -> bool
+  # @rbs type: Symbol
+  # @rbs value: untyped
+  # @rbs return: bool
   def self.value_of_type?(type, value)
     case type
     when :string then value.is_a?(String)
@@ -71,19 +76,25 @@ class Riffer::Params::Param
   end
 
   #--
-  #: (Array[Riffer::Params | Riffer::Params::Param], untyped) -> bool
+  # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
+  # @rbs value: untyped
+  # @rbs return: bool
   def self.matches_variant_type?(variants, value)
     variants.any? { |variant| variant.is_a?(Riffer::Params) ? value.is_a?(Hash) : variant.valid_type?(value) }
   end
 
   #--
-  #: (Array[Riffer::Params | Riffer::Params::Param]) -> String
+  # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
+  # @rbs return: String
   def self.variant_type_name(variants)
     variants.map { |variant| variant.is_a?(Riffer::Params) ? "object" : variant.type_name }.uniq.join(" or ")
   end
 
   #--
-  #: (Symbol, untyped, required: bool) -> Riffer::Params::Param
+  # @rbs name: Symbol
+  # @rbs schema: untyped
+  # @rbs required: bool
+  # @rbs return: Riffer::Params::Param
   def self.from_json_schema(name, schema, required:)
     raise Riffer::ArgumentError, "Unsupported schema for #{name}: #{schema.to_json}" unless schema.is_a?(Hash)
 
@@ -109,7 +120,9 @@ class Riffer::Params::Param
   end
 
   #--
-  #: (Symbol, Array[untyped]) -> Array[Riffer::Params | Riffer::Params::Param]
+  # @rbs name: Symbol
+  # @rbs branches: Array[untyped]
+  # @rbs return: Array[Riffer::Params | Riffer::Params::Param]
   def self.resolve_variants(name, branches)
     raise Riffer::ArgumentError, "Unsupported anyOf branches: #{branches.to_json}" unless branches.all?(Hash)
 
@@ -130,7 +143,9 @@ class Riffer::Params::Param
   private_class_method :resolve_variants
 
   #--
-  #: (Symbol, Hash[Symbol, untyped]) -> Array[Riffer::Params | Riffer::Params::Param]?
+  # @rbs name: Symbol
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Params | Riffer::Params::Param]?
   def self.resolve_item_variants(name, schema)
     items = schema[:items]
     resolve_variants(name, items[:anyOf]) if items.is_a?(Hash) && items.key?(:anyOf)
@@ -138,7 +153,9 @@ class Riffer::Params::Param
   private_class_method :resolve_item_variants
 
   #--
-  #: (Symbol, Hash[Symbol, untyped]) -> Riffer::Params?
+  # @rbs type: Symbol
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Params?
   def self.resolve_nested_params(type, schema)
     if type == :object && schema[:properties]
       Riffer::Params.from_json_schema(schema)
@@ -149,7 +166,8 @@ class Riffer::Params::Param
   private_class_method :resolve_nested_params
 
   #--
-  #: (Hash[Symbol, untyped]) -> [Symbol, Integer, Hash[Symbol, untyped]]?
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: [Symbol, Integer, Hash[Symbol, untyped]]?
   def self.resolve_typed_items(schema)
     items = schema[:items]
     return unless items.is_a?(Hash)
@@ -182,7 +200,8 @@ class Riffer::Params::Param
   private_class_method :resolve_typed_items
 
   #--
-  #: (untyped) -> Symbol
+  # @rbs type: untyped
+  # @rbs return: Symbol
   def self.json_type(type)
     types = Array(type) - ["null"]
     symbol = JSON_TYPE_MAPPINGS[types.first] if types.one?
@@ -191,7 +210,18 @@ class Riffer::Params::Param
   private_class_method :json_type
 
   #--
-  #: (name: Symbol, type: Symbol, required: bool, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?item_type: Symbol?, ?dimensions: Integer, ?nested_params: Riffer::Params?, ?variants: Array[Riffer::Params | Riffer::Params::Param]?) -> void
+  # @rbs name: Symbol
+  # @rbs type: Symbol
+  # @rbs required: bool
+  # @rbs description: String?
+  # @rbs enum: Array[untyped]?
+  # @rbs format: String?
+  # @rbs default: untyped
+  # @rbs item_type: Symbol?
+  # @rbs dimensions: Integer
+  # @rbs nested_params: Riffer::Params?
+  # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]?
+  # @rbs return: void
   def initialize(name:, type:, required:, description: nil, enum: nil, format: nil, default: nil, item_type: nil,
                  dimensions: 1, nested_params: nil, variants: nil)
     raise Riffer::ArgumentError, "#{name}: an :any_of param requires variants" if type == :any_of && variants.nil?
@@ -214,7 +244,8 @@ class Riffer::Params::Param
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs value: untyped
+  # @rbs return: bool
   def valid_type?(value)
     return true if value.nil? && !required
 
@@ -226,7 +257,7 @@ class Riffer::Params::Param
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def type_name
     return self.class.variant_type_name(Array(variants)) if type == :any_of
 
@@ -234,7 +265,8 @@ class Riffer::Params::Param
   end
 
   #--
-  #: (?strict: bool) -> Hash[Symbol, untyped]
+  # @rbs strict: bool
+  # @rbs return: Hash[Symbol, untyped]
   def to_json_schema(strict: false)
     validate_strict_shape! if strict
     # Nullable so strict providers can distinguish absent from present.
@@ -293,7 +325,8 @@ class Riffer::Params::Param
   # default, so defining a parameter or editing either value on one would reach
   # the other.
   #--
-  #: (Riffer::Params::Param) -> void
+  # @rbs source: Riffer::Params::Param
+  # @rbs return: void
   def initialize_copy(source)
     super
     @nested_params = source.nested_params&.dup
@@ -304,7 +337,7 @@ class Riffer::Params::Param
 
   # The first matching variant wins, and a :number variant without an enum accepts any number.
   #--
-  #: () -> void
+  # @rbs return: void
   def validate_variant_order!
     primitives = Array(variants).grep(Riffer::Params::Param) #: Array[Riffer::Params::Param]
     number = primitives.index { |variant| variant.type == :number && variant.enum.nil? }
@@ -315,7 +348,7 @@ class Riffer::Params::Param
   end
 
   #--
-  #: () -> void
+  # @rbs return: void
   def validate_format!
     unless Riffer::Params::Format::NAMES.include?(format)
       raise Riffer::ArgumentError,
@@ -329,7 +362,7 @@ class Riffer::Params::Param
   end
 
   #--
-  #: () -> void
+  # @rbs return: void
   def validate_strict_shape!
     # Strict providers reject objects without properties and arrays without items.
     if type == :object && nested_params.nil?

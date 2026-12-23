@@ -15,7 +15,8 @@ class Riffer::Tool
 
   class << self
     #--
-    #: (?String?) -> String?
+    # @rbs value: String?
+    # @rbs return: String?
     def description(value = nil)
       return @description if value.nil?
 
@@ -23,7 +24,8 @@ class Riffer::Tool
     end
 
     #--
-    #: (?String?) -> String
+    # @rbs value: String?
+    # @rbs return: String
     def identifier(value = nil)
       return @identifier || Riffer::Helpers::Identifier.for(self) if value.nil?
 
@@ -31,7 +33,8 @@ class Riffer::Tool
     end
 
     #--
-    #: (?String?) -> String
+    # @rbs value: String?
+    # @rbs return: String
     def name(value = nil)
       return identifier(value) if value
 
@@ -39,7 +42,8 @@ class Riffer::Tool
     end
 
     #--
-    #: (?(Integer | Float)?) -> (Integer | Float)
+    # @rbs value: (Integer | Float)?
+    # @rbs return: Integer | Float
     def timeout(value = nil)
       return @timeout || DEFAULT_TIMEOUT if value.nil?
 
@@ -47,7 +51,8 @@ class Riffer::Tool
     end
 
     #--
-    #: () ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
+    # @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+    # @rbs return: Riffer::Params?
     def params(&block)
       return @params_builder if block.nil?
 
@@ -57,20 +62,22 @@ class Riffer::Tool
     end
 
     #--
-    #: (?strict: bool) -> Hash[Symbol, untyped]
+    # @rbs strict: bool
+    # @rbs return: Hash[Symbol, untyped]
     def parameters_schema(strict: false)
       @params_builder&.to_json_schema(strict: strict) || empty_schema
     end
 
     # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
     #--
-    #: () -> bool
+    # @rbs return: bool
     def strict_schema? # :nodoc:
       true
     end
 
     #--
-    #: (?strict: bool) -> Hash[Symbol, untyped]
+    # @rbs strict: bool
+    # @rbs return: Hash[Symbol, untyped]
     def to_tool_schema(strict: false)
       {
         name: name,
@@ -80,7 +87,7 @@ class Riffer::Tool
     end
 
     #--
-    #: () -> true
+    # @rbs return: true
     def validate_as_tool!
       if description.nil? || description.to_s.strip.empty?
         raise Riffer::InvalidToolsError,
@@ -104,37 +111,52 @@ class Riffer::Tool
   end
 
   #--
-  #: (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs **kwargs: untyped
+  # @rbs return: Riffer::Tools::Response
   def call(context:, **kwargs)
     raise NotImplementedError, "#{self.class} must implement #call"
   end
 
   #--
-  #: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  # @rbs *results: untyped
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs **pairs: untyped
+  # @rbs return: Riffer::Tools::Response
   def text(*results, token_usage: nil, **pairs)
     Riffer::Tools::Response.text(*results, token_usage: token_usage, **pairs)
   end
 
   #--
-  #: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  # @rbs *results: untyped
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs **pairs: untyped
+  # @rbs return: Riffer::Tools::Response
   def json(*results, token_usage: nil, **pairs)
     Riffer::Tools::Response.json(*results, token_usage: token_usage, **pairs)
   end
 
   #--
-  #: (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Tools::Response
   def load_tools(tools, token_usage: nil)
     Riffer::Tools::Response.load_tools(tools, token_usage: token_usage)
   end
 
   #--
-  #: (String, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  # @rbs message: String
+  # @rbs type: Symbol
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Tools::Response
   def error(message, type: :execution_error, token_usage: nil)
     Riffer::Tools::Response.error(message, type: type, token_usage: token_usage)
   end
 
   #--
-  #: (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs **kwargs: untyped
+  # @rbs return: Riffer::Tools::Response
   def call_with_validation(context:, **kwargs)
     params_builder = self.class.params
 

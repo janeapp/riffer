@@ -16,7 +16,8 @@ class Riffer::Catalog
   # @rbs @aliases: Hash[String, String]
 
   #--
-  #: (Array[String]) -> Riffer::Catalog
+  # @rbs paths: Array[String]
+  # @rbs return: Riffer::Catalog
   def self.load(paths)
     models = {} #: Hash[String, Hash[Symbol, untyped]]
     aliases = {} #: Hash[String, String]
@@ -48,7 +49,9 @@ class Riffer::Catalog
   end
 
   #--
-  #: (models: Hash[String, Hash[Symbol, untyped]], aliases: Hash[String, String]) -> void
+  # @rbs models: Hash[String, Hash[Symbol, untyped]]
+  # @rbs aliases: Hash[String, String]
+  # @rbs return: void
   def initialize(models:, aliases:)
     @models = deep_freeze(models)
     @aliases = aliases.dup.freeze
@@ -56,25 +59,29 @@ class Riffer::Catalog
   end
 
   #--
-  #: (String, Symbol) -> Hash[Symbol, untyped]?
+  # @rbs key: String
+  # @rbs level: Symbol
+  # @rbs return: Hash[Symbol, untyped]?
   def reasoning_options(key, level)
     entry(key)&.dig(:reasoning, level)
   end
 
   #--
-  #: (String) -> Riffer::Catalog::Rates?
+  # @rbs key: String
+  # @rbs return: Riffer::Catalog::Rates?
   def rates_for(key)
     entry(key)&.dig(:pricing)
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def empty?
     @models.empty?
   end
 
   #--
-  #: (String) -> Hash[String, Hash[Symbol, untyped]]
+  # @rbs path: String
+  # @rbs return: Hash[String, Hash[Symbol, untyped]]
   def self.parse_file(path)
     data = begin
       JSON.parse(File.read(path))
@@ -110,7 +117,10 @@ class Riffer::Catalog
   private_class_method :parse_file
 
   #--
-  #: (String, String, untyped) -> Hash[Symbol, untyped]
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Hash[Symbol, untyped]
   def self.parse_entry(path, key, raw)
     validate_model_key!(path, key, "model key")
     fail_load!(path, "#{key}: entry must be an object") unless raw.is_a?(Hash)
@@ -125,7 +135,10 @@ class Riffer::Catalog
   private_class_method :parse_entry
 
   #--
-  #: (String, String, untyped) -> Array[String]
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Array[String]
   def self.parse_aliases(path, key, raw)
     fail_load!(path, "#{key}: aliases must be an array of strings") unless raw.is_a?(Array)
 
@@ -135,7 +148,10 @@ class Riffer::Catalog
   private_class_method :parse_aliases
 
   #--
-  #: (String, String, untyped) -> Riffer::Catalog::Rates
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Riffer::Catalog::Rates
   def self.parse_pricing(path, key, raw)
     fail_load!(path, "#{key}: pricing must be an object") unless raw.is_a?(Hash)
     unknown = raw.keys - PRICING_KEYS
@@ -160,7 +176,10 @@ class Riffer::Catalog
   private_class_method :parse_pricing
 
   #--
-  #: (String, String, untyped) -> Hash[Symbol, Hash[Symbol, untyped]]
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Hash[Symbol, Hash[Symbol, untyped]]
   def self.parse_reasoning(path, key, raw)
     fail_load!(path, "#{key}: reasoning must be an object") unless raw.is_a?(Hash)
 
@@ -178,7 +197,10 @@ class Riffer::Catalog
   private_class_method :parse_reasoning
 
   #--
-  #: (String, untyped, String) -> void
+  # @rbs path: String
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: void
   def self.validate_model_key!(path, value, attribute)
     Riffer::Helpers::Validate.model_id(value, attribute: attribute)
   rescue Riffer::ArgumentError => e
@@ -187,7 +209,8 @@ class Riffer::Catalog
   private_class_method :validate_model_key!
 
   #--
-  #: (untyped) -> untyped
+  # @rbs value: untyped
+  # @rbs return: untyped
   def self.symbolize_keys(value)
     case value
     when Hash then value.to_h { |key, entry| [key.to_sym, symbolize_keys(entry)] }
@@ -198,7 +221,9 @@ class Riffer::Catalog
   private_class_method :symbolize_keys
 
   #--
-  #: (String, String) -> bot
+  # @rbs path: String
+  # @rbs message: String
+  # @rbs return: bot
   def self.fail_load!(path, message)
     raise Riffer::ArgumentError, "#{path}: #{message}"
   end
@@ -207,13 +232,15 @@ class Riffer::Catalog
   private
 
   #--
-  #: (String) -> Hash[Symbol, untyped]?
+  # @rbs key: String
+  # @rbs return: Hash[Symbol, untyped]?
   def entry(key)
     @models[@aliases.fetch(key, key)] || deprecated_azure_entry(key)
   end
 
   #--
-  #: (String) -> Hash[Symbol, untyped]?
+  # @rbs key: String
+  # @rbs return: Hash[Symbol, untyped]?
   def deprecated_azure_entry(key)
     return unless key.start_with?("azure/")
 
@@ -229,7 +256,8 @@ class Riffer::Catalog
   end
 
   #--
-  #: (untyped) -> untyped
+  # @rbs value: untyped
+  # @rbs return: untyped
   def deep_freeze(value)
     case value
     when Hash then value.each_value { |entry| deep_freeze(entry) }

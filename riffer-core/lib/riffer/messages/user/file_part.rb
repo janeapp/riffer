@@ -38,7 +38,13 @@ class Riffer::Messages::User::FilePart
   # don't mutate it afterwards: base64 providers encode it once and keep
   # sending that encoding.
   #--
-  #: (media_type: String, ?data: String?, ?bytes: String?, ?filename: String?, ?url: String?, ?sha256: String?) -> void
+  # @rbs media_type: String
+  # @rbs data: String?
+  # @rbs bytes: String?
+  # @rbs filename: String?
+  # @rbs url: String?
+  # @rbs sha256: String?
+  # @rbs return: void
   def initialize(media_type:, data: nil, bytes: nil, filename: nil, url: nil, sha256: nil)
     raise Riffer::ArgumentError, "Either data, bytes or url must be provided" if data.nil? && bytes.nil? && url.nil?
     raise Riffer::ArgumentError, "bytes cannot be combined with data" if data && bytes
@@ -50,13 +56,18 @@ class Riffer::Messages::User::FilePart
   end
 
   #--
-  #: (String, ?media_type: String?, ?filename: String?, ?sha256: String?) -> Riffer::Messages::User::FilePart
+  # @rbs url: String
+  # @rbs media_type: String?
+  # @rbs filename: String?
+  # @rbs sha256: String?
+  # @rbs return: Riffer::Messages::User::FilePart
   def self.from_url(url, media_type: nil, filename: nil, sha256: nil)
     new(url: url, media_type: media_type || detect_media_type(url), filename: filename, sha256: sha256)
   end
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::User::FilePart)) -> Riffer::Messages::User::FilePart
+  # @rbs file: Hash[Symbol, untyped] | Riffer::Messages::User::FilePart
+  # @rbs return: Riffer::Messages::User::FilePart
   def self.from_hash(file)
     return file if file.is_a?(Riffer::Messages::User::FilePart)
 
@@ -80,14 +91,18 @@ class Riffer::Messages::User::FilePart
   end
 
   #--
-  #: (media_type: String, filename: String?, sha256: String?) -> Riffer::Messages::User::FilePart
+  # @rbs media_type: String
+  # @rbs filename: String?
+  # @rbs sha256: String?
+  # @rbs return: Riffer::Messages::User::FilePart
   def self.without_content(media_type:, filename:, sha256:)
     allocate.tap { |part| part.send(:assign_metadata, media_type: media_type, filename: filename, sha256: sha256) }
   end
   private_class_method :without_content
 
   #--
-  #: (String) -> String
+  # @rbs url: String
+  # @rbs return: String
   def self.detect_media_type(url)
     ext = ::File.extname(URI.parse(url).path.to_s).downcase
     MEDIA_TYPES.fetch(ext) { raise Riffer::ArgumentError, "Cannot detect media type from URL; provide media_type explicitly" }
@@ -95,7 +110,7 @@ class Riffer::Messages::User::FilePart
   private_class_method :detect_media_type
 
   #--
-  #: () -> String?
+  # @rbs return: String?
   def data
     bytes = @bytes
     return @encoded_bytes ||= Base64.strict_encode64(bytes) if bytes
@@ -107,7 +122,8 @@ class Riffer::Messages::User::FilePart
     @downloaded_data
   end
 
-  #: () -> String?
+  #--
+  # @rbs return: String?
   def data_bytes
     return @bytes if @bytes
     return @data_bytes if @data_bytes
@@ -120,7 +136,9 @@ class Riffer::Messages::User::FilePart
     raise Riffer::FileEncodingError, "Invalid base64 data"
   end
 
-  #: (String) -> void
+  #--
+  # @rbs bytes: String
+  # @rbs return: void
   def cache_data_bytes(bytes)
     @data_bytes = bytes
   end
@@ -128,14 +146,15 @@ class Riffer::Messages::User::FilePart
   # A file loaded without its content has no URL, so whatever bytes the
   # downloader supplies for it can only be sent inline.
   #--
-  #: () -> bool
+  # @rbs return: bool
   def inline_data?
     !!(@data || @bytes) || !url?
   end
 
   # +delivery+ is a Riffer::Providers::Base#file_delivery result.
   #--
-  #: (Symbol) -> bool
+  # @rbs delivery: Symbol
+  # @rbs return: bool
   def missing_data_for?(delivery)
     case delivery
     when :base64 then data.nil?
@@ -146,50 +165,51 @@ class Riffer::Messages::User::FilePart
   end
 
   #--
-  #: (String) -> void
+  # @rbs data: String
+  # @rbs return: void
   def cache_downloaded_data(data)
     @downloaded_data = data
   end
 
   #--
-  #: () -> String?
+  # @rbs return: String?
   def url
     @url_string
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def url?
     !@url_string.nil?
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def image?
     media_type.start_with?("image/")
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def document?
     !image?
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def text?
     media_type.start_with?("text/")
   end
 
   # The first extension registered for the media type, e.g. ".jpg" for image/jpeg.
   #--
-  #: () -> String
+  # @rbs return: String
   def extension
     MEDIA_TYPES.key(media_type).to_s
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { media_type: media_type } #: Hash[Symbol, untyped]
     # Downloaded data and +bytes:+ content (raw or encoded) are left out so
@@ -205,7 +225,10 @@ class Riffer::Messages::User::FilePart
   private
 
   #--
-  #: (media_type: String, filename: String?, sha256: String?) -> void
+  # @rbs media_type: String
+  # @rbs filename: String?
+  # @rbs sha256: String?
+  # @rbs return: void
   def assign_metadata(media_type:, filename:, sha256:)
     unless SUPPORTED_MEDIA_TYPES.include?(media_type)
       raise Riffer::ArgumentError,

@@ -4,37 +4,48 @@ class Riffer::Params
   attr_reader parameters: Array[Riffer::Params::Param]
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 
   # The inverse of +to_json_schema(strict: false)+. Raises Riffer::ArgumentError
   # on features outside the Params-expressible subset of JSON Schema.
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Params
-  def self.from_json_schema: (Hash[Symbol, untyped]) -> Riffer::Params
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Params
+  def self.from_json_schema: (Hash[Symbol, untyped] schema) -> Riffer::Params
 
   # --
-  # : (Symbol, :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  # : (Symbol, :array, of: :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  # : (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
-  def required: (Symbol, :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-              | (Symbol, :array, of: :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-              | (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  #  @rbs (Symbol name, :any_of type, ?description: String?)
+  #         { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #  @rbs (Symbol name, :array type, of: :any_of, ?description: String?)
+  #         { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #  @rbs (Symbol name, Symbol type, ?description: String?, ?enum: Array[untyped]?, ?format: String?,
+  #          ?of: (Symbol | Array[untyped])?)
+  #         ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  def required: (Symbol name, :any_of type, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+              | (Symbol name, :array type, of: :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+              | (Symbol name, Symbol type, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
 
   # --
-  # : (Symbol, :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  # : (Symbol, :array, of: :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  # : (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
-  def optional: (Symbol, :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-              | (Symbol, :array, of: :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-              | (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  #  @rbs (Symbol name, :any_of type, ?description: String?, ?default: untyped)
+  #         { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #  @rbs (Symbol name, :array type, of: :any_of, ?description: String?, ?default: untyped)
+  #         { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  #  @rbs (Symbol name, Symbol type, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped,
+  #          ?of: (Symbol | Array[untyped])?)
+  #         ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  def optional: (Symbol name, :any_of type, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+              | (Symbol name, :array type, of: :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+              | (Symbol name, Symbol type, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
 
   # --
-  # : (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def validate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  #  @rbs arguments: Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
+  def validate: (Hash[Symbol, untyped] arguments) -> Hash[Symbol, untyped]
 
   # --
-  # : (?strict: bool) -> Hash[Symbol, untyped]
+  #  @rbs strict: bool
+  #  @rbs return: Hash[Symbol, untyped]
   def to_json_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   private
@@ -42,60 +53,107 @@ class Riffer::Params
   # Without this, +dup+ shares parameters, so defining one on either copy
   # would reach the other.
   # --
-  # : (Riffer::Params) -> void
-  def initialize_copy: (Riffer::Params) -> void
+  # @rbs source: Riffer::Params
+  # @rbs return: void
+  def initialize_copy: (Riffer::Params source) -> void
 
   # --
-  # : (Symbol, Symbol, required: bool, description: String?, enum: Array[untyped]?, format: String?, ?default: untyped, of: (Symbol | Array[untyped])?) ?{ (untyped) [self: untyped] -> void } -> void
-  def add_param: (Symbol, Symbol, required: bool, description: String?, enum: Array[untyped]?, format: String?, of: (Symbol | Array[untyped])?, ?default: untyped) ?{ (untyped) [self: untyped] -> void } -> void
+  #  @rbs name: Symbol
+  #  @rbs type: Symbol
+  #  @rbs required: bool
+  #  @rbs description: String?
+  #  @rbs enum: Array[untyped]?
+  #  @rbs format: String?
+  #  @rbs of: (Symbol | Array[untyped])?
+  #  @rbs default: untyped
+  #  @rbs &: ?(untyped) [self: untyped] -> void
+  #  @rbs return: void
+  def add_param: (Symbol name, Symbol type, required: bool, description: String?, enum: Array[untyped]?, format: String?, of: (Symbol | Array[untyped])?, ?default: untyped) ?{ (untyped) [self: untyped] -> void } -> void
 
   # --
-  # : ((Symbol | Array[untyped])?, ?Integer) -> [Symbol?, Integer]
-  def unwrap_of: ((Symbol | Array[untyped])?, ?Integer) -> [ Symbol?, Integer ]
+  #  @rbs of: (Symbol | Array[untyped])?
+  #  @rbs dimensions: Integer
+  #  @rbs return: [Symbol?, Integer]
+  def unwrap_of: ((Symbol | Array[untyped])? of, ?Integer dimensions) -> [ Symbol?, Integer ]
 
   # --
-  # : (Symbol, Symbol?, Array[untyped]?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
-  def build_nested: (Symbol, Symbol?, Array[untyped]?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
+  #  @rbs type: Symbol
+  #  @rbs of: Symbol?
+  #  @rbs enum: Array[untyped]?
+  #  @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+  #  @rbs return: Riffer::Params?
+  def build_nested: (Symbol type, Symbol? of, Array[untyped]? enum) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
 
   # --
-  # : (Symbol, Array[untyped]?) ?{ (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> Array[Riffer::Params | Riffer::Params::Param]
-  def build_variants: (Symbol, Array[untyped]?) ?{ (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> Array[Riffer::Params | Riffer::Params::Param]
+  #  @rbs name: Symbol
+  #  @rbs enum: Array[untyped]?
+  #  @rbs &block: ?(Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void
+  #  @rbs return: Array[Riffer::Params | Riffer::Params::Param]
+  def build_variants: (Symbol name, Array[untyped]? enum) ?{ (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> Array[Riffer::Params | Riffer::Params::Param]
 
   # --
-  # : (Riffer::Params::Param, untyped) -> String?
-  def value_error: (Riffer::Params::Param, untyped) -> String?
+  #  @rbs param: Riffer::Params::Param
+  #  @rbs value: untyped
+  #  @rbs return: String?
+  def value_error: (Riffer::Params::Param param, untyped value) -> String?
 
   # --
-  # : (Riffer::Params::Param, untyped, Array[String]) -> untyped
-  def validate_nested: (Riffer::Params::Param, untyped, Array[String]) -> untyped
+  #  @rbs param: Riffer::Params::Param
+  #  @rbs value: untyped
+  #  @rbs errors: Array[String]
+  #  @rbs return: untyped
+  def validate_nested: (Riffer::Params::Param param, untyped value, Array[String] errors) -> untyped
 
   # --
-  # : (Riffer::Params::Param, Hash[Symbol, untyped], Array[String]) -> Hash[Symbol, untyped]
-  def validate_nested_hash: (Riffer::Params::Param, Hash[Symbol, untyped], Array[String]) -> Hash[Symbol, untyped]
+  #  @rbs param: Riffer::Params::Param
+  #  @rbs value: Hash[Symbol, untyped]
+  #  @rbs errors: Array[String]
+  #  @rbs return: Hash[Symbol, untyped]
+  def validate_nested_hash: (Riffer::Params::Param param, Hash[Symbol, untyped] value, Array[String] errors) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Params::Param, untyped, Array[String], ?String) -> untyped
-  def validate_any_of: (Riffer::Params::Param, untyped, Array[String], ?String) -> untyped
+  #  @rbs param: Riffer::Params::Param
+  #  @rbs value: untyped
+  #  @rbs errors: Array[String]
+  #  @rbs path: String
+  #  @rbs return: untyped
+  def validate_any_of: (Riffer::Params::Param param, untyped value, Array[String] errors, ?String path) -> untyped
 
   # --
-  # : (Riffer::Params::Param, Array[untyped], Array[String]) -> Array[untyped]
-  def validate_array_of_variants: (Riffer::Params::Param, Array[untyped], Array[String]) -> Array[untyped]
+  #  @rbs param: Riffer::Params::Param
+  #  @rbs value: Array[untyped]
+  #  @rbs errors: Array[String]
+  #  @rbs return: Array[untyped]
+  def validate_array_of_variants: (Riffer::Params::Param param, Array[untyped] value, Array[String] errors) -> Array[untyped]
 
   # Validation drops keys a Params doesn't declare, at any depth, so they are
   # the keys in the input that are missing from the output.
   # --
-  # : (untyped, untyped, ?String?) -> Array[String]
-  def undeclared_keys: (untyped, untyped, ?String?) -> Array[String]
+  # @rbs value: untyped
+  # @rbs validated: untyped
+  # @rbs path: String?
+  # @rbs return: Array[String]
+  def undeclared_keys: (untyped value, untyped validated, ?String? path) -> Array[String]
 
   # --
-  # : (Riffer::Params::Param, Array[untyped], Array[String]) -> Array[untyped]
-  def validate_nested_array_of_objects: (Riffer::Params::Param, Array[untyped], Array[String]) -> Array[untyped]
+  #  @rbs param: Riffer::Params::Param
+  #  @rbs value: Array[untyped]
+  #  @rbs errors: Array[String]
+  #  @rbs return: Array[untyped]
+  def validate_nested_array_of_objects: (Riffer::Params::Param param, Array[untyped] value, Array[String] errors) -> Array[untyped]
 
   # --
-  # : (Riffer::Params::Param, Array[untyped], Array[String], ?String, ?Integer) -> Array[untyped]
-  def validate_typed_array: (Riffer::Params::Param, Array[untyped], Array[String], ?String, ?Integer) -> Array[untyped]
+  #  @rbs param: Riffer::Params::Param
+  #  @rbs value: Array[untyped]
+  #  @rbs errors: Array[String]
+  #  @rbs path: String
+  #  @rbs dimensions: Integer
+  #  @rbs return: Array[untyped]
+  def validate_typed_array: (Riffer::Params::Param param, Array[untyped] value, Array[String] errors, ?String path, ?Integer dimensions) -> Array[untyped]
 
   # --
-  # : (Symbol, untyped) -> untyped
-  def coerce_value: (Symbol, untyped) -> untyped
+  #  @rbs type: Symbol
+  #  @rbs value: untyped
+  #  @rbs return: untyped
+  def coerce_value: (Symbol type, untyped value) -> untyped
 end

@@ -6,7 +6,12 @@ module Riffer::Providers::GoogleCloud::Settings
   # @rbs @constructor_settings: Hash[Symbol, untyped]?
 
   #--
-  #: (?project_id: String?, ?location: String?, ?credentials: untyped, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  # @rbs project_id: String?
+  # @rbs location: String?
+  # @rbs credentials: untyped
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize(project_id: nil, location: nil, credentials: nil, client: nil, catalog: nil)
     super(client: client, catalog: catalog)
     @constructor_settings = {
@@ -18,13 +23,13 @@ module Riffer::Providers::GoogleCloud::Settings
   private
 
   #--
-  #: () -> Riffer::Config::GoogleCloud
+  # @rbs return: Riffer::Config::GoogleCloud
   def config_section
     Riffer.config.google_cloud
   end
 
   #--
-  #: () -> Riffer::Providers::GoogleCloud::Client
+  # @rbs return: Riffer::Providers::GoogleCloud::Client
   def build_client
     Riffer::Providers::GoogleCloud::Client.from_config(config_section, **constructor_settings)
   end

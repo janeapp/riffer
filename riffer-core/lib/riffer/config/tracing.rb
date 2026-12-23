@@ -9,7 +9,7 @@ class Riffer::Config::Tracing
   attr_reader :backend #: untyped # @dynamic backend
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     # Spans are a no-op until a host wires an OTEL SDK.
     @enabled = true
@@ -19,19 +19,22 @@ class Riffer::Config::Tracing
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def enabled=(value)
     @enabled = Riffer::Helpers::Boolean.coerce(value, attribute: "enabled")
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def capture_messages=(value)
     @capture_messages = Riffer::Helpers::Boolean.coerce(value, attribute: "capture_messages")
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def backend=(value)
     contract = %i[in_span current_context with_context]
     unless value.nil? || contract.all? { |method| value.respond_to?(method) }

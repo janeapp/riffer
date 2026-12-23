@@ -9,7 +9,11 @@ class Riffer::StreamEvents::ToolExecutionStart < Riffer::StreamEvents::Base
   attr_reader :arguments #: String # @dynamic arguments
 
   #--
-  #: (call_id: String, name: String, arguments: String, ?role: Symbol) -> void
+  # @rbs call_id: String
+  # @rbs name: String
+  # @rbs arguments: String
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(call_id:, name:, arguments:, role: :tool)
     super(role: role)
     @call_id = call_id
@@ -18,7 +22,7 @@ class Riffer::StreamEvents::ToolExecutionStart < Riffer::StreamEvents::Base
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, call_id: @call_id, name: @name, arguments: @arguments }
   end

@@ -2,6 +2,9 @@
 
 module Riffer::Helpers::CallOrValue
   # --
-  # : (untyped, ?context: untyped, ?default: untyped) -> untyped
-  def resolve: (untyped, ?context: untyped, ?default: untyped) -> untyped
+  #  @rbs thing: untyped
+  #  @rbs context: untyped
+  #  @rbs default: untyped
+  #  @rbs return: untyped
+  def resolve: (untyped thing, ?context: untyped, ?default: untyped) -> untyped
 end

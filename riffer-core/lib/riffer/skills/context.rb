@@ -14,7 +14,10 @@ class Riffer::Skills::Context
   attr_accessor :on_activate #: (^(String) -> void)? # @dynamic on_activate, on_activate=
 
   #--
-  #: (backend: Riffer::Skills::Backend, skills: Hash[String, Riffer::Skills::Frontmatter], adapter: Riffer::Skills::Adapter) -> void
+  # @rbs backend: Riffer::Skills::Backend
+  # @rbs skills: Hash[String, Riffer::Skills::Frontmatter]
+  # @rbs adapter: Riffer::Skills::Adapter
+  # @rbs return: void
   def initialize(backend:, skills:, adapter:)
     @backend = backend
     @skills = skills
@@ -26,7 +29,8 @@ class Riffer::Skills::Context
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
   #--
-  #: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
   def read(name)
     raise Riffer::ArgumentError, "Unknown skill: '#{name}'" unless skills.key?(name)
 
@@ -35,7 +39,8 @@ class Riffer::Skills::Context
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
   #--
-  #: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
   def activate(name)
     body = read(name)
     unless @activated.include?(name)
@@ -47,7 +52,8 @@ class Riffer::Skills::Context
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
   #--
-  #: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
   def activation_prompt(name)
     body = activate(name)
     @adapter.render_activation(skills.fetch(name), body)
@@ -55,7 +61,8 @@ class Riffer::Skills::Context
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
   #--
-  #: (String) -> void
+  # @rbs name: String
+  # @rbs return: void
   def preactivate(name)
     activate(name)
     @preactivated << name unless @preactivated.include?(name)
@@ -63,7 +70,8 @@ class Riffer::Skills::Context
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
   #--
-  #: (String) -> void
+  # @rbs name: String
+  # @rbs return: void
   def deactivate(name)
     raise Riffer::ArgumentError, "Unknown skill: '#{name}'" unless skills.key?(name)
 
@@ -72,25 +80,27 @@ class Riffer::Skills::Context
   end
 
   #--
-  #: (String) -> bool
+  # @rbs name: String
+  # @rbs return: bool
   def activated?(name)
     @activated.include?(name)
   end
 
   #--
-  #: (String) -> bool
+  # @rbs name: String
+  # @rbs return: bool
   def model_invocable?(name)
     skills.key?(name) && !skills.fetch(name).disable_model_invocation
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def activatable?
     available_skills.any?
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def system_prompt
     available = available_skills
     parts = [] #: Array[String]
@@ -102,7 +112,7 @@ class Riffer::Skills::Context
   private
 
   #--
-  #: () -> Array[Riffer::Skills::Frontmatter]
+  # @rbs return: Array[Riffer::Skills::Frontmatter]
   def available_skills
     skills.values.reject { |skill| @preactivated.include?(skill.name) || skill.disable_model_invocation }
   end

@@ -9,7 +9,12 @@ class Riffer::Providers::OpenAI::Client < Riffer::HTTP::Client
   DEFAULT_BASE_URL = "https://api.openai.com/v1" #: String
 
   #--
-  #: (api_key: String, ?base_url: String, ?label: String, ?headers: Hash[String, String], ?connection: Faraday::Connection?) -> void
+  # @rbs api_key: String
+  # @rbs base_url: String
+  # @rbs label: String
+  # @rbs headers: Hash[String, String]
+  # @rbs connection: Faraday::Connection?
+  # @rbs return: void
   def initialize(api_key:, base_url: DEFAULT_BASE_URL, label: "OpenAI", headers: {}, connection: nil)
     super(headers: headers, connection: connection)
     @api_key = api_key
@@ -20,19 +25,20 @@ class Riffer::Providers::OpenAI::Client < Riffer::HTTP::Client
   private
 
   #--
-  #: (String) -> String
+  # @rbs path: String
+  # @rbs return: String
   def url_for(path)
     "#{@base_url}/#{path}"
   end
 
   #--
-  #: () -> Hash[String, String]
+  # @rbs return: Hash[String, String]
   def headers
     { "authorization" => "Bearer #{@api_key}" }
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def error_label
     @label
   end

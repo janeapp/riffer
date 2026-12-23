@@ -12,22 +12,26 @@ class Riffer::Config::OpenAI
   attr_accessor client: untyped
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 
   # --
-  # : (untyped) -> void
-  def api_key=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def api_key=: (untyped value) -> void
 
   # --
-  # : (untyped) -> void
-  def base_url=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def base_url=: (untyped value) -> void
 
   # --
-  # : (untyped) -> void
-  def organization=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def organization=: (untyped value) -> void
 
   # --
-  # : (untyped) -> void
-  def project=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def project=: (untyped value) -> void
 end

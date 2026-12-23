@@ -13,7 +13,8 @@ class Riffer::Evals::Evaluator
 
   class << self
     #--
-    #: (?String?) -> String?
+    # @rbs value: String?
+    # @rbs return: String?
     def instructions(value = nil)
       return @instructions if value.nil?
 
@@ -21,7 +22,8 @@ class Riffer::Evals::Evaluator
     end
 
     #--
-    #: (?bool?) -> bool
+    # @rbs value: bool?
+    # @rbs return: bool
     def higher_is_better(value = nil)
       if value.nil?
         current = @higher_is_better
@@ -33,7 +35,8 @@ class Riffer::Evals::Evaluator
     end
 
     #--
-    #: (?String?) -> String?
+    # @rbs value: String?
+    # @rbs return: String?
     def judge_model(value = nil)
       return @judge_model if value.nil?
 
@@ -41,7 +44,8 @@ class Riffer::Evals::Evaluator
     end
 
     #--
-    #: (?Symbol?) -> Symbol?
+    # @rbs value: Symbol?
+    # @rbs return: Symbol?
     def judge_structured_output_strategy(value = nil)
       return @judge_structured_output_strategy if value.nil?
 
@@ -49,7 +53,8 @@ class Riffer::Evals::Evaluator
     end
 
     #--
-    #: (?String?) -> String
+    # @rbs value: String?
+    # @rbs return: String
     def identifier(value = nil)
       return @identifier = value.to_s if value
 
@@ -61,7 +66,7 @@ class Riffer::Evals::Evaluator
     private
 
     #--
-    #: () -> String
+    # @rbs return: String
     def derived_identifier
       class_name = name #: String?
       return DEFAULT_IDENTIFIER if class_name.nil?
@@ -75,7 +80,11 @@ class Riffer::Evals::Evaluator
   end
 
   #--
-  #: (input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base], output: String, ?ground_truth: String?, ?messages: Array[Riffer::Messages::Base]) -> Riffer::Evals::Result
+  # @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
+  # @rbs output: String
+  # @rbs ground_truth: String?
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Riffer::Evals::Result
   def evaluate(input:, output:, ground_truth: nil, messages: [])
     instr = self.class.instructions
     raise NotImplementedError, "#{self.class} must set instructions or implement #evaluate" unless instr
@@ -93,7 +102,8 @@ class Riffer::Evals::Evaluator
   private
 
   #--
-  #: (String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]) -> String
+  # @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
+  # @rbs return: String
   def format_input(input)
     return input if input.is_a?(String)
 
@@ -113,7 +123,7 @@ class Riffer::Evals::Evaluator
   protected
 
   #--
-  #: () -> Riffer::Evals::Judge
+  # @rbs return: Riffer::Evals::Judge
   def judge
     @judge ||= begin
       model = self.class.judge_model || Riffer::Evals.config.judge_model
@@ -132,7 +142,11 @@ class Riffer::Evals::Evaluator
   end
 
   #--
-  #: (score: Float, ?reason: String?, ?metadata: Hash[Symbol, untyped], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Evals::Result
+  # @rbs score: Float
+  # @rbs reason: String?
+  # @rbs metadata: Hash[Symbol, untyped]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Evals::Result
   def result(score:, reason: nil, metadata: {}, token_usage: nil)
     Riffer::Evals::Result.new(
       evaluator: self.class,

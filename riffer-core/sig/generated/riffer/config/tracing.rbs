@@ -8,18 +8,21 @@ class Riffer::Config::Tracing
   attr_reader backend: untyped
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 
   # --
-  # : (untyped) -> void
-  def enabled=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def enabled=: (untyped value) -> void
 
   # --
-  # : (untyped) -> void
-  def capture_messages=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def capture_messages=: (untyped value) -> void
 
   # --
-  # : (untyped) -> void
-  def backend=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def backend=: (untyped value) -> void
 end

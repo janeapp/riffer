@@ -7,14 +7,18 @@ class Riffer::Runner::Threaded < Riffer::Runner
   DEFAULT_MAX_CONCURRENCY = 5 #: Integer
 
   #--
-  #: (?max_concurrency: Integer) -> void
+  # @rbs max_concurrency: Integer
+  # @rbs return: void
   def initialize(max_concurrency: DEFAULT_MAX_CONCURRENCY)
     super()
     @max_concurrency = max_concurrency
   end
 
   #--
-  #: (Array[untyped], context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
+  # @rbs items: Array[untyped]
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs &block: (untyped) -> untyped
+  # @rbs return: Array[untyped]
   def map(items, context:, &block)
     return [] if items.empty?
 

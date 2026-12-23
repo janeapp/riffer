@@ -14,7 +14,8 @@ module Riffer::Agent::Serializer
   DEFAULT_TOOL_RESOLVER = ->(descriptor) { build_tool_shell(descriptor) } #: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
 
   #--
-  #: (agent: Riffer::Agent) -> Hash[Symbol, untyped]
+  # @rbs agent: Riffer::Agent
+  # @rbs return: Hash[Symbol, untyped]
   def to_h(agent:)
     # Already resolved against the agent's context, so the hash carries plain data, never Procs.
     config = agent.config
@@ -37,7 +38,12 @@ module Riffer::Agent::Serializer
 
   # Raises Riffer::Agent::Serializer::VersionError on an unsupported +schema_version+.
   #--
-  #: (Hash[Symbol, untyped], ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  # @rbs hash: Hash[Symbol, untyped]
+  # @rbs context: Hash[Symbol, untyped]?
+  # @rbs session: Riffer::Agent::Session?
+  # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
+  # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs return: Riffer::Agent
   def from_h(hash, context: nil, session: nil, tool_resolver: DEFAULT_TOOL_RESOLVER, tool_runtime: nil)
     # One arm per supported version keeps older hashes decodable after a breaking change.
     case hash[:schema_version]
@@ -50,13 +56,19 @@ module Riffer::Agent::Serializer
   end
 
   #--
-  #: (agent: Riffer::Agent) -> String
+  # @rbs agent: Riffer::Agent
+  # @rbs return: String
   def to_json(agent:)
     JSON.generate(to_h(agent: agent))
   end
 
   #--
-  #: (String, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  # @rbs json: String
+  # @rbs context: Hash[Symbol, untyped]?
+  # @rbs session: Riffer::Agent::Session?
+  # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
+  # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs return: Riffer::Agent
   def from_json(json, context: nil, session: nil, tool_resolver: DEFAULT_TOOL_RESOLVER, tool_runtime: nil)
     from_h(
       JSON.parse(json, symbolize_names: true),
@@ -70,7 +82,12 @@ module Riffer::Agent::Serializer
   private
 
   #--
-  #: (Hash[Symbol, untyped], context: Hash[Symbol, untyped]?, session: Riffer::Agent::Session?, tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  # @rbs hash: Hash[Symbol, untyped]
+  # @rbs context: Hash[Symbol, untyped]?
+  # @rbs session: Riffer::Agent::Session?
+  # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
+  # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs return: Riffer::Agent
   def decode_v1(hash, context:, session:, tool_resolver:, tool_runtime:)
     tools = Array(hash[:tools]).map { |descriptor| tool_resolver.call(descriptor) }
     deferred_tools = Array(hash[:deferred_tools]).map { |descriptor| tool_resolver.call(descriptor) }
@@ -97,7 +114,8 @@ module Riffer::Agent::Serializer
   end
 
   #--
-  #: (Hash[Symbol, untyped]?) -> Riffer::Params?
+  # @rbs schema: Hash[Symbol, untyped]?
+  # @rbs return: Riffer::Params?
   def decode_structured_output(schema)
     return nil if schema.nil?
 
@@ -105,14 +123,16 @@ module Riffer::Agent::Serializer
   end
 
   #--
-  #: (Numeric?) -> Numeric
+  # @rbs value: Numeric?
+  # @rbs return: Numeric
   def encode_max_steps(value)
     # A JSON null is awkward across transports (e.g. proto3), so unlimited travels as -1.
     value.nil? ? -1 : value
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Numeric?
+  # @rbs hash: Hash[Symbol, untyped]
+  # @rbs return: Numeric?
   def decode_max_steps(hash)
     # A partial hash must not become an unbounded loop.
     return Riffer::Agent::Config::DEFAULT_MAX_STEPS unless hash.key?(:max_steps)
@@ -121,7 +141,8 @@ module Riffer::Agent::Serializer
   end
 
   #--
-  #: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  # @rbs tool_class: singleton(Riffer::Tool)
+  # @rbs return: Hash[Symbol, untyped]
   def tool_descriptor(tool_class)
     tool_class.to_tool_schema(strict: false).merge(timeout: tool_class.timeout)
   end
@@ -130,7 +151,8 @@ module Riffer::Agent::Serializer
   # it exactly. +from_json_schema+ skips keywords it doesn't know, such as
   # +minimum+, so only a rebuild that renders back the same schema is safe.
   #--
-  #: (Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]?
+  # @rbs schema: Hash[Symbol, untyped]?
+  # @rbs return: Hash[Symbol, untyped]?
   def strict_tool_schema(schema)
     return nil unless schema.is_a?(Hash)
 
@@ -144,13 +166,15 @@ module Riffer::Agent::Serializer
 
   # Saved schemas key properties by symbol after a JSON round trip; Params renders them as strings.
   #--
-  #: (Hash[Symbol, untyped]) -> Hash[String, untyped]
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: Hash[String, untyped]
   def plain_json(schema)
     JSON.parse(JSON.generate(schema))
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> untyped
+  # @rbs descriptor: Hash[Symbol, untyped]
+  # @rbs return: untyped
   def build_tool_shell(descriptor)
     tool_name = descriptor[:name]
     tool_description = descriptor[:description]

@@ -17,7 +17,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   SERVER_TOOL_RESULT_TYPE = /\A(?!mcp_)\w+_tool_result\z/ #: Regexp
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ReasoningPart?
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def self.reasoning_part(block)
     format = Riffer::Providers::AnthropicCompatible::MessagesAPI::REASONING_FORMAT
 
@@ -35,7 +36,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::ServerToolPart
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant::ServerToolPart
   def self.server_tool_part(block)
     call = block[:type] == "server_tool_use"
 
@@ -49,7 +51,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (tools: Array[singleton(Riffer::Tool)]) -> void
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: void
   def initialize(tools:)
     @tools = tools
     @message = { content: [] }
@@ -60,7 +63,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   # Raises Riffer::APIError on a stream +error+ event.
   #--
-  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle(event, yielder)
     case event[:type]
     when "message_start" then start_message(event)
@@ -76,7 +81,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   # The caller reads the text, finish reason and usage from here, since one turn
   # can take several streams.
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def finish!
     raise Riffer::IncompleteStreamError, "Anthropic stream ended without a message_stop event" unless @completed
 
@@ -86,14 +91,16 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   private
 
   #--
-  #: (Hash[Symbol, untyped]) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def start_message(event)
     content = [] #: Array[Hash[Symbol, untyped]]
     @message = event[:message].merge(content: content)
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def start_block(event)
     index = event[:index]
     block = event[:content_block].dup
@@ -108,7 +115,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def apply_delta(event, yielder)
     index = event[:index]
     block = @message[:content][index]
@@ -140,7 +149,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def stop_block(event, yielder)
     index = event[:index]
     block = @message[:content][index]
@@ -176,7 +187,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def apply_message_delta(event)
     @message.merge!(event[:delta] || {})
     usage = event[:usage]
@@ -185,7 +197,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def raise_stream_error(event)
     error = event[:error] || {}
     raise Riffer::APIError.new("Anthropic stream error (#{error[:type]}): #{error[:message]}", body: event.to_json)
@@ -194,7 +207,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   # A response cut off by max_tokens can end a block mid-input, leaving JSON
   # that does not parse.
   #--
-  #: (String) -> Hash[String, untyped]?
+  # @rbs raw: String
+  # @rbs return: Hash[String, untyped]?
   def parse_input(raw)
     return {} if raw.empty?
 
@@ -204,7 +218,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, String?]]
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Array[Hash[Symbol, String?]]
   def web_search_sources(block)
     content = block[:content]
     # An error result carries an object, not a list, as its content.

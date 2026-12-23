@@ -8,14 +8,16 @@ class Riffer::Config::AmazonBedrock
   attr_accessor client: untyped
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 
   # --
-  # : (untyped) -> void
-  def api_token=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def api_token=: (untyped value) -> void
 
   # --
-  # : (untyped) -> void
-  def region=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def region=: (untyped value) -> void
 end

@@ -2,14 +2,17 @@
 
 module Riffer::Helpers::Identifier
   # --
-  # : (String?) -> String
-  def derive: (String?) -> String
+  #  @rbs class_name: String?
+  #  @rbs return: String
+  def derive: (String? class_name) -> String
 
   # --
-  # : (Module) -> String
-  def for: (Module) -> String
+  #  @rbs klass: Module
+  #  @rbs return: String
+  def for: (Module klass) -> String
 
   # --
-  # : (Module) -> String?
-  def real_name: (Module) -> String?
+  #  @rbs klass: Module
+  #  @rbs return: String?
+  def real_name: (Module klass) -> String?
 end

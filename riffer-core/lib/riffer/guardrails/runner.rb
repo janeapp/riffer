@@ -11,7 +11,11 @@ class Riffer::Guardrails::Runner
   attr_reader :tags #: Hash[String, String] # @dynamic tags
 
   #--
-  #: (Array[Hash[Symbol, untyped]], phase: Symbol, ?context: untyped, ?tags: Hash[String, String]) -> void
+  # @rbs guardrail_configs: Array[Hash[Symbol, untyped]]
+  # @rbs phase: Symbol
+  # @rbs context: untyped
+  # @rbs tags: Hash[String, String]
+  # @rbs return: void
   def initialize(guardrail_configs, phase:, context: nil, tags: {})
     @guardrail_configs = guardrail_configs
     @phase = phase
@@ -20,7 +24,9 @@ class Riffer::Guardrails::Runner
   end
 
   #--
-  #: (untyped, ?messages: Array[Riffer::Messages::Base]?) -> [untyped, Riffer::Guardrails::Tripwire?, Array[Riffer::Guardrails::Modification]]
+  # @rbs data: untyped
+  # @rbs messages: Array[Riffer::Messages::Base]?
+  # @rbs return: [untyped, Riffer::Guardrails::Tripwire?, Array[Riffer::Guardrails::Modification]]
   def run(data, messages: nil)
     current_data = data
     modifications = [] #: Array[Riffer::Guardrails::Modification]
@@ -56,14 +62,17 @@ class Riffer::Guardrails::Runner
   private
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Guardrail
+  # @rbs config: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Guardrail
   def instantiate_guardrail(config)
     options = config[:options] #: Hash[Symbol, untyped]
     config[:class].new(**options)
   end
 
   #--
-  #: (untyped, untyped) -> Array[Integer]
+  # @rbs old_data: untyped
+  # @rbs new_data: untyped
+  # @rbs return: Array[Integer]
   def detect_changed_indices(old_data, new_data)
     if old_data.is_a?(Array) && new_data.is_a?(Array)
       max_len = [old_data.length, new_data.length].max
@@ -74,7 +83,10 @@ class Riffer::Guardrails::Runner
   end
 
   #--
-  #: (Riffer::Guardrail, untyped, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
+  # @rbs guardrail: Riffer::Guardrail
+  # @rbs data: untyped
+  # @rbs messages: Array[Riffer::Messages::Base]?
+  # @rbs return: Riffer::Guardrails::Result
   def execute_guardrail(guardrail, data, messages:)
     Riffer::Tracing.in_span(
       "execute_guardrail #{guardrail.name}",
@@ -93,7 +105,10 @@ class Riffer::Guardrails::Runner
   end
 
   #--
-  #: (Riffer::Guardrail, untyped, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
+  # @rbs guardrail: Riffer::Guardrail
+  # @rbs data: untyped
+  # @rbs messages: Array[Riffer::Messages::Base]?
+  # @rbs return: Riffer::Guardrails::Result
   def run_guardrail_phase(guardrail, data, messages:)
     case phase
     when :before
@@ -109,7 +124,8 @@ class Riffer::Guardrails::Runner
   end
 
   #--
-  #: (Riffer::Guardrail) -> Hash[String, untyped]
+  # @rbs guardrail: Riffer::Guardrail
+  # @rbs return: Hash[String, untyped]
   def guardrail_span_attributes(guardrail)
     {
       "riffer.guardrail.name" => guardrail.name,
@@ -118,7 +134,9 @@ class Riffer::Guardrails::Runner
   end
 
   #--
-  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Guardrails::Result) -> void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs result: Riffer::Guardrails::Result
+  # @rbs return: void
   def record_guardrail_outcome(span, result)
     span.set_attribute("riffer.guardrail.action", result.type.to_s)
     # A block is a handled outcome, so span status stays unset — error status

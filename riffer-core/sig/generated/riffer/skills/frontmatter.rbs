@@ -18,30 +18,39 @@ class Riffer::Skills::Frontmatter
   # Public so custom backends needn't reimplement parsing. Raises
   # Riffer::ArgumentError if the frontmatter is invalid.
   # --
-  # : (String) -> [Riffer::Skills::Frontmatter, String]
-  def self.parse: (String) -> [ Riffer::Skills::Frontmatter, String ]
+  # @rbs raw: String
+  # @rbs return: [Riffer::Skills::Frontmatter, String]
+  def self.parse: (String raw) -> [ Riffer::Skills::Frontmatter, String ]
 
   # Raises Riffer::ArgumentError if the frontmatter is invalid.
   # --
-  # : (String) -> Riffer::Skills::Frontmatter
-  def self.parse_frontmatter: (String) -> Riffer::Skills::Frontmatter
+  # @rbs raw: String
+  # @rbs return: Riffer::Skills::Frontmatter
+  def self.parse_frontmatter: (String raw) -> Riffer::Skills::Frontmatter
 
   # --
-  # : (String) -> [Hash[Symbol, untyped], String]
-  def self.split_frontmatter: (String) -> [ Hash[Symbol, untyped], String ]
+  #  @rbs raw: String
+  #  @rbs return: [Hash[Symbol, untyped], String]
+  def self.split_frontmatter: (String raw) -> [ Hash[Symbol, untyped], String ]
 
   # Raises Riffer::ArgumentError if +name+ or +description+ is invalid.
   # --
-  # : (name: String, description: String, ?disable_model_invocation: bool, ?metadata: Hash[Symbol, untyped]) -> void
+  # @rbs name: String
+  # @rbs description: String
+  # @rbs disable_model_invocation: bool
+  # @rbs metadata: Hash[Symbol, untyped]
+  # @rbs return: void
   def initialize: (name: String, description: String, ?disable_model_invocation: bool, ?metadata: Hash[Symbol, untyped]) -> void
 
   private
 
   # --
-  # : (untyped) -> void
-  def validate_name!: (untyped) -> void
+  #  @rbs name: untyped
+  #  @rbs return: void
+  def validate_name!: (untyped name) -> void
 
   # --
-  # : (untyped) -> void
-  def validate_description!: (untyped) -> void
+  #  @rbs description: untyped
+  #  @rbs return: void
+  def validate_description!: (untyped description) -> void
 end

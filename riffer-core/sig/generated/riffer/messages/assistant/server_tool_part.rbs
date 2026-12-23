@@ -19,26 +19,34 @@ class Riffer::Messages::Assistant::ServerToolPart
   attr_reader format: String?
 
   # --
-  # : ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::ServerToolPart)) -> Riffer::Messages::Assistant::ServerToolPart
-  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Assistant::ServerToolPart) -> Riffer::Messages::Assistant::ServerToolPart
+  #  @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ServerToolPart
+  #  @rbs return: Riffer::Messages::Assistant::ServerToolPart
+  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Assistant::ServerToolPart part) -> Riffer::Messages::Assistant::ServerToolPart
 
   # --
-  # : (name: String, kind: Symbol, data: String, ?id: String?, ?format: String?) -> void
+  #  @rbs name: String
+  #  @rbs kind: Symbol
+  #  @rbs data: String
+  #  @rbs id: String?
+  #  @rbs format: String?
+  #  @rbs return: void
   def initialize: (name: String, kind: Symbol, data: String, ?id: String?, ?format: String?) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
   # --
-  # : (untyped) -> bool
-  def ==: (untyped) -> bool
+  #  @rbs other: untyped
+  #  @rbs return: bool
+  def ==: (untyped other) -> bool
 
   # --
-  # : (untyped) -> bool
-  def eql?: (untyped) -> bool
+  #  @rbs other: untyped
+  #  @rbs return: bool
+  def eql?: (untyped other) -> bool
 
   # --
-  # : () -> Integer
+  #  @rbs return: Integer
   def hash: () -> Integer
 end

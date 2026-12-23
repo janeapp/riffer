@@ -10,28 +10,34 @@ module Riffer::Providers::Repository
   # Not synchronized — register during boot, before concurrent generation
   # begins.
   # --
-  # : ((String | Symbol)) { () -> singleton(Riffer::Providers::Base) } -> void
-  def register: (String | Symbol) { () -> singleton(Riffer::Providers::Base) } -> void
+  # @rbs identifier: String | Symbol
+  # @rbs &factory: () -> singleton(Riffer::Providers::Base)
+  # @rbs return: void
+  def register: (String | Symbol identifier) { () -> singleton(Riffer::Providers::Base) } -> void
 
   # --
-  # : ((String | Symbol)) -> void
-  def unregister: (String | Symbol) -> void
+  #  @rbs identifier: String | Symbol
+  #  @rbs return: void
+  def unregister: (String | Symbol identifier) -> void
 
   # --
-  # : ((String | Symbol)) -> singleton(Riffer::Providers::Base)?
-  def find: (String | Symbol) -> singleton(Riffer::Providers::Base)?
+  #  @rbs identifier: String | Symbol
+  #  @rbs return: singleton(Riffer::Providers::Base)?
+  def find: (String | Symbol identifier) -> singleton(Riffer::Providers::Base)?
 
   # --
-  # : (singleton(Riffer::Providers::Base)) -> Symbol?
-  def key_for: (singleton(Riffer::Providers::Base)) -> Symbol?
+  #  @rbs provider_class: singleton(Riffer::Providers::Base)
+  #  @rbs return: Symbol?
+  def key_for: (singleton(Riffer::Providers::Base) provider_class) -> Symbol?
 
   private
 
   # --
-  # : (Symbol) -> singleton(Riffer::Providers::Base)?
-  def find_deprecated: (Symbol) -> singleton(Riffer::Providers::Base)?
+  #  @rbs key: Symbol
+  #  @rbs return: singleton(Riffer::Providers::Base)?
+  def find_deprecated: (Symbol key) -> singleton(Riffer::Providers::Base)?
 
   # --
-  # : () -> Hash[singleton(Riffer::Providers::Base), Symbol]
+  #  @rbs return: Hash[singleton(Riffer::Providers::Base), Symbol]
   def build_key_index: () -> Hash[singleton(Riffer::Providers::Base), Symbol]
 end

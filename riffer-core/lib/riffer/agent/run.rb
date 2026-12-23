@@ -7,14 +7,22 @@ module Riffer::Agent::Run
   extend self
 
   #--
-  #: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
+  # @rbs agent: Riffer::Agent
+  # @rbs prompt: String?
+  # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  # @rbs tags: Hash[(String | Symbol), untyped]
+  # @rbs return: Riffer::Agent::Response
   def generate(agent:, prompt: nil, files: nil, tags: {})
     append_user_message(agent, prompt, files: files)
     run_loop(agent, tags: tags)
   end
 
   #--
-  #: (agent: Riffer::Agent, ?prompt: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  # @rbs agent: Riffer::Agent
+  # @rbs prompt: String?
+  # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  # @rbs tags: Hash[(String | Symbol), untyped]
+  # @rbs return: Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
   def stream(agent:, prompt: nil, files: nil, tags: {})
     append_user_message(agent, prompt, files: files)
     # The enumerator body runs in its own fiber, where the fiber-local OTEL
@@ -29,7 +37,10 @@ module Riffer::Agent::Run
   private
 
   #--
-  #: (Riffer::Agent, ?tags: Hash[(String | Symbol), untyped]?, ?stream_yielder: Enumerator::Yielder?) -> Riffer::Agent::Response
+  # @rbs agent: Riffer::Agent
+  # @rbs tags: Hash[(String | Symbol), untyped]?
+  # @rbs stream_yielder: Enumerator::Yielder?
+  # @rbs return: Riffer::Agent::Response
   def run_loop(agent, tags: {}, stream_yielder: nil)
     tags = default_tags(agent).merge(normalize_tags(tags))
     Riffer::Tracing.in_span(
@@ -49,7 +60,10 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Enumerator::Yielder?, ?Hash[String, String]) -> Riffer::Agent::Response
+  # @rbs agent: Riffer::Agent
+  # @rbs stream_yielder: Enumerator::Yielder?
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Riffer::Agent::Response
   def execute_run(agent, stream_yielder, tags = {})
     all_modifications = [] #: Array[Riffer::Guardrails::Modification]
     run_usage = nil #: Riffer::Providers::TokenUsage?
@@ -138,7 +152,10 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Enumerator::Yielder, ?Hash[String, String]) -> Riffer::Messages::Assistant
+  # @rbs agent: Riffer::Agent
+  # @rbs stream_yielder: Enumerator::Yielder
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Riffer::Messages::Assistant
   def accumulate_streamed_response(agent, stream_yielder, tags = {})
     # Text deltas between two non-text events form one text part.
     parts = [] #: Array[String | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
@@ -191,7 +208,15 @@ module Riffer::Agent::Run
 
   # TextDone is the adapter's authoritative full text, so it wins over the deltas.
   #--
-  #: (Array[String | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart], String?) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs parts: Array[String
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs final_text: String?
+  # @rbs return: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
   def streamed_parts(parts, final_text)
     streamed_text = parts.grep(String).join
     if final_text && final_text != streamed_text
@@ -208,7 +233,10 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Enumerator::Yielder?, Array[Riffer::Guardrails::Modification], Array[Riffer::Guardrails::Modification]) -> void
+  # @rbs stream_yielder: Enumerator::Yielder?
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs new_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs return: void
   def record_modifications!(stream_yielder, all_modifications, new_modifications)
     all_modifications.concat(new_modifications)
     return unless stream_yielder
@@ -219,7 +247,13 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Enumerator::Yielder?, Riffer::Guardrails::Tripwire, Array[Riffer::Guardrails::Modification], ?token_usage: Riffer::Providers::TokenUsage?, ?steps: Integer) -> Riffer::Agent::Response
+  # @rbs agent: Riffer::Agent
+  # @rbs stream_yielder: Enumerator::Yielder?
+  # @rbs tripwire: Riffer::Guardrails::Tripwire
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs steps: Integer
+  # @rbs return: Riffer::Agent::Response
   def tripwire_response(agent, stream_yielder, tripwire, all_modifications, token_usage: nil, steps: 0)
     stream_yielder << Riffer::StreamEvents::GuardrailTripwire.new(tripwire) if stream_yielder
     build_response(
@@ -234,7 +268,12 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Array[Riffer::Guardrails::Modification], ?interrupted: bool, ?interrupt_reason: (String | Symbol)?, **untyped) -> Riffer::Agent::Response
+  # @rbs agent: Riffer::Agent
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs interrupted: bool
+  # @rbs interrupt_reason: (String | Symbol)?
+  # @rbs **extra: untyped
+  # @rbs return: Riffer::Agent::Response
   def final_response(agent, all_modifications, interrupted: false, interrupt_reason: nil, **extra)
     message = agent.session.final_assistant_message
     result = agent.structured_output && structured_output_result(agent, message)
@@ -251,7 +290,11 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Messages::Assistant?, Riffer::Agent::StructuredOutput::Result?, interrupted: bool, interrupt_reason: (String | Symbol)?) -> Riffer::Agent::Outcome
+  # @rbs message: Riffer::Messages::Assistant?
+  # @rbs result: Riffer::Agent::StructuredOutput::Result?
+  # @rbs interrupted: bool
+  # @rbs interrupt_reason: (String | Symbol)?
+  # @rbs return: Riffer::Agent::Outcome
   def final_outcome(message, result, interrupted:, interrupt_reason:)
     finish_reason = message&.finish_reason
     # Precedence follows the order things happened: a stopped loop beats the
@@ -270,7 +313,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, ?Hash[String, String]) -> Riffer::Messages::Assistant
+  # @rbs agent: Riffer::Agent
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Riffer::Messages::Assistant
   def call_llm(agent, tags = {})
     agent.provider.generate_text(
       messages: agent.session.messages,
@@ -281,7 +326,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, ?Hash[String, String]) -> Enumerator[Riffer::StreamEvents::Base, void]
+  # @rbs agent: Riffer::Agent
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Enumerator[Riffer::StreamEvents::Base, void]
   def call_llm_stream(agent, tags = {})
     agent.provider.stream_text(
       messages: agent.session.messages,
@@ -292,7 +339,13 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Riffer::Messages::Assistant, on_usage: ^(Riffer::Providers::TokenUsage?) -> void, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?, ?tags: Hash[String, String]) -> void
+  # @rbs agent: Riffer::Agent
+  # @rbs assistant_message: Riffer::Messages::Assistant
+  # @rbs on_usage: ^(Riffer::Providers::TokenUsage?) -> void
+  # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
+  # @rbs tags: Hash[String, String]
+  # @rbs return: void
   def execute_tool_calls(
     agent,
     assistant_message,
@@ -340,7 +393,8 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: () { () -> void } -> {reason: untyped}?
+  # @rbs &: () -> void
+  # @rbs return: {reason: untyped}?
   def interruption
     reason = catch(:riffer_interrupt) do
       yield
@@ -350,7 +404,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Array[singleton(Riffer::Tool)]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Array[singleton(Riffer::Tool)]
   def loaded_tools(messages, deferred_tools)
     return [] if deferred_tools.empty?
 
@@ -361,7 +417,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Riffer::Tools::Response) -> Riffer::Tools::Response
+  # @rbs agent: Riffer::Agent
+  # @rbs result: Riffer::Tools::Response
+  # @rbs return: Riffer::Tools::Response
   def reject_invalid_load(agent, result)
     invalid = result.loaded_tools.map(&:name) - agent.deferred_tools.map(&:name)
     return result if invalid.empty?
@@ -374,7 +432,11 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, (^(Riffer::StreamEvents::Base) -> void)?, ^(Riffer::Providers::TokenUsage?) -> void, ?Hash[String, String]) -> void
+  # @rbs agent: Riffer::Agent
+  # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
+  # @rbs on_usage: ^(Riffer::Providers::TokenUsage?) -> void
+  # @rbs tags: Hash[String, String]
+  # @rbs return: void
   def execute_pending_tool_calls(agent, on_event, on_usage, tags = {})
     assistant_message, pending = agent.session.pending_tool_calls
     return unless assistant_message
@@ -390,7 +452,13 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Symbol, Enumerator::Yielder?, Array[Riffer::Guardrails::Modification], ?Hash[String, String]) { (Riffer::Guardrails::Tripwire) -> void } -> void
+  # @rbs agent: Riffer::Agent
+  # @rbs phase: Symbol
+  # @rbs stream_yielder: Enumerator::Yielder?
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs tags: Hash[String, String]
+  # @rbs &: (Riffer::Guardrails::Tripwire) -> void
+  # @rbs return: void
   def run_input_guardrails(agent, phase, stream_yielder, all_modifications, tags = {})
     guardrails = agent.config.guardrails_for(phase)
     return if guardrails.empty?
@@ -403,7 +471,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Hash[String, String]) -> void
+  # @rbs agent: Riffer::Agent
+  # @rbs tags: Hash[String, String]
+  # @rbs return: void
   def download_files(agent, tags)
     user_messages = agent.session.messages.grep(Riffer::Messages::User) #: Array[Riffer::Messages::User]
     pending = {} #: Hash[Riffer::Messages::User::FilePart, Symbol]
@@ -433,7 +503,13 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Riffer::Messages::Assistant, Enumerator::Yielder?, Array[Riffer::Guardrails::Modification], ?Hash[String, String]) { (Riffer::Guardrails::Tripwire) -> void } -> untyped
+  # @rbs agent: Riffer::Agent
+  # @rbs response: Riffer::Messages::Assistant
+  # @rbs stream_yielder: Enumerator::Yielder?
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs tags: Hash[String, String]
+  # @rbs &: (Riffer::Guardrails::Tripwire) -> void
+  # @rbs return: untyped
   def run_after_guardrails(agent, response, stream_yielder, all_modifications, tags = {})
     guardrails = agent.config.guardrails_for(:after)
     return response if guardrails.empty?
@@ -451,7 +527,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Riffer::Messages::Assistant?) -> Riffer::Agent::StructuredOutput::Result?
+  # @rbs agent: Riffer::Agent
+  # @rbs message: Riffer::Messages::Assistant?
+  # @rbs return: Riffer::Agent::StructuredOutput::Result?
   def structured_output_result(agent, message)
     return unless message
 
@@ -459,7 +537,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, ?Hash[String, String]) -> Hash[Symbol, untyped]
+  # @rbs agent: Riffer::Agent
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[Symbol, untyped]
   def merged_model_options(agent, tags = {})
     opts = agent.config.model_options.dup
     opts[:structured_output] = agent.structured_output if agent.structured_output
@@ -478,24 +558,24 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent) -> Hash[String, String]
+  # @rbs agent: Riffer::Agent
+  # @rbs return: Hash[String, String]
   def default_tags(agent)
     { "kind" => "agent", "agent" => agent.identifier }
   end
 
   #--
-  #: (
-  #    Riffer::Agent,
-  #    String,
-  #    outcome: Riffer::Agent::Outcome,
-  #    ?tripwire: Riffer::Guardrails::Tripwire?,
-  #    ?modifications: Array[Riffer::Guardrails::Modification],
-  #    ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart],
-  #    ?structured_output: Hash[Symbol, untyped]?,
-  #    ?token_usage: Riffer::Providers::TokenUsage?,
-  #    ?steps: Integer,
-  #    ?model: String?
-  #  ) -> Riffer::Agent::Response
+  # @rbs agent: Riffer::Agent
+  # @rbs content: String
+  # @rbs outcome: Riffer::Agent::Outcome
+  # @rbs tripwire: Riffer::Guardrails::Tripwire?
+  # @rbs modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs structured_output: Hash[Symbol, untyped]?
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs steps: Integer
+  # @rbs model: String?
+  # @rbs return: Riffer::Agent::Response
   def build_response(
     agent,
     content,
@@ -524,7 +604,10 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?) -> void
+  # @rbs agent: Riffer::Agent
+  # @rbs prompt: String?
+  # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  # @rbs return: void
   def append_user_message(agent, prompt, files: nil)
     # The provider needs text to anchor the attachments.
     raise Riffer::ArgumentError, "files: requires a prompt" if files && !files.empty? && prompt.nil?
@@ -535,7 +618,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, Riffer::Providers::TokenUsage?) -> void
+  # @rbs agent: Riffer::Agent
+  # @rbs usage: Riffer::Providers::TokenUsage?
+  # @rbs return: void
   def track_token_usage(agent, usage)
     return unless usage
 
@@ -543,7 +628,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Providers::TokenUsage?, Riffer::Providers::TokenUsage?) -> Riffer::Providers::TokenUsage?
+  # @rbs current: Riffer::Providers::TokenUsage?
+  # @rbs usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Providers::TokenUsage?
   def sum_usage(current, usage)
     return current unless usage
 
@@ -551,7 +638,9 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent, ?Hash[String, String]) -> Hash[String, untyped]
+  # @rbs agent: Riffer::Agent
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[String, untyped]
   def run_span_attributes(agent, tags = {})
     {
       "gen_ai.operation.name" => "invoke_agent",
@@ -562,7 +651,8 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Hash[(String | Symbol), untyped]?) -> Hash[String, String]
+  # @rbs tags: Hash[(String | Symbol), untyped]?
+  # @rbs return: Hash[String, String]
   def normalize_tags(tags)
     return {} if tags.nil?
 
@@ -576,13 +666,16 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Hash[String, String]) -> Hash[String, String]
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[String, String]
   def tag_attributes(tags)
     tags.transform_keys { |key| "riffer.tag.#{key}" }
   end
 
   #--
-  #: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Riffer::Agent::Response) -> void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs response: Riffer::Agent::Response
+  # @rbs return: void
   def record_run_outcome(span, response)
     span.set_attribute("riffer.steps", response.steps)
     Riffer::Tracing.record_usage(span, response.token_usage)
@@ -604,7 +697,8 @@ module Riffer::Agent::Run
   end
 
   #--
-  #: (Riffer::Agent::Outcome) -> String?
+  # @rbs outcome: Riffer::Agent::Outcome
+  # @rbs return: String?
   def interrupt_reason_attribute(outcome)
     case outcome.reason
     when :max_steps then Riffer::Agent::INTERRUPT_MAX_STEPS.to_s

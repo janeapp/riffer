@@ -3,13 +3,17 @@
 
 class Riffer::Providers::Azure < Riffer::Providers::OpenAI
   #--
-  #: () -> String
+  # @rbs return: String
   def self.semconv_provider_name
     "azure.ai.openai"
   end
 
   #--
-  #: (?api_key: String?, ?endpoint: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  # @rbs api_key: String?
+  # @rbs endpoint: String?
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize(api_key: nil, endpoint: nil, client: nil, catalog: nil)
     super(client: client, catalog: catalog)
     @constructor_settings = string_settings(api_key: api_key, endpoint: endpoint)
@@ -18,13 +22,13 @@ class Riffer::Providers::Azure < Riffer::Providers::OpenAI
   private
 
   #--
-  #: () -> Riffer::Config::Azure
+  # @rbs return: Riffer::Config::Azure
   def config_section
     Riffer.config.azure
   end
 
   #--
-  #: () -> Riffer::Providers::Azure::Client
+  # @rbs return: Riffer::Providers::Azure::Client
   def build_client
     # Only Azure's own settings, never OPENAI_API_KEY or OPENAI_BASE_URL, so an OpenAI key is never sent to Azure.
     api_key = resolve_setting(:api_key, env: "AZURE_OPENAI_API_KEY")
@@ -40,7 +44,7 @@ class Riffer::Providers::Azure < Riffer::Providers::OpenAI
 
   # Azure resolves and decrypts reasoning items only within the resource that produced them.
   #--
-  #: () -> String
+  # @rbs return: String
   def reasoning_format
     "azure-openai-v1"
   end

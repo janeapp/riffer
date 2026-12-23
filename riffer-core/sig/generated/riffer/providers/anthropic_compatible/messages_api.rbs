@@ -17,86 +17,111 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   REASONING_FORMAT: String
 
   # --
-  # : (?String?) -> singleton(Riffer::Skills::Adapter)
-  def self.skills_adapter: (?String?) -> singleton(Riffer::Skills::Adapter)
+  #  @rbs (?String? _model) -> singleton(Riffer::Skills::Adapter)
+  def self.skills_adapter: (?String? _model) -> singleton(Riffer::Skills::Adapter)
 
   # URL sources take only images and PDFs, so riffer downloads text files.
   # --
-  # : (Riffer::Messages::User::FilePart) -> Symbol
-  def file_delivery: (Riffer::Messages::User::FilePart) -> Symbol
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Symbol
+  def file_delivery: (Riffer::Messages::User::FilePart file) -> Symbol
 
   private
 
   # --
-  # : (Symbol) -> Hash[Symbol, untyped]
-  def default_reasoning_options: (Symbol) -> Hash[Symbol, untyped]
+  #  @rbs level: Symbol
+  #  @rbs return: Hash[Symbol, untyped]
+  def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
   # Relative to the client's base URL.
   # --
-  # : (String?, stream: bool) -> String
-  def messages_path: (String?, stream: bool) -> String
+  # @rbs (String? _model, stream: bool) -> String
+  def messages_path: (String? _model, stream: bool) -> String
 
   # --
-  # : (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
-  def request_body: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs stream: bool
+  #  @rbs return: Hash[Symbol, untyped]
+  def request_body: (Hash[Symbol, untyped] params, stream: bool) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
 
   # The done events cover the whole turn, so they wait until every paused
   # response has been continued.
   # --
-  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
-  def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
 
   # --
-  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> Hash[Symbol, untyped]
-  def stream_message: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> Hash[Symbol, untyped]
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: Hash[Symbol, untyped]
+  def stream_message: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> Hash[Symbol, untyped]
 
   # To resume a paused turn, resend the same request with the paused response's
   # content array appended as an assistant message, copied as-is and with nothing after it.
   # --
-  # : (Hash[Symbol, untyped]) { (Hash[Symbol, untyped]) -> Hash[Symbol, untyped] } -> Hash[Symbol, untyped]
-  def continue_paused_turn: (Hash[Symbol, untyped]) { (Hash[Symbol, untyped]) -> Hash[Symbol, untyped] } -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs &: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def continue_paused_turn: (Hash[Symbol, untyped] params) { (Hash[Symbol, untyped]) -> Hash[Symbol, untyped] } -> Hash[Symbol, untyped]
 
   # Each request is billed for its own input and output, so the counts add up.
   # A nil count in the later response would replace the running total, so it's dropped.
   # --
-  # : (Hash[Symbol, untyped]?, Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]?
-  def merge_usage: (Hash[Symbol, untyped]?, Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]?
+  # @rbs first: Hash[Symbol, untyped]?
+  # @rbs second: Hash[Symbol, untyped]?
+  # @rbs return: Hash[Symbol, untyped]?
+  def merge_usage: (Hash[Symbol, untyped]? first, Hash[Symbol, untyped]? second) -> Hash[Symbol, untyped]?
 
   # Claude signs each thinking block over every block before it in the turn, so
   # the blocks go back in the order they came.
   # --
-  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # The block is kept only when it carries citations, which point into the
   # search results and go back with the text.
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::TextPart
-  def text_part: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::TextPart
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant::TextPart
+  def text_part: (Hash[Symbol, untyped] block) -> Riffer::Messages::Assistant::TextPart
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Riffer::Providers::TokenUsage?
+  def extract_token_usage: (Hash[Symbol, untyped] response) -> Riffer::Providers::TokenUsage?
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
 
   # --
-  # : (Hash[Symbol, untyped]) -> String?
-  def extract_model: (Hash[Symbol, untyped]) -> String?
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: String?
+  def extract_model: (Hash[Symbol, untyped] response) -> String?
 
   # --
-  # : (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
-  def content_blocks: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def content_blocks: (Hash[Symbol, untyped] response) -> Array[Hash[Symbol, untyped]]
 
   # --
-  # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs model: String?
+  #  @rbs options: Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
+  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
 
   # Top-level cache_control places one breakpoint, on the last block, and a
   # request reads cache only where an earlier request placed one. A breakpoint
@@ -105,68 +130,91 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # caller's value keeps both breakpoints on one ttl, as the API requires.
   # Deferred tools reject cache_control.
   # --
-  # : (Array[Hash[Symbol, untyped]]?, Array[Hash[Symbol, untyped]], untyped) -> void
-  def apply_prefix_cache_breakpoint: (Array[Hash[Symbol, untyped]]?, Array[Hash[Symbol, untyped]], untyped) -> void
+  # @rbs system: Array[Hash[Symbol, untyped]]?
+  # @rbs client_tools: Array[Hash[Symbol, untyped]]
+  # @rbs cache_control: untyped
+  # @rbs return: void
+  def apply_prefix_cache_breakpoint: (Array[Hash[Symbol, untyped]]? system, Array[Hash[Symbol, untyped]] client_tools, untyped cache_control) -> void
 
   # --
-  # : (Hash[String, untyped]) -> Hash[Symbol, untyped]?
-  def request_metadata: (Hash[String, untyped]) -> Hash[Symbol, untyped]?
+  #  @rbs tags: Hash[String, untyped]
+  #  @rbs return: Hash[Symbol, untyped]?
+  def request_metadata: (Hash[String, untyped] tags) -> Hash[Symbol, untyped]?
 
   # --
-  # : (untyped) -> Hash[Symbol, untyped]
-  def web_search_tool: (untyped) -> Hash[Symbol, untyped]
+  #  @rbs web_search: untyped
+  #  @rbs return: Hash[Symbol, untyped]
+  def web_search_tool: (untyped web_search) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Agent::StructuredOutput) -> Hash[Symbol, untyped]
-  def structured_output_config: (Riffer::Agent::StructuredOutput) -> Hash[Symbol, untyped]
+  #  @rbs structured_output: Riffer::Agent::StructuredOutput
+  #  @rbs return: Hash[Symbol, untyped]
+  def structured_output_config: (Riffer::Agent::StructuredOutput structured_output) -> Hash[Symbol, untyped]
 
   # --
-  # : (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
-  def partition_messages: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  #  @rbs return: Hash[Symbol, untyped]
+  def partition_messages: (Array[Riffer::Messages::Base] messages, Array[singleton(Riffer::Tool)] deferred_tools) -> Hash[Symbol, untyped]
 
   # A load goes as tool_reference blocks alone, since the API rejects them mixed
   # with text. Only this request's deferred tools are referenced: the API rejects
   # a reference to a tool missing from +tools+, and a restored history may name
   # tools the agent no longer defers.
   # --
-  # : (Riffer::Messages::Tool, Array[String]) -> (String | Array[Hash[Symbol, untyped]])
-  def tool_result_content: (Riffer::Messages::Tool, Array[String]) -> (String | Array[Hash[Symbol, untyped]])
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs deferred_names: Array[String]
+  # @rbs return: String | Array[Hash[Symbol, untyped]]
+  def tool_result_content: (Riffer::Messages::Tool message, Array[String] deferred_names) -> (String | Array[Hash[Symbol, untyped]])
 
   # --
-  # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
-  def convert_assistant: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
+  #  @rbs message: Riffer::Messages::Assistant
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_assistant: (Riffer::Messages::Assistant message) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart, String?) -> Hash[Symbol, untyped]?
-  def convert_part: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart, String?) -> Hash[Symbol, untyped]?
+  #  @rbs part: Riffer::Messages::Assistant::TextPart
+  #     | Riffer::Messages::Assistant::ReasoningPart
+  #     | Riffer::Messages::Assistant::ToolCall
+  #     | Riffer::Messages::Assistant::ServerToolPart
+  #  @rbs model: String?
+  #  @rbs return: Hash[Symbol, untyped]?
+  def convert_part: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart part, String? model) -> Hash[Symbol, untyped]?
 
   # The API rejects text blocks that are empty or only whitespace.
   # --
-  # : (Riffer::Messages::Assistant::TextPart) -> Hash[Symbol, untyped]?
-  def convert_text_part: (Riffer::Messages::Assistant::TextPart) -> Hash[Symbol, untyped]?
+  # @rbs part: Riffer::Messages::Assistant::TextPart
+  # @rbs return: Hash[Symbol, untyped]?
+  def convert_text_part: (Riffer::Messages::Assistant::TextPart part) -> Hash[Symbol, untyped]?
 
   # --
-  # : (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
-  def convert_reasoning_part: (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
+  #  @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_reasoning_part: (Riffer::Messages::Assistant::ReasoningPart part) -> Hash[Symbol, untyped]
 
   # Claude's signatures are the same in Converse and the Messages API. Other
   # Bedrock models return signed or encrypted reasoning under the same tag, and
   # the API rejects the whole request over it, so the turn must be Claude's.
   # --
-  # : (Riffer::Messages::Assistant::ReasoningPart, String?) -> Hash[Symbol, untyped]?
-  def convert_converse_reasoning_part: (Riffer::Messages::Assistant::ReasoningPart, String?) -> Hash[Symbol, untyped]?
+  # @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  # @rbs model: String?
+  # @rbs return: Hash[Symbol, untyped]?
+  def convert_converse_reasoning_part: (Riffer::Messages::Assistant::ReasoningPart part, String? model) -> Hash[Symbol, untyped]?
 
   # --
-  # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-  def convert_file_part: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  #  @rbs file: Riffer::Messages::User::FilePart
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_file_part: (Riffer::Messages::User::FilePart file) -> Hash[Symbol, untyped]
 
   # Base64 document sources take only PDFs and text sources only text/plain,
   # so every text type goes as text/plain.
   # --
-  # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-  def text_source: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Hash[Symbol, untyped]
+  def text_source: (Riffer::Messages::User::FilePart file) -> Hash[Symbol, untyped]
 
   # --
-  # : (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
-  def convert_tool: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  #  @rbs tool: singleton(Riffer::Tool)
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_tool: (singleton(Riffer::Tool) tool) -> Hash[Symbol, untyped]
 end

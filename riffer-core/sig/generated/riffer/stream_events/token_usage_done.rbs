@@ -4,10 +4,12 @@ class Riffer::StreamEvents::TokenUsageDone < Riffer::StreamEvents::Base
   attr_reader token_usage: Riffer::Providers::TokenUsage
 
   # --
-  # : (token_usage: Riffer::Providers::TokenUsage, ?role: Symbol) -> void
+  #  @rbs token_usage: Riffer::Providers::TokenUsage
+  #  @rbs role: Symbol
+  #  @rbs return: void
   def initialize: (token_usage: Riffer::Providers::TokenUsage, ?role: Symbol) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

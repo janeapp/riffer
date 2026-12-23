@@ -14,7 +14,9 @@ class Riffer::Agent::Outcome
   attr_reader :detail #: String? # @dynamic detail
 
   #--
-  #: (reason: Symbol, ?detail: String?) -> void
+  # @rbs reason: Symbol
+  # @rbs detail: String?
+  # @rbs return: void
   def initialize(reason:, detail: nil)
     unless VALUES.include?(reason)
       raise Riffer::ArgumentError, "reason must be one of #{VALUES.inspect}, got #{reason.inspect}"
@@ -25,7 +27,7 @@ class Riffer::Agent::Outcome
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def success?
     reason == :completed
   end

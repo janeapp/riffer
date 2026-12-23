@@ -13,7 +13,8 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   }.freeze #: Hash[singleton(Riffer::Messages::Assistant::TextPart) | singleton(Riffer::Messages::Assistant::ReasoningPart) | singleton(Riffer::Messages::Assistant::ToolCall) | singleton(Riffer::Messages::Assistant::ServerToolPart), Symbol]
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Assistant)) -> Riffer::Messages::Assistant
+  # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Assistant
+  # @rbs return: Riffer::Messages::Assistant
   def self.from_hash(msg)
     return msg if msg.is_a?(Riffer::Messages::Assistant)
 
@@ -33,7 +34,15 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   end
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart)) -> (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart)
+  # @rbs part: Hash[Symbol, untyped]
+  #    | Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart
+  # @rbs return: Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart
   def self.part_from_hash(part)
     return part unless part.is_a?(Hash)
 
@@ -71,7 +80,21 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   # Without +parts:+, the parts are built in a fixed order: reasoning, then the content as one
   # text part, then tool calls.
   #--
-  #: (?String?, ?id: String?, ?parts: Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]?, ?tool_calls: Array[Riffer::Messages::Assistant::ToolCall], ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart], ?token_usage: Riffer::Providers::TokenUsage?, ?structured_output: Hash[Symbol, untyped]?, ?finish_reason: Symbol?, ?finish_reason_raw: String?, ?provider_metadata: Hash[String, String], ?model: String?) -> void
+  # @rbs content: String?
+  # @rbs id: String?
+  # @rbs parts: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]?
+  # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs structured_output: Hash[Symbol, untyped]?
+  # @rbs finish_reason: Symbol?
+  # @rbs finish_reason_raw: String?
+  # @rbs provider_metadata: Hash[String, String]
+  # @rbs model: String?
+  # @rbs return: void
   def initialize(
     content = nil,
     id: nil,
@@ -111,38 +134,39 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   end
 
   #--
-  #: () -> Symbol
+  # @rbs return: Symbol
   def role
     :assistant
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def structured_output?
     !@structured_output.nil?
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def has_tool_calls?
     !@tool_calls.empty?
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def reasoning?
     !@reasoning.empty?
   end
 
   #--
-  #: () -> String?
+  # @rbs return: String?
   def reasoning_text
     texts = reasoning.filter_map { |part| part.text if REASONING_TEXT_TYPES.include?(part.type) }
     texts.empty? ? nil : texts.join("\n\n")
   end
 
   #--
-  #: (Riffer::Messages::Assistant) -> Riffer::Messages::Assistant
+  # @rbs other: Riffer::Messages::Assistant
+  # @rbs return: Riffer::Messages::Assistant
   def +(other)
     merged_provider_metadata = provider_metadata.merge(other.provider_metadata)
     unless [self, other].all? { |message| described_by_fields?(message) }
@@ -160,7 +184,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role } #: Hash[Symbol, untyped]
     hash[:id] = id if id
@@ -177,7 +201,13 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   private
 
   #--
-  #: (String?, Array[Riffer::Messages::Assistant::ToolCall], Array[Riffer::Messages::Assistant::ReasoningPart]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs content: String?
+  # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs return: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
   def default_parts(content, tool_calls, reasoning)
     parts = [] #: Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
     parts.concat(reasoning)
@@ -186,7 +216,8 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   end
 
   #--
-  #: (Riffer::Messages::Assistant) -> bool
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs return: bool
   def described_by_fields?(message)
     message.parts == default_parts(message.content, message.tool_calls, message.reasoning)
   end

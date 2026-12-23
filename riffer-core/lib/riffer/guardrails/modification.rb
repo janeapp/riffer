@@ -7,7 +7,10 @@ class Riffer::Guardrails::Modification
   attr_reader :message_indices #: Array[Integer] # @dynamic message_indices
 
   #--
-  #: (guardrail: singleton(Riffer::Guardrail), phase: Symbol, message_indices: Array[Integer]) -> void
+  # @rbs guardrail: singleton(Riffer::Guardrail)
+  # @rbs phase: Symbol
+  # @rbs message_indices: Array[Integer]
+  # @rbs return: void
   def initialize(guardrail:, phase:, message_indices:)
     @guardrail = guardrail
     @phase = phase
@@ -15,7 +18,7 @@ class Riffer::Guardrails::Modification
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
       guardrail: guardrail.name,

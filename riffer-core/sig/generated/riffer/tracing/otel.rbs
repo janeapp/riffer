@@ -12,64 +12,74 @@ class Riffer::Tracing::Otel
     @otel_span: untyped
 
     # --
-    # : (untyped) -> void
-    def initialize: (untyped) -> void
+    #  @rbs otel_span: untyped
+    #  @rbs return: void
+    def initialize: (untyped otel_span) -> void
 
     # --
-    # : (String, untyped) -> void
-    def set_attribute: (String, untyped) -> void
+    #  @rbs key: String
+    #  @rbs value: untyped
+    #  @rbs return: void
+    def set_attribute: (String key, untyped value) -> void
 
     # --
-    # : (String, ?attributes: Hash[String, untyped]?) -> void
-    def add_event: (String, ?attributes: Hash[String, untyped]?) -> void
+    #  @rbs name: String
+    #  @rbs attributes: Hash[String, untyped]?
+    #  @rbs return: void
+    def add_event: (String name, ?attributes: Hash[String, untyped]?) -> void
 
     # --
-    # : (Exception) -> void
-    def record_exception: (Exception) -> void
+    #  @rbs exception: Exception
+    #  @rbs return: void
+    def record_exception: (Exception exception) -> void
 
     # --
-    # : (?String) -> void
-    def error!: (?String) -> void
+    #  @rbs description: String
+    #  @rbs return: void
+    def error!: (?String description) -> void
 
     # --
-    # : () -> bool
+    #  @rbs return: bool
     def recording?: () -> bool
   end
 
   # Returns +nil+ so resolution falls back to NoOp.
   # --
-  # : (?provider: untyped) -> Riffer::Tracing::Otel?
+  # @rbs provider: untyped
+  # @rbs return: Riffer::Tracing::Otel?
   def self.build: (?provider: untyped) -> Riffer::Tracing::Otel?
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def self.available?: () -> bool
 
   # opentelemetry-api is undeclared, so this is the only protection against
   # an incompatible API.
   # --
-  # : (Gem::Version) -> bool
-  def self.supported?: (Gem::Version) -> bool
+  # @rbs version: Gem::Version
+  # @rbs return: bool
+  def self.supported?: (Gem::Version version) -> bool
 
   # --
-  # : () -> Gem::Version?
+  #  @rbs return: Gem::Version?
   private def self.api_version: () -> Gem::Version?
 
   @tracer: untyped
 
   # --
-  # : (provider: untyped) -> void
+  #  @rbs provider: untyped
+  #  @rbs return: void
   def initialize: (provider: untyped) -> void
 
   # --
-  # : [R] (String, attributes: Hash[String, untyped]?, kind: Symbol) { (Riffer::Tracing::Otel::Span) -> R } -> R
-  def in_span: [R] (String, attributes: Hash[String, untyped]?, kind: Symbol) { (Riffer::Tracing::Otel::Span) -> R } -> R
+  #  @rbs [R] (String name, attributes: Hash[String, untyped]?, kind: Symbol) { (Riffer::Tracing::Otel::Span) -> R } -> R
+  def in_span: [R] (String name, attributes: Hash[String, untyped]?, kind: Symbol) { (Riffer::Tracing::Otel::Span) -> R } -> R
 
   # --
-  # : () -> untyped
+  #  @rbs return: untyped
   def current_context: () -> untyped
 
   # --
-  # : [R] (untyped) { () -> R } -> R
-  def with_context: [R] (untyped) { () -> R } -> R
+  #  @rbs [R] (untyped context) { () -> R } -> R
+  def with_context: [R] (untyped context) { () -> R } -> R
 end

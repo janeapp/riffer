@@ -17,7 +17,9 @@ module Riffer::Deprecation
   @reported = Set.new
 
   #--
-  #: (id: Symbol, message: String) -> void
+  # @rbs id: Symbol
+  # @rbs message: String
+  # @rbs return: void
   def warn(id:, message:)
     return if Fiber[ALLOWED_KEY] || Riffer.config.silenced_deprecations.include?(id)
 
@@ -37,7 +39,7 @@ module Riffer::Deprecation
   end
 
   #--
-  #: [T] () { () -> T } -> T
+  # @rbs [T] () { () -> T } -> T
   def allow
     previous = Fiber[ALLOWED_KEY] #: bool?
     # Fiber storage is inherited by threads and fibers spawned inside the block,
@@ -53,7 +55,8 @@ module Riffer::Deprecation
   private
 
   #--
-  #: (Event) -> bool
+  # @rbs event: Event
+  # @rbs return: bool
   def first_report?(event)
     !@mutex.synchronize { @reported.add?([event.id, event.location]) }.nil?
   end

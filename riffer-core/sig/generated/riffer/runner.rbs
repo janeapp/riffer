@@ -2,6 +2,9 @@
 
 class Riffer::Runner
   # --
-  # : (Array[untyped], context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
-  def map: (Array[untyped], context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
+  #  @rbs items: Array[untyped]
+  #  @rbs context: Riffer::Agent::Context?
+  #  @rbs &block: (untyped) -> untyped
+  #  @rbs return: Array[untyped]
+  def map: (Array[untyped] items, context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
 end

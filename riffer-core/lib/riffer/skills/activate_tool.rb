@@ -12,7 +12,9 @@ class Riffer::Skills::ActivateTool < Riffer::Tool
   end
 
   #--
-  #: (context: Riffer::Agent::Context?, name: String) -> Riffer::Tools::Response
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs name: String
+  # @rbs return: Riffer::Tools::Response
   def call(context:, name:)
     skills_context = context&.skills
     return error("Skills not configured") unless skills_context
@@ -27,7 +29,8 @@ class Riffer::Skills::ActivateTool < Riffer::Tool
   private
 
   #--
-  #: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
   def already_active_message(name)
     "Skill '#{name}' is already active. Its instructions are already available in your context."
   end

@@ -14,65 +14,87 @@ class Riffer::Tool
   DEFAULT_TIMEOUT: Integer
 
   # --
-  # : (?String?) -> String?
-  def self.description: (?String?) -> String?
+  #  @rbs value: String?
+  #  @rbs return: String?
+  def self.description: (?String? value) -> String?
 
   # --
-  # : (?String?) -> String
-  def self.identifier: (?String?) -> String
+  #  @rbs value: String?
+  #  @rbs return: String
+  def self.identifier: (?String? value) -> String
 
   # --
-  # : (?String?) -> String
-  def self.name: (?String?) -> String
+  #  @rbs value: String?
+  #  @rbs return: String
+  def self.name: (?String? value) -> String
 
   # --
-  # : (?(Integer | Float)?) -> (Integer | Float)
-  def self.timeout: (?(Integer | Float)?) -> (Integer | Float)
+  #  @rbs value: (Integer | Float)?
+  #  @rbs return: Integer | Float
+  def self.timeout: (?(Integer | Float)? value) -> (Integer | Float)
 
   # --
-  # : () ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
+  #  @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+  #  @rbs return: Riffer::Params?
   def self.params: () ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
 
   # --
-  # : (?strict: bool) -> Hash[Symbol, untyped]
+  #  @rbs strict: bool
+  #  @rbs return: Hash[Symbol, untyped]
   def self.parameters_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
   # --
-  # : () -> bool
+  # @rbs return: bool
   def self.strict_schema?: () -> bool
 
   # --
-  # : (?strict: bool) -> Hash[Symbol, untyped]
+  #  @rbs strict: bool
+  #  @rbs return: Hash[Symbol, untyped]
   def self.to_tool_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   # --
-  # : () -> true
+  #  @rbs return: true
   def self.validate_as_tool!: () -> true
 
   private def self.empty_schema: () -> untyped
 
   # --
-  # : (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response
-  def call: (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response
+  #  @rbs context: Riffer::Agent::Context?
+  #  @rbs **kwargs: untyped
+  #  @rbs return: Riffer::Tools::Response
+  def call: (context: Riffer::Agent::Context?, **untyped kwargs) -> Riffer::Tools::Response
 
   # --
-  # : (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
-  def text: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  #  @rbs *results: untyped
+  #  @rbs token_usage: Riffer::Providers::TokenUsage?
+  #  @rbs **pairs: untyped
+  #  @rbs return: Riffer::Tools::Response
+  def text: (*untyped results, ?token_usage: Riffer::Providers::TokenUsage?, **untyped pairs) -> Riffer::Tools::Response
 
   # --
-  # : (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
-  def json: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  #  @rbs *results: untyped
+  #  @rbs token_usage: Riffer::Providers::TokenUsage?
+  #  @rbs **pairs: untyped
+  #  @rbs return: Riffer::Tools::Response
+  def json: (*untyped results, ?token_usage: Riffer::Providers::TokenUsage?, **untyped pairs) -> Riffer::Tools::Response
 
   # --
-  # : (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
-  def load_tools: (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  #  @rbs tools: Array[singleton(Riffer::Tool)]
+  #  @rbs token_usage: Riffer::Providers::TokenUsage?
+  #  @rbs return: Riffer::Tools::Response
+  def load_tools: (Array[singleton(Riffer::Tool)] tools, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
   # --
-  # : (String, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
-  def error: (String, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  #  @rbs message: String
+  #  @rbs type: Symbol
+  #  @rbs token_usage: Riffer::Providers::TokenUsage?
+  #  @rbs return: Riffer::Tools::Response
+  def error: (String message, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
   # --
-  # : (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response
-  def call_with_validation: (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response
+  #  @rbs context: Riffer::Agent::Context?
+  #  @rbs **kwargs: untyped
+  #  @rbs return: Riffer::Tools::Response
+  def call_with_validation: (context: Riffer::Agent::Context?, **untyped kwargs) -> Riffer::Tools::Response
 end

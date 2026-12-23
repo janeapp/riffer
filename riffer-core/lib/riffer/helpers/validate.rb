@@ -7,7 +7,9 @@ module Riffer::Helpers::Validate
   # The error names the class, not the value, so a misassigned secret never
   # lands in a log.
   #--
-  #: (untyped, attribute: String) -> String?
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: String?
   def optional_string(value, attribute:)
     return value if value.nil? || value.is_a?(String)
 
@@ -15,7 +17,9 @@ module Riffer::Helpers::Validate
   end
 
   #--
-  #: (untyped, attribute: String) -> String
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: String
   def model_id(value, attribute:)
     segments = value.to_s.split("/", 2)
     valid = value.is_a?(String) && segments.length == 2 && segments.none? { |segment| segment.strip.empty? }

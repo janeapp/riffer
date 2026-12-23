@@ -14,18 +14,24 @@ class Riffer::Evals::ScenarioResult
   attr_reader token_usage: Riffer::Providers::TokenUsage?
 
   # --
-  # : (input: String, output: String, ground_truth: String?, results: Array[Riffer::Evals::Result], ?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  #  @rbs input: String
+  #  @rbs output: String
+  #  @rbs ground_truth: String?
+  #  @rbs results: Array[Riffer::Evals::Result]
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs token_usage: Riffer::Providers::TokenUsage?
+  #  @rbs return: void
   def initialize: (input: String, output: String, ground_truth: String?, results: Array[Riffer::Evals::Result], ?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?) -> void
 
   # --
-  # : () -> Hash[singleton(Riffer::Evals::Evaluator), Float]
+  #  @rbs return: Hash[singleton(Riffer::Evals::Evaluator), Float]
   def scores: () -> Hash[singleton(Riffer::Evals::Evaluator), Float]
 
   # --
-  # : () -> Riffer::Providers::TokenUsage?
+  #  @rbs return: Riffer::Providers::TokenUsage?
   def evaluator_token_usage: () -> Riffer::Providers::TokenUsage?
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

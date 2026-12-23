@@ -14,14 +14,15 @@ class Riffer::Providers::AnthropicVertex < Riffer::Providers::AnthropicCompatibl
   VALID_MODEL_PATTERN = /\A[a-zA-Z0-9._@-]+\z/ #: Regexp
 
   #--
-  #: () -> String
+  # @rbs return: String
   def self.semconv_provider_name
     "gcp.vertex_ai"
   end
 
   # Agent Platform rejects URL sources, so riffer downloads the file and sends it inline.
   #--
-  #: (Riffer::Messages::User::FilePart) -> Symbol
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Symbol
   def file_delivery(file)
     file.text? ? :bytes : :base64
   end
@@ -31,28 +32,33 @@ class Riffer::Providers::AnthropicVertex < Riffer::Providers::AnthropicCompatibl
   # Agent Platform takes the API version in the body, in place of the
   # anthropic-version header. Override in a subclass to send another version.
   #--
-  #: () -> String
+  # @rbs return: String
   def anthropic_version
     DEFAULT_ANTHROPIC_VERSION
   end
 
   # The model goes in the URL rather than the body.
   #--
-  #: (String?, stream: bool) -> String
+  # @rbs model: String?
+  # @rbs stream: bool
+  # @rbs return: String
   def messages_path(model, stream:)
     validate_model!(model)
     "publishers/anthropic/models/#{model}:#{stream ? 'streamRawPredict' : 'rawPredict'}"
   end
 
   #--
-  #: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs stream: bool
+  # @rbs return: Hash[Symbol, untyped]
   def request_body(params, stream:)
     body = { anthropic_version: anthropic_version, **params.except(:model) }
     stream ? body.merge(stream: true) : body
   end
 
   #--
-  #: (String?) -> void
+  # @rbs model: String?
+  # @rbs return: void
   def validate_model!(model)
     return if model.is_a?(String) && model.match?(VALID_MODEL_PATTERN)
 

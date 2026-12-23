@@ -25,22 +25,21 @@ class Riffer::Agent::Config
   attr_reader :guardrails #: Hash[Symbol, Array[Hash[Symbol, untyped]]] # @dynamic guardrails
 
   #--
-  #: (
-  #    ?identifier: String?,
-  #    ?model: (String | Proc)?,
-  #    ?instructions: (String | Proc)?,
-  #    ?model_options: Hash[Symbol, untyped],
-  #    ?structured_output: Riffer::Params?,
-  #    ?structured_output_strategy: Symbol,
-  #    ?max_steps: Numeric?,
-  #    ?reasoning: (Symbol | String)?,
-  #    ?tools_config: (Array[singleton(Riffer::Tool)] | Proc)?,
-  #    ?deferred_tools_config: (Array[singleton(Riffer::Tool)] | Proc)?,
-  #    ?deferred_tools_strategy: Symbol,
-  #    ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?,
-  #    ?skills_config: Riffer::Skills::Config?,
-  #    ?guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]
-  #  ) -> void
+  # @rbs identifier: String?
+  # @rbs model: (String | Proc)?
+  # @rbs instructions: (String | Proc)?
+  # @rbs model_options: Hash[Symbol, untyped]
+  # @rbs structured_output: Riffer::Params?
+  # @rbs structured_output_strategy: Symbol
+  # @rbs max_steps: Numeric?
+  # @rbs reasoning: (Symbol | String)?
+  # @rbs tools_config: (Array[singleton(Riffer::Tool)] | Proc)?
+  # @rbs deferred_tools_config: (Array[singleton(Riffer::Tool)] | Proc)?
+  # @rbs deferred_tools_strategy: Symbol
+  # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs skills_config: Riffer::Skills::Config?
+  # @rbs guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]
+  # @rbs return: void
   def initialize(
     identifier: nil,
     model: nil,
@@ -74,13 +73,15 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: (untyped) -> String?
+  # @rbs value: untyped
+  # @rbs return: String?
   def identifier=(value)
     @identifier = value&.to_s
   end
 
   #--
-  #: (Riffer::Params?) -> Riffer::Params?
+  # @rbs value: Riffer::Params?
+  # @rbs return: Riffer::Params?
   def structured_output=(value)
     unless value.nil? || value.is_a?(Riffer::Params)
       raise Riffer::ArgumentError, "structured_output must be a Riffer::Params"
@@ -90,7 +91,8 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: (Symbol) -> Symbol
+  # @rbs value: Symbol
+  # @rbs return: Symbol
   def structured_output_strategy=(value)
     unless STRUCTURED_OUTPUT_STRATEGIES.include?(value)
       raise Riffer::ArgumentError,
@@ -101,7 +103,8 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: (Symbol) -> Symbol
+  # @rbs value: Symbol
+  # @rbs return: Symbol
   def deferred_tools_strategy=(value)
     unless DEFERRED_TOOLS_STRATEGIES.include?(value)
       raise Riffer::ArgumentError,
@@ -112,7 +115,8 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: ((Symbol | String)?) -> Symbol?
+  # @rbs value: (Symbol | String)?
+  # @rbs return: Symbol?
   def reasoning=(value)
     level = value&.to_s&.to_sym
     unless level.nil? || REASONING_LEVELS.include?(level)
@@ -123,7 +127,7 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: () -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
+  # @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   def tool_runtime
     # Resolved here rather than at construction so a copy can tell an inherited
     # runtime from a defaulted one.
@@ -131,7 +135,8 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: ((singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)) -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
+  # @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
+  # @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   def tool_runtime=(value)
     valid = (value.is_a?(Class) && value < Riffer::Tools::Runtime) ||
             value.is_a?(Riffer::Tools::Runtime) || value.is_a?(Proc)
@@ -144,21 +149,26 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: ((String | Proc)?) -> (String | Proc)?
+  # @rbs value: (String | Proc)?
+  # @rbs return: (String | Proc)?
   def model=(value)
     validate_string_or_proc!(value, "model")
     @model = value
   end
 
   #--
-  #: ((String | Proc)?) -> (String | Proc)?
+  # @rbs value: (String | Proc)?
+  # @rbs return: (String | Proc)?
   def instructions=(value)
     validate_string_or_proc!(value, "instructions")
     @instructions = value
   end
 
   #--
-  #: (Symbol, klass: singleton(Riffer::Guardrail), ?options: Hash[Symbol, untyped]) -> void
+  # @rbs phase: Symbol
+  # @rbs klass: singleton(Riffer::Guardrail)
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: void
   def add_guardrail(phase, klass:, options: {})
     valid_phases = [*Riffer::Guardrails::PHASES, :around]
     raise Riffer::ArgumentError, "Invalid guardrail phase: #{phase}" unless valid_phases.include?(phase)
@@ -182,7 +192,8 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: (Symbol) -> Array[Hash[Symbol, untyped]]
+  # @rbs phase: Symbol
+  # @rbs return: Array[Hash[Symbol, untyped]]
   def guardrails_for(phase)
     @guardrails[phase] || []
   end
@@ -190,7 +201,8 @@ class Riffer::Agent::Config
   private
 
   #--
-  #: (Riffer::Agent::Config) -> void
+  # @rbs source: Riffer::Agent::Config
+  # @rbs return: void
   def initialize_copy(source)
     super
     # A shallow copy would share collections, letting a declaration on either
@@ -204,7 +216,9 @@ class Riffer::Agent::Config
   end
 
   #--
-  #: (untyped, String) -> void
+  # @rbs value: untyped
+  # @rbs name: String
+  # @rbs return: void
   def validate_string_or_proc!(value, name)
     return if value.nil? || value.is_a?(Proc)
     raise Riffer::ArgumentError, "#{name} must be a String" unless value.is_a?(String)

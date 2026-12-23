@@ -7,48 +7,57 @@ module Riffer::Registrable : Class
   @explicit_registrations: Hash[String, Class]?
 
   # --
-  # : (String | Symbol) -> Class?
-  def find: (String | Symbol) -> Class?
+  #  @rbs identifier: String | Symbol
+  #  @rbs return: Class?
+  def find: (String | Symbol identifier) -> Class?
 
   # --
-  # : () -> Array[Class]
+  #  @rbs return: Array[Class]
   def all: () -> Array[Class]
 
   # --
-  # : (Class) -> void
-  def register: (Class) -> void
+  #  @rbs klass: Class
+  #  @rbs return: void
+  def register: (Class klass) -> void
 
   # --
-  # : (Class) -> void
-  def unregister: (Class) -> void
+  #  @rbs klass: Class
+  #  @rbs return: void
+  def unregister: (Class klass) -> void
 
   private
 
   # --
-  # : (Class) -> void
-  def inherited: (Class) -> void
+  #  @rbs subclass: Class
+  #  @rbs return: void
+  def inherited: (Class subclass) -> void
 
   # --
-  # : () -> Hash[String, Class]
+  #  @rbs return: Hash[String, Class]
   def identifier_registry: () -> Hash[String, Class]
 
   # --
-  # : () -> Hash[String, Class]
+  #  @rbs return: Hash[String, Class]
   def explicit_registrations: () -> Hash[String, Class]
 
   # --
-  # : () -> Hash[String, Class]
+  #  @rbs return: Hash[String, Class]
   def build_identifier_registry: () -> Hash[String, Class]
 
   # --
-  # : (Class) -> bool
-  def live?: (Class) -> bool
+  #  @rbs subclass: Class
+  #  @rbs return: bool
+  def live?: (Class subclass) -> bool
 
   # --
-  # : (Class) -> String
-  def identifier_key: (Class) -> String
+  #  @rbs klass: Class
+  #  @rbs return: String
+  def identifier_key: (Class klass) -> String
 
   # --
-  # : (String, Class, Class) -> void
-  def raise_duplicate_identifier!: (String, Class, Class) -> void
+  #  @rbs key: String
+  #  @rbs existing: Class
+  #  @rbs klass: Class
+  #  @rbs return: void
+  def raise_duplicate_identifier!: (String key, Class existing, Class klass) -> void
 end

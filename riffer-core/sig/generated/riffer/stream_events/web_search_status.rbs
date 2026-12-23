@@ -9,10 +9,14 @@ class Riffer::StreamEvents::WebSearchStatus < Riffer::StreamEvents::Base
   attr_reader query: String?
 
   # --
-  # : (String, ?url: String?, ?query: String?, ?role: Symbol) -> void
-  def initialize: (String, ?url: String?, ?query: String?, ?role: Symbol) -> void
+  #  @rbs status: String
+  #  @rbs url: String?
+  #  @rbs query: String?
+  #  @rbs role: Symbol
+  #  @rbs return: void
+  def initialize: (String status, ?url: String?, ?query: String?, ?role: Symbol) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

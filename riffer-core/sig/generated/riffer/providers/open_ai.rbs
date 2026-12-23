@@ -4,47 +4,55 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   WEB_SEARCH_TOOL_TYPE: String
 
   # --
-  # : () -> String
+  #  @rbs return: String
   def self.semconv_provider_name: () -> String
 
   # --
-  # : (?api_key: String?, ?base_url: String?, ?organization: String?, ?project: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  #  @rbs api_key: String?
+  #  @rbs base_url: String?
+  #  @rbs organization: String?
+  #  @rbs project: String?
+  #  @rbs client: untyped
+  #  @rbs catalog: Riffer::Catalog?
+  #  @rbs return: void
   def initialize: (?api_key: String?, ?base_url: String?, ?organization: String?, ?project: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
   private
 
   # --
-  # : () -> untyped
+  #  @rbs return: untyped
   def client: () -> untyped
 
   # --
-  # : () -> Riffer::Config::OpenAI
+  #  @rbs return: Riffer::Config::OpenAI
   def config_section: () -> Riffer::Config::OpenAI
 
   # --
-  # : () -> Riffer::Providers::OpenAI::Client
+  #  @rbs return: Riffer::Providers::OpenAI::Client
   def build_client: () -> Riffer::Providers::OpenAI::Client
 
   # A key with access to several organizations or projects bills its default one unless these name another.
   # --
-  # : () -> Hash[String, String]
+  # @rbs return: Hash[String, String]
   def account_headers: () -> Hash[String, String]
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.
   # --
-  # : () -> String
+  # @rbs return: String
   def reasoning_format: () -> String
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def native_deferred_tools?: () -> bool
 
   # --
-  # : (String) -> Hash[Symbol, untyped]
-  def user_id_params: (String) -> Hash[Symbol, untyped]
+  #  @rbs user_id: String
+  #  @rbs return: Hash[Symbol, untyped]
+  def user_id_params: (String user_id) -> Hash[Symbol, untyped]
 
   # --
-  # : (untyped) -> Hash[Symbol, untyped]
-  def web_search_tool: (untyped) -> Hash[Symbol, untyped]
+  #  @rbs web_search: untyped
+  #  @rbs return: Hash[Symbol, untyped]
+  def web_search_tool: (untyped web_search) -> Hash[Symbol, untyped]
 end

@@ -31,14 +31,15 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   REASONING_FORMAT = "anthropic-messages-v1" #: String
 
   #--
-  #: (?String?) -> singleton(Riffer::Skills::Adapter)
+  # @rbs (?String? _model) -> singleton(Riffer::Skills::Adapter)
   def self.skills_adapter(_model = nil)
     Riffer::Skills::XmlAdapter
   end
 
   # URL sources take only images and PDFs, so riffer downloads text files.
   #--
-  #: (Riffer::Messages::User::FilePart) -> Symbol
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Symbol
   def file_delivery(file)
     file.text? ? :bytes : :url
   end
@@ -46,7 +47,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   private
 
   #--
-  #: (Symbol) -> Hash[Symbol, untyped]
+  # @rbs level: Symbol
+  # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options(level)
     return { thinking: { type: "disabled" } } if level == :off
 
@@ -55,19 +57,22 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # Relative to the client's base URL.
   #--
-  #: (String?, stream: bool) -> String
+  # @rbs (String? _model, stream: bool) -> String
   def messages_path(_model, stream:)
     "v1/messages"
   end
 
   #--
-  #: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs stream: bool
+  # @rbs return: Hash[Symbol, untyped]
   def request_body(params, stream:)
     stream ? params.merge(stream: true) : params
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def execute_generate(params)
     continue_paused_turn(params) do |request|
       client.post(messages_path(request[:model], stream: false), request_body(request, stream: false))
@@ -77,7 +82,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # The done events cover the whole turn, so they wait until every paused
   # response has been continued.
   #--
-  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def execute_stream(params, yielder)
     message = continue_paused_turn(params) { |request| stream_message(request, yielder) }
 
@@ -89,7 +96,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: Hash[Symbol, untyped]
   def stream_message(params, yielder)
     stream = Stream.new(tools: @current_tools)
     decoder = Riffer::Wire::SSE.new
@@ -104,7 +113,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # To resume a paused turn, resend the same request with the paused response's
   # content array appended as an assistant message, copied as-is and with nothing after it.
   #--
-  #: (Hash[Symbol, untyped]) { (Hash[Symbol, untyped]) -> Hash[Symbol, untyped] } -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs &: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def continue_paused_turn(params)
     response = yield params
 
@@ -130,7 +141,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # Each request is billed for its own input and output, so the counts add up.
   # A nil count in the later response would replace the running total, so it's dropped.
   #--
-  #: (Hash[Symbol, untyped]?, Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]?
+  # @rbs first: Hash[Symbol, untyped]?
+  # @rbs second: Hash[Symbol, untyped]?
+  # @rbs return: Hash[Symbol, untyped]?
   def merge_usage(first, second)
     return first || second unless first && second
 
@@ -140,7 +153,11 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # Claude signs each thinking block over every block before it in the turn, so
   # the blocks go back in the order they came.
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
   def extract_parts(response)
     content_blocks(response).filter_map do |block|
       case block[:type]
@@ -160,7 +177,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # The block is kept only when it carries citations, which point into the
   # search results and go back with the text.
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Messages::Assistant::TextPart
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant::TextPart
   def text_part(block)
     citations = block[:citations]
     return Riffer::Messages::Assistant::TextPart.new(block[:text].to_s) if citations.nil? || citations.empty?
@@ -169,7 +187,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage(response)
     usage = response[:usage]
     return nil unless usage
@@ -189,7 +208,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason(response)
     raw = response[:stop_reason]
     return nil unless raw
@@ -198,19 +218,24 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> String?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: String?
   def extract_model(response)
     response[:model]
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Hash[Symbol, untyped]]
   def content_blocks(response)
     response[:content] || []
   end
 
   #--
-  #: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs model: String?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def build_request_params(messages, model, options)
     tools = options[:tools]
     deferred_tools = options[:deferred_tools] || []
@@ -267,14 +292,18 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # caller's value keeps both breakpoints on one ttl, as the API requires.
   # Deferred tools reject cache_control.
   #--
-  #: (Array[Hash[Symbol, untyped]]?, Array[Hash[Symbol, untyped]], untyped) -> void
+  # @rbs system: Array[Hash[Symbol, untyped]]?
+  # @rbs client_tools: Array[Hash[Symbol, untyped]]
+  # @rbs cache_control: untyped
+  # @rbs return: void
   def apply_prefix_cache_breakpoint(system, client_tools, cache_control)
     last_prefix_block = system&.last || client_tools.last
     last_prefix_block[:cache_control] = cache_control if last_prefix_block
   end
 
   #--
-  #: (Hash[String, untyped]) -> Hash[Symbol, untyped]?
+  # @rbs tags: Hash[String, untyped]
+  # @rbs return: Hash[Symbol, untyped]?
   def request_metadata(tags)
     # The Messages API's only request-metadata field is metadata.user_id (opaque, no
     # PII); all other tags survive only on spans.
@@ -283,7 +312,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (untyped) -> Hash[Symbol, untyped]
+  # @rbs web_search: untyped
+  # @rbs return: Hash[Symbol, untyped]
   def web_search_tool(web_search)
     tool = { type: WEB_SEARCH_TOOL_TYPE, name: "web_search" } #: Hash[Symbol, untyped]
     tool.merge!(web_search) if web_search.is_a?(Hash)
@@ -291,7 +321,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Riffer::Agent::StructuredOutput) -> Hash[Symbol, untyped]
+  # @rbs structured_output: Riffer::Agent::StructuredOutput
+  # @rbs return: Hash[Symbol, untyped]
   def structured_output_config(structured_output)
     # Strict schema makes optional fields nullable; otherwise Anthropic may
     # return empty strings or whitespace instead of null.
@@ -304,7 +335,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Array[Riffer::Messages::Base], Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Hash[Symbol, untyped]
   def partition_messages(messages, deferred_tools)
     deferred_names = deferred_tools.map(&:name)
     system_prompts = [] #: Array[Hash[Symbol, untyped]]
@@ -347,7 +380,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # a reference to a tool missing from +tools+, and a restored history may name
   # tools the agent no longer defers.
   #--
-  #: (Riffer::Messages::Tool, Array[String]) -> (String | Array[Hash[Symbol, untyped]])
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs deferred_names: Array[String]
+  # @rbs return: String | Array[Hash[Symbol, untyped]]
   def tool_result_content(message, deferred_names)
     names = message.loaded_tools.map(&:name) & deferred_names
     return message.content if names.empty?
@@ -356,13 +391,19 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs return: Hash[Symbol, untyped]
   def convert_assistant(message)
     { role: "assistant", content: message.parts.filter_map { |part| convert_part(part, message.model) } }
   end
 
   #--
-  #: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart, String?) -> Hash[Symbol, untyped]?
+  # @rbs part: Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart
+  # @rbs model: String?
+  # @rbs return: Hash[Symbol, untyped]?
   def convert_part(part, model)
     case part
     when Riffer::Messages::Assistant::TextPart then convert_text_part(part)
@@ -385,7 +426,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # The API rejects text blocks that are empty or only whitespace.
   #--
-  #: (Riffer::Messages::Assistant::TextPart) -> Hash[Symbol, untyped]?
+  # @rbs part: Riffer::Messages::Assistant::TextPart
+  # @rbs return: Hash[Symbol, untyped]?
   def convert_text_part(part)
     return nil if part.text.strip.empty?
 
@@ -396,7 +438,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
+  # @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  # @rbs return: Hash[Symbol, untyped]
   def convert_reasoning_part(part)
     return { type: "redacted_thinking", data: part.data } if part.type == :encrypted
 
@@ -407,7 +450,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # Bedrock models return signed or encrypted reasoning under the same tag, and
   # the API rejects the whole request over it, so the turn must be Claude's.
   #--
-  #: (Riffer::Messages::Assistant::ReasoningPart, String?) -> Hash[Symbol, untyped]?
+  # @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  # @rbs model: String?
+  # @rbs return: Hash[Symbol, untyped]?
   def convert_converse_reasoning_part(part, model)
     return nil unless model && Riffer::Providers::AmazonBedrock::ANTHROPIC_MODEL_PATTERN.match?(model)
 
@@ -419,7 +464,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Hash[Symbol, untyped]
   def convert_file_part(file)
     return { type: "document", source: text_source(file) } if file.text?
 
@@ -437,7 +483,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # Base64 document sources take only PDFs and text sources only text/plain,
   # so every text type goes as text/plain.
   #--
-  #: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Hash[Symbol, untyped]
   def text_source(file)
     text = file.data_bytes.to_s.dup.force_encoding(Encoding::UTF_8)
     raise Riffer::FileEncodingError, "Text file is not valid UTF-8" unless text.valid_encoding?
@@ -446,7 +493,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   #--
-  #: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  # @rbs tool: singleton(Riffer::Tool)
+  # @rbs return: Hash[Symbol, untyped]
   def convert_tool(tool)
     {
       name: encode_tool_name(tool.name),

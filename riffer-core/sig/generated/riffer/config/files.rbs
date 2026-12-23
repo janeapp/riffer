@@ -6,14 +6,16 @@ class Riffer::Config::Files
   attr_reader downloader: untyped
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 
   # --
-  # : (untyped) -> void
-  def allow_downloads=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def allow_downloads=: (untyped value) -> void
 
   # --
-  # : (untyped) -> void
-  def downloader=: (untyped) -> void
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def downloader=: (untyped value) -> void
 end

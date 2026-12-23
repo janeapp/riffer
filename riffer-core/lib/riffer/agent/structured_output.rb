@@ -8,27 +8,30 @@ class Riffer::Agent::StructuredOutput
   attr_reader :strategy #: Symbol # @dynamic strategy
 
   #--
-  #: (Riffer::Params, ?strategy: Symbol) -> void
+  # @rbs params: Riffer::Params
+  # @rbs strategy: Symbol
+  # @rbs return: void
   def initialize(params, strategy: :native)
     @params = params
     @strategy = strategy
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def prompted?
     @strategy == :prompted
   end
 
   #--
-  #: (?strict: bool) -> Hash[Symbol, untyped]
+  # @rbs strict: bool
+  # @rbs return: Hash[Symbol, untyped]
   def json_schema(strict: false)
     @params.to_json_schema(strict: strict)
   end
 
   # Worded for the final answer only, so the model can still call tools first.
   #--
-  #: () -> String
+  # @rbs return: String
   def prompt_instructions
     schema = json_schema
     [
@@ -41,7 +44,8 @@ class Riffer::Agent::StructuredOutput
   end
 
   #--
-  #: (String) -> Riffer::Agent::StructuredOutput::Result
+  # @rbs json_string: String
+  # @rbs return: Riffer::Agent::StructuredOutput::Result
   def parse_and_validate(json_string)
     json, parsed = Riffer::Agent::StructuredOutput::Parser.extract(json_string)
     return Result.new(error: "JSON parse error: no JSON object found in the response") if parsed.nil?
@@ -55,7 +59,8 @@ class Riffer::Agent::StructuredOutput
   private
 
   #--
-  #: (Hash[Symbol, untyped]) -> untyped
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: untyped
   def placeholder(schema)
     return schema[:enum].join(" | ") if schema[:enum]
 

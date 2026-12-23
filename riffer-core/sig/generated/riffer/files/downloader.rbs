@@ -8,25 +8,30 @@ class Riffer::Files::Downloader
   # request goes to exactly the URL it was given.
   module RawQuery
     # --
-    # : (String?) -> Hash[String, nil]
-    def self.decode: (String?) -> Hash[String, nil]
+    #  @rbs query: String?
+    #  @rbs return: Hash[String, nil]
+    def self.decode: (String? query) -> Hash[String, nil]
 
     # --
-    # : (Hash[String, untyped]) -> String
-    def self.encode: (Hash[String, untyped]) -> String
+    #  @rbs params: Hash[String, untyped]
+    #  @rbs return: String
+    def self.encode: (Hash[String, untyped] params) -> String
   end
 
   # --
-  # : (Array[Riffer::Messages::User::FilePart]) -> Array[String]
-  def call: (Array[Riffer::Messages::User::FilePart]) -> Array[String]
+  #  @rbs files: Array[Riffer::Messages::User::FilePart]
+  #  @rbs return: Array[String]
+  def call: (Array[Riffer::Messages::User::FilePart] files) -> Array[String]
 
   private
 
   # --
-  # : (String) -> String
-  def download: (String) -> String
+  #  @rbs url: String
+  #  @rbs return: String
+  def download: (String url) -> String
 
   # --
-  # : (String) -> Faraday::Response
-  def get: (String) -> Faraday::Response
+  #  @rbs url: String
+  #  @rbs return: Faraday::Response
+  def get: (String url) -> Faraday::Response
 end

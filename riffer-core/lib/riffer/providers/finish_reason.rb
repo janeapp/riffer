@@ -9,7 +9,9 @@ class Riffer::Providers::FinishReason
   attr_reader :raw #: String? # @dynamic raw
 
   #--
-  #: (reason: Symbol, ?raw: String?) -> void
+  # @rbs reason: Symbol
+  # @rbs raw: String?
+  # @rbs return: void
   def initialize(reason:, raw: nil)
     unless VALUES.include?(reason)
       raise Riffer::ArgumentError, "reason must be one of #{VALUES.inspect}, got #{reason.inspect}"

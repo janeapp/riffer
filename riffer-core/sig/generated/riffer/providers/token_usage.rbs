@@ -2,8 +2,9 @@
 
 class Riffer::Providers::TokenUsage
   # --
-  # : ((Hash[Symbol, untyped] | Riffer::Providers::TokenUsage)) -> Riffer::Providers::TokenUsage
-  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Providers::TokenUsage) -> Riffer::Providers::TokenUsage
+  #  @rbs usage: Hash[Symbol, untyped] | Riffer::Providers::TokenUsage
+  #  @rbs return: Riffer::Providers::TokenUsage
+  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Providers::TokenUsage usage) -> Riffer::Providers::TokenUsage
 
   # Normalized across providers: includes cache reads and writes.
   attr_reader input_tokens: Integer
@@ -21,30 +22,40 @@ class Riffer::Providers::TokenUsage
   attr_reader cost: Float?
 
   # --
-  # : (input_tokens: Integer, output_tokens: Integer, ?cache_write_tokens: Integer?, ?cache_read_tokens: Integer?, ?cost: Float?) -> void
+  #  @rbs input_tokens: Integer
+  #  @rbs output_tokens: Integer
+  #  @rbs cache_write_tokens: Integer?
+  #  @rbs cache_read_tokens: Integer?
+  #  @rbs cost: Float?
+  #  @rbs return: void
   def initialize: (input_tokens: Integer, output_tokens: Integer, ?cache_write_tokens: Integer?, ?cache_read_tokens: Integer?, ?cost: Float?) -> void
 
   # --
-  # : () -> Integer
+  #  @rbs return: Integer
   def total_tokens: () -> Integer
 
   # --
-  # : (Riffer::Providers::TokenUsage) -> Riffer::Providers::TokenUsage
-  def +: (Riffer::Providers::TokenUsage) -> Riffer::Providers::TokenUsage
+  #  @rbs other: Riffer::Providers::TokenUsage
+  #  @rbs return: Riffer::Providers::TokenUsage
+  def +: (Riffer::Providers::TokenUsage other) -> Riffer::Providers::TokenUsage
 
   # --
-  # : () -> Hash[Symbol, (Integer | Float)]
+  #  @rbs return: Hash[Symbol, (Integer | Float)]
   def to_h: () -> Hash[Symbol, Integer | Float]
 
   private
 
   # --
-  # : (Integer?, Integer?) -> Integer?
-  def add_nullable: (Integer?, Integer?) -> Integer?
+  #  @rbs left: Integer?
+  #  @rbs right: Integer?
+  #  @rbs return: Integer?
+  def add_nullable: (Integer? left, Integer? right) -> Integer?
 
   # nil is absorbing, not zero: one unpriced call makes the run total nil
   # rather than silently under-reporting.
   # --
-  # : (Float?, Float?) -> Float?
-  def add_cost: (Float?, Float?) -> Float?
+  # @rbs left: Float?
+  # @rbs right: Float?
+  # @rbs return: Float?
+  def add_cost: (Float? left, Float? right) -> Float?
 end

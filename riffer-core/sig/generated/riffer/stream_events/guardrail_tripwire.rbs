@@ -4,22 +4,24 @@ class Riffer::StreamEvents::GuardrailTripwire < Riffer::StreamEvents::Base
   attr_reader tripwire: Riffer::Guardrails::Tripwire
 
   # --
-  # : (Riffer::Guardrails::Tripwire, ?role: Symbol) -> void
-  def initialize: (Riffer::Guardrails::Tripwire, ?role: Symbol) -> void
+  #  @rbs tripwire: Riffer::Guardrails::Tripwire
+  #  @rbs role: Symbol
+  #  @rbs return: void
+  def initialize: (Riffer::Guardrails::Tripwire tripwire, ?role: Symbol) -> void
 
   # --
-  # : () -> String
+  #  @rbs return: String
   def reason: () -> String
 
   # --
-  # : () -> Symbol
+  #  @rbs return: Symbol
   def phase: () -> Symbol
 
   # --
-  # : () -> singleton(Riffer::Guardrail)
+  #  @rbs return: singleton(Riffer::Guardrail)
   def guardrail: () -> singleton(Riffer::Guardrail)
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

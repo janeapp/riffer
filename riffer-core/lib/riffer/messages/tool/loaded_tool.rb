@@ -11,7 +11,8 @@ class Riffer::Messages::Tool::LoadedTool
   attr_reader :parameters #: Hash[Symbol, untyped] # @dynamic parameters
 
   #--
-  #: (singleton(Riffer::Tool)) -> Riffer::Messages::Tool::LoadedTool
+  # @rbs tool: singleton(Riffer::Tool)
+  # @rbs return: Riffer::Messages::Tool::LoadedTool
   def self.from_tool(tool)
     # The JSON round trip gives the schema the symbol keys a restored snapshot has, so the two compare equal.
     parameters = JSON.parse(JSON.generate(tool.parameters_schema), symbolize_names: true)
@@ -19,7 +20,8 @@ class Riffer::Messages::Tool::LoadedTool
   end
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Tool::LoadedTool)) -> Riffer::Messages::Tool::LoadedTool
+  # @rbs loaded_tool: Hash[Symbol, untyped] | Riffer::Messages::Tool::LoadedTool
+  # @rbs return: Riffer::Messages::Tool::LoadedTool
   def self.from_hash(loaded_tool)
     return loaded_tool if loaded_tool.is_a?(Riffer::Messages::Tool::LoadedTool)
 
@@ -31,7 +33,10 @@ class Riffer::Messages::Tool::LoadedTool
   end
 
   #--
-  #: (name: String, description: String?, parameters: Hash[Symbol, untyped]) -> void
+  # @rbs name: String
+  # @rbs description: String?
+  # @rbs parameters: Hash[Symbol, untyped]
+  # @rbs return: void
   def initialize(name:, description:, parameters:)
     @name = name
     @description = description
@@ -39,25 +44,27 @@ class Riffer::Messages::Tool::LoadedTool
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { name: name, description: description, parameters: parameters }
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==(other)
     other.is_a?(Riffer::Messages::Tool::LoadedTool) && to_h == other.to_h
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?(other)
     self == other
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def hash
     to_h.hash
   end

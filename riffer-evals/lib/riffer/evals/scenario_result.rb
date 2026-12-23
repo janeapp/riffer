@@ -10,7 +10,13 @@ class Riffer::Evals::ScenarioResult
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
   #--
-  #: (input: String, output: String, ground_truth: String?, results: Array[Riffer::Evals::Result], ?messages: Array[Riffer::Messages::Base], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  # @rbs input: String
+  # @rbs output: String
+  # @rbs ground_truth: String?
+  # @rbs results: Array[Riffer::Evals::Result]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: void
   def initialize(input:, output:, ground_truth:, results:, messages: [], token_usage: nil)
     @input = input
     @output = output
@@ -21,7 +27,7 @@ class Riffer::Evals::ScenarioResult
   end
 
   #--
-  #: () -> Hash[singleton(Riffer::Evals::Evaluator), Float]
+  # @rbs return: Hash[singleton(Riffer::Evals::Evaluator), Float]
   def scores
     acc = {} #: Hash[singleton(Riffer::Evals::Evaluator), Float]
     results.each_with_object(acc) do |result, hash|
@@ -30,13 +36,13 @@ class Riffer::Evals::ScenarioResult
   end
 
   #--
-  #: () -> Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Providers::TokenUsage?
   def evaluator_token_usage
     results.filter_map(&:token_usage).reduce(:+)
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
       input: input,

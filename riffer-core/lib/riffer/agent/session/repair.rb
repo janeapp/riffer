@@ -11,7 +11,8 @@ module Riffer::Agent::Session::Repair
   } #: ^(Riffer::Messages::Assistant::ToolCall) -> Riffer::Tools::Response
 
   #--
-  #: (Array[Riffer::Messages::Base]) -> [Array[Riffer::Messages::Base], Array[String]]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: [Array[Riffer::Messages::Base], Array[String]]
   def fill_orphans(messages)
     result_ids = messages.filter_map { |m| m.tool_call_id if m.is_a?(Riffer::Messages::Tool) }
     filled = [] #: Array[String]
@@ -40,7 +41,8 @@ module Riffer::Agent::Session::Repair
   end
 
   #--
-  #: (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[Riffer::Messages::Base]
   def prune_orphans(messages)
     resume_boundary = (messages.length - 1).downto(0).find do |idx|
       m = messages[idx]

@@ -13,7 +13,7 @@ class Riffer::Config::OpenAI
   attr_accessor :client #: untyped # @dynamic client, client=
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @api_key = nil
     @base_url = nil
@@ -23,25 +23,29 @@ class Riffer::Config::OpenAI
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def api_key=(value)
     @api_key = Riffer::Helpers::Validate.optional_string(value, attribute: "api_key")
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def base_url=(value)
     @base_url = Riffer::Helpers::Validate.optional_string(value, attribute: "base_url")
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def organization=(value)
     @organization = Riffer::Helpers::Validate.optional_string(value, attribute: "organization")
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def project=(value)
     @project = Riffer::Helpers::Validate.optional_string(value, attribute: "project")
   end

@@ -2,42 +2,54 @@
 
 module Riffer::Tracing::Capture
   # --
-  # : (Array[Riffer::Messages::Base]) -> String
-  def input_messages: (Array[Riffer::Messages::Base]) -> String
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs return: String
+  def input_messages: (Array[Riffer::Messages::Base] messages) -> String
 
   # --
-  # : (Array[Riffer::Messages::Base]) -> String?
-  def system_instructions: (Array[Riffer::Messages::Base]) -> String?
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs return: String?
+  def system_instructions: (Array[Riffer::Messages::Base] messages) -> String?
 
   # --
-  # : (content: String?, tool_calls: Array[Riffer::Messages::Assistant::ToolCall], finish_reason: Symbol?) -> String
+  #  @rbs content: String?
+  #  @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  #  @rbs finish_reason: Symbol?
+  #  @rbs return: String
   def output_messages: (content: String?, tool_calls: Array[Riffer::Messages::Assistant::ToolCall], finish_reason: Symbol?) -> String
 
   private
 
   # --
-  # : (Riffer::Messages::Base) -> Hash[Symbol, untyped]?
-  def convert_message: (Riffer::Messages::Base) -> Hash[Symbol, untyped]?
+  #  @rbs message: Riffer::Messages::Base
+  #  @rbs return: Hash[Symbol, untyped]?
+  def convert_message: (Riffer::Messages::Base message) -> Hash[Symbol, untyped]?
 
   # --
-  # : (String?, Array[Riffer::Messages::Assistant::ToolCall]) -> Array[Hash[Symbol, untyped]]
-  def assistant_parts: (String?, Array[Riffer::Messages::Assistant::ToolCall]) -> Array[Hash[Symbol, untyped]]
+  #  @rbs content: String?
+  #  @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def assistant_parts: (String? content, Array[Riffer::Messages::Assistant::ToolCall] tool_calls) -> Array[Hash[Symbol, untyped]]
 
   # --
-  # : (String?) -> Hash[Symbol, untyped]
-  def text_part: (String?) -> Hash[Symbol, untyped]
+  #  @rbs content: String?
+  #  @rbs return: Hash[Symbol, untyped]
+  def text_part: (String? content) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::Assistant::ToolCall) -> Hash[Symbol, untyped]
-  def tool_call_part: (Riffer::Messages::Assistant::ToolCall) -> Hash[Symbol, untyped]
+  #  @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  #  @rbs return: Hash[Symbol, untyped]
+  def tool_call_part: (Riffer::Messages::Assistant::ToolCall tool_call) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-  def file_part: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  #  @rbs file: Riffer::Messages::User::FilePart
+  #  @rbs return: Hash[Symbol, untyped]
+  def file_part: (Riffer::Messages::User::FilePart file) -> Hash[Symbol, untyped]
 
   # Semconv's tool_call part carries arguments as a JSON object, so a string
   # would be double-encoded.
   # --
-  # : (String) -> untyped
-  def parse_arguments: (String) -> untyped
+  # @rbs arguments: String
+  # @rbs return: untyped
+  def parse_arguments: (String arguments) -> untyped
 end

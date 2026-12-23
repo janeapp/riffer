@@ -12,138 +12,189 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   REASONING_FORMAT: String
 
   # --
-  # : (?String?) -> singleton(Riffer::Skills::Adapter)
-  def self.skills_adapter: (?String?) -> singleton(Riffer::Skills::Adapter)
+  #  @rbs model: String?
+  #  @rbs return: singleton(Riffer::Skills::Adapter)
+  def self.skills_adapter: (?String? model) -> singleton(Riffer::Skills::Adapter)
 
   # --
-  # : () -> String
+  #  @rbs return: String
   def self.semconv_provider_name: () -> String
 
   # --
-  # : (?api_token: String?, ?region: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  #  @rbs api_token: String?
+  #  @rbs region: String?
+  #  @rbs client: untyped
+  #  @rbs catalog: Riffer::Catalog?
+  #  @rbs return: void
   def initialize: (?api_token: String?, ?region: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
   # --
-  # : (Riffer::Messages::User::FilePart) -> Symbol
-  def file_delivery: (Riffer::Messages::User::FilePart) -> Symbol
+  #  @rbs file: Riffer::Messages::User::FilePart
+  #  @rbs return: Symbol
+  def file_delivery: (Riffer::Messages::User::FilePart file) -> Symbol
 
   private
 
   # --
-  # : () -> Riffer::Config::AmazonBedrock
+  #  @rbs return: Riffer::Config::AmazonBedrock
   def config_section: () -> Riffer::Config::AmazonBedrock
 
   # --
-  # : () -> untyped
+  #  @rbs return: untyped
   def build_client: () -> untyped
 
   # Claude's fields, since application inference profile ARNs hide the model
   # family; other families need a catalog entry.
   # --
-  # : (Symbol) -> Hash[Symbol, untyped]
-  def default_reasoning_options: (Symbol) -> Hash[Symbol, untyped]
+  # @rbs level: Symbol
+  # @rbs return: Hash[Symbol, untyped]
+  def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
   # --
-  # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs model: String?
+  #  @rbs options: Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
+  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped], untyped) -> void
-  def apply_cache_point: (Hash[Symbol, untyped], untyped) -> void
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs cache_control: untyped
+  #  @rbs return: void
+  def apply_cache_point: (Hash[Symbol, untyped] params, untyped cache_control) -> void
 
   # --
-  # : (untyped) -> Hash[Symbol, untyped]
-  def build_cache_point: (untyped) -> Hash[Symbol, untyped]
+  #  @rbs cache_control: untyped
+  #  @rbs return: Hash[Symbol, untyped]
+  def build_cache_point: (untyped cache_control) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped]) -> untyped
-  def execute_generate: (Hash[Symbol, untyped]) -> untyped
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs return: untyped
+  def execute_generate: (Hash[Symbol, untyped] params) -> untyped
 
   # --
-  # : (untyped) -> Riffer::Providers::TokenUsage?
-  def extract_token_usage: (untyped) -> Riffer::Providers::TokenUsage?
+  #  @rbs response: untyped
+  #  @rbs return: Riffer::Providers::TokenUsage?
+  def extract_token_usage: (untyped response) -> Riffer::Providers::TokenUsage?
 
   # --
-  # : (untyped) -> Riffer::Providers::TokenUsage
-  def build_token_usage: (untyped) -> Riffer::Providers::TokenUsage
+  #  @rbs usage: untyped
+  #  @rbs return: Riffer::Providers::TokenUsage
+  def build_token_usage: (untyped usage) -> Riffer::Providers::TokenUsage
 
   # --
-  # : (untyped) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
+  #  @rbs response: untyped
+  #  @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason: (untyped response) -> Riffer::Providers::FinishReason?
 
   # --
-  # : (untyped) -> Riffer::Providers::FinishReason?
-  def build_finish_reason: (untyped) -> Riffer::Providers::FinishReason?
+  #  @rbs stop_reason: untyped
+  #  @rbs return: Riffer::Providers::FinishReason?
+  def build_finish_reason: (untyped stop_reason) -> Riffer::Providers::FinishReason?
 
   # Claude signs each reasoning block over every block before it in the turn, so
   # the blocks go back in the order they came.
   # --
-  # : (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts: (untyped) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs response: untyped
+  # @rbs return: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (untyped response) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # --
-  # : (untyped) -> Riffer::Messages::Assistant::ReasoningPart?
-  def extract_reasoning_part: (untyped) -> Riffer::Messages::Assistant::ReasoningPart?
+  #  @rbs reasoning: untyped
+  #  @rbs return: Riffer::Messages::Assistant::ReasoningPart?
+  def extract_reasoning_part: (untyped reasoning) -> Riffer::Messages::Assistant::ReasoningPart?
 
   # +redacted_content+ is raw bytes; it is stored Base64-encoded so the part
   # survives JSON persistence.
   # --
-  # : (?text: String?, ?signature: String?, ?redacted_content: String?) -> Riffer::Messages::Assistant::ReasoningPart
+  # @rbs text: String?
+  # @rbs signature: String?
+  # @rbs redacted_content: String?
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart
   def build_reasoning_part: (?text: String?, ?signature: String?, ?redacted_content: String?) -> Riffer::Messages::Assistant::ReasoningPart
 
   # --
-  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
-  def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
 
   # --
-  # : (untyped) -> void
-  def raise_stream_event_error!: (untyped) -> void
+  #  @rbs event: untyped
+  #  @rbs return: void
+  def raise_stream_event_error!: (untyped event) -> void
 
   # --
-  # : (untyped) -> void
-  def raise_if_stream_exception!: (untyped) -> void
+  #  @rbs event: untyped
+  #  @rbs return: void
+  def raise_if_stream_exception!: (untyped event) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_content_block_start_tool_use: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: untyped
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_content_block_start_tool_use: (untyped event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_content_block_delta_text_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: untyped
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_content_block_delta_text_delta: (untyped event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_content_block_delta_tool_use: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: untyped
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_content_block_delta_tool_use: (untyped event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # A reasoning block streams its text in pieces, then its signature (or its
   # redacted bytes) in a delta of its own.
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_reasoning_delta: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs event: untyped
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
+  def handle_reasoning_delta: (untyped event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_reasoning_stop: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs (untyped _event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_reasoning_stop: (untyped _event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_content_block_stop_tool_use: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs (untyped _event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_content_block_stop_tool_use: (untyped _event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_metadata_usage: (untyped, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: untyped
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_metadata_usage: (untyped event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Array[Riffer::Messages::Base]) -> Hash[Symbol, untyped]
-  def partition_messages: (Array[Riffer::Messages::Base]) -> Hash[Symbol, untyped]
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs return: Hash[Symbol, untyped]
+  def partition_messages: (Array[Riffer::Messages::Base] messages) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
-  def convert_assistant_to_bedrock_format: (Riffer::Messages::Assistant) -> Hash[Symbol, untyped]
+  #  @rbs message: Riffer::Messages::Assistant
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_assistant_to_bedrock_format: (Riffer::Messages::Assistant message) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
-  def convert_part_to_bedrock_format: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart) -> Hash[Symbol, untyped]?
+  #  @rbs part: Riffer::Messages::Assistant::TextPart
+  #     | Riffer::Messages::Assistant::ReasoningPart
+  #     | Riffer::Messages::Assistant::ToolCall
+  #     | Riffer::Messages::Assistant::ServerToolPart
+  #  @rbs return: Hash[Symbol, untyped]?
+  def convert_part_to_bedrock_format: (Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart part) -> Hash[Symbol, untyped]?
 
   VALID_TOOL_NAME: Regexp
 
@@ -153,22 +204,28 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # would fail every later request. The toolResult pairs by id, so the placeholder loses nothing.
   # Stripping characters instead could produce a real tool's name.
   # --
-  # : (String) -> String
-  def replayable_tool_name: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
+  def replayable_tool_name: (String name) -> String
 
   # --
-  # : (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
-  def convert_reasoning_part_to_bedrock_format: (Riffer::Messages::Assistant::ReasoningPart) -> Hash[Symbol, untyped]
+  #  @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_reasoning_part_to_bedrock_format: (Riffer::Messages::Assistant::ReasoningPart part) -> Hash[Symbol, untyped]
 
   # --
-  # : (Array[Hash[Symbol, untyped]], Riffer::Messages::Tool) -> void
-  def append_tool_result: (Array[Hash[Symbol, untyped]], Riffer::Messages::Tool) -> void
+  #  @rbs conversation_messages: Array[Hash[Symbol, untyped]]
+  #  @rbs message: Riffer::Messages::Tool
+  #  @rbs return: void
+  def append_tool_result: (Array[Hash[Symbol, untyped]] conversation_messages, Riffer::Messages::Tool message) -> void
 
   # +document_names+ collects the names already used in the request, which
   # Converse requires to be unique across every message.
   # --
-  # : (Riffer::Messages::User::FilePart, Array[String]) -> Hash[Symbol, untyped]
-  def convert_file_part_to_bedrock_format: (Riffer::Messages::User::FilePart, Array[String]) -> Hash[Symbol, untyped]
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs document_names: Array[String]
+  # @rbs return: Hash[Symbol, untyped]
+  def convert_file_part_to_bedrock_format: (Riffer::Messages::User::FilePart file, Array[String] document_names) -> Hash[Symbol, untyped]
 
   DOCUMENT_NAME_LIMIT: Integer
 
@@ -177,16 +234,20 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # +invoice.pdf+ is sent as +invoice+ and a repeated name gets a counter:
   # +invoice (2)+.
   # --
-  # : (String?, Array[String]) -> String
-  def document_name: (String?, Array[String]) -> String
+  # @rbs filename: String?
+  # @rbs document_names: Array[String]
+  # @rbs return: String
+  def document_name: (String? filename, Array[String] document_names) -> String
 
   BEDROCK_FORMAT_MAP: Hash[String, String]
 
   # --
-  # : (String) -> String
-  def bedrock_format: (String) -> String
+  #  @rbs media_type: String
+  #  @rbs return: String
+  def bedrock_format: (String media_type) -> String
 
   # --
-  # : (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
-  def convert_tool_to_bedrock_format: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  #  @rbs tool: singleton(Riffer::Tool)
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_tool_to_bedrock_format: (singleton(Riffer::Tool) tool) -> Hash[Symbol, untyped]
 end
