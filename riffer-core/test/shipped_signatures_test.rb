@@ -31,7 +31,7 @@ describe "shipped RBS signatures" do
 
     assert_empty violations,
                  "Optional-dependency types leaked into shipped RBS. Use an inline body assertion " \
-                 "instead of naming the SDK type in a `#:` signature (see .claude/rules/rbs-inline.md):\n" +
+                 "instead of naming the SDK type in a `#:` signature (see RBS Inline in AGENTS.md):\n" +
                  violations.uniq.join("\n")
   end
 end

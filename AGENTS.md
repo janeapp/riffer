@@ -1,16 +1,57 @@
----
-paths: ["*/lib/**/*.rb", "*/sig/**/*"]
----
+# Riffer
 
-# RBS Inline
+Ruby gem framework for building AI-powered agents with LLM provider adapters.
+
+## Quick Reference
+
+- **Ruby**: 3.3.0+ (CI: 3.3, 3.4, 4.0)
+- **Layout**: each gem lives in its own top-level directory with its own `lib/`, `sig/`, `test/`, gemspec and `CHANGELOG.md`; `riffer-core/` holds the `riffer` gem and `riffer-evals/` the `riffer-evals` add-on. The Gemfile, Rakefile, Steepfile, `.rubocop.yml` and `bin/` wrappers are shared at the repo root — run every command from there (e.g. `bin/test riffer-core/test/riffer/agent_test.rb`)
+- **Lint + Test**: `bin/rake` (runs the default task: test + rubocop + steep:check)
+- **Autoloading**: Zeitwerk (file paths must match module/class names)
+- **Model format**: `provider/model` (e.g., `openai/gpt-4`)
+- **Docs**: when adding a public config option or message attribute, update the matching page in `docs/` (e.g., `docs/CONFIGURATION.md`, `docs/MESSAGES.md`). Adding a NEW page under `docs/` also requires a `docs-site/manifest.yml` entry — the site build fails without one.
+- **Provider bugs**: reproduce bugs in what goes over the wire in the acceptance suite (`riffer-core/test/acceptance/`) and confirm the failure before fixing. Recording is described in `acceptance_helper.rb`
+
+## Commands
+
+All wrappers `exec bundle exec …` under the hood.
+
+| Command         | Description                                  |
+| --------------- | -------------------------------------------- |
+| `bin/rake`      | Default task: test + rubocop + steep:check   |
+| `bin/test`      | Run tests                                    |
+| `bin/lint`      | Check code style (pass `-a` to auto-fix)     |
+| `bin/typecheck` | Run Steep type checker                       |
+| `bin/rbs`       | Generate RBS type signatures                 |
+| `bin/rbs-watch` | Watch and regenerate RBS files               |
+| `bin/docs`      | Build the docs site                          |
+| `bin/build`     | Build the gem package                        |
+| `bin/console`   | Interactive console                          |
+| `bin/setup`     | Install dependencies                         |
+
+`bin/rake <task>` is the escape hatch for any rake task without a named wrapper.
+
+## Comments
+
+Applies to Ruby files: `**/*.rb`, `**/*.rake` and `**/Gemfile`.
+
+A comment exists to explain a **why** when the code itself cannot — never a **how**, and never a restatement of what the code already says. This bar governs all prose, from inline comments to docstrings.
+
+- **The default is no comment.** Names, types, and structure carry the meaning; when they don't, fix them rather than explain them. Delete the comment and read the code cold: if the intent is still recoverable, it stays deleted. Keep only a _why_ the code can't show — a non-local constraint, an external quirk, a deliberate tradeoff, a safety invariant — and put it at the line it explains, not in a header.
+
+- **No history.** A comment describes the present, never how the code got there — no "was X, now Y", no story of the bug that revealed a constraint. State a still-true constraint in the present tense ("the API returns null for empty results — guard").
+
+## RBS Inline
+
+Applies to `*/lib/**/*.rb` and `*/sig/**/*`.
 
 Type annotations are added directly in Ruby source files using [rbs-inline](https://github.com/soutaro/rbs-inline).
 
-## Required Header
+### Required Header
 
 Every `lib/**/*.rb` file in a gem starts with the two-line header `# frozen_string_literal: true` + `# rbs_inline: enabled` — rbs-inline silently skips any file missing the magic comment on line 2.
 
-## Annotation Conventions
+### Annotation Conventions
 
 Use **`# @rbs`** wherever rbs-inline accepts it, and a trailing **`#:`** only where it doesn't.
 
@@ -69,7 +110,7 @@ DEFAULT_MAX_STEPS = 16 #: Integer
 errors = [] #: Array[String]
 ```
 
-## Optional-dependency types (consumer-safe signatures)
+### Optional-dependency types (consumer-safe signatures)
 
 `sig/generated/` ships with the gem and is loaded by downstream projects (`rbs collection` / `rbs -r riffer`). rbs-inline copies a method's annotated types **verbatim** into the shipped sig, so **never name an optional-dependency type in a method's `# @rbs` annotations** — `Aws::*`, `Google::*`, `Async::*`, `Zeitwerk::*`, etc. A consumer who installs riffer without that gem would hit `Cannot find type`, because those providers are pluggable and the gems ship no usable RBS of their own.
 
@@ -94,7 +135,7 @@ end
 
 `riffer-core/test/shipped_signatures_test.rb` enforces this — it fails if any optional-dependency type appears in `sig/generated/` or `sig/manual/`.
 
-### Where stubs and stdlib deps live
+#### Where stubs and stdlib deps live
 
 Dependency signatures come from [`rbs collection`](https://github.com/ruby/gem_rbs_collection): `rbs_collection.yaml` pins the upstream repo to a commit SHA, the gem set is derived from `Gemfile.lock`, and `rbs_collection.lock.yaml` is committed (the installed `.gem_rbs_collection/` is gitignored). Steep auto-detects the config, so the `Steepfile` declares no `library` lines. Stdlib libraries that no gem in `Gemfile.lock` pulls in are hand-listed under `gems:` (`yaml`, `cgi`, `date`, `ipaddr`).
 
@@ -104,7 +145,7 @@ Dependency signatures come from [`rbs collection`](https://github.com/ruby/gem_r
 - `sig/manual/` — hand-written riffer-only signatures that are **safe to ship**, for the few things rbs-inline can't generate _at all_ (mirroring `lib/`). In practice that's `extend self` modules (`riffer/agent/run.rbs`, `riffer/helpers/call_or_value.rbs`), modeling an include applied dynamically (`riffer/tools/toolable.rbs`), and narrowing an inherited private `client` to a riffer-owned transport (`riffer/providers/gemini.rbs`). SDK-free ivars are **not** hand-written here — declare them inline with `# @rbs` (see "Annotation Conventions"). SDK-typed signatures can't ship, so they go in `_private/riffer/providers/` (a `client` narrowed to a vendor SDK client).
 - `sig/manifest.yaml` — declares the **stdlib** RBS the shipped sigs reference (`uri`, `net-http`, `digest`, `ipaddr`) so `rbs -r riffer` resolves them.
 
-## Workflow
+### Workflow
 
 After changing type annotations:
 
