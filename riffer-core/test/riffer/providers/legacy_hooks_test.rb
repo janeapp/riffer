@@ -140,7 +140,7 @@ describe Riffer::Providers::LegacyHooks do
       def build_request_params(messages, model, options) = super(messages, "#{model}-turbo", options)
       def extract_model(_response) = "named"
     end
-    new_override = Module.new { def extract_content(response, request) = "#{super} #{request.model}!" }
+    new_override = Module.new { def extract_content(response, request:) = "#{super} #{request.model}!" }
     provider_class = Class.new(OldHooksProvider) do
       prepend wrapper, old_override, new_override
 
@@ -159,6 +159,40 @@ describe Riffer::Providers::LegacyHooks do
     end
   end
 
+  it "adapts an override that forwards any arguments but no keywords" do
+    provider_class = Class.new(Riffer::Providers::Mock) do
+      def build_request_params(*) = super
+      def execute_generate(*) = super
+      def extract_content(*args) = "#{super}!"
+      def execute_stream(*) = super
+    end
+    provider = build(provider_class, responses: [{ content: "Hi" }, { content: "Hi" }])
+    events = allow_deprecations { provider.stream_text(prompt: "Hi", model: "cheap").to_a }
+
+    expect(generate(provider).content).must_equal "Hi!"
+    expect(events.grep(Riffer::StreamEvents::TextDone).map(&:content)).must_equal ["Hi"]
+  end
+
+  it "adapts an old hook with an extra optional argument" do
+    provider_class = Class.new(Riffer::Providers::Mock) do
+      def extract_content(response, suffix = "!") = "#{super(response)}#{suffix}"
+    end
+
+    expect(generate(build(provider_class, responses: [{ content: "Hi" }])).content).must_equal "Hi!"
+  end
+
+  it "accepts a super call that leaves the braces off the last hash" do
+    provider_class = Class.new(OldHooksProvider) do
+      private
+
+      def build_request_params(messages, model, options) = super(messages, model, **options, top_p: 1)
+      def execute_generate(params) = super(**params, sent: true)
+    end
+    middle = Class.new(provider_class) { def execute_generate(params) = super(**params, wrapped: true) }
+
+    expect(generate(build(middle)).content).must_match(/top_p.*wrapped.*sent/)
+  end
+
   it "adds no more adapters on later calls" do
     provider = build(Class.new(OldHooksProvider) { prepend(Module.new { def execute_generate(*) = super }) })
     ancestors = Array.new(3) do
@@ -171,7 +205,7 @@ describe Riffer::Providers::LegacyHooks do
 
   it "lets a hook with the request call super into an old one" do
     parent = Class.new(Riffer::Providers::Mock) { def extract_content(response) = "#{super} old" }
-    provider_class = Class.new(parent) { def extract_content(response, request) = "#{super} #{request.model}" }
+    provider_class = Class.new(parent) { def extract_content(response, request:) = "#{super} #{request.model}" }
     provider = build(provider_class, responses: [{ content: "Hi" }])
 
     expect(generate(provider).content).must_equal "Hi old cheap"
@@ -185,7 +219,7 @@ describe Riffer::Providers::LegacyHooks do
         yielder << Riffer::StreamEvents::TextDone.new(extract_content(params))
       end
 
-      def extract_content(_response, request) = "moved #{request.model}"
+      def extract_content(_response, request:) = "moved #{request.model}"
     end
     events = allow_deprecations { build(provider_class).stream_text(prompt: "Hi", model: "cheap").to_a }
 
@@ -196,7 +230,7 @@ describe Riffer::Providers::LegacyHooks do
     provider_class = Class.new(OldHooksProvider) do
       private
 
-      def execute_stream(params, yielder, _request)
+      def execute_stream(params, yielder, request:)
         call = extract_tool_calls(params).first
         yielder << Riffer::StreamEvents::ToolCallDone.new(
           item_id: call.call_id, call_id: call.call_id, name: call.name, arguments: call.arguments,
@@ -218,7 +252,7 @@ describe Riffer::Providers::LegacyHooks do
 
   it "lets a parent's old hook call a subclass's hook that takes the request" do
     provider_class = Class.new(OldHooksProvider) do
-      def extract_tool_calls(_response, request)
+      def extract_tool_calls(_response, request:)
         [Riffer::Messages::Assistant::ToolCall.new(call_id: "c_1", name: request.model, arguments: "{}")]
       end
     end
@@ -276,10 +310,11 @@ describe Riffer::Providers::LegacyHooks do
   it "reports nothing for hooks that take the request or any arguments" do
     provider_class = Class.new(Riffer::Providers::Mock) do
       def build_request_params(request) = super(request.with(options: {}))
-      def execute_generate(*) = super
-      def extract_content(response, _request) = "#{super}!"
+      def execute_generate(...) = super.merge(content: "Hi")
+      def extract_model(*, **) = super
+      def extract_content(response, request:) = "#{super}!"
     end
 
-    expect(build(provider_class).generate_text(prompt: "Hi", model: "cheap").content).must_equal "Mock response!"
+    expect(build(provider_class).generate_text(prompt: "Hi", model: "cheap").content).must_equal "Hi!"
   end
 end

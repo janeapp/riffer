@@ -144,15 +144,19 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     { responseFormat: { text: { mimeType: "APPLICATION_JSON", schema: json_schema } } }
   end
 
-  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
-  def execute_generate(params, _request)
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Hash[Symbol, untyped]
+  def execute_generate(params, request:)
     model = params[:model]
     body = params.except(:model)
     client.post(api_path(model, "generateContent"), body)
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String
-  def extract_content(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: String
+  def extract_content(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     return "" unless parts
 
@@ -162,7 +166,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # @rbs response: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response, request)
+  def extract_tool_calls(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     return [] unless parts
 
@@ -178,9 +182,10 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request)
-  #        -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     return [] unless parts
 
@@ -242,22 +247,26 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # @rbs response: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response, request)
+  def extract_token_usage(response, request:)
     usage = response[:usageMetadata]
     return nil unless usage
 
     build_token_usage(usage, request)
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     has_function_call = parts&.any? { |part| part[:functionCall] } || false
     build_finish_reason(response.dig(:candidates, 0, :finishReason), tool_calls: has_function_call)
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String?
-  def extract_model(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: String?
+  def extract_model(response, request:)
     response[:modelVersion]
   end
 
@@ -293,7 +302,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder, request)
+  def execute_stream(params, yielder, request:)
     model = params[:model]
     body = params.except(:model)
 
@@ -342,7 +351,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
       # Every chunk repeats the running totals; the last one holds the final count.
       usage = parsed[:usageMetadata] || usage
-      model_version = extract_model(parsed, request) || model_version
+      model_version = extract_model(parsed, request: request) || model_version
     end
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"

@@ -32,21 +32,21 @@ If you overrode `global_client` to return `nil`, so that a subclass of a built-i
 
 ### Provider hooks receive the request
 
-Provider hooks now receive the call they run for as an immutable `Riffer::Providers::Request` with `messages`, `model`, `tools` and `options`. Riffer no longer keeps the current call on the provider instance, so the built-in providers can be shared across threads. This only affects you if you wrote a provider or override a hook of a built-in one.
+Provider hooks now receive the call they run for as an immutable `Riffer::Providers::Request` with `messages`, `model`, `tools` and `options`. Riffer no longer keeps the current call on the provider instance, so the built-in providers can be shared across threads. `build_request_params` takes it as its only argument, and the other hooks as the `request:` keyword. This only affects you if you wrote a provider or override a hook of a built-in one.
 
-| Before                                           | After                                                  |
-| ------------------------------------------------ | ------------------------------------------------------ |
-| `build_request_params(messages, model, options)` | `build_request_params(request)`                        |
-| `execute_generate(params)`                       | `execute_generate(params, request)`                    |
-| `execute_stream(params, yielder)`                | `execute_stream(params, yielder, request)`             |
-| `extract_token_usage(response)`                  | `extract_token_usage(response, request)`               |
-| `extract_content(response)`                      | `extract_content(response, request)`                   |
-| `extract_tool_calls(response)`                   | `extract_tool_calls(response, request)`                |
-| `extract_parts(response)`                        | `extract_parts(response, request)`                     |
-| `extract_reasoning(response)`                    | `extract_reasoning(response, request)`                 |
-| `extract_finish_reason(response)`                | `extract_finish_reason(response, request)`             |
-| `extract_model(response)`                        | `extract_model(response, request)`                     |
-| `extract_provider_metadata(response, params)`    | `extract_provider_metadata(response, params, request)` |
+| Before                                           | After                                                   |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `build_request_params(messages, model, options)` | `build_request_params(request)`                         |
+| `execute_generate(params)`                       | `execute_generate(params, request:)`                    |
+| `execute_stream(params, yielder)`                | `execute_stream(params, yielder, request:)`             |
+| `extract_token_usage(response)`                  | `extract_token_usage(response, request:)`               |
+| `extract_content(response)`                      | `extract_content(response, request:)`                   |
+| `extract_tool_calls(response)`                   | `extract_tool_calls(response, request:)`                |
+| `extract_parts(response)`                        | `extract_parts(response, request:)`                     |
+| `extract_reasoning(response)`                    | `extract_reasoning(response, request:)`                 |
+| `extract_finish_reason(response)`                | `extract_finish_reason(response, request:)`             |
+| `extract_model(response)`                        | `extract_model(response, request:)`                     |
+| `extract_provider_metadata(response, params)`    | `extract_provider_metadata(response, params, request:)` |
 
 ```ruby
 # Before
@@ -70,13 +70,13 @@ class AcmeProvider < Riffer::Providers::OpenAI
     super(request.with(options: request.options.merge(store: false)))
   end
 
-  def extract_content(response, request)
+  def extract_content(response, request:)
     super.strip
   end
 end
 ```
 
-A hook with the old arguments still works, `super` calls included, and reports the `provider_hook_arguments` deprecation; a later breaking release stops calling hooks that way. You can move one hook at a time, in any order. Until every hook is moved, don't share that provider between threads.
+A hook with the old arguments still works, `super` calls included, and reports the `provider_hook_arguments` deprecation; a later breaking release stops calling hooks that way. An override that forwards everything with `*` counts as one, since it drops the keyword; use `(*, **)` or `(...)`. An override that accepts `**` counts as already moved, so its `super` call has to pass `**` on. You can move one hook at a time, in any order. Until every hook is moved, don't share that provider between threads.
 
 The `@current_tools` and `@current_model` instance variables were never part of the public API, but custom providers read them. They're now set only for a provider that still has a hook with the old arguments, just before such a hook runs. Hooks that aren't in the table, such as `default_reasoning_options`, can't read them. Use `request.tools` and `request.model` instead, and pass the model to `apply_pricing(usage, request.model)` if you call it.
 

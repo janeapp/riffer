@@ -41,11 +41,11 @@ describe Riffer::Providers::OpenAI do
     let(:response) { { status: "completed", output: [], model: "gpt-5.4-mini-2026-03-17" } }
 
     it "reads the model from the response" do
-      expect(provider.send(:extract_model, response, provider_request)).must_equal "gpt-5.4-mini-2026-03-17"
+      expect(provider.send(:extract_model, response, request: provider_request)).must_equal "gpt-5.4-mini-2026-03-17"
     end
 
     it "reads no model from a response without one, so the requested model stands in" do
-      expect(provider.send(:extract_model, response.except(:model), provider_request)).must_be_nil
+      expect(provider.send(:extract_model, response.except(:model), request: provider_request)).must_be_nil
     end
 
     it "streams the finished response's model on FinishReasonDone" do
@@ -428,7 +428,7 @@ describe Riffer::Providers::OpenAI do
           [reasoning_item(id: "rs_1", summary: %w[One Two], content: ["Think"], encrypted_content: "b3Bh")],
         )
 
-        expect(provider.send(:extract_reasoning, response, provider_request).map(&:to_h)).must_equal [
+        expect(provider.send(:extract_reasoning, response, request: provider_request).map(&:to_h)).must_equal [
           { type: :summary, text: "One", id: "rs_1", format: "openai-v1" },
           { type: :summary, text: "Two", id: "rs_1", format: "openai-v1" },
           { type: :text, text: "Think", id: "rs_1", format: "openai-v1" },
@@ -439,13 +439,13 @@ describe Riffer::Providers::OpenAI do
       it "keeps an encrypted part carrying the id when the item has no summary or payload" do
         response = response_with([reasoning_item(id: "rs_1")])
 
-        expect(provider.send(:extract_reasoning, response, provider_request).map(&:to_h)).must_equal [
+        expect(provider.send(:extract_reasoning, response, request: provider_request).map(&:to_h)).must_equal [
           { type: :encrypted, id: "rs_1", format: "openai-v1" },
         ]
       end
 
       it "returns no parts when the response carries no reasoning item" do
-        expect(provider.send(:extract_reasoning, response_with([]), provider_request)).must_equal []
+        expect(provider.send(:extract_reasoning, response_with([]), request: provider_request)).must_equal []
       end
     end
 
@@ -1127,7 +1127,8 @@ describe Riffer::Providers::OpenAI do
       tool_call = { type: "function_call", arguments: "{}", call_id: "call_1", name: "get_weather" }
       response = { output: [message_with_refusal, tool_call, output_message("The answer is 42.")] }
 
-      expect(provider.send(:extract_content, response, provider_request)).must_equal "Let me check. The answer is 42."
+      expect(provider.send(:extract_content, response,
+                           request: provider_request,)).must_equal "Let me check. The answer is 42."
     end
 
     it "yields one TextDone joining every streamed output_text part" do

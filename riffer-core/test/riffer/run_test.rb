@@ -32,11 +32,11 @@ end
 class RunProviderMetadataProvider < Riffer::Providers::Mock
   private
 
-  def extract_provider_metadata(_response, _params, _request)
+  def extract_provider_metadata(_response, _params, request:)
     { "upstream" => "us-east-1" }
   end
 
-  def execute_stream(params, yielder, request)
+  def execute_stream(params, yielder, request:)
     yield_provider_metadata(yielder, { "upstream" => "us-east-1", "zone" => "a" })
     super
     yield_provider_metadata(yielder, {})
@@ -4786,7 +4786,7 @@ describe Riffer::Agent::Run do
 
     it "persists a streamed part that has no format" do
       agent = agent_class.new
-      agent.provider.define_singleton_method(:execute_stream) do |_params, yielder, _request|
+      agent.provider.define_singleton_method(:execute_stream) do |_params, yielder, request:|
         yielder << Riffer::StreamEvents::ReasoningDelta.new("Let me think")
         yield_reasoning_done(yielder, "Let me think")
         yielder << Riffer::StreamEvents::TextDone.new("Answer")

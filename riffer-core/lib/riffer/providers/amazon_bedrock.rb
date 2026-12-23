@@ -176,15 +176,17 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     point
   end
 
-  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> untyped
-  def execute_generate(params, _request)
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: untyped
+  def execute_generate(params, request:)
     client.converse(**params)
   end
 
   # @rbs response: untyped
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response, request)
+  def extract_token_usage(response, request:)
     typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
     build_token_usage(typed_response.usage, request)
   end
@@ -208,8 +210,10 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     )
   end
 
-  # @rbs (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason(response, _request)
+  # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, request:)
     typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
     build_finish_reason(typed_response.stop_reason)
   end
@@ -232,7 +236,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts(response, request)
+  def extract_parts(response, request:)
     typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
     content_blocks = typed_response.output&.message&.content || []
 
@@ -293,7 +297,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder, request)
+  def execute_stream(params, yielder, request:)
     current_state = {
       text: nil,
       tool_call: nil,

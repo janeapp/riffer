@@ -454,8 +454,8 @@ describe Riffer::Providers::Gemini do
       end
 
       it "keeps each signature as an encrypted part tied to its tool call" do
-        tool_calls = provider.send(:extract_tool_calls, signed_response, provider_request)
-        parts = provider.send(:extract_reasoning, signed_response, provider_request)
+        tool_calls = provider.send(:extract_tool_calls, signed_response, request: provider_request)
+        parts = provider.send(:extract_reasoning, signed_response, request: provider_request)
 
         expect(parts.map(&:to_h)).must_equal [
           { type: :encrypted, data: "text-sig", format: format },
@@ -464,7 +464,7 @@ describe Riffer::Providers::Gemini do
       end
 
       it "makes its own call ids and keeps Gemini's on the end" do
-        call_ids = provider.send(:extract_tool_calls, signed_response, provider_request).map(&:call_id)
+        call_ids = provider.send(:extract_tool_calls, signed_response, request: provider_request).map(&:call_id)
 
         expect(call_ids[0]).must_match(/\Agemini_call_\h{24}_call_1\z/)
         expect(call_ids[1]).must_match(/\Agemini_call_\h{24}_call_2\z/)
@@ -473,13 +473,13 @@ describe Riffer::Providers::Gemini do
       it "makes its own call id when Gemini sends none" do
         response = { candidates: [{ content: { parts: [{ functionCall: { name: "get_weather", args: {} } }] } }] }
 
-        call_id = provider.send(:extract_tool_calls, response, provider_request).first.call_id
+        call_id = provider.send(:extract_tool_calls, response, request: provider_request).first.call_id
 
         expect(call_id).must_match(/\Agemini_call_\h{24}\z/)
       end
 
       it "sends Gemini's call id back on each function response" do
-        tool_calls = provider.send(:extract_tool_calls, signed_response, provider_request)
+        tool_calls = provider.send(:extract_tool_calls, signed_response, request: provider_request)
 
         contents = provider.send(:partition_messages, tool_calls.map { |tc| tool_result(tc) })[:contents]
 
@@ -526,8 +526,8 @@ describe Riffer::Providers::Gemini do
         )
         message = Riffer::Messages::Assistant.new(
           "Checking.",
-          tool_calls: provider.send(:extract_tool_calls, signed_response, provider_request),
-          reasoning: provider.send(:extract_reasoning, signed_response, provider_request) + [foreign],
+          tool_calls: provider.send(:extract_tool_calls, signed_response, request: provider_request),
+          reasoning: provider.send(:extract_reasoning, signed_response, request: provider_request) + [foreign],
         )
 
         result = provider.send(:convert_assistant_to_gemini_format, message)
@@ -608,7 +608,7 @@ describe Riffer::Providers::Gemini do
       ]
       response = { candidates: [{ content: { parts: parts } }] }
 
-      expect(provider.send(:extract_reasoning, response, provider_request).map(&:data)).must_equal ["text-sig"]
+      expect(provider.send(:extract_reasoning, response, request: provider_request).map(&:data)).must_equal ["text-sig"]
     end
 
     it "streams no reasoning for search toolCall and toolResponse parts" do
@@ -664,7 +664,7 @@ describe Riffer::Providers::Gemini do
   describe "response model" do
     it "reads modelVersion from the response" do
       model = Riffer::Providers::Gemini.new.send(:extract_model, { modelVersion: "gemini-3.5-flash-lite-001" },
-                                                 provider_request,)
+                                                 request: provider_request,)
 
       expect(model).must_equal "gemini-3.5-flash-lite-001"
     end
@@ -711,7 +711,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20, cachedContentTokenCount: 80 } },
-          provider_request,
+          request: provider_request,
         )
 
         expect(usage.cache_read_tokens).must_equal 80
@@ -722,7 +722,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20 } },
-          provider_request,
+          request: provider_request,
         )
 
         expect(usage.cache_read_tokens).must_be_nil
@@ -735,7 +735,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20, thoughtsTokenCount: 30 } },
-          provider_request,
+          request: provider_request,
         )
 
         expect(usage.output_tokens).must_equal 50
@@ -746,7 +746,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20 } },
-          provider_request,
+          request: provider_request,
         )
 
         expect(usage.output_tokens).must_equal 20

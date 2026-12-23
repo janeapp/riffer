@@ -252,13 +252,13 @@ describe Riffer::Providers::GoogleCloud do
     end
 
     it "tags signatures with the Google Cloud format" do
-      parts = provider.send(:extract_reasoning, response, provider_request)
+      parts = provider.send(:extract_reasoning, response, request: provider_request)
 
       expect(parts.map(&:format)).must_equal ["google-cloud-generate-content-v1"]
     end
 
     it "swaps Gemini Developer API signatures for the placeholder, since Agent Platform rejects them" do
-      tool_call = provider.send(:extract_tool_calls, response, provider_request).first
+      tool_call = provider.send(:extract_tool_calls, response, request: provider_request).first
       developer_api = Riffer::Messages::Assistant::ReasoningPart.new(
         type: :encrypted,
         data: "developer-api-sig",

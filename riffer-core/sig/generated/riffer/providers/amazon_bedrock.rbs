@@ -57,21 +57,25 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # @rbs return: Hash[Symbol, untyped]
   def build_cache_point: (untyped cache_control) -> Hash[Symbol, untyped]
 
-  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> untyped
-  def execute_generate: (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> untyped
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: untyped
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> untyped
 
   # @rbs response: untyped
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage: (untyped response, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (untyped response, request: Riffer::Providers::Request) -> Riffer::Providers::TokenUsage?
 
   # @rbs usage: untyped
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage
   def build_token_usage: (untyped usage, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage
 
-  # @rbs (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason: (untyped response, request: Riffer::Providers::Request) -> Riffer::Providers::FinishReason?
 
   # @rbs stop_reason: untyped
   # @rbs return: Riffer::Providers::FinishReason?
@@ -86,7 +90,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts: (untyped response, Riffer::Providers::Request request) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (untyped response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # @rbs reasoning: untyped
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
@@ -105,7 +109,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, Riffer::Providers::Request request) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) -> void
 
   # @rbs event: untyped
   # @rbs return: void

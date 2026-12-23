@@ -32,16 +32,17 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
   # @rbs return: void
   def replace_hook(hook)
     name = hook.name
-    old_count = Riffer::Providers::LegacyHooks::OLD_ARGUMENT_COUNTS.fetch(name)
     private_hook = owner.private_method_defined?(name, false)
 
     # steep:ignore:start
     # Replaced on the owner, since a module prepended here would run before the ones the owner already has.
     owner.remove_method(name)
-    owner.define_method(name) do |*arguments|
-      next hook.bind_call(self, *arguments) if arguments.size == old_count
+    owner.define_method(name) do |*arguments, request: nil, **options|
+      # An old hook can pass its last hash to +super+ without braces.
+      arguments << options unless options.empty?
+      request = arguments.first if arguments.first.is_a?(Riffer::Providers::Request)
+      next hook.bind_call(self, *arguments) unless request
 
-      request = arguments.last
       @current_request = request
       # Old hooks read these, so a provider that has one can't be shared between threads.
       @current_tools = request.tools
@@ -49,7 +50,7 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
       # Copies, since an old hook could change its options in place.
       arguments = [request.messages.dup, request.model, request.options.dup] if name == :build_request_params
 
-      hook.bind_call(self, *arguments.first(old_count))
+      hook.bind_call(self, *arguments)
     end
     # steep:ignore:end
     owner.send(:private, name) if private_hook

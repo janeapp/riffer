@@ -6,19 +6,19 @@ module Riffer::Providers::LegacyHooks
 
   # @rbs @mutex: Thread::Mutex
 
-  OLD_ARGUMENT_COUNTS = {
-    build_request_params: 3,
-    execute_generate: 1,
-    execute_stream: 2,
-    extract_token_usage: 1,
-    extract_finish_reason: 1,
-    extract_provider_metadata: 2,
-    extract_model: 1,
-    extract_parts: 1,
-    extract_reasoning: 1,
-    extract_content: 1,
-    extract_tool_calls: 1,
-  }.freeze #: Hash[Symbol, Integer]
+  HOOKS = %i[
+    build_request_params
+    execute_generate
+    execute_stream
+    extract_token_usage
+    extract_finish_reason
+    extract_provider_metadata
+    extract_model
+    extract_parts
+    extract_reasoning
+    extract_content
+    extract_tool_calls
+  ].freeze #: Array[Symbol]
 
   @mutex = Mutex.new
 
@@ -31,8 +31,8 @@ module Riffer::Providers::LegacyHooks
 
     Riffer::Deprecation.warn(
       id: :provider_hook_arguments,
-      message: "#{adapters.flat_map(&:hook_names).join(', ')} without the request argument is deprecated and will " \
-               "stop working; take the Riffer::Providers::Request as the last argument, or the only one of " \
+      message: "#{adapters.flat_map(&:hook_names).join(', ')} without the request is deprecated and will stop " \
+               "working; take the Riffer::Providers::Request as the request: keyword, or as the only argument of " \
                "build_request_params (see UPGRADING.md).",
     )
   end
@@ -61,7 +61,7 @@ module Riffer::Providers::LegacyHooks
 
     owner.include(ToOldArguments.new(owner, hooks))
     # A new module each time: Ruby skips an include that a superclass already has.
-    owner.include(ToNewArguments.new(OLD_ARGUMENT_COUNTS.keys))
+    owner.include(ToNewArguments.new(HOOKS))
     owner.include(Pricing)
   end
 
@@ -81,7 +81,7 @@ module Riffer::Providers::LegacyHooks
   def own_hooks(owner)
     return [] if owner.is_a?(ToNewArguments)
 
-    OLD_ARGUMENT_COUNTS.keys.filter_map do |name|
+    HOOKS.filter_map do |name|
       next unless owner.method_defined?(name, false) || owner.private_method_defined?(name, false)
 
       # @type var hook: UnboundMethod?
@@ -95,7 +95,9 @@ module Riffer::Providers::LegacyHooks
   # @rbs hook: UnboundMethod
   # @rbs return: bool
   def old_arguments?(hook)
-    counts = hook.parameters.map(&:first).tally
-    !counts.key?(:rest) && counts.fetch(:req, 0) + counts.fetch(:opt, 0) == OLD_ARGUMENT_COUNTS.fetch(hook.name)
+    types = hook.parameters.map(&:first)
+    return types.count(:req) + types.count(:opt) > 1 if hook.name == :build_request_params
+
+    !types.include?(:keyrest) && !hook.parameters.intersect?([%i[keyreq request], %i[key request]])
   end
 end

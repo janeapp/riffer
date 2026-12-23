@@ -41,8 +41,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs return: Hash[Symbol, untyped]
   def request_body: (Hash[Symbol, untyped] params, stream: bool) -> Hash[Symbol, untyped]
 
-  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
 
   # The done events cover the whole turn, so they wait until every paused
   # response has been continued.
@@ -51,7 +53,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, Riffer::Providers::Request request) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) -> void
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
@@ -84,7 +86,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts: (Hash[Symbol, untyped] response, Riffer::Providers::Request request) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # The block is kept only when it carries citations, which point into the
   # search results and go back with the text.
@@ -96,13 +98,17 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs response: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage: (Hash[Symbol, untyped] response, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Riffer::Providers::TokenUsage?
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Riffer::Providers::FinishReason?
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String?
-  def extract_model: (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: String?
+  def extract_model: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> String?
 
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Array[Hash[Symbol, untyped]]

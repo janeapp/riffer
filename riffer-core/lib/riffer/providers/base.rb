@@ -63,14 +63,16 @@ class Riffer::Providers::Base
     params = build_request_params(request)
 
     in_chat_span(model, messages, options) do |span|
-      response = execute_generate(params, request)
+      response = execute_generate(params, request: request)
 
-      parts = Riffer::Providers::DeferredToolGateway.unwrap_parts(extract_parts(response, request), gateway_tools)
+      parts = Riffer::Providers::DeferredToolGateway.unwrap_parts(
+        extract_parts(response, request: request), gateway_tools,
+      )
       content = parts.filter_map { |part| part.text if part.is_a?(Riffer::Messages::Assistant::TextPart) }.join
       tool_calls = parts.grep(Riffer::Messages::Assistant::ToolCall) #: Array[Riffer::Messages::Assistant::ToolCall]
-      token_usage = extract_token_usage(response, request)
-      finish_reason = extract_finish_reason(response, request)
-      response_model = extract_model(response, request) || model
+      token_usage = extract_token_usage(response, request: request)
+      finish_reason = extract_finish_reason(response, request: request)
+      response_model = extract_model(response, request: request) || model
       structured_output = parse_structured_output(content) if options[:structured_output] && tool_calls.empty?
 
       Riffer::Tracing.record_usage(span, token_usage)
@@ -84,7 +86,7 @@ class Riffer::Providers::Base
         structured_output: structured_output,
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
-        provider_metadata: extract_provider_metadata(response, params, request),
+        provider_metadata: extract_provider_metadata(response, params, request: request),
         model: response_model,
       )
     end
@@ -118,7 +120,8 @@ class Riffer::Providers::Base
         in_chat_span(model, messages, options) do |span|
           sink = span.recording? ? Riffer::Tracing::StreamRecorder.new(yielder) : yielder
           # Outside the recorder, so traces record the unwrapped calls too.
-          execute_stream(params, Riffer::Providers::DeferredToolGateway.unwrapping_sink(sink, gateway_tools), request)
+          unwrapping_sink = Riffer::Providers::DeferredToolGateway.unwrapping_sink(sink, gateway_tools)
+          execute_stream(params, unwrapping_sink, request: request)
           record_stream_outcome(span, sink, model) if sink.is_a?(Riffer::Tracing::StreamRecorder)
         end
       end
@@ -303,7 +306,7 @@ class Riffer::Providers::Base
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: untyped
-  def execute_generate(params, request)
+  def execute_generate(params, request:)
     raise NotImplementedError, "Subclasses must implement #execute_generate"
   end
 
@@ -311,14 +314,14 @@ class Riffer::Providers::Base
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder, request)
+  def execute_stream(params, yielder, request:)
     raise NotImplementedError, "Subclasses must implement #execute_stream"
   end
 
   # @rbs response: untyped
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response, request)
+  def extract_token_usage(response, request:)
     raise NotImplementedError, "Subclasses must implement #extract_token_usage"
   end
 
@@ -407,8 +410,8 @@ class Riffer::Providers::Base
     end
   end
 
-  # @rbs (untyped _response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason(_response, _request)
+  # @rbs (untyped _response, request: Riffer::Providers::Request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason(_response, request:)
     # Optional hook, so providers that don't report a finish reason stay valid.
     nil
   end
@@ -416,13 +419,13 @@ class Riffer::Providers::Base
   # For an adapter that knows more about the response than riffer does, such as which upstream
   # served it. +params+ is the request as sent, for an adapter that decides the upstream from it.
   #
-  # @rbs (untyped _response, Hash[Symbol, untyped] _params, Riffer::Providers::Request _request) -> Hash[String, String]
-  def extract_provider_metadata(_response, _params, _request)
+  # @rbs (untyped _response, Hash[Symbol, untyped] _params, request: Riffer::Providers::Request) -> Hash[String, String]
+  def extract_provider_metadata(_response, _params, request:)
     {}
   end
 
-  # @rbs (untyped _response, Riffer::Providers::Request _request) -> String?
-  def extract_model(_response, _request)
+  # @rbs (untyped _response, request: Riffer::Providers::Request) -> String?
+  def extract_model(_response, request:)
     # Optional hook, so providers that don't report a model stay valid; the requested one stands in.
     nil
   end
@@ -435,16 +438,16 @@ class Riffer::Providers::Base
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts(response, request)
+  def extract_parts(response, request:)
     Riffer::Messages::Assistant.new(
-      extract_content(response, request),
-      tool_calls: extract_tool_calls(response, request),
-      reasoning: extract_reasoning(response, request),
+      extract_content(response, request: request),
+      tool_calls: extract_tool_calls(response, request: request),
+      reasoning: extract_reasoning(response, request: request),
     ).parts
   end
 
-  # @rbs (untyped _response, Riffer::Providers::Request _request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(_response, _request)
+  # @rbs (untyped _response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning(_response, request:)
     # Optional hook, so providers that don't expose replayable reasoning stay valid.
     []
   end
@@ -452,14 +455,14 @@ class Riffer::Providers::Base
   # @rbs response: untyped
   # @rbs request: Riffer::Providers::Request
   # @rbs return: String
-  def extract_content(response, request)
+  def extract_content(response, request:)
     raise NotImplementedError, "Subclasses must implement #extract_content"
   end
 
   # @rbs response: untyped
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response, request)
+  def extract_tool_calls(response, request:)
     raise NotImplementedError, "Subclasses must implement #extract_tool_calls"
   end
 

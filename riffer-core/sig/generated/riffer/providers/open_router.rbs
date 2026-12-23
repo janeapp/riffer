@@ -44,15 +44,16 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params, Riffer::Providers::Request request) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
 
   # @rbs choice: Hash[Symbol, untyped]
   # @rbs return: String?
   def native_finish_reason: (Hash[Symbol, untyped] choice) -> String?
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request)
-  #        -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # @rbs delta: Hash[Symbol, untyped]
   # @rbs accumulated: Hash[untyped, untyped]

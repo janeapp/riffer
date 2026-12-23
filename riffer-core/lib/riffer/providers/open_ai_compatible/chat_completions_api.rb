@@ -91,8 +91,10 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     params.compact
   end
 
-  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
-  def execute_generate(params, _request)
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Hash[Symbol, untyped]
+  def execute_generate(params, request:)
     client.post(chat_completions_path(params[:model], stream: false), request_body(params, stream: false))
   end
 
@@ -110,8 +112,10 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     )
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, request:)
     choice = response.dig(:choices, 0)
     build_finish_reason(choice && choice[:finish_reason], native: choice && native_finish_reason(choice))
   end
@@ -126,15 +130,17 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     Riffer::Providers::FinishReason.new(reason: FINISH_REASONS.fetch(finish_reason, :other), raw: raw)
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String
-  def extract_content(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: String
+  def extract_content(response, request:)
     response.dig(:choices, 0, :message, :content) || ""
   end
 
   # @rbs response: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response, request)
+  def extract_tool_calls(response, request:)
     tool_calls = response.dig(:choices, 0, :message, :tool_calls) || [] #: Array[Hash[Symbol, untyped]]
 
     tool_calls.filter_map do |tc|
@@ -152,7 +158,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder, request)
+  def execute_stream(params, yielder, request:)
     # Chat Completions omits usage from streams unless explicitly opted in.
     stream_options = (params[:stream_options] || {}).merge(include_usage: true)
     stream_params = params.merge(stream_options: stream_options)

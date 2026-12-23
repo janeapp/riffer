@@ -16,16 +16,19 @@ class Riffer::Providers::LegacyHooks::ToNewArguments < Module
   # @rbs hook: Symbol
   # @rbs return: void
   def define_hook(hook)
-    old_count = Riffer::Providers::LegacyHooks::OLD_ARGUMENT_COUNTS.fetch(hook)
-
     # steep:ignore:start
-    define_method(hook) do |*arguments|
-      @current_request = arguments.last if arguments.last.is_a?(Riffer::Providers::Request)
-      next super(*arguments) unless @current_request && arguments.size == old_count
-      next super(*arguments, @current_request) unless hook == :build_request_params
+    define_method(hook) do |*arguments, request: @current_request, **options|
+      # An old hook can pass its last hash to +super+ without braces.
+      arguments << options unless options.empty?
+      request = arguments.first if arguments.first.is_a?(Riffer::Providers::Request)
+      next super(*arguments) unless request
+
+      @current_request = request
+      next super(*arguments, request: request) unless hook == :build_request_params
+      next super(request) if arguments.one?
 
       messages, model, options = arguments
-      super(@current_request.with(messages: messages, model: model, options: options))
+      super(request.with(messages: messages, model: model, options: options))
     end
     # steep:ignore:end
   end

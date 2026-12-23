@@ -102,8 +102,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     params.compact
   end
 
-  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
-  def execute_generate(params, _request)
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Hash[Symbol, untyped]
+  def execute_generate(params, request:)
     client.post(responses_path(params[:model], stream: false), request_body(params, stream: false))
   end
 
@@ -124,7 +126,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs response: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason(response, request)
+  def extract_finish_reason(response, request:)
     build_finish_reason(response, request)
   end
 
@@ -139,7 +141,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     mapping = FINISH_REASONS.fetch(status, :other)
     reason = mapping.is_a?(Hash) ? mapping.fetch(detail.to_s, :other) : mapping
     # A completed response signals tool use only through its output items.
-    reason = :tool_calls if reason == :stop && !extract_tool_calls(response, request).empty?
+    reason = :tool_calls if reason == :stop && !extract_tool_calls(response, request: request).empty?
 
     Riffer::Providers::FinishReason.new(reason: reason, raw: detail || status)
   end
@@ -160,8 +162,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     response[:output] || []
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String
-  def extract_content(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: String
+  def extract_content(response, request:)
     output_items(response).flat_map do |item|
       next [] unless item[:type] == "message"
 
@@ -172,7 +176,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs response: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response, request)
+  def extract_tool_calls(response, request:)
     output_items(response).filter_map do |item|
       next unless item[:type] == "function_call"
       # A call cut off by max_output_tokens has truncated arguments that can't be run.
@@ -186,9 +190,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     end
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request)
-  #        -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning(response, request:)
     output_items(response).
       select { |item| item[:type] == "reasoning" }.
       flat_map { |item| build_reasoning_parts(item) }
@@ -222,7 +227,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder, request)
+  def execute_stream(params, yielder, request:)
     state = { text: nil, tool_names: {}, finished: false } #: Hash[Symbol, untyped]
     decoder = Riffer::Wire::SSE.new
 
@@ -354,7 +359,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     response = event[:response]
     return unless response
 
-    yield_finish_reason(yielder, build_finish_reason(response, request), model: extract_model(response, request))
+    finish_reason = build_finish_reason(response, request)
+    yield_finish_reason(yielder, finish_reason, model: extract_model(response, request: request))
 
     usage = response[:usage]
     return unless usage

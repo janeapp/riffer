@@ -99,44 +99,56 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     { response: response }
   end
 
-  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
-  def execute_generate(params, _request)
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Hash[Symbol, untyped]
+  def execute_generate(params, request:)
     params[:response]
   end
 
   # @rbs response: untyped
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response, request)
+  def extract_token_usage(response, request:)
     usage = response[:token_usage]
     usage && apply_pricing(usage, request.model)
   end
 
-  # @rbs (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason(response, _request)
+  # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, request:)
     return nil unless response.is_a?(Hash)
 
     reason = response[:finish_reason]
     reason ? Riffer::Providers::FinishReason.new(reason: reason) : nil
   end
 
-  # @rbs (untyped response, Riffer::Providers::Request _request) -> String?
-  def extract_model(response, _request)
+  # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: String?
+  def extract_model(response, request:)
     response[:model]
   end
 
-  # @rbs (untyped response, Riffer::Providers::Request _request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(response, _request)
+  # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning(response, request:)
     response[:reasoning] || []
   end
 
-  # @rbs (untyped response, Riffer::Providers::Request _request) -> String
-  def extract_content(response, _request)
+  # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: String
+  def extract_content(response, request:)
     response.is_a?(Hash) ? (response[:content] || "") : response.content
   end
 
-  # @rbs (untyped response, Riffer::Providers::Request _request) -> Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response, _request)
+  # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls(response, request:)
     response.is_a?(Hash) ? (response[:tool_calls] || []) : response.tool_calls
   end
 
@@ -144,7 +156,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder, request)
+  def execute_stream(params, yielder, request:)
     response = params[:response]
     full_content = response[:content] || ""
     tool_calls = response[:tool_calls] || []
@@ -191,7 +203,8 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     end
 
     yielder << Riffer::StreamEvents::TextDone.new(full_content)
-    yield_finish_reason(yielder, extract_finish_reason(response, request), model: extract_model(response, request))
+    finish_reason = extract_finish_reason(response, request: request)
+    yield_finish_reason(yielder, finish_reason, model: extract_model(response, request: request))
     return unless token_usage
 
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage, request.model))

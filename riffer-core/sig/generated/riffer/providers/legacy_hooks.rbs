@@ -3,7 +3,7 @@
 module Riffer::Providers::LegacyHooks
   @mutex: Thread::Mutex
 
-  OLD_ARGUMENT_COUNTS: Hash[Symbol, Integer]
+  HOOKS: Array[Symbol]
 
   # @rbs provider: Riffer::Providers::Base
   # @rbs return: void

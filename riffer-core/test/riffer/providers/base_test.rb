@@ -10,11 +10,11 @@ end
 class ChatTracingExplodingProvider < Riffer::Providers::Mock
   private
 
-  def execute_generate(_params, _request)
+  def execute_generate(_params, request:)
     raise Riffer::Error, "generate boom"
   end
 
-  def execute_stream(_params, yielder, _request)
+  def execute_stream(_params, yielder, request:)
     yielder << Riffer::StreamEvents::TextDelta.new("partial")
     raise Riffer::Error, "stream boom"
   end
@@ -23,7 +23,7 @@ end
 class ChatTracingSilentStreamProvider < Riffer::Providers::Mock
   private
 
-  def execute_stream(params, yielder, request); end
+  def execute_stream(params, yielder, request:); end
 end
 
 class NoDefaultReasoningProvider < Riffer::Providers::Mock
@@ -45,7 +45,7 @@ end
 class RawFinishReasonProvider < Riffer::Providers::Mock
   private
 
-  def extract_finish_reason(_response, _request)
+  def extract_finish_reason(_response, request:)
     Riffer::Providers::FinishReason.new(reason: :length, raw: "max_tokens")
   end
 end
@@ -79,7 +79,7 @@ class ProviderMetadataProvider < Riffer::Providers::Mock
     super.merge(upstream: "us-east-1")
   end
 
-  def extract_provider_metadata(_response, params, _request)
+  def extract_provider_metadata(_response, params, request:)
     { "upstream" => params.fetch(:upstream) }
   end
 end

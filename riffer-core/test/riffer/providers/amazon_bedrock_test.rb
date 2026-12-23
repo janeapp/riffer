@@ -345,7 +345,7 @@ describe Riffer::Providers::AmazonBedrock do
     end
 
     def extracted_text(response)
-      provider.send(:extract_parts, response, provider_request).grep(Riffer::Messages::Assistant::TextPart).map(&:text).join
+      provider.send(:extract_parts, response, request: provider_request).grep(Riffer::Messages::Assistant::TextPart).map(&:text).join
     end
 
     it "concatenates multiple text blocks in order" do
@@ -721,7 +721,7 @@ describe Riffer::Providers::AmazonBedrock do
     end
 
     def extract_reasoning(response)
-      provider.send(:extract_parts, response, provider_request).grep(Riffer::Messages::Assistant::ReasoningPart)
+      provider.send(:extract_parts, response, request: provider_request).grep(Riffer::Messages::Assistant::ReasoningPart)
     end
 
     def convert(reasoning, content: "42", tool_calls: [])
@@ -1028,7 +1028,7 @@ describe Riffer::Providers::AmazonBedrock do
             cache_read_input_tokens: 100,
           ),
         )
-        token_usage = provider.send(:extract_token_usage, response, provider_request)
+        token_usage = provider.send(:extract_token_usage, response, request: provider_request)
 
         expect(token_usage.input_tokens).must_equal 112
       end
@@ -1038,7 +1038,7 @@ describe Riffer::Providers::AmazonBedrock do
         response = Aws::BedrockRuntime::Types::ConverseResponse.new(
           usage: Aws::BedrockRuntime::Types::TokenUsage.new(input_tokens: 9, output_tokens: 16),
         )
-        token_usage = provider.send(:extract_token_usage, response, provider_request)
+        token_usage = provider.send(:extract_token_usage, response, request: provider_request)
 
         expect(token_usage.input_tokens).must_equal 9
       end

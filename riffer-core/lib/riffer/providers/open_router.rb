@@ -87,7 +87,7 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request)
+  def execute_generate(params, request:)
     response = super
     error = response[:error] #: Hash[Symbol, untyped]?
     return response unless error
@@ -101,9 +101,10 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     choice[:native_finish_reason]
   end
 
-  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request)
-  #        -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(response, _request)
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning(response, request:)
     details = response.dig(:choices, 0, :message, :reasoning_details) || [] #: Array[Hash[Symbol, untyped]]
     details.filter_map { |detail| build_reasoning_part(detail) }
   end
