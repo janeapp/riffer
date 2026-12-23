@@ -98,7 +98,7 @@ end
 Riffer::Providers::Repository.register(:google_cloud_eu) { GoogleCloudEurope }
 ```
 
-`project_id` and `credentials` still come from `config.google_cloud`, and `config.google_cloud.client` is ignored, so this class always uses its own location. A subclass of `Riffer::Providers::AnthropicVertex` binds a location for Claude models the same way.
+`project_id` and `credentials` still come from `config.google_cloud`, and `config.google_cloud.client` is ignored, so agents using this class always use its location. Only a `client:` passed to its constructor overrides that, because a client carries its own location. A subclass of `Riffer::Providers::AnthropicVertex` binds a location for Claude models the same way.
 
 Agents then pick the location by model prefix (`model 'google_cloud_eu/gemini-3.5-flash-lite'`). Register each subclass once, at boot, and return the same class from the block every time: riffer maps a provider class back to its registry key, and the [catalog](../CATALOG.md) looks up pricing and reasoning entries under that key (`google_cloud_eu/gemini-3.5-flash-lite`).
 
