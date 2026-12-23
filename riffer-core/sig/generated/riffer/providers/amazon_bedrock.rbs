@@ -44,11 +44,9 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+  def build_request_params: (Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs cache_control: untyped
@@ -59,21 +57,21 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # @rbs return: Hash[Symbol, untyped]
   def build_cache_point: (untyped cache_control) -> Hash[Symbol, untyped]
 
-  # @rbs params: Hash[Symbol, untyped]
-  # @rbs return: untyped
-  def execute_generate: (Hash[Symbol, untyped] params) -> untyped
+  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> untyped
+  def execute_generate: (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> untyped
 
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage: (untyped response) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (untyped response, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage?
 
   # @rbs usage: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage
-  def build_token_usage: (untyped usage) -> Riffer::Providers::TokenUsage
+  def build_token_usage: (untyped usage, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage
 
-  # @rbs response: untyped
-  # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason: (untyped response) -> Riffer::Providers::FinishReason?
+  # @rbs (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason: (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
 
   # @rbs stop_reason: untyped
   # @rbs return: Riffer::Providers::FinishReason?
@@ -83,11 +81,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # the blocks go back in the order they came.
   #
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts: (untyped response) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (untyped response, Riffer::Providers::Request request) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # @rbs reasoning: untyped
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
@@ -104,8 +103,9 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, Riffer::Providers::Request request) -> void
 
   # @rbs event: untyped
   # @rbs return: void
@@ -117,9 +117,9 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
-  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_content_block_start_tool_use: (untyped event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_content_block_start_tool_use: (untyped event, state: Hash[Symbol, untyped], request: Riffer::Providers::Request) -> void
 
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
@@ -149,10 +149,10 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   def handle_content_block_stop_tool_use: (untyped _event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # @rbs event: untyped
-  # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_metadata_usage: (untyped event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_metadata_usage: (untyped event, yielder: Riffer::Providers::_EventSink, request: Riffer::Providers::Request) -> void
 
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: Hash[Symbol, untyped]

@@ -68,11 +68,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     stream ? params.merge(stream: true) : params
   end
 
-  # @rbs params: Hash[Symbol, untyped]
-  # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params)
-    continue_paused_turn(params) do |request|
-      client.post(messages_path(request[:model], stream: false), request_body(request, stream: false))
+  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
+  def execute_generate(params, _request)
+    continue_paused_turn(params) do |turn_params|
+      client.post(messages_path(turn_params[:model], stream: false), request_body(turn_params, stream: false))
     end
   end
 
@@ -81,22 +80,24 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   #
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder)
-    message = continue_paused_turn(params) { |request| stream_message(request, yielder) }
+  def execute_stream(params, yielder, request)
+    message = continue_paused_turn(params) { |turn_params| stream_message(turn_params, yielder, request) }
 
     text = message[:content].filter_map { |block| block[:text] if block[:type] == "text" }.join
     yielder << Riffer::StreamEvents::TextDone.new(text) unless text.empty?
-    yield_finish_reason(yielder, extract_finish_reason(message), model: extract_model(message))
-    usage = extract_token_usage(message)
+    yield_finish_reason(yielder, extract_finish_reason(message, request), model: extract_model(message, request))
+    usage = extract_token_usage(message, request)
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: usage) if usage
   end
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def stream_message(params, yielder)
-    stream = Stream.new(tools: @current_tools)
+  def stream_message(params, yielder, request)
+    stream = Stream.new(tools: request.tools)
     decoder = Riffer::Wire::SSE.new
 
     client.post_stream(messages_path(params[:model], stream: true), request_body(params, stream: true)) do |chunk|
@@ -150,18 +151,19 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # the blocks go back in the order they came.
   #
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts(response)
+  def extract_parts(response, request)
     content_blocks(response).filter_map do |block|
       case block[:type]
       when "text" then text_part(block)
       when "tool_use"
         Riffer::Messages::Assistant::ToolCall.new(
           call_id: block[:id],
-          name: decode_tool_name(block[:name], tools: @current_tools),
+          name: decode_tool_name(block[:name], tools: request.tools),
           arguments: (block[:input] || {}).to_json,
         )
       when "server_tool_use", Stream::SERVER_TOOL_RESULT_TYPE then Stream.server_tool_part(block)
@@ -183,8 +185,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response)
+  def extract_token_usage(response, request)
     usage = response[:usage]
     return nil unless usage
 
@@ -199,21 +202,20 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
         cache_write_tokens: cache_write,
         cache_read_tokens: cache_read,
       ),
+      request.model,
     )
   end
 
-  # @rbs response: Hash[Symbol, untyped]
-  # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason(response)
+  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, _request)
     raw = response[:stop_reason]
     return nil unless raw
 
     Riffer::Providers::FinishReason.new(reason: FINISH_REASONS.fetch(raw, :other), raw: raw)
   end
 
-  # @rbs response: Hash[Symbol, untyped]
-  # @rbs return: String?
-  def extract_model(response)
+  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String?
+  def extract_model(response, _request)
     response[:model]
   end
 
@@ -223,14 +225,13 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     response[:content] || []
   end
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params(messages, model, options)
+  def build_request_params(request)
+    options = request.options
     tools = options[:tools]
     deferred_tools = options[:deferred_tools] || []
-    partitioned_messages = partition_messages(messages, deferred_tools)
+    partitioned_messages = partition_messages(request.messages, deferred_tools)
     structured_output = options[:structured_output]
     web_search = options[:web_search]
     tags = options[:tags] || {}
@@ -238,7 +239,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     max_tokens = options.fetch(:max_tokens, DEFAULT_MAX_TOKENS)
 
     params = {
-      model: model,
+      model: request.model,
       messages: partitioned_messages[:conversation],
       max_tokens: max_tokens,
       **options.except(:tools, :deferred_tools, :max_tokens, :structured_output, :web_search, :tags),

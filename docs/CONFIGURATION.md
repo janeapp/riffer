@@ -565,6 +565,8 @@ provider.generate_text(prompt: 'Hello!', model: 'claude-haiku-4-5-20251001')
 
 Each setting you leave out, or pass as `nil`, falls back to `Riffer.config` and then to the provider's environment variables. That applies to each setting on its own: an `OpenAI` provider given only an `api_key` still sends a configured `organization`, so pass everything that differs between the accounts.
 
+A built-in provider keeps nothing from one call to the next, so several threads can share an instance. The exception is `Mock`, which hands out its stubbed responses in order.
+
 Every built-in provider also takes:
 
 - `client:`, a [client](#provider-clients) or a no-argument `Proc` returning one, resolved on every LLM call. It carries its own credentials, so any settings passed with it are ignored. `Mock` doesn't take one.

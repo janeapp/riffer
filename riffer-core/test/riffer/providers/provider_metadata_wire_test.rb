@@ -15,7 +15,7 @@ describe "provider_metadata on the wire" do
     it "is not sent by #{key}" do
       provider = Riffer::Providers::Repository.find(key).new
 
-      params = provider.send(:build_request_params, messages, "riffer-1", {})
+      params = provider.send(:build_request_params, provider_request(messages, "riffer-1", {}))
 
       expect(params.inspect).wont_include "riffer_metadata"
     end

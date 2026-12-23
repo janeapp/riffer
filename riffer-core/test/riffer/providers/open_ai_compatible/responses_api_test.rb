@@ -18,7 +18,7 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
   let(:messages) { [Riffer::Messages::User.new("Hi")] }
 
   def request(options)
-    provider.send(:build_request_params, messages, "vendor-model", options)
+    provider.send(:build_request_params, provider_request(messages, "vendor-model", options))
   end
 
   it "generates through the subclass's client" do

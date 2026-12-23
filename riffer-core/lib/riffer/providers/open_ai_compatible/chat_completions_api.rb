@@ -55,11 +55,10 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     "chat/completions"
   end
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params(messages, model, options)
+  def build_request_params(request)
+    options = request.options
     reject_native_deferred_tools!(options)
     reasoning = options[:reasoning]
     tools = options[:tools]
@@ -67,8 +66,8 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     tags = options[:tags] || {}
 
     params = {
-      model: model,
-      messages: convert_messages_to_chat_completions_format(messages),
+      model: request.model,
+      messages: convert_messages_to_chat_completions_format(request.messages),
       **options.except(:reasoning, :tools, :deferred_tools, :structured_output, :tags),
     } #: Hash[Symbol, untyped]
 
@@ -92,27 +91,27 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     params.compact
   end
 
-  # @rbs params: Hash[Symbol, untyped]
-  # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params)
+  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
+  def execute_generate(params, _request)
     client.post(chat_completions_path(params[:model], stream: false), request_body(params, stream: false))
   end
 
   # @rbs usage: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage
-  def build_token_usage(usage)
+  def build_token_usage(usage, request)
     apply_pricing(
       Riffer::Providers::TokenUsage.new(
         input_tokens: usage[:prompt_tokens],
         output_tokens: usage[:completion_tokens],
         cache_read_tokens: usage.dig(:prompt_tokens_details, :cached_tokens),
       ),
+      request.model,
     )
   end
 
-  # @rbs response: Hash[Symbol, untyped]
-  # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason(response)
+  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, _request)
     choice = response.dig(:choices, 0)
     build_finish_reason(choice && choice[:finish_reason], native: choice && native_finish_reason(choice))
   end
@@ -127,15 +126,15 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     Riffer::Providers::FinishReason.new(reason: FINISH_REASONS.fetch(finish_reason, :other), raw: raw)
   end
 
-  # @rbs response: Hash[Symbol, untyped]
-  # @rbs return: String
-  def extract_content(response)
+  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String
+  def extract_content(response, _request)
     response.dig(:choices, 0, :message, :content) || ""
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response)
+  def extract_tool_calls(response, request)
     tool_calls = response.dig(:choices, 0, :message, :tool_calls) || [] #: Array[Hash[Symbol, untyped]]
 
     tool_calls.filter_map do |tc|
@@ -143,7 +142,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
       Riffer::Messages::Assistant::ToolCall.new(
         call_id: tc[:id],
-        name: decode_tool_name(tc.dig(:function, :name), tools: @current_tools),
+        name: decode_tool_name(tc.dig(:function, :name), tools: request.tools),
         arguments: tc.dig(:function, :arguments),
       )
     end
@@ -151,8 +150,9 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder)
+  def execute_stream(params, yielder, request)
     # Chat Completions omits usage from streams unless explicitly opted in.
     stream_options = (params[:stream_options] || {}).merge(include_usage: true)
     stream_params = params.merge(stream_options: stream_options)
@@ -173,7 +173,12 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
         # Chat Completions ends the stream with a non-JSON [DONE] sentinel.
         next if data.start_with?("[DONE]")
 
-        handle_stream_chunk(JSON.parse(data, symbolize_names: true), state: state, yielder: yielder)
+        handle_stream_chunk(
+          JSON.parse(data, symbolize_names: true),
+          state: state,
+          yielder: yielder,
+          request: request,
+        )
       end
     end
 
@@ -190,8 +195,9 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   # @rbs chunk: Hash[Symbol, untyped]
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_stream_chunk(chunk, state:, yielder:)
+  def handle_stream_chunk(chunk, state:, yielder:, request:)
     error = chunk[:error]
     if error
       raise Riffer::APIError.new("Chat Completions stream error (#{error[:code]}): #{error[:message]}",
@@ -205,7 +211,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     if delta
       handle_text_delta(delta, state: state, yielder: yielder)
       handle_reasoning_delta(delta, state: state, yielder: yielder)
-      handle_tool_call_deltas(delta, state: state, yielder: yielder)
+      handle_tool_call_deltas(delta, state: state, yielder: yielder, request: request)
     end
 
     finish_reason = choice && choice[:finish_reason]
@@ -217,7 +223,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     usage = chunk[:usage]
     return unless usage
 
-    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage))
+    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage, request))
   end
 
   # @rbs delta: Hash[Symbol, untyped]
@@ -245,8 +251,9 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   # @rbs delta: Hash[Symbol, untyped]
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_tool_call_deltas(delta, state:, yielder:)
+  def handle_tool_call_deltas(delta, state:, yielder:, request:)
     tool_calls = delta[:tool_calls] #: Array[Hash[Symbol, untyped]]?
     return if tool_calls.nil? || tool_calls.empty?
 
@@ -257,7 +264,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
       fn = tc[:function]
       next unless fn
 
-      entry[:name] = decode_tool_name(fn[:name], tools: @current_tools) if fn[:name]
+      entry[:name] = decode_tool_name(fn[:name], tools: request.tools) if fn[:name]
 
       args_delta = fn[:arguments]
       next if args_delta.nil? || args_delta.empty?

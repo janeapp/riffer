@@ -88,68 +88,63 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     {}
   end
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params(messages, model, options)
+  def build_request_params(request)
+    options = request.options
     web_search = options[:web_search]
-    @calls << { messages: messages.map(&:to_h), model: model, **options.except(:web_search) }
+    @calls << { messages: request.messages.map(&:to_h), model: request.model, **options.except(:web_search) }
     response = next_response
     response[:web_search] = web_search if web_search
     { response: response }
   end
 
-  # @rbs params: Hash[Symbol, untyped]
-  # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params)
+  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
+  def execute_generate(params, _request)
     params[:response]
   end
 
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response)
+  def extract_token_usage(response, request)
     usage = response[:token_usage]
-    usage && apply_pricing(usage)
+    usage && apply_pricing(usage, request.model)
   end
 
-  # @rbs response: untyped
-  # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason(response)
+  # @rbs (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, _request)
     return nil unless response.is_a?(Hash)
 
     reason = response[:finish_reason]
     reason ? Riffer::Providers::FinishReason.new(reason: reason) : nil
   end
 
-  # @rbs response: untyped
-  # @rbs return: String?
-  def extract_model(response)
+  # @rbs (untyped response, Riffer::Providers::Request _request) -> String?
+  def extract_model(response, _request)
     response[:model]
   end
 
-  # @rbs response: untyped
-  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(response)
+  # @rbs (untyped response, Riffer::Providers::Request _request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning(response, _request)
     response[:reasoning] || []
   end
 
-  # @rbs response: untyped
-  # @rbs return: String
-  def extract_content(response)
+  # @rbs (untyped response, Riffer::Providers::Request _request) -> String
+  def extract_content(response, _request)
     response.is_a?(Hash) ? (response[:content] || "") : response.content
   end
 
-  # @rbs response: untyped
-  # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response)
+  # @rbs (untyped response, Riffer::Providers::Request _request) -> Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls(response, _request)
     response.is_a?(Hash) ? (response[:tool_calls] || []) : response.tool_calls
   end
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder)
+  def execute_stream(params, yielder, request)
     response = params[:response]
     full_content = response[:content] || ""
     tool_calls = response[:tool_calls] || []
@@ -196,8 +191,10 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     end
 
     yielder << Riffer::StreamEvents::TextDone.new(full_content)
-    yield_finish_reason(yielder, extract_finish_reason(response), model: extract_model(response))
-    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage)) if token_usage
+    yield_finish_reason(yielder, extract_finish_reason(response, request), model: extract_model(response, request))
+    return unless token_usage
+
+    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage, request.model))
   end
 
   # @rbs return: Hash[Symbol, untyped]

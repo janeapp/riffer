@@ -84,7 +84,7 @@ describe Riffer::Providers::OpenRouter do
 
     it "reads native_finish_reason from the choice's raw data" do
       response = { choices: [{ finish_reason: "stop", native_finish_reason: "end_turn" }] }
-      finish_reason = provider.send(:extract_finish_reason, response)
+      finish_reason = provider.send(:extract_finish_reason, response, provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:stop, "end_turn"]
     end
@@ -96,7 +96,7 @@ describe Riffer::Providers::OpenRouter do
     it "reads the model OpenRouter routed to from the response" do
       response = { model: "anthropic/claude-4.5-haiku-20251001" }
 
-      expect(provider.send(:extract_model, response)).must_equal "anthropic/claude-4.5-haiku-20251001"
+      expect(provider.send(:extract_model, response, provider_request)).must_equal "anthropic/claude-4.5-haiku-20251001"
     end
 
     it "extracts the finish reason when generating" do
@@ -242,7 +242,7 @@ describe Riffer::Providers::OpenRouter do
     let(:user_message) { Riffer::Messages::User.new("Hello") }
 
     it "includes model and messages" do
-      params = provider.send(:build_request_params, [user_message], "anthropic/claude-sonnet-4.6", {})
+      params = provider.send(:build_request_params, provider_request([user_message], "anthropic/claude-sonnet-4.6", {}))
 
       expect(params[:model]).must_equal "anthropic/claude-sonnet-4.6"
       expect(params[:messages]).must_equal [{ role: "user", content: "Hello" }]
@@ -251,9 +251,11 @@ describe Riffer::Providers::OpenRouter do
     it "forwards arbitrary options to the request body" do
       params = provider.send(
         :build_request_params,
-        [user_message],
-        "openai/gpt-4o-mini",
-        { temperature: 0.5, max_tokens: 100 },
+        provider_request(
+          [user_message],
+          "openai/gpt-4o-mini",
+          { temperature: 0.5, max_tokens: 100 },
+        ),
       )
 
       expect(params[:temperature]).must_equal 0.5
@@ -261,7 +263,8 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "normalises string reasoning to {effort: ...} hash" do
-      params = provider.send(:build_request_params, [user_message], "deepseek/deepseek-r1", { reasoning: "high" })
+      params = provider.send(:build_request_params,
+                             provider_request([user_message], "deepseek/deepseek-r1", { reasoning: "high" }),)
 
       expect(params[:reasoning]).must_equal({ effort: "high" })
     end
@@ -269,16 +272,18 @@ describe Riffer::Providers::OpenRouter do
     it "passes hash reasoning through verbatim" do
       params = provider.send(
         :build_request_params,
-        [user_message],
-        "deepseek/deepseek-r1",
-        { reasoning: { effort: "medium", max_tokens: 5000 } },
+        provider_request(
+          [user_message],
+          "deepseek/deepseek-r1",
+          { reasoning: { effort: "medium", max_tokens: 5000 } },
+        ),
       )
 
       expect(params[:reasoning]).must_equal({ effort: "medium", max_tokens: 5000 })
     end
 
     it "does not set reasoning when option is nil" do
-      params = provider.send(:build_request_params, [user_message], "openai/gpt-4o-mini", {})
+      params = provider.send(:build_request_params, provider_request([user_message], "openai/gpt-4o-mini", {}))
 
       expect(params.key?(:reasoning)).must_equal false
     end
@@ -287,9 +292,11 @@ describe Riffer::Providers::OpenRouter do
       provider_block = { order: ["anthropic"], allow_fallbacks: false }
       params = provider.send(
         :build_request_params,
-        [user_message],
-        "anthropic/claude-sonnet-4.6",
-        { provider: provider_block },
+        provider_request(
+          [user_message],
+          "anthropic/claude-sonnet-4.6",
+          { provider: provider_block },
+        ),
       )
 
       expect(params[:provider]).must_equal provider_block
@@ -297,7 +304,8 @@ describe Riffer::Providers::OpenRouter do
 
     it "passes OpenRouter `models` fallback array through verbatim" do
       fallbacks = ["openai/gpt-4o", "anthropic/claude-sonnet-4.6"]
-      params = provider.send(:build_request_params, [user_message], "openai/gpt-4o-mini", { models: fallbacks })
+      params = provider.send(:build_request_params,
+                             provider_request([user_message], "openai/gpt-4o-mini", { models: fallbacks }),)
 
       expect(params[:models]).must_equal fallbacks
     end
@@ -305,9 +313,11 @@ describe Riffer::Providers::OpenRouter do
     it "passes `transforms` array through verbatim" do
       params = provider.send(
         :build_request_params,
-        [user_message],
-        "openai/gpt-4o-mini",
-        { transforms: ["middle-out"] },
+        provider_request(
+          [user_message],
+          "openai/gpt-4o-mini",
+          { transforms: ["middle-out"] },
+        ),
       )
 
       expect(params[:transforms]).must_equal ["middle-out"]
@@ -320,9 +330,11 @@ describe Riffer::Providers::OpenRouter do
 
       params = provider.send(
         :build_request_params,
-        [user_message],
-        "openai/gpt-4o-mini",
-        { structured_output: structured_output },
+        provider_request(
+          [user_message],
+          "openai/gpt-4o-mini",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params.key?(:structured_output)).must_equal false
@@ -335,9 +347,11 @@ describe Riffer::Providers::OpenRouter do
 
       params = provider.send(
         :build_request_params,
-        [user_message],
-        "openai/gpt-4o-mini",
-        { structured_output: structured_output },
+        provider_request(
+          [user_message],
+          "openai/gpt-4o-mini",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params[:response_format][:type]).must_equal "json_schema"
@@ -345,7 +359,7 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "does not include response_format when structured_output is omitted" do
-      params = provider.send(:build_request_params, [user_message], "openai/gpt-4o-mini", {})
+      params = provider.send(:build_request_params, provider_request([user_message], "openai/gpt-4o-mini", {}))
 
       expect(params.key?(:response_format)).must_equal false
     end
@@ -359,9 +373,11 @@ describe Riffer::Providers::OpenRouter do
     it "maps all tags to metadata" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "openai/gpt-4o-mini",
-        { tags: { "team" => "growth", "user_id" => "u_1" } },
+        provider_request(
+          messages,
+          "openai/gpt-4o-mini",
+          { tags: { "team" => "growth", "user_id" => "u_1" } },
+        ),
       )
 
       expect(params[:metadata]).must_equal({ "team" => "growth", "user_id" => "u_1" })
@@ -370,28 +386,33 @@ describe Riffer::Providers::OpenRouter do
     it "merges tags over metadata set in model_options" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "openai/gpt-4o-mini",
-        { metadata: { "env" => "prod", "team" => "ops" }, tags: { "team" => "growth" } },
+        provider_request(
+          messages,
+          "openai/gpt-4o-mini",
+          { metadata: { "env" => "prod", "team" => "ops" }, tags: { "team" => "growth" } },
+        ),
       )
 
       expect(params[:metadata]).must_equal({ "env" => "prod", "team" => "growth" })
     end
 
     it "maps the reserved user_id to the user field while keeping it in metadata" do
-      params = provider.send(:build_request_params, messages, "openai/gpt-4o-mini", { tags: { "user_id" => "u_1" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "openai/gpt-4o-mini", { tags: { "user_id" => "u_1" } }),)
 
       expect([params[:user], params[:metadata]]).must_equal(["u_1", { "user_id" => "u_1" }])
     end
 
     it "omits the user field when no user_id tag is present" do
-      params = provider.send(:build_request_params, messages, "openai/gpt-4o-mini", { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "openai/gpt-4o-mini", { tags: { "team" => "growth" } }),)
 
       expect(params.key?(:user)).must_equal false
     end
 
     it "does not pass tags through to API params" do
-      params = provider.send(:build_request_params, messages, "openai/gpt-4o-mini", { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "openai/gpt-4o-mini", { tags: { "team" => "growth" } }),)
 
       expect(params.key?(:tags)).must_equal false
     end
@@ -429,9 +450,11 @@ describe Riffer::Providers::OpenRouter do
     it "wraps the tool definition in a function envelope" do
       params = provider.send(
         :build_request_params,
-        [Riffer::Messages::User.new("hi")],
-        "openai/gpt-4o-mini",
-        { tools: [weather_tool] },
+        provider_request(
+          [Riffer::Messages::User.new("hi")],
+          "openai/gpt-4o-mini",
+          { tools: [weather_tool] },
+        ),
       )
       tool = params[:tools].first
 
@@ -584,7 +607,7 @@ describe Riffer::Providers::OpenRouter do
     it "maps Chat Completions prompt_tokens/completion_tokens to Riffer's input/output naming" do
       response = { usage: { prompt_tokens: 42, completion_tokens: 17, total_tokens: 59 } }
 
-      result = provider.send(:extract_token_usage, response)
+      result = provider.send(:extract_token_usage, response, provider_request)
 
       expect(result.input_tokens).must_equal 42
       expect(result.output_tokens).must_equal 17
@@ -593,7 +616,7 @@ describe Riffer::Providers::OpenRouter do
     it "returns nil when usage is missing" do
       response = {}
 
-      expect(provider.send(:extract_token_usage, response)).must_be_nil
+      expect(provider.send(:extract_token_usage, response, provider_request)).must_be_nil
     end
   end
 
@@ -1052,7 +1075,7 @@ describe Riffer::Providers::OpenRouter do
           ],
         )
 
-        expect(provider.send(:extract_reasoning, response).map(&:to_h)).must_equal [
+        expect(provider.send(:extract_reasoning, response, provider_request).map(&:to_h)).must_equal [
           { type: :summary, text: "Sum", id: "rs_1", format: "openai-responses-v1" },
           { type: :encrypted, data: "b3BhcXVl", id: "rs_1", format: "openai-responses-v1" },
           { type: :text, text: "Think", signature: "sig", format: "anthropic-claude-v1" },
@@ -1062,11 +1085,11 @@ describe Riffer::Providers::OpenRouter do
       it "skips detail types it does not know" do
         response = completion_with([{ type: "reasoning.future", format: "unknown" }])
 
-        expect(provider.send(:extract_reasoning, response)).must_equal []
+        expect(provider.send(:extract_reasoning, response, provider_request)).must_equal []
       end
 
       it "returns no parts when the response carries no reasoning_details" do
-        expect(provider.send(:extract_reasoning, completion_with(nil))).must_equal []
+        expect(provider.send(:extract_reasoning, completion_with(nil), provider_request)).must_equal []
       end
     end
 
@@ -1199,7 +1222,7 @@ describe Riffer::Providers::OpenRouter do
           usage: { prompt_tokens: 580, completion_tokens: 54, total_tokens: 634,
                    prompt_tokens_details: { cached_tokens: 100 }, },
         }
-        token_usage = provider.send(:extract_token_usage, response)
+        token_usage = provider.send(:extract_token_usage, response, provider_request)
 
         expect(token_usage.cache_read_tokens).must_equal 100
       end
@@ -1207,7 +1230,7 @@ describe Riffer::Providers::OpenRouter do
       it "leaves cache_read_tokens nil when details are absent" do
         provider = Riffer::Providers::OpenRouter.new
         response = { usage: { prompt_tokens: 580, completion_tokens: 54, total_tokens: 634 } }
-        token_usage = provider.send(:extract_token_usage, response)
+        token_usage = provider.send(:extract_token_usage, response, provider_request)
 
         expect(token_usage.cache_read_tokens).must_be_nil
       end
@@ -1355,7 +1378,8 @@ describe Riffer::Providers::OpenRouter do
     end
 
     it "replays tool arguments that aren't a JSON object as {}" do
-      params = provider.send(:build_request_params, malformed_tool_call_history, "openai/gpt-5.4-mini", {})
+      params = provider.send(:build_request_params,
+                             provider_request(malformed_tool_call_history, "openai/gpt-5.4-mini", {}),)
 
       arguments = params[:messages][1][:tool_calls].map { |call| call[:function][:arguments] }
 

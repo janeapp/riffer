@@ -231,9 +231,11 @@ describe Riffer::Providers::Azure do
       messages = [Riffer::Messages::User.new("Hello")]
       params = provider.send(
         :build_request_params,
-        messages,
-        "gpt-5-mini",
-        { tags: { "team" => "growth", "user_id" => "u_1" } },
+        provider_request(
+          messages,
+          "gpt-5-mini",
+          { tags: { "team" => "growth", "user_id" => "u_1" } },
+        ),
       )
 
       expect(

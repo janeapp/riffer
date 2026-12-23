@@ -143,7 +143,7 @@ describe Riffer::Providers::GoogleCloud do
     let(:messages) { [Riffer::Messages::User.new("Hello")] }
 
     def labels_for(options)
-      provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", options)[:labels]
+      provider.send(:build_request_params, provider_request(messages, "gemini-3.5-flash-lite", options))[:labels]
     end
 
     it "maps tags to labels" do
@@ -152,7 +152,7 @@ describe Riffer::Providers::GoogleCloud do
     end
 
     it "omits labels without tags" do
-      params = provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", { tags: {} })
+      params = provider.send(:build_request_params, provider_request(messages, "gemini-3.5-flash-lite", { tags: {} }))
 
       expect(params.keys).must_equal %i[model contents]
     end
@@ -176,9 +176,11 @@ describe Riffer::Providers::GoogleCloud do
     it "merges tags over labels set in model options, a tag winning on a shared key" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "gemini-3.5-flash-lite",
-        { labels: { cost_center: "cc1", team: "ops" }, temperature: 0.5, tags: { "team" => "growth" } },
+        provider_request(
+          messages,
+          "gemini-3.5-flash-lite",
+          { labels: { cost_center: "cc1", team: "ops" }, temperature: 0.5, tags: { "team" => "growth" } },
+        ),
       )
 
       expect(params[:labels]).must_equal({ "cost_center" => "cc1", "team" => "growth" })
@@ -192,7 +194,8 @@ describe Riffer::Providers::GoogleCloud do
 
     it "raises for native deferred tools, pointing at the gateway strategy" do
       err = expect do
-        provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", { deferred_tools: [list_events] })
+        provider.send(:build_request_params,
+                      provider_request(messages, "gemini-3.5-flash-lite", { deferred_tools: [list_events] }),)
       end.must_raise Riffer::ArgumentError
 
       expect(err.message).must_match(/use deferred_tools\(\.\.\., strategy: :gateway\)/)
@@ -227,9 +230,11 @@ describe Riffer::Providers::GoogleCloud do
 
       result = provider.send(
         :build_request_params,
-        messages,
-        "gemini-3.5-flash-lite",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "gemini-3.5-flash-lite",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(result[:generationConfig]).must_equal(
@@ -246,16 +251,14 @@ describe Riffer::Providers::GoogleCloud do
       { candidates: [{ content: { parts: [{ functionCall: call, thoughtSignature: "agent-platform-sig" }] } }] }
     end
 
-    before { provider.instance_variable_set(:@current_tools, []) }
-
     it "tags signatures with the Google Cloud format" do
-      parts = provider.send(:extract_reasoning, response)
+      parts = provider.send(:extract_reasoning, response, provider_request)
 
       expect(parts.map(&:format)).must_equal ["google-cloud-generate-content-v1"]
     end
 
     it "swaps Gemini Developer API signatures for the placeholder, since Agent Platform rejects them" do
-      tool_call = provider.send(:extract_tool_calls, response).first
+      tool_call = provider.send(:extract_tool_calls, response, provider_request).first
       developer_api = Riffer::Messages::Assistant::ReasoningPart.new(
         type: :encrypted,
         data: "developer-api-sig",

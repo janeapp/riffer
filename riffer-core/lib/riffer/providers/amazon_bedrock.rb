@@ -95,20 +95,19 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     { additional_model_request_fields: fields }
   end
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params(messages, model, options)
+  def build_request_params(request)
+    options = request.options
     reject_native_deferred_tools!(options)
-    partitioned_messages = partition_messages(messages)
+    partitioned_messages = partition_messages(request.messages)
     tools = options[:tools]
     structured_output = options[:structured_output]
     cache_control = options[:cache_control]
     tags = options[:tags] || {}
 
     params = {
-      model_id: model,
+      model_id: request.model,
       system: partitioned_messages[:system],
       messages: partitioned_messages[:conversation],
       **options.except(:tools, :deferred_tools, :structured_output, :cache_control, :tags),
@@ -177,22 +176,23 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     point
   end
 
-  # @rbs params: Hash[Symbol, untyped]
-  # @rbs return: untyped
-  def execute_generate(params)
+  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> untyped
+  def execute_generate(params, _request)
     client.converse(**params)
   end
 
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response)
+  def extract_token_usage(response, request)
     typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
-    build_token_usage(typed_response.usage)
+    build_token_usage(typed_response.usage, request)
   end
 
   # @rbs usage: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage
-  def build_token_usage(usage)
+  def build_token_usage(usage, request)
     cache_write = usage.cache_write_input_tokens
     cache_read = usage.cache_read_input_tokens
 
@@ -204,12 +204,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
         cache_write_tokens: cache_write,
         cache_read_tokens: cache_read,
       ),
+      request.model,
     )
   end
 
-  # @rbs response: untyped
-  # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason(response)
+  # @rbs (untyped response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason(response, _request)
     typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
     build_finish_reason(typed_response.stop_reason)
   end
@@ -227,11 +227,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # the blocks go back in the order they came.
   #
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts(response)
+  def extract_parts(response, request)
     typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
     content_blocks = typed_response.output&.message&.content || []
 
@@ -242,7 +243,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
       when Aws::BedrockRuntime::Types::ContentBlock::ToolUse
         Riffer::Messages::Assistant::ToolCall.new(
           call_id: block.tool_use.tool_use_id,
-          name: decode_tool_name(block.tool_use.name, tools: @current_tools),
+          name: decode_tool_name(block.tool_use.name, tools: request.tools),
           arguments: block.tool_use.input.to_json,
         )
       when Aws::BedrockRuntime::Types::ContentBlock::ReasoningContent
@@ -290,8 +291,9 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder)
+  def execute_stream(params, yielder, request)
     current_state = {
       text: nil,
       tool_call: nil,
@@ -304,7 +306,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
       stream.on_event do |event|
         case event
         when Aws::BedrockRuntime::Types::ContentBlockStartEvent
-          handle_content_block_start_tool_use(event, state: current_state, yielder: yielder) if event.start&.tool_use
+          handle_content_block_start_tool_use(event, state: current_state, request: request) if event.start&.tool_use
         when Aws::BedrockRuntime::Types::ContentBlockDeltaEvent
           handle_content_block_delta_text_delta(event, state: current_state, yielder: yielder) if event.delta&.text
           handle_content_block_delta_tool_use(event, state: current_state, yielder: yielder) if event.delta&.tool_use
@@ -317,7 +319,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
           yielder << Riffer::StreamEvents::TextDone.new(current_state[:text]) if current_state[:text]
           yield_finish_reason(yielder, build_finish_reason(event.stop_reason))
         when Aws::BedrockRuntime::Types::ConverseStreamMetadataEvent
-          handle_metadata_usage(event, state: current_state, yielder: yielder) if event.usage
+          handle_metadata_usage(event, yielder: yielder, request: request) if event.usage
         when Aws::Errors::EventError
           # The SDK hands an event-stream +:message-type: error+ frame to this
           # block as an EventError event rather than raising it.
@@ -359,13 +361,13 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
-  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_content_block_start_tool_use(event, state:, yielder:)
+  def handle_content_block_start_tool_use(event, state:, request:)
     typed_event = event #: Aws::BedrockRuntime::Types::ContentBlockStartEvent
     state[:tool_call] = {
       id: typed_event.start.tool_use.tool_use_id,
-      name: decode_tool_name(typed_event.start.tool_use.name, tools: @current_tools),
+      name: decode_tool_name(typed_event.start.tool_use.name, tools: request.tools),
       arguments: +"",
     }
   end
@@ -440,12 +442,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   end
 
   # @rbs event: untyped
-  # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_metadata_usage(event, state:, yielder:)
+  def handle_metadata_usage(event, yielder:, request:)
     typed_event = event #: Aws::BedrockRuntime::Types::ConverseStreamMetadataEvent
-    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(typed_event.usage))
+    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(typed_event.usage, request))
   end
 
   # @rbs messages: Array[Riffer::Messages::Base]

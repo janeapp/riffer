@@ -18,13 +18,13 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
 
   # Hook methods (matching base.rb order)
 
-  def build_request_params(messages, model, options)
-    tools = options[:tools]
+  def build_request_params(request)
+    tools = request.options[:tools]
 
     params = {
-      model: model,
-      messages: convert_messages(messages),
-      **options.except(:tools, :tags)
+      model: request.model,
+      messages: convert_messages(request.messages),
+      **request.options.except(:tools, :tags)
     }
 
     if tools && !tools.empty?
@@ -34,11 +34,11 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     params
   end
 
-  def execute_generate(params)
+  def execute_generate(params, request)
     client.generate(**params)
   end
 
-  def execute_stream(params, yielder)
+  def execute_stream(params, yielder, request)
     client.stream(**params) do |chunk|
       case chunk.type
       when :text
@@ -56,7 +56,7 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     end
   end
 
-  def extract_token_usage(response)
+  def extract_token_usage(response, request)
     usage = response.usage
     return nil unless usage
 
@@ -66,11 +66,11 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     )
   end
 
-  def extract_content(response)
+  def extract_content(response, request)
     response.text || ""
   end
 
-  def extract_tool_calls(response)
+  def extract_tool_calls(response, request)
     return [] unless response.tool_calls
 
     response.tool_calls.map do |tc|
@@ -114,6 +114,21 @@ end
 ```
 
 The base class builds the assistant message from the response: `extract_content` returns its text, `extract_tool_calls` its tool calls, and `extract_token_usage` its token usage. Optional hooks fill in the rest: [finish reason](#finish-reasons), [reasoning](#reasoning), [response model](#response-model) and [provider metadata](#provider-metadata). To return the response's blocks in the order they came, override [`extract_parts`](#ordered-parts) instead of `extract_content` and `extract_tool_calls`.
+
+## The Request
+
+Every hook above except `build_client` gets the call it is running for as a `Riffer::Providers::Request`: `build_request_params` as its only argument, the others as their last. It can't be changed; `request.with(options: ...)` returns a copy, which is how an override passes a changed request to `super`.
+
+| Attribute  | What it holds                                                                                                                          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `messages` | The messages to send, as `Riffer::Messages` objects.                                                                                   |
+| `model`    | The model name, without the provider prefix.                                                                                           |
+| `options`  | The caller's options, such as `:temperature`, with the tools to send under `:tools` and the call's [tags](#tags) under `:tags`.        |
+| `tools`    | Every tool the model can name in its response, [deferred ones](#deferred-tools-experimental) included. Send `options[:tools]` instead. |
+
+Read what a hook needs from the request, not from instance variables you set in another hook. One provider instance can run several calls at once, and a stream is read after `stream_text` returns, so an instance variable may already belong to another call.
+
+Hooks with the arguments they had before riffer 0.70 still work and report the `provider_hook_arguments` deprecation; the [upgrade guide](https://github.com/janeapp/riffer/blob/main/UPGRADING.md#provider-hooks-receive-the-request) covers moving off them.
 
 ## Client resolution
 
@@ -282,7 +297,7 @@ Riffer::Providers::Repository.register(:acme) { AcmeChat }
 | ------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------- |
 | `reasoning_params(reasoning)`                    | `{ reasoning_effort: reasoning }`               | send the `reasoning` option in the vendor's own fields (OpenRouter: `reasoning`) |
 | `user_id_params(user_id)`                        | `{}`: the `user_id` tag goes in `metadata` only | also send it in a vendor field (OpenRouter: `user`)                              |
-| `extract_reasoning(response)`                    | `[]`                                            | return the reasoning parts a response carries                                    |
+| `extract_reasoning(response, request)`           | `[]`                                            | return the reasoning parts a response carries                                    |
 | `accumulate_reasoning_delta(delta, accumulated)` | `[]`                                            | fold a stream delta's reasoning into `accumulated`; return its text fragments    |
 | `streamed_reasoning(accumulated)`                | `[]`                                            | return the reasoning parts accumulated over a stream                             |
 | `reasoning_replay_params(reasoning)`             | `{}`                                            | add a replayed assistant message's reasoning in the vendor's fields              |
@@ -291,7 +306,7 @@ Riffer::Providers::Repository.register(:acme) { AcmeChat }
 The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor's own fields are there to read:
 
 ```ruby
-def extract_reasoning(response)
+def extract_reasoning(response, request)
   text = response.dig(:choices, 0, :message, :reasoning_content)
   text ? [Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text)] : []
 end
@@ -318,12 +333,12 @@ The hooks every provider has, documented on the rest of this page, apply to all 
 Tools are converted in `build_request_params` and passed through to both `execute_generate` and `execute_stream`:
 
 ```ruby
-def build_request_params(messages, model, options)
-  tools = options[:tools]
+def build_request_params(request)
+  tools = request.options[:tools]
 
   params = {
-    model: model,
-    messages: convert_messages(messages)
+    model: request.model,
+    messages: convert_messages(request.messages)
   }
 
   if tools && !tools.empty?
@@ -347,14 +362,14 @@ end
 With an agent's default `:native` [strategy](../AGENTS.md#deferred-tools-strategy-experimental), `build_request_params` receives `options[:deferred_tools]`, every one of the agent's [deferred tools](../AGENTS.md#deferred_tools-experimental) whether loaded or not, next to `options[:tools]`. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from the names in its `loaded_tools`. A provider without native loading calls `reject_native_deferred_tools!(options)` first, which raises `Riffer::ArgumentError` pointing the caller at `strategy: :gateway` when the request carries deferred tools. Either way, keep `:deferred_tools` out of anything you splat into your SDK request.
 
 ```ruby
-def build_request_params(messages, model, options)
-  reject_native_deferred_tools!(options)
+def build_request_params(request)
+  reject_native_deferred_tools!(request.options)
 
   {
-    model: model,
-    messages: convert_messages(messages),
-    tools: (options[:tools] || []).map { |t| convert_tool(t) },
-    **options.except(:tools, :deferred_tools)
+    model: request.model,
+    messages: convert_messages(request.messages),
+    tools: (request.options[:tools] || []).map { |t| convert_tool(t) },
+    **request.options.except(:tools, :deferred_tools)
   }
 end
 ```
@@ -432,7 +447,7 @@ Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" =>
 `Riffer::Providers::FinishReason` is the same kind of normalized contract — map your provider's raw finish/stop value into the vocabulary defined in [Messages — Finish Reasons](../MESSAGES.md#finish-reasons) (`:stop`, `:length`, `:tool_calls`, `:content_filter`, `:context_window`, `:malformed_output`, `:error`, `:other`), keeping the raw wire value alongside:
 
 ```ruby
-def extract_finish_reason(response)
+def extract_finish_reason(response, request)
   raw = response.stop_reason
   return nil unless raw
 
@@ -455,10 +470,10 @@ Also have `execute_stream` raise `Riffer::IncompleteStreamError` when the stream
 
 ## Provider Metadata
 
-`extract_provider_metadata` is the optional hook for [provider metadata](../MESSAGES.md#provider-metadata): string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. It receives the response and the request params `build_request_params` returned, so the value can come from either. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns `{}`.
+`extract_provider_metadata` is the optional hook for [provider metadata](../MESSAGES.md#provider-metadata): string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. It receives the response, the params `build_request_params` returned and [the request](#the-request), so the value can come from any of them. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns `{}`.
 
 ```ruby
-def extract_provider_metadata(response, params)
+def extract_provider_metadata(response, params, request)
   {"upstream" => response.headers["x-upstream"]}.compact
 end
 ```
@@ -471,11 +486,11 @@ For example, a subclass of a built-in adapter that picks the upstream from the r
 class ProxiedAnthropic < Riffer::Providers::Anthropic
   private
 
-  def extract_provider_metadata(_response, params)
+  def extract_provider_metadata(_response, params, _request)
     {"upstream" => upstream_for(params)}
   end
 
-  def execute_stream(params, yielder)
+  def execute_stream(params, yielder, request)
     super
     yield_provider_metadata(yielder, {"upstream" => upstream_for(params)})
   end
@@ -485,8 +500,8 @@ end
 The value comes back with the history, so an adapter can keep a session on the same upstream by reading it in `build_request_params`:
 
 ```ruby
-def build_request_params(messages, model, options)
-  last = messages.grep(Riffer::Messages::Assistant).last
+def build_request_params(request)
+  last = request.messages.grep(Riffer::Messages::Assistant).last
   upstream = last.provider_metadata["upstream"] if last
   # ...
 end
@@ -494,10 +509,10 @@ end
 
 ## Response Model
 
-`extract_model` is the optional hook for the id your provider reports for the [model that answered](../MESSAGES.md#response-model). Read it from the response rather than from instance state:
+`extract_model` is the optional hook for the id your provider reports for the [model that answered](../MESSAGES.md#response-model). Read it from the response:
 
 ```ruby
-def extract_model(response)
+def extract_model(response, request)
   response.model
 end
 ```
@@ -509,7 +524,7 @@ The base class defaults to `nil`, and the requested model stands in for one the 
 `extract_reasoning` is the optional hook for reasoning models — return the response's thinking blocks as [`Riffer::Messages::Assistant::ReasoningPart`s](../MESSAGES.md#reasoning) and the base class attaches them to the assistant message, where your application can persist them and hand them back on the next turn:
 
 ```ruby
-def extract_reasoning(response)
+def extract_reasoning(response, request)
   response.thinking_blocks.map do |block|
     Riffer::Messages::Assistant::ReasoningPart.new(
       type: :encrypted,
@@ -541,7 +556,7 @@ If your adapter surfaces reasoning text but cannot yet replay it, call `yield_re
 By default the base class builds the assistant message's [parts](../MESSAGES.md#parts) from `extract_reasoning`, `extract_content` and `extract_tool_calls`, in that order. If your provider interleaves blocks in one turn and needs them back in that order, override `extract_parts` instead and return every block as a part, in response order:
 
 ```ruby
-def extract_parts(response)
+def extract_parts(response, request)
   response.blocks.filter_map do |block|
     case block.type
     when "text" then Riffer::Messages::Assistant::TextPart.new(block.text)
@@ -576,15 +591,15 @@ The base class returns `nil`, which makes riffer raise `Riffer::ArgumentError` f
 Every agent call passes a `:tags` option: a flat `String => String` hash of the caller's [per-call tags](../AGENTS.md#per-call-tags) plus the [default tags](../AGENTS.md#default-tags). `kind` (`"agent"`, or `"judge"` for [evals](../EVALS.md) judge calls) and `agent` (the agent or evaluator identifier) tell you who the call is on behalf of:
 
 ```ruby
-def build_request_params(messages, model, options)
-  tags = options[:tags] || {}
+def build_request_params(request)
+  tags = request.options[:tags] || {}
 
   {
     agent: tags["agent"],
     user: tags["user_id"],
-    messages: convert_messages(messages),
-    model: model,
-    **options.except(:tools, :tags),
+    messages: convert_messages(request.messages),
+    model: request.model,
+    **request.options.except(:tools, :tags),
   }
 end
 ```
@@ -606,7 +621,7 @@ end
 Turn your SDK's errors into Riffer errors, so callers rescue the same classes whatever the provider. An API failure becomes a `Riffer::APIError` carrying the HTTP status and body, like the built-in providers raise:
 
 ```ruby
-def execute_generate(params)
+def execute_generate(params, request)
   client.generate(**params)
 rescue MyProviderGem::APIError => e
   raise Riffer::APIError.new("MyProvider API error (#{e.status}): #{e.message}", status: e.status, body: e.body)
@@ -634,17 +649,17 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     ::MyProviderGem::Client.new(api_key: ENV["MY_PROVIDER_API_KEY"])
   end
 
-  def build_request_params(messages, model, options)
-    system_message = extract_system(messages)
-    conversation = messages.reject { |m| m.is_a?(Riffer::Messages::System) }
-    tools = options[:tools]
+  def build_request_params(request)
+    system_message = extract_system(request.messages)
+    conversation = request.messages.reject { |m| m.is_a?(Riffer::Messages::System) }
+    tools = request.options[:tools]
 
     params = {
-      model: model,
+      model: request.model,
       messages: convert_messages(conversation),
       system: system_message,
-      max_tokens: options[:max_tokens] || 4096,
-      **options.except(:tools, :max_tokens, :tags)
+      max_tokens: request.options[:max_tokens] || 4096,
+      **request.options.except(:tools, :max_tokens, :tags)
     }
 
     if tools && !tools.empty?
@@ -654,11 +669,11 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     params
   end
 
-  def execute_generate(params)
+  def execute_generate(params, request)
     client.create(**params)
   end
 
-  def execute_stream(params, yielder)
+  def execute_stream(params, yielder, request)
     accumulated_text = ""
 
     client.stream(**params) do |event|
@@ -679,7 +694,7 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     end
   end
 
-  def extract_token_usage(response)
+  def extract_token_usage(response, request)
     usage = response.usage
     return nil unless usage
 
@@ -689,11 +704,11 @@ class Riffer::Providers::MyProvider < Riffer::Providers::Base
     )
   end
 
-  def extract_content(response)
+  def extract_content(response, request)
     response.content.select { |block| block.type == "text" }.map(&:text).join
   end
 
-  def extract_tool_calls(response)
+  def extract_tool_calls(response, request)
     response.content.select { |block| block.type == "tool_use" }.map do |block|
       Riffer::Messages::Assistant::ToolCall.new(
         call_id: block.id,

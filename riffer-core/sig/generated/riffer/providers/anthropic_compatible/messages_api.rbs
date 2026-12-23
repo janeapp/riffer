@@ -41,22 +41,23 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs return: Hash[Symbol, untyped]
   def request_body: (Hash[Symbol, untyped] params, stream: bool) -> Hash[Symbol, untyped]
 
-  # @rbs params: Hash[Symbol, untyped]
-  # @rbs return: Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
+  # @rbs (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, Riffer::Providers::Request _request) -> Hash[Symbol, untyped]
 
   # The done events cover the whole turn, so they wait until every paused
   # response has been continued.
   #
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, Riffer::Providers::Request request) -> void
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def stream_message: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> Hash[Symbol, untyped]
+  def stream_message: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # To resume a paused turn, resend the same request with the paused response's
   # content array appended as an assistant message, copied as-is and with nothing after it.
@@ -78,11 +79,12 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # the blocks go back in the order they came.
   #
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (Hash[Symbol, untyped] response, Riffer::Providers::Request request) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # The block is kept only when it carries citations, which point into the
   # search results and go back with the text.
@@ -92,26 +94,23 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   def text_part: (Hash[Symbol, untyped] block) -> Riffer::Messages::Assistant::TextPart
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage: (Hash[Symbol, untyped] response) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (Hash[Symbol, untyped] response, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage?
 
-  # @rbs response: Hash[Symbol, untyped]
-  # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
+  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> Riffer::Providers::FinishReason?
 
-  # @rbs response: Hash[Symbol, untyped]
-  # @rbs return: String?
-  def extract_model: (Hash[Symbol, untyped] response) -> String?
+  # @rbs (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String?
+  def extract_model: (Hash[Symbol, untyped] response, Riffer::Providers::Request _request) -> String?
 
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Array[Hash[Symbol, untyped]]
   def content_blocks: (Hash[Symbol, untyped] response) -> Array[Hash[Symbol, untyped]]
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+  def build_request_params: (Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # Top-level cache_control places one breakpoint, on the last block, and a
   # request reads cache only where an earlier request placed one. A breakpoint

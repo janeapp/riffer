@@ -1,0 +1,33 @@
+# Generated from lib/riffer/providers/legacy_hooks.rb with RBS::Inline
+
+module Riffer::Providers::LegacyHooks
+  @mutex: Thread::Mutex
+
+  OLD_ARGUMENT_COUNTS: Hash[Symbol, Integer]
+
+  # @rbs provider: Riffer::Providers::Base
+  # @rbs return: void
+  def adapt: (Riffer::Providers::Base provider) -> void
+
+  private
+
+  # @rbs provider_class: Class
+  # @rbs return: Array[Riffer::Providers::LegacyHooks::ToOldArguments]
+  def adapt_ancestors: (Class provider_class) -> Array[Riffer::Providers::LegacyHooks::ToOldArguments]
+
+  # @rbs owner: Module
+  # @rbs return: void
+  def adapt_old_hooks: (Module owner) -> void
+
+  # @rbs owner: Module
+  # @rbs return: void
+  def adapt_new_hooks: (Module owner) -> void
+
+  # @rbs owner: Module
+  # @rbs return: Array[UnboundMethod]
+  def own_hooks: (Module owner) -> Array[UnboundMethod]
+
+  # @rbs hook: UnboundMethod
+  # @rbs return: bool
+  def old_arguments?: (UnboundMethod hook) -> bool
+end

@@ -1,0 +1,24 @@
+# Generated from lib/riffer/providers/legacy_hooks/to_old_arguments.rb with RBS::Inline
+
+class Riffer::Providers::LegacyHooks::ToOldArguments < Module
+  @hooks: Array[UnboundMethod]
+
+  attr_reader owner: Module
+
+  # @rbs owner: Module
+  # @rbs hooks: Array[UnboundMethod]
+  # @rbs return: void
+  def initialize: (Module owner, Array[UnboundMethod] hooks) -> void
+
+  # @rbs return: Array[String]
+  def hook_names: () -> Array[String]
+
+  private
+
+  # @rbs (Module _base) -> void
+  def included: (Module _base) -> void
+
+  # @rbs hook: UnboundMethod
+  # @rbs return: void
+  def replace_hook: (UnboundMethod hook) -> void
+end
