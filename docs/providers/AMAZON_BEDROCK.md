@@ -22,7 +22,7 @@ Riffer.configure do |config|
 end
 ```
 
-`region` resolves in order: `Riffer.config.amazon_bedrock.region` → the AWS SDK's own resolution (`AWS_REGION`, `AWS_DEFAULT_REGION`, shared config). Leaving it unset in riffer defers to the SDK rather than failing.
+`region` resolves in order: the `region:` [constructor argument](../CONFIGURATION.md#provider-constructor-arguments) → `Riffer.config.amazon_bedrock.region` → the AWS SDK's own resolution (`AWS_REGION`, `AWS_DEFAULT_REGION`, shared config). Leaving it unset in riffer defers to the SDK rather than failing.
 
 ### Bearer Token Authentication
 

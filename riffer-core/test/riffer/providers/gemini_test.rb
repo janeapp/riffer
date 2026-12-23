@@ -82,12 +82,35 @@ describe Riffer::Providers::Gemini do
       expect(provider).must_be_instance_of Riffer::Providers::Gemini
     end
 
-    it "takes no arguments" do
-      expect { Riffer::Providers::Gemini.new(api_key: api_key) }.must_raise ArgumentError
-    end
-
     it "raises on unknown constructor options" do
       expect { Riffer::Providers::Gemini.new(open_timeout: 5) }.must_raise ArgumentError
+    end
+  end
+
+  describe "constructor arguments" do
+    it "uses a client passed in over a configured one" do
+      Riffer.config.gemini.client = Object.new
+      client = Object.new
+
+      expect(Riffer::Providers::Gemini.new(client: client).send(:client)).must_be_same_as client
+    end
+
+    it "ignores a configured client when given its own settings" do
+      Riffer.config.gemini.client = Object.new
+      provider = Riffer::Providers::Gemini.new(api_key: "own_key")
+
+      expect(provider.send(:client)).wont_be_same_as Riffer.config.gemini.client
+    end
+
+    it "sends constructor settings over configured ones" do
+      stub = stub_request(:post, "https://own.example/v1beta/x").
+        with(headers: { "x-goog-api-key" => "own_key" }).
+        to_return(status: 200, body: "{}")
+      provider = Riffer::Providers::Gemini.new(api_key: "own_key", base_url: "https://own.example")
+
+      provider.send(:client).post("v1beta/x", {})
+
+      assert_requested stub
     end
   end
 

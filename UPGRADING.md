@@ -2,6 +2,34 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.70.0
+
+### Overriding `global_client` is deprecated
+
+Providers now take their settings, a client and a catalog as [constructor arguments](https://riffer.ai/guides/configuration/#provider-constructor-arguments). `Riffer::Providers::Anthropic.new` without arguments works as before.
+
+A provider that overrides `global_client` still works and reports the `provider_global_client` deprecation; a later breaking release removes the hook. Pass `client:` to the constructor instead:
+
+```ruby
+# Before
+class AcmeProvider < Riffer::Providers::Base
+  private
+
+  def global_client = AcmeConfig.client
+end
+
+# After
+class AcmeProvider < Riffer::Providers::Base
+  def initialize(client: AcmeConfig.client, **)
+    super
+  end
+end
+```
+
+The default is read when the provider is built, where `global_client` ran on every request. If the client can change in between, use a `Proc`: `client: -> { AcmeConfig.client }`.
+
+If you overrode `global_client` to return `nil`, so that a subclass of a built-in provider ignored the configured client, pass the settings instead: a provider given any of its own settings skips `config.<provider>.client`.
+
 ## 0.69.0
 
 ### Azure OpenAI is renamed to Azure

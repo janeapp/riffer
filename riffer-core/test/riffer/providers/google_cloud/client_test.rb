@@ -82,7 +82,7 @@ describe Riffer::Providers::GoogleCloud::Client do
     it "raises when no project id is configured" do
       error = expect { Riffer::Providers::GoogleCloud::Client.from_config(config) }.must_raise Riffer::ArgumentError
 
-      expect(error.message).must_equal "Riffer.config.google_cloud.project_id must be set"
+      expect(error.message).must_include "config.google_cloud.project_id"
     end
   end
 

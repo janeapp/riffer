@@ -4,6 +4,8 @@
 # its rawPredict endpoints. Shares config.google_cloud and GoogleCloud::Client
 # with the google_cloud provider.
 class Riffer::Providers::AnthropicVertex < Riffer::Providers::AnthropicCompatible::MessagesAPI
+  include Riffer::Providers::GoogleCloud::Settings
+
   # Matches the Anthropic provider. Agent Platform also accepts "vertex-2023-10-16".
   DEFAULT_ANTHROPIC_VERSION: String
 
@@ -20,14 +22,6 @@ class Riffer::Providers::AnthropicVertex < Riffer::Providers::AnthropicCompatibl
   def file_delivery: (Riffer::Messages::User::FilePart) -> Symbol
 
   private
-
-  # --
-  # : () -> untyped
-  def global_client: () -> untyped
-
-  # --
-  # : () -> Riffer::Providers::GoogleCloud::Client
-  def build_client: () -> Riffer::Providers::GoogleCloud::Client
 
   # Agent Platform takes the API version in the body, in place of the
   # anthropic-version header. Override in a subclass to send another version.

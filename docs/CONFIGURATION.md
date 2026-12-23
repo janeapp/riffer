@@ -16,7 +16,7 @@ Riffer.configure do |config|
 end
 ```
 
-Providers take no constructor arguments — these settings are the only way to give a provider its credentials.
+These settings apply to every instance of a provider. To give one instance its own, pass them to its [constructor](#provider-constructor-arguments).
 
 Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
 
@@ -41,7 +41,7 @@ For provider credentials and setup, see the individual [Provider guides](provide
 
 ### Provider Clients
 
-Out of the box, each provider builds a default SDK client from its configured credentials. For anything beyond credentials — timeouts, retries, proxies, gateways — assign your own client to `config.<provider>.client`:
+Out of the box, each provider builds a default SDK client from its configured credentials. For anything beyond credentials — timeouts, retries, proxies, gateways — assign your own client to `config.<provider>.client`, or pass it to one provider as [`client:`](#provider-constructor-arguments):
 
 ```ruby
 Riffer.configure do |config|
@@ -87,7 +87,7 @@ Riffer.configure do |config|
 end
 ```
 
-Because the Proc receives no arguments, it can only vary the client by process-wide state — it cannot route per agent or per request. Client selection is a global concern; to talk to different accounts or endpoints from different agents, register a provider subclass with its own config (see [Multiple Configurations](#multiple-configurations)).
+Because the Proc receives no arguments, it can only vary the client by process-wide state — it cannot route per agent or per request. To use a different account or endpoint, pass [constructor arguments](#provider-constructor-arguments) to the provider; for agents, see [Choosing a provider per agent](#choosing-a-provider-per-agent).
 
 A configured client always wins over configured credentials: once `config.<provider>.client` is set, the credential members are unused, since riffer no longer builds the client.
 
@@ -504,7 +504,7 @@ end
 
 ## Multiple Configurations
 
-Provider credentials and clients are **global**, resolved per process. For different environments, branch at boot:
+`Riffer.config` holds one set of credentials per provider. For different environments, branch at boot:
 
 ```ruby
 Riffer.configure do |config|
@@ -519,31 +519,53 @@ Riffer.configure do |config|
 end
 ```
 
-When a single process has to reach two different accounts or endpoints, give the second one its own provider class and config, then register it under its own identifier:
+### Provider constructor arguments
+
+To reach a second account, endpoint or region from the same process, pass the settings to the provider:
+
+```ruby
+provider = Riffer::Providers::Anthropic.new(api_key: tenant.api_key, base_url: 'https://gateway.example')
+provider.generate_text(prompt: 'Hello!', model: 'claude-haiku-4-5-20251001')
+```
+
+| Provider                         | Settings                                         |
+| -------------------------------- | ------------------------------------------------ |
+| `OpenAI`                         | `api_key`, `base_url`, `organization`, `project` |
+| `Azure`                          | `api_key`, `endpoint`                            |
+| `Anthropic`, `Gemini`            | `api_key`, `base_url`                            |
+| `AmazonBedrock`                  | `api_token`, `region`                            |
+| `GoogleCloud`, `AnthropicVertex` | `project_id`, `location`, `credentials`          |
+| `OpenRouter`                     | `api_key`                                        |
+
+Each setting you leave out, or pass as `nil`, falls back to `Riffer.config` and then to the provider's environment variables. That applies to each setting on its own: an `OpenAI` provider given only an `api_key` still sends a configured `organization`, so pass everything that differs between the accounts.
+
+Every built-in provider also takes:
+
+- `client:`, a [client](#provider-clients) or a no-argument `Proc` returning one, resolved on every LLM call. It carries its own credentials, so any settings passed with it are ignored. `Mock` doesn't take one.
+- `catalog:`, a `Riffer::Catalog` to read [pricing and reasoning](CATALOG.md) from instead of `config.catalog_files`. Build one with `Riffer::Catalog.load(["config/riffer/tenant_models.json"])`.
+
+The provider picks its client in this order:
+
+1. `client:`.
+2. A client built from the settings, when you pass any. `config.<provider>.client` is skipped, because it would send the request under its own credentials.
+3. `config.<provider>.client`.
+4. A client built from `Riffer.config` and the environment.
+
+### Choosing a provider per agent
+
+An agent builds its provider from its model prefix, without arguments. To give some agents another account, set the arguments in a subclass and register it under its own identifier:
 
 ```ruby
 class InternalOpenAI < Riffer::Providers::OpenAI
-  InternalConfig = Struct.new(:api_key, :base_url, :client)
-
-  def self.config
-    @config ||= InternalConfig.new(ENV.fetch('INTERNAL_OPENAI_KEY'), ENV.fetch('INTERNAL_GATEWAY'))
-  end
-
-  private
-
-  def global_client
-    self.class.config.client
-  end
-
-  def build_client
-    Client.new(api_key: self.class.config.api_key, base_url: self.class.config.base_url)
+  def initialize(api_key: ENV.fetch('INTERNAL_OPENAI_KEY'), base_url: ENV.fetch('INTERNAL_GATEWAY'), **)
+    super
   end
 end
 
 Riffer::Providers::Repository.register(:internal_openai) { InternalOpenAI }
 ```
 
-Agents then select it by model prefix (`model 'internal_openai/gpt-5-mini'`), and the two accounts never interfere. What _can_ vary per agent is the model and the generation parameters:
+Agents then select it by model prefix (`model 'internal_openai/gpt-5-mini'`). The model and the generation parameters can also vary per agent:
 
 ```ruby
 class ProductionAgent < Riffer::Agent

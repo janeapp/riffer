@@ -16,7 +16,7 @@ Riffer.configure do |config|
 end
 ```
 
-The `api_key` resolves in order: `Riffer.config.openrouter.api_key` → `ENV['OPENROUTER_API_KEY']`.
+The `api_key` resolves in order: the `api_key:` [constructor argument](../CONFIGURATION.md#provider-constructor-arguments) → `Riffer.config.openrouter.api_key` → `ENV['OPENROUTER_API_KEY']`.
 
 ## HTTP Client
 

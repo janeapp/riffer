@@ -38,8 +38,8 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   def self.base_url_for: (location: String) -> String
 
   # --
-  # : (Riffer::Config::GoogleCloud) -> Riffer::Providers::GoogleCloud::Client
-  def self.from_config: (Riffer::Config::GoogleCloud) -> Riffer::Providers::GoogleCloud::Client
+  # : (Riffer::Config::GoogleCloud, ?project_id: String?, ?location: String?, ?credentials: untyped) -> Riffer::Providers::GoogleCloud::Client
+  def self.from_config: (Riffer::Config::GoogleCloud, ?project_id: String?, ?location: String?, ?credentials: untyped) -> Riffer::Providers::GoogleCloud::Client
 
   # +credentials+ is a googleauth credentials object (anything responding to
   # +updater_proc+); +nil+ resolves Application Default Credentials.

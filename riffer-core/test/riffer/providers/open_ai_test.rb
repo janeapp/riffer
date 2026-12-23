@@ -129,12 +129,43 @@ describe Riffer::Providers::OpenAI do
       expect(provider).must_be_instance_of Riffer::Providers::OpenAI
     end
 
-    it "takes no arguments" do
-      expect { Riffer::Providers::OpenAI.new(api_key: "test_api_key") }.must_raise ArgumentError
+    it "raises on unknown constructor options" do
+      expect { Riffer::Providers::OpenAI.new(timeout: 60) }.must_raise ArgumentError
+    end
+  end
+
+  describe "constructor arguments" do
+    it "uses a client passed in over a configured one" do
+      Riffer.config.openai.client = Object.new
+      client = Object.new
+
+      expect(Riffer::Providers::OpenAI.new(client: client).send(:client)).must_be_same_as client
     end
 
-    it "raises on unknown constructor options" do
-      expect { Riffer::Providers::OpenAI.new(organization: "org-123") }.must_raise ArgumentError
+    it "ignores a configured client when given its own settings" do
+      Riffer.config.openai.client = Object.new
+      provider = Riffer::Providers::OpenAI.new(api_key: "own_key")
+
+      expect(provider.send(:client)).wont_be_same_as Riffer.config.openai.client
+    end
+
+    it "sends constructor settings over configured ones" do
+      headers = {
+        "authorization" => "Bearer own_key", "openai-organization" => "org-own", "openai-project" => "proj-own",
+      }
+      stub = stub_request(:post, "https://own.example/v1/responses").
+        with(headers: headers).
+        to_return(status: 200, body: "{}")
+      provider = Riffer::Providers::OpenAI.new(
+        api_key: "own_key",
+        base_url: "https://own.example/v1",
+        organization: "org-own",
+        project: "proj-own",
+      )
+
+      provider.send(:client).post("responses", {})
+
+      assert_requested stub
     end
   end
 

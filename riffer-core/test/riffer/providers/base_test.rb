@@ -50,6 +50,28 @@ class RawFinishReasonProvider < Riffer::Providers::Mock
   end
 end
 
+class GlobalClientProvider < Riffer::Providers::Base
+  private
+
+  def global_client
+    :overridden
+  end
+
+  def build_client
+    :built
+  end
+end
+
+class NoSuperProvider < Riffer::Providers::Base
+  def initialize; end # rubocop:disable Lint/MissingSuper
+
+  private
+
+  def build_client
+    :built
+  end
+end
+
 class ProviderMetadataProvider < Riffer::Providers::Mock
   private
 
@@ -82,6 +104,70 @@ describe Riffer::Providers::Base do
 
     it "falls back to unknown for anonymous classes" do
       expect(Class.new(Riffer::Providers::Base).semconv_provider_name).must_equal "unknown"
+    end
+  end
+
+  describe "#inspect" do
+    it "keeps constructor credentials out" do
+      expect(Riffer::Providers::OpenAI.new(api_key: "sk-secret").inspect).wont_include "sk-secret"
+    end
+  end
+
+  describe "client resolution" do
+    it "calls a client Proc passed in on every request" do
+      calls = 0
+      provider = Riffer::Providers::Base.new(client: -> { calls += 1 })
+
+      2.times { provider.send(:client) }
+
+      expect(calls).must_equal 2
+    end
+
+    it "builds a client for a provider whose initialize does not call super" do
+      expect(NoSuperProvider.new.send(:client)).must_equal :built
+    end
+
+    it "reports a deprecation for a global_client override" do
+      error = expect { GlobalClientProvider.new.send(:client) }.must_raise Riffer::DeprecationError
+
+      expect(error.message).must_include "[provider_global_client] GlobalClientProvider overrides global_client"
+    end
+
+    it "still uses a global_client override" do
+      expect(allow_deprecations { GlobalClientProvider.new.send(:client) }).must_equal :overridden
+    end
+
+    it "uses a client passed in without calling a global_client override" do
+      expect(GlobalClientProvider.new(client: :given).send(:client)).must_equal :given
+    end
+  end
+
+  describe "catalog argument" do
+    let(:catalog) do
+      Riffer::Catalog.new(
+        models: {
+          "mock/riffer-1" => {
+            pricing: Riffer::Catalog::Rates.new(input: 1.0, output: 2.0),
+            reasoning: { high: { effort: "from_catalog" } },
+          },
+        },
+        aliases: {},
+      )
+    end
+
+    it "prices usage from the catalog passed in" do
+      provider = Riffer::Providers::Mock.new(catalog: catalog)
+      usage = Riffer::Providers::TokenUsage.new(input_tokens: 1_000_000, output_tokens: 1_000_000)
+      provider.stub_response("Hi", token_usage: usage)
+
+      expect(provider.generate_text(prompt: "Hello", model: "riffer-1").token_usage.cost).must_equal 3.0
+    end
+
+    it "maps reasoning levels from the catalog passed in" do
+      provider = Riffer::Providers::Mock.new(catalog: catalog)
+      provider.generate_text(prompt: "Hello", model: "riffer-1", riffer_reasoning_level: :high)
+
+      expect(provider.calls.last[:effort]).must_equal "from_catalog"
     end
   end
 

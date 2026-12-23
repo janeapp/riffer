@@ -10,6 +10,18 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
     "openai"
   end
 
+  #--
+  #: (?api_key: String?, ?base_url: String?, ?organization: String?, ?project: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize(api_key: nil, base_url: nil, organization: nil, project: nil, client: nil, catalog: nil)
+    super(client: client, catalog: catalog)
+    @constructor_settings = string_settings(
+      api_key: api_key,
+      base_url: base_url,
+      organization: organization,
+      project: project,
+    )
+  end
+
   private
 
   #--
@@ -26,32 +38,31 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   end
 
   #--
-  #: () -> untyped
-  def global_client
-    Riffer.config.openai.client
+  #: () -> Riffer::Config::OpenAI
+  def config_section
+    Riffer.config.openai
   end
 
   #--
   #: () -> Riffer::Providers::OpenAI::Client
   def build_client
-    config = Riffer.config.openai
-    api_key = config.api_key || ENV.fetch("OPENAI_API_KEY", nil)
+    api_key = resolve_setting(:api_key, env: "OPENAI_API_KEY")
     unless api_key
       raise Riffer::ArgumentError,
-            "OpenAI requires an API key: set config.openai.api_key or OPENAI_API_KEY"
+            "OpenAI requires an API key: pass api_key:, or set config.openai.api_key or OPENAI_API_KEY"
     end
 
-    base_url = config.base_url || ENV.fetch("OPENAI_BASE_URL", nil) || Client::DEFAULT_BASE_URL
-    Client.new(api_key: api_key, base_url: base_url, headers: account_headers(config))
+    base_url = resolve_setting(:base_url, env: "OPENAI_BASE_URL") || Client::DEFAULT_BASE_URL
+    Client.new(api_key: api_key, base_url: base_url, headers: account_headers)
   end
 
   # A key with access to several organizations or projects bills its default one unless these name another.
   #--
-  #: (Riffer::Config::OpenAI) -> Hash[String, String]
-  def account_headers(config)
+  #: () -> Hash[String, String]
+  def account_headers
     {
-      "openai-organization" => config.organization || ENV.fetch("OPENAI_ORG_ID", nil),
-      "openai-project" => config.project || ENV.fetch("OPENAI_PROJECT_ID", nil),
+      "openai-organization" => resolve_setting(:organization, env: "OPENAI_ORG_ID"),
+      "openai-project" => resolve_setting(:project, env: "OPENAI_PROJECT_ID"),
     }.compact
   end
 

@@ -101,12 +101,64 @@ describe Riffer::Providers::Anthropic do
       expect(provider).must_be_instance_of Riffer::Providers::Anthropic
     end
 
-    it "takes no arguments" do
-      expect { Riffer::Providers::Anthropic.new(api_key: api_key) }.must_raise ArgumentError
-    end
-
     it "raises on unknown constructor options" do
       expect { Riffer::Providers::Anthropic.new(timeout: 60) }.must_raise ArgumentError
+    end
+  end
+
+  describe "constructor arguments" do
+    it "uses a client passed in over a configured one" do
+      Riffer.config.anthropic.client = Object.new
+      client = Object.new
+
+      expect(Riffer::Providers::Anthropic.new(client: client).send(:client)).must_be_same_as client
+    end
+
+    it "ignores a configured client when given its own settings" do
+      Riffer.config.anthropic.client = Object.new
+      provider = Riffer::Providers::Anthropic.new(api_key: "own_key")
+
+      expect(provider.send(:client)).wont_be_same_as Riffer.config.anthropic.client
+    end
+
+    it "sends constructor settings over configured ones" do
+      stub = stub_request(:post, "https://own.example/v1/messages").
+        with(headers: { "authorization" => "Bearer own_key" }).
+        to_return(status: 200, body: "{}")
+      provider = Riffer::Providers::Anthropic.new(api_key: "own_key", base_url: "https://own.example")
+
+      provider.send(:client).post("v1/messages", {})
+
+      assert_requested stub
+    end
+
+    it "falls back to the configured value for a setting left out" do
+      Riffer.config.anthropic.base_url = "https://configured.example"
+      stub = stub_request(:post, "https://configured.example/v1/messages").
+        with(headers: { "authorization" => "Bearer own_key" }).
+        to_return(status: 200, body: "{}")
+
+      Riffer::Providers::Anthropic.new(api_key: "own_key").send(:client).post("v1/messages", {})
+
+      assert_requested stub
+    end
+
+    it "falls back to the environment for a setting left out" do
+      stub = stub_request(:post, "https://env.example/v1/messages").
+        with(headers: { "authorization" => "Bearer own_key" }).
+        to_return(status: 200, body: "{}")
+
+      with_env("ANTHROPIC_BASE_URL" => "https://env.example") do
+        Riffer::Providers::Anthropic.new(api_key: "own_key").send(:client).post("v1/messages", {})
+      end
+
+      assert_requested stub
+    end
+
+    it "rejects a setting that is not a String" do
+      error = expect { Riffer::Providers::Anthropic.new(api_key: 123) }.must_raise Riffer::ArgumentError
+
+      expect(error.message).must_equal "api_key must be a String or nil, got Integer"
     end
   end
 

@@ -12,7 +12,7 @@ Riffer.configure do |config|
 end
 ```
 
-When `config.gemini.api_key` is unset, the provider reads `GEMINI_API_KEY`; with neither set it raises `Riffer::ArgumentError`. Set `config.gemini.base_url` to send requests somewhere other than `https://generativelanguage.googleapis.com` (proxies, regional mirrors).
+When `config.gemini.api_key` is unset, the provider reads `GEMINI_API_KEY`; with neither set, and no `api_key:` passed to the [constructor](../CONFIGURATION.md#provider-constructor-arguments), it raises `Riffer::ArgumentError`. Set `config.gemini.base_url` to send requests somewhere other than `https://generativelanguage.googleapis.com` (proxies, regional mirrors).
 
 ## HTTP Client
 

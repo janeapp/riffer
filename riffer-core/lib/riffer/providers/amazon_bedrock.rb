@@ -39,9 +39,10 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   end
 
   #--
-  #: () -> void
-  def initialize
-    super
+  #: (?api_token: String?, ?region: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize(api_token: nil, region: nil, client: nil, catalog: nil)
+    super(client: client, catalog: catalog)
+    @constructor_settings = string_settings(api_token: api_token, region: region)
     depends_on "aws-sdk-bedrockruntime"
   end
 
@@ -54,19 +55,19 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   private
 
   #--
-  #: () -> untyped
-  def global_client
-    Riffer.config.amazon_bedrock.client
+  #: () -> Riffer::Config::AmazonBedrock
+  def config_section
+    Riffer.config.amazon_bedrock
   end
 
   #--
   #: () -> untyped
   def build_client
-    api_token = Riffer.config.amazon_bedrock.api_token
+    api_token = resolve_setting(:api_token)
     # Compacted out when unset: the AWS SDK resolves +AWS_REGION+ and the shared
     # config only for a missing argument, and raises
     # +Aws::Errors::MissingRegionError+ on an explicit nil.
-    region = Riffer.config.amazon_bedrock.region
+    region = resolve_setting(:region)
 
     if api_token && !api_token.empty?
       Aws::BedrockRuntime::Client.new(**{

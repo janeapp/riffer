@@ -7,6 +7,9 @@ class Riffer::Providers::Base
   # @rbs @current_tools: Array[singleton(Riffer::Tool)]
   # @rbs @current_model: String?
   # @rbs @client: untyped
+  # @rbs @constructor_client: untyped
+  # @rbs @constructor_catalog: Riffer::Catalog?
+  # @rbs @constructor_settings: Hash[Symbol, untyped]?
   # @rbs self.@semconv_provider_name: String?
 
   WIRE_SEPARATOR = Riffer::Wire::TOOL_NAME_SEPARATOR #: String
@@ -27,6 +30,20 @@ class Riffer::Providers::Base
     # A default rather than NotImplementedError, so enabling tracing never
     # breaks an otherwise-working custom provider.
     @semconv_provider_name ||= Riffer::Helpers::Identifier.derive(class_name.split("::").last)
+  end
+
+  #--
+  #: (?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize(client: nil, catalog: nil)
+    @constructor_client = client
+    @constructor_catalog = catalog
+  end
+
+  # Subclasses hold credentials in ivars, which the default inspect would print.
+  #--
+  #: () -> String
+  def inspect
+    "#<#{self.class.name}>"
   end
 
   #--
@@ -140,7 +157,7 @@ class Riffer::Providers::Base
   #--
   #: () -> untyped
   def client
-    configured = global_client
+    configured = @constructor_client || fallback_client
     # Resolved on every call, never memoized, so a Proc can vary the client by
     # process or credential lifetime.
     return Riffer::Helpers::CallOrValue.resolve(configured) if configured
@@ -150,8 +167,60 @@ class Riffer::Providers::Base
 
   #--
   #: () -> untyped
+  def fallback_client
+    # A configured client carries its own credentials, so using it would ignore the constructor's.
+    return unless constructor_settings.empty?
+
+    warn_global_client_override
+    global_client
+  end
+
+  #--
+  #: () -> untyped
   def global_client
+    config_section&.client
+  end
+
+  #--
+  #: () -> void
+  def warn_global_client_override
+    return if method(:global_client).owner == Riffer::Providers::Base
+
+    Riffer::Deprecation.warn(
+      id: :provider_global_client,
+      message: "#{self.class} overrides global_client, which is deprecated and will be removed; pass client: to " \
+               "the provider's constructor.",
+    )
+  end
+
+  #--
+  #: () -> untyped
+  def config_section
     nil
+  end
+
+  #--
+  #: () -> Hash[Symbol, untyped]
+  def constructor_settings
+    @constructor_settings || {}
+  end
+
+  #--
+  #: (**untyped) -> Hash[Symbol, String]
+  def string_settings(**settings)
+    settings.each { |name, value| Riffer::Helpers::Validate.optional_string(value, attribute: name.to_s) }.compact
+  end
+
+  #--
+  #: (Symbol, ?env: String?) -> untyped
+  def resolve_setting(name, env: nil)
+    constructor_settings[name] || config_section.public_send(name) || (env && ENV.fetch(env, nil))
+  end
+
+  #--
+  #: () -> Riffer::Catalog
+  def model_catalog
+    @constructor_catalog || Riffer.config.catalog
   end
 
   #--
@@ -261,7 +330,7 @@ class Riffer::Providers::Base
     key = catalog_key(model)
     return nil unless key
 
-    Riffer.config.catalog.rates_for(key)
+    model_catalog.rates_for(key)
   end
 
   #--
@@ -286,7 +355,7 @@ class Riffer::Providers::Base
     end
 
     key = model && catalog_key(model)
-    fragment = (key && Riffer.config.catalog.reasoning_options(key, level)) || default_reasoning_options(level)
+    fragment = (key && model_catalog.reasoning_options(key, level)) || default_reasoning_options(level)
     unless fragment
       raise Riffer::ArgumentError,
             "No reasoning mapping for #{key || model.inspect} at level #{level.inspect}. " \

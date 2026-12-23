@@ -5,6 +5,8 @@
 # request and response bodies match the Gemini Developer API's, so this only
 # swaps the transport, the resource paths and the structured output field.
 class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
+  include Riffer::Providers::GoogleCloud::Settings
+
   # Agent Platform model ids may carry an +@version+ suffix.
   VALID_MODEL_PATTERN = /\A[a-zA-Z0-9._@-]+\z/ #: Regexp
 
@@ -22,18 +24,6 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   end
 
   private
-
-  #--
-  #: () -> untyped
-  def global_client
-    Riffer.config.google_cloud.client
-  end
-
-  #--
-  #: () -> untyped
-  def build_client
-    Riffer::Providers::GoogleCloud::Client.from_config(Riffer.config.google_cloud)
-  end
 
   # Tags go out as request labels, merged over any +labels+ model option.
   #--

@@ -36,7 +36,7 @@ end
 
 ## Credentials and Clients
 
-Every credential comes from configuration: `Riffer::Providers::OpenAI.new` takes no arguments.
+By default, credentials come from configuration, so `Riffer::Providers::OpenAI.new` needs no arguments.
 
 | Provider                      | Configured credentials                                            |
 | ----------------------------- | ----------------------------------------------------------------- |
@@ -49,6 +49,8 @@ Every credential comes from configuration: `Riffer::Providers::OpenAI.new` takes
 | OpenRouter                    | `config.openrouter.api_key`                                       |
 
 Out of the box, each provider builds an SDK client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a `Proc` resolved on every LLM call) to `Riffer.config.<provider>.client`. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
+
+To use other credentials for one provider instance, pass them to its constructor, e.g. `Riffer::Providers::OpenAI.new(api_key: key)`. See [Configuration → Provider constructor arguments](../CONFIGURATION.md#provider-constructor-arguments).
 
 ## Provider Interface
 

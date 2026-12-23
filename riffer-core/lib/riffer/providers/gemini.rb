@@ -46,6 +46,13 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   #--
+  #: (?api_key: String?, ?base_url: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize(api_key: nil, base_url: nil, client: nil, catalog: nil)
+    super(client: client, catalog: catalog)
+    @constructor_settings = string_settings(api_key: api_key, base_url: base_url)
+  end
+
+  #--
   #: (Riffer::Messages::User::FilePart) -> Symbol
   def file_delivery(_file)
     :base64
@@ -54,23 +61,23 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   private
 
   #--
-  #: () -> untyped
-  def global_client
-    Riffer.config.gemini.client
+  #: () -> Riffer::Config::Gemini
+  def config_section
+    Riffer.config.gemini
   end
 
   #--
   #: () -> untyped
   def build_client
-    config = Riffer.config.gemini
-    api_key = config.api_key || ENV.fetch("GEMINI_API_KEY", nil)
+    api_key = resolve_setting(:api_key, env: "GEMINI_API_KEY")
     unless api_key
-      raise Riffer::ArgumentError, "Gemini requires an API key: set config.gemini.api_key or GEMINI_API_KEY"
+      raise Riffer::ArgumentError,
+            "Gemini requires an API key: pass api_key:, or set config.gemini.api_key or GEMINI_API_KEY"
     end
 
     Riffer::Providers::Gemini::Client.new(
       api_key: api_key,
-      base_url: config.base_url || Riffer::Providers::Gemini::Client::DEFAULT_BASE_URL,
+      base_url: resolve_setting(:base_url) || Riffer::Providers::Gemini::Client::DEFAULT_BASE_URL,
     )
   end
 
