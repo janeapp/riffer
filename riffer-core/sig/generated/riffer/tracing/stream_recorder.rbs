@@ -21,21 +21,18 @@ class Riffer::Tracing::StreamRecorder
 
   attr_reader tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
 
-  # --
-  #  @rbs yielder: Enumerator::Yielder
-  #  @rbs clock: ^() -> Float
-  #  @rbs return: void
+  # @rbs yielder: Enumerator::Yielder
+  # @rbs clock: ^() -> Float
+  # @rbs return: void
   def initialize: (Enumerator::Yielder yielder, ?clock: ^() -> Float) -> void
 
-  # --
-  #  @rbs event: Riffer::StreamEvents::Base
-  #  @rbs return: self
+  # @rbs event: Riffer::StreamEvents::Base
+  # @rbs return: self
   def <<: (Riffer::StreamEvents::Base event) -> self
 
   private
 
-  # --
-  #  @rbs event: Riffer::StreamEvents::Base
-  #  @rbs return: void
+  # @rbs event: Riffer::StreamEvents::Base
+  # @rbs return: void
   def record: (Riffer::StreamEvents::Base event) -> void
 end

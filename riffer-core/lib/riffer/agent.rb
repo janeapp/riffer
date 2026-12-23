@@ -10,13 +10,11 @@ class Riffer::Agent
 
   INTERRUPT_MAX_STEPS = :max_steps #: Symbol
 
-  #--
   # @rbs return: Riffer::Agent::Config
   def self.config
     @config ||= Riffer::Agent::Config.new
   end
 
-  #--
   # @rbs subclass: Class
   # @rbs return: void
   def self.inherited(subclass)
@@ -29,35 +27,30 @@ class Riffer::Agent
   end
   private_class_method :inherited
 
-  #--
   # @rbs value: String?
   # @rbs return: String
   def self.identifier(value = nil)
     value.nil? ? (config.identifier || Riffer::Helpers::Identifier.for(self)) : (config.identifier = value)
   end
 
-  #--
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?
   def self.model(value = nil)
     value.nil? ? config.model : (config.model = value)
   end
 
-  #--
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?
   def self.instructions(value = nil)
     value.nil? ? config.instructions : (config.instructions = value)
   end
 
-  #--
   # @rbs options: Hash[Symbol, untyped]?
   # @rbs return: Hash[Symbol, untyped]
   def self.model_options(options = nil)
     options.nil? ? config.model_options : (config.model_options = options)
   end
 
-  #--
   # @rbs params: Riffer::Params?
   # @rbs strategy: Symbol?
   # @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
@@ -72,7 +65,6 @@ class Riffer::Agent
     config.structured_output
   end
 
-  #--
   # @rbs *value: Numeric?
   # @rbs return: Numeric?
   def self.max_steps(*value)
@@ -82,7 +74,6 @@ class Riffer::Agent
     config.max_steps = value.first
   end
 
-  #--
   # @rbs value: (Symbol | String)?
   # @rbs return: Symbol?
   def self.reasoning(value = nil)
@@ -90,14 +81,12 @@ class Riffer::Agent
     config.reasoning
   end
 
-  #--
   # @rbs value: (Array[singleton(Riffer::Tool)] | Proc)?
   # @rbs return: (Array[singleton(Riffer::Tool)] | Proc)?
   def self.uses_tools(value = nil)
     value.nil? ? config.tools_config : (config.tools_config = value)
   end
 
-  #--
   # @rbs value: (Array[singleton(Riffer::Tool)] | Proc)?
   # @rbs strategy: Symbol?
   # @rbs return: (Array[singleton(Riffer::Tool)] | Proc)?
@@ -107,14 +96,12 @@ class Riffer::Agent
     config.deferred_tools_config
   end
 
-  #--
   # @rbs value: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
   # @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   def self.tool_runtime(value = nil)
     value.nil? ? config.tool_runtime : (config.tool_runtime = value)
   end
 
-  #--
   # @rbs &block: ?(Riffer::Skills::Config) [self: Riffer::Skills::Config] -> void
   # @rbs return: Riffer::Skills::Config?
   def self.skills(&block)
@@ -126,7 +113,6 @@ class Riffer::Agent
     config.skills_config
   end
 
-  #--
   # @rbs prompt: String?
   # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
   # @rbs context: Hash[Symbol, untyped]?
@@ -136,7 +122,6 @@ class Riffer::Agent
     new(context: context).generate(prompt, files: files, tags: tags)
   end
 
-  #--
   # @rbs prompt: String?
   # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
   # @rbs context: Hash[Symbol, untyped]?
@@ -146,7 +131,6 @@ class Riffer::Agent
     new(context: context).stream(prompt, files: files, tags: tags)
   end
 
-  #--
   # @rbs hash: Hash[Symbol, untyped]
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
@@ -169,7 +153,6 @@ class Riffer::Agent
     )
   end
 
-  #--
   # @rbs json: String
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
@@ -192,7 +175,6 @@ class Riffer::Agent
     )
   end
 
-  #--
   # @rbs phase: Symbol
   # @rbs with: singleton(Riffer::Guardrail)
   # @rbs **options: untyped
@@ -201,7 +183,6 @@ class Riffer::Agent
     config.add_guardrail(phase, klass: with, options: options)
   end
 
-  #--
   # @rbs phase: Symbol
   # @rbs return: Array[Hash[Symbol, untyped]]
   def self.guardrails_for(phase)
@@ -223,7 +204,6 @@ class Riffer::Agent
   attr_reader :tools #: Array[singleton(Riffer::Tool)] # @dynamic tools
   attr_reader :tool_runtime #: Riffer::Tools::Runtime # @dynamic tool_runtime
 
-  #--
   # @rbs session: Riffer::Agent::Session?
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs config: Riffer::Agent::Config?
@@ -251,19 +231,16 @@ class Riffer::Agent
     @session.repair
   end
 
-  #--
   # @rbs return: String
   def identifier
     config.identifier || self.class.identifier
   end
 
-  #--
   # @rbs return: Array[singleton(Riffer::Tool)]
   def deferred_tools
     @context.deferred_tools || []
   end
 
-  #--
   # @rbs prompt: String?
   # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
   # @rbs tags: Hash[(String | Symbol), untyped]
@@ -272,7 +249,6 @@ class Riffer::Agent
     Riffer::Agent::Run.generate(agent: self, prompt: prompt, files: files, tags: tags)
   end
 
-  #--
   # @rbs prompt: String?
   # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
   # @rbs tags: Hash[(String | Symbol), untyped]
@@ -286,14 +262,12 @@ class Riffer::Agent
     Riffer::Agent::Run.stream(agent: self, prompt: prompt, files: files, tags: tags)
   end
 
-  #--
   # @rbs reason: (String | Symbol)?
   # @rbs return: void
   def interrupt!(reason = nil)
     throw :riffer_interrupt, reason
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     Riffer::Agent::Serializer.to_h(agent: self)
@@ -301,7 +275,7 @@ class Riffer::Agent
 
   # The +*+ absorbs JSON's generator-state argument so
   # <tt>JSON.generate(agent)</tt> works.
-  #--
+  #
   # @rbs *: untyped
   # @rbs return: String
   def to_json(*)
@@ -310,7 +284,6 @@ class Riffer::Agent
 
   private
 
-  #--
   # @rbs return: Riffer::Messages::System?
   def build_instruction_message
     content = Riffer::Helpers::CallOrValue.resolve(@config.instructions, context: @context)
@@ -319,7 +292,6 @@ class Riffer::Agent
     Riffer::Messages::System.new(content)
   end
 
-  #--
   # @rbs return: Riffer::Messages::System?
   def build_skills_message
     content = @context.skills&.system_prompt
@@ -328,7 +300,6 @@ class Riffer::Agent
     Riffer::Messages::System.new(content)
   end
 
-  #--
   # @rbs return: [String, String]
   def resolve_provider_and_model
     model_string = Riffer::Helpers::CallOrValue.resolve(@config.model, context: @context)
@@ -344,7 +315,6 @@ class Riffer::Agent
     [provider_name, model_name]
   end
 
-  #--
   # @rbs return: Riffer::Providers::Base
   def build_provider
     provider_class = Riffer::Providers::Repository.find(@provider_name)
@@ -353,7 +323,6 @@ class Riffer::Agent
     provider_class.new
   end
 
-  #--
   # @rbs return: Riffer::Skills::Context?
   def resolve_skills
     skills_config = @config.skills_config
@@ -383,14 +352,12 @@ class Riffer::Agent
     skills_context
   end
 
-  #--
   # @rbs return: Riffer::Agent::StructuredOutput?
   def resolve_structured_output
     params = @config.structured_output
     params ? Riffer::Agent::StructuredOutput.new(params, strategy: @config.structured_output_strategy) : nil
   end
 
-  #--
   # @rbs return: Array[singleton(Riffer::Tool)]
   def resolve_tools
     tools = Riffer::Helpers::CallOrValue.resolve(@config.tools_config, context: @context, default: []).dup
@@ -412,7 +379,6 @@ class Riffer::Agent
     tools
   end
 
-  #--
   # @rbs return: Array[singleton(Riffer::Tool)]
   def resolve_deferred_tools
     deferred = Riffer::Helpers::CallOrValue.resolve(@config.deferred_tools_config, context: @context, default: [])
@@ -431,14 +397,12 @@ class Riffer::Agent
     deferred
   end
 
-  #--
   # @rbs return: Riffer::Tools::Runtime
   def resolve_tool_runtime
     runtime = Riffer::Helpers::CallOrValue.resolve(@config.tool_runtime, context: @context)
     runtime.is_a?(Class) ? runtime.new : runtime
   end
 
-  #--
   # @rbs tool_classes: Array[singleton(Riffer::Tool)]
   # @rbs return: void
   def assert_distinct_tool_names!(tool_classes)

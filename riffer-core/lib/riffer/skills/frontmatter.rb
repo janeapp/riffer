@@ -18,7 +18,7 @@ class Riffer::Skills::Frontmatter
 
   # Public so custom backends needn't reimplement parsing. Raises
   # Riffer::ArgumentError if the frontmatter is invalid.
-  #--
+  #
   # @rbs raw: String
   # @rbs return: [Riffer::Skills::Frontmatter, String]
   def self.parse(raw)
@@ -37,7 +37,7 @@ class Riffer::Skills::Frontmatter
   end
 
   # Raises Riffer::ArgumentError if the frontmatter is invalid.
-  #--
+  #
   # @rbs raw: String
   # @rbs return: Riffer::Skills::Frontmatter
   def self.parse_frontmatter(raw)
@@ -52,10 +52,9 @@ class Riffer::Skills::Frontmatter
     )
   end
 
-  #--
   # @rbs raw: String
   # @rbs return: [Hash[Symbol, untyped], String]
-  def self.split_frontmatter(raw) # :nodoc:
+  def self.split_frontmatter(raw)
     parts = raw.split(/^---\s*$/, 3)
 
     if parts.length >= 3 && parts[0].strip.empty?
@@ -70,7 +69,7 @@ class Riffer::Skills::Frontmatter
   private_class_method :split_frontmatter
 
   # Raises Riffer::ArgumentError if +name+ or +description+ is invalid.
-  #--
+  #
   # @rbs name: String
   # @rbs description: String
   # @rbs disable_model_invocation: bool
@@ -87,7 +86,6 @@ class Riffer::Skills::Frontmatter
 
   private
 
-  #--
   # @rbs name: untyped
   # @rbs return: void
   def validate_name!(name)
@@ -99,7 +97,6 @@ class Riffer::Skills::Frontmatter
     raise Riffer::ArgumentError, "name must match #{NAME_PATTERN.source}" unless NAME_PATTERN.match?(name)
   end
 
-  #--
   # @rbs description: untyped
   # @rbs return: void
   def validate_description!(description)

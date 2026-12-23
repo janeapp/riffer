@@ -12,7 +12,6 @@ class Riffer::Evals::Evaluator
   DEFAULT_IDENTIFIER = "riffer/judge" #: String
 
   class << self
-    #--
     # @rbs value: String?
     # @rbs return: String?
     def instructions(value = nil)
@@ -21,7 +20,6 @@ class Riffer::Evals::Evaluator
       @instructions = value.to_s
     end
 
-    #--
     # @rbs value: bool?
     # @rbs return: bool
     def higher_is_better(value = nil)
@@ -34,7 +32,6 @@ class Riffer::Evals::Evaluator
       @higher_is_better = value
     end
 
-    #--
     # @rbs value: String?
     # @rbs return: String?
     def judge_model(value = nil)
@@ -43,7 +40,6 @@ class Riffer::Evals::Evaluator
       @judge_model = value.to_s
     end
 
-    #--
     # @rbs value: Symbol?
     # @rbs return: Symbol?
     def judge_structured_output_strategy(value = nil)
@@ -52,7 +48,6 @@ class Riffer::Evals::Evaluator
       @judge_structured_output_strategy = value
     end
 
-    #--
     # @rbs value: String?
     # @rbs return: String
     def identifier(value = nil)
@@ -65,7 +60,6 @@ class Riffer::Evals::Evaluator
 
     private
 
-    #--
     # @rbs return: String
     def derived_identifier
       class_name = name #: String?
@@ -79,7 +73,6 @@ class Riffer::Evals::Evaluator
     end
   end
 
-  #--
   # @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
   # @rbs output: String
   # @rbs ground_truth: String?
@@ -101,7 +94,6 @@ class Riffer::Evals::Evaluator
 
   private
 
-  #--
   # @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
   # @rbs return: String
   def format_input(input)
@@ -122,7 +114,6 @@ class Riffer::Evals::Evaluator
 
   protected
 
-  #--
   # @rbs return: Riffer::Evals::Judge
   def judge
     @judge ||= begin
@@ -141,7 +132,6 @@ class Riffer::Evals::Evaluator
     end
   end
 
-  #--
   # @rbs score: Float
   # @rbs reason: String?
   # @rbs metadata: Hash[Symbol, untyped]

@@ -19,7 +19,6 @@ class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
 
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
-  #--
   # @rbs call_id: String
   # @rbs name: String
   # @rbs arguments: String
@@ -52,7 +51,6 @@ class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
     @token_usage = token_usage
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     {

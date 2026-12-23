@@ -1,25 +1,21 @@
 # Generated from lib/riffer/agent/structured_output/parser.rb with RBS::Inline
 
 module Riffer::Agent::StructuredOutput::Parser
-  # --
-  #  @rbs content: String
-  #  @rbs return: Hash[Symbol, untyped]?
+  # @rbs content: String
+  # @rbs return: Hash[Symbol, untyped]?
   def parse: (String content) -> Hash[Symbol, untyped]?
 
-  # --
-  #  @rbs content: String
-  #  @rbs return: [String, Hash[Symbol, untyped]]?
+  # @rbs content: String
+  # @rbs return: [String, Hash[Symbol, untyped]]?
   def extract: (String content) -> [ String, Hash[Symbol, untyped] ]?
 
   private
 
-  # --
-  #  @rbs content: String
-  #  @rbs return: [String, Hash[Symbol, untyped]]?
+  # @rbs content: String
+  # @rbs return: [String, Hash[Symbol, untyped]]?
   def outermost_object: (String content) -> [ String, Hash[Symbol, untyped] ]?
 
-  # --
-  #  @rbs json: String
-  #  @rbs return: Hash[Symbol, untyped]?
+  # @rbs json: String
+  # @rbs return: Hash[Symbol, untyped]?
   def parse_object: (String json) -> Hash[Symbol, untyped]?
 end

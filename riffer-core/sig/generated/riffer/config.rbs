@@ -11,8 +11,7 @@ class Riffer::Config
 
   attr_reader azure: Riffer::Config::Azure
 
-  # --
-  #  @rbs return: Riffer::Config::Azure
+  # @rbs return: Riffer::Config::Azure
   def azure_openai: () -> Riffer::Config::Azure
 
   attr_reader gemini: Riffer::Config::Gemini
@@ -25,9 +24,8 @@ class Riffer::Config
 
   attr_reader tool_runtime: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
 
-  # --
-  #  @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
-  #  @rbs return: void
+  # @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
+  # @rbs return: void
   def tool_runtime=: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc value) -> void
 
   attr_reader skills: Riffer::Config::Skills
@@ -40,43 +38,36 @@ class Riffer::Config
 
   attr_reader catalog_files: Array[String]
 
-  # --
-  #  @rbs paths: Array[untyped]
-  #  @rbs return: void
+  # @rbs paths: Array[untyped]
+  # @rbs return: void
   def catalog_files=: (Array[untyped] paths) -> void
 
-  # --
-  #  @rbs return: Riffer::Catalog
+  # @rbs return: Riffer::Catalog
   def catalog: () -> Riffer::Catalog
 
-  # --
-  #  @rbs return: Riffer::Catalog
+  # @rbs return: Riffer::Catalog
   def reload_catalog: () -> Riffer::Catalog
 
   # When not +:none+, seeded messages passed to +Riffer::Agent#generate+ must
   # carry their own +id+.
   attr_reader message_id_strategy: Symbol
 
-  # --
-  #  @rbs value: Symbol
-  #  @rbs return: void
+  # @rbs value: Symbol
+  # @rbs return: void
   def message_id_strategy=: (Symbol value) -> void
 
   attr_reader deprecations: Symbol | ^(Riffer::Deprecation::Event) -> void
 
-  # --
-  #  @rbs value: Symbol | ^(Riffer::Deprecation::Event) -> void
-  #  @rbs return: void
+  # @rbs value: Symbol | ^(Riffer::Deprecation::Event) -> void
+  # @rbs return: void
   def deprecations=: (Symbol | ^(Riffer::Deprecation::Event) -> void value) -> void
 
   attr_reader silenced_deprecations: Array[Symbol]
 
-  # --
-  #  @rbs ids: Array[Symbol]
-  #  @rbs return: void
+  # @rbs ids: Array[Symbol]
+  # @rbs return: void
   def silenced_deprecations=: (Array[Symbol] ids) -> void
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 end

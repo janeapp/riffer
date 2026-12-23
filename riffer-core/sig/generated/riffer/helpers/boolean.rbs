@@ -1,9 +1,8 @@
 # Generated from lib/riffer/helpers/boolean.rb with RBS::Inline
 
 module Riffer::Helpers::Boolean
-  # --
-  #  @rbs value: untyped
-  #  @rbs attribute: String
-  #  @rbs return: bool
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: bool
   def coerce: (untyped value, attribute: String) -> bool
 end

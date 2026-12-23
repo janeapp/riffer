@@ -16,7 +16,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   # its result is dropped too.
   SERVER_TOOL_RESULT_TYPE = /\A(?!mcp_)\w+_tool_result\z/ #: Regexp
 
-  #--
   # @rbs block: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def self.reasoning_part(block)
@@ -35,7 +34,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     end
   end
 
-  #--
   # @rbs block: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant::ServerToolPart
   def self.server_tool_part(block)
@@ -50,7 +48,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     )
   end
 
-  #--
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: void
   def initialize(tools:)
@@ -62,7 +59,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   # Raises Riffer::APIError on a stream +error+ event.
-  #--
+  #
   # @rbs event: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -80,7 +77,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   # The caller reads the text, finish reason and usage from here, since one turn
   # can take several streams.
-  #--
+  #
   # @rbs return: Hash[Symbol, untyped]
   def finish!
     raise Riffer::IncompleteStreamError, "Anthropic stream ended without a message_stop event" unless @completed
@@ -90,7 +87,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   private
 
-  #--
   # @rbs event: Hash[Symbol, untyped]
   # @rbs return: void
   def start_message(event)
@@ -98,7 +94,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     @message = event[:message].merge(content: content)
   end
 
-  #--
   # @rbs event: Hash[Symbol, untyped]
   # @rbs return: void
   def start_block(event)
@@ -114,7 +109,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     end
   end
 
-  #--
   # @rbs event: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -148,7 +142,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     end
   end
 
-  #--
   # @rbs event: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -186,7 +179,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     end
   end
 
-  #--
   # @rbs event: Hash[Symbol, untyped]
   # @rbs return: void
   def apply_message_delta(event)
@@ -196,7 +188,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     @message[:usage] = (@message[:usage] || {}).merge(usage.compact) if usage
   end
 
-  #--
   # @rbs event: Hash[Symbol, untyped]
   # @rbs return: void
   def raise_stream_error(event)
@@ -206,7 +197,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   # A response cut off by max_tokens can end a block mid-input, leaving JSON
   # that does not parse.
-  #--
+  #
   # @rbs raw: String
   # @rbs return: Hash[String, untyped]?
   def parse_input(raw)
@@ -217,7 +208,6 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     nil
   end
 
-  #--
   # @rbs block: Hash[Symbol, untyped]
   # @rbs return: Array[Hash[Symbol, String?]]
   def web_search_sources(block)

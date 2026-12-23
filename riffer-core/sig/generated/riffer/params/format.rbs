@@ -23,23 +23,20 @@ module Riffer::Params::Format
 
   NAMES: Array[String]
 
-  # --
-  #  @rbs format: String
-  #  @rbs value: String
-  #  @rbs return: bool
+  # @rbs format: String
+  # @rbs value: String
+  # @rbs return: bool
   def valid?: (String format, String value) -> bool
 
   private
 
-  # --
-  #  @rbs pattern: Regexp
-  #  @rbs value: String
-  #  @rbs return: bool
+  # @rbs pattern: Regexp
+  # @rbs value: String
+  # @rbs return: bool
   def calendar_date?: (Regexp pattern, String value) -> bool
 
-  # --
-  #  @rbs value: String
-  #  @rbs &: (IPAddr) -> bool
-  #  @rbs return: bool
+  # @rbs value: String
+  # @rbs &: (IPAddr) -> bool
+  # @rbs return: bool
   def ip_address?: (String value) { (IPAddr) -> bool } -> bool
 end

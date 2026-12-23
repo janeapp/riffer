@@ -11,7 +11,6 @@ class Riffer::Skills::ActivateTool < Riffer::Tool
     required :name, :string, description: "The skill name to activate"
   end
 
-  #--
   # @rbs context: Riffer::Agent::Context?
   # @rbs name: String
   # @rbs return: Riffer::Tools::Response
@@ -28,7 +27,6 @@ class Riffer::Skills::ActivateTool < Riffer::Tool
 
   private
 
-  #--
   # @rbs name: String
   # @rbs return: String
   def already_active_message(name)

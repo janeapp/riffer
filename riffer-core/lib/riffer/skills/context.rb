@@ -13,7 +13,6 @@ class Riffer::Skills::Context
 
   attr_accessor :on_activate #: (^(String) -> void)? # @dynamic on_activate, on_activate=
 
-  #--
   # @rbs backend: Riffer::Skills::Backend
   # @rbs skills: Hash[String, Riffer::Skills::Frontmatter]
   # @rbs adapter: Riffer::Skills::Adapter
@@ -28,7 +27,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  #--
+  #
   # @rbs name: String
   # @rbs return: String
   def read(name)
@@ -38,7 +37,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  #--
+  #
   # @rbs name: String
   # @rbs return: String
   def activate(name)
@@ -51,7 +50,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  #--
+  #
   # @rbs name: String
   # @rbs return: String
   def activation_prompt(name)
@@ -60,7 +59,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  #--
+  #
   # @rbs name: String
   # @rbs return: void
   def preactivate(name)
@@ -69,7 +68,7 @@ class Riffer::Skills::Context
   end
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  #--
+  #
   # @rbs name: String
   # @rbs return: void
   def deactivate(name)
@@ -79,27 +78,23 @@ class Riffer::Skills::Context
     nil
   end
 
-  #--
   # @rbs name: String
   # @rbs return: bool
   def activated?(name)
     @activated.include?(name)
   end
 
-  #--
   # @rbs name: String
   # @rbs return: bool
   def model_invocable?(name)
     skills.key?(name) && !skills.fetch(name).disable_model_invocation
   end
 
-  #--
   # @rbs return: bool
   def activatable?
     available_skills.any?
   end
 
-  #--
   # @rbs return: String
   def system_prompt
     available = available_skills
@@ -111,7 +106,6 @@ class Riffer::Skills::Context
 
   private
 
-  #--
   # @rbs return: Array[Riffer::Skills::Frontmatter]
   def available_skills
     skills.values.reject { |skill| @preactivated.include?(skill.name) || skill.disable_model_invocation }

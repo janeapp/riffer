@@ -5,25 +5,21 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
 
   @skills_cache: Hash[String, String]?
 
-  # --
-  #  @rbs *paths: String
-  #  @rbs return: void
+  # @rbs *paths: String
+  # @rbs return: void
   def initialize: (*String paths) -> void
 
-  # --
-  #  @rbs return: Array[Riffer::Skills::Frontmatter]
+  # @rbs return: Array[Riffer::Skills::Frontmatter]
   def list_skills: () -> Array[Riffer::Skills::Frontmatter]
 
-  # --
-  #  @rbs name: String
-  #  @rbs return: String
+  # @rbs name: String
+  # @rbs return: String
   def read_skill: (String name) -> String
 
   private
 
-  # --
-  #  @rbs dirname: String
-  #  @rbs name: String
-  #  @rbs return: void
+  # @rbs dirname: String
+  # @rbs name: String
+  # @rbs return: void
   def validate_dirname_matches_name!: (String dirname, String name) -> void
 end

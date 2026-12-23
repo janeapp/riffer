@@ -40,7 +40,6 @@ module Riffer
     attr_reader :status #: Integer? # @dynamic status
     attr_reader :body #: String? # @dynamic body
 
-    #--
     # @rbs message: String?
     # @rbs status: Integer?
     # @rbs body: String?
@@ -77,14 +76,13 @@ module Riffer
 
   class DeprecationError < Error; end
 
-  #--
   # @rbs return: Riffer::Config
   def config
     @config ||= Config.new
   end
 
   # Builds the catalog after the block, so a bad catalog file fails boot.
-  #--
+  #
   # @rbs &: ?(Riffer::Config) -> void
   # @rbs return: void
   def configure(&)
@@ -92,7 +90,6 @@ module Riffer
     config.reload_catalog
   end
 
-  #--
   # @rbs return: String
   def version
     VERSION

@@ -9,21 +9,18 @@ class Riffer::Guardrails::Result
   attr_reader :metadata #: Hash[Symbol, untyped]? # @dynamic metadata
 
   class << self
-    #--
     # @rbs data: untyped
     # @rbs return: Riffer::Guardrails::Result
     def pass(data)
       new(:pass, data)
     end
 
-    #--
     # @rbs data: untyped
     # @rbs return: Riffer::Guardrails::Result
     def transform(data)
       new(:transform, data)
     end
 
-    #--
     # @rbs reason: String
     # @rbs metadata: Hash[Symbol, untyped]?
     # @rbs return: Riffer::Guardrails::Result
@@ -32,7 +29,6 @@ class Riffer::Guardrails::Result
     end
   end
 
-  #--
   # @rbs type: Symbol
   # @rbs data: untyped
   # @rbs metadata: Hash[Symbol, untyped]?
@@ -45,19 +41,16 @@ class Riffer::Guardrails::Result
     @metadata = metadata
   end
 
-  #--
   # @rbs return: bool
   def pass?
     type == :pass
   end
 
-  #--
   # @rbs return: bool
   def transform?
     type == :transform
   end
 
-  #--
   # @rbs return: bool
   def block?
     type == :block

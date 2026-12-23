@@ -3,8 +3,7 @@
 class Riffer::Tools::Runtime::Threaded < Riffer::Tools::Runtime
   DEFAULT_MAX_CONCURRENCY: Integer
 
-  # --
-  #  @rbs max_concurrency: Integer
-  #  @rbs return: void
+  # @rbs max_concurrency: Integer
+  # @rbs return: void
   def initialize: (?max_concurrency: Integer) -> void
 end

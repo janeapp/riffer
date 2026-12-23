@@ -25,7 +25,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   AUTH_LOCK = Mutex.new #: Thread::Mutex
 
   # Memoized process-wide so every client shares one token cache.
-  #--
+  #
   # @rbs return: untyped
   def self.application_default_credentials
     AUTH_LOCK.synchronize do
@@ -36,7 +36,6 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
     end
   end
 
-  #--
   # @rbs location: String
   # @rbs return: String
   def self.base_url_for(location:)
@@ -47,7 +46,6 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
     end
   end
 
-  #--
   # @rbs config: Riffer::Config::GoogleCloud
   # @rbs project_id: String?
   # @rbs location: String?
@@ -69,7 +67,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
 
   # +credentials+ is a googleauth credentials object (anything responding to
   # +updater_proc+); +nil+ resolves Application Default Credentials.
-  #--
+  #
   # @rbs project_id: String
   # @rbs location: String
   # @rbs credentials: untyped
@@ -90,7 +88,6 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
 
   private
 
-  #--
   # @rbs value: String
   # @rbs pattern: Regexp
   # @rbs attribute: String
@@ -101,7 +98,6 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
     raise Riffer::ArgumentError, "Invalid #{attribute}: #{value.inspect}"
   end
 
-  #--
   # @rbs path: String
   # @rbs return: String
   def url_for(path)
@@ -112,7 +108,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   # behind a refresh reuse its result. +updater_proc+ rather than +apply!+,
   # whose return value is the header String for some credential types and the
   # headers Hash for others (self-signed JWTs).
-  #--
+  #
   # @rbs return: Hash[String, String]
   def headers
     credentials = @credentials || self.class.application_default_credentials
@@ -120,7 +116,6 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
     AUTH_LOCK.synchronize { credentials.updater_proc.call(auth) }.transform_keys(&:to_s)
   end
 
-  #--
   # @rbs return: String
   def error_label
     "Google Cloud"

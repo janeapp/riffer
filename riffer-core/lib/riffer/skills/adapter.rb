@@ -4,21 +4,18 @@
 class Riffer::Skills::Adapter
   attr_reader :skill_activate_tool #: singleton(Riffer::Tool) # @dynamic skill_activate_tool
 
-  #--
   # @rbs skill_activate_tool: singleton(Riffer::Tool)
   # @rbs return: void
   def initialize(skill_activate_tool:)
     @skill_activate_tool = skill_activate_tool
   end
 
-  #--
   # @rbs skills: Array[Riffer::Skills::Frontmatter]
   # @rbs return: String
   def render_catalog(skills)
     raise NotImplementedError, "#{self.class} must implement #render_catalog"
   end
 
-  #--
   # @rbs skill: Riffer::Skills::Frontmatter
   # @rbs body: String
   # @rbs return: String
@@ -26,7 +23,6 @@ class Riffer::Skills::Adapter
     %(<skill_content name="#{skill.name}">\n#{body}\n</skill_content>)
   end
 
-  #--
   # @rbs return: String
   def catalog_instructions
     "When a user's request matches a skill description below, call the `#{skill_activate_tool.name}` tool " \

@@ -13,17 +13,15 @@ class Riffer::Config::GoogleCloud
 
   attr_accessor client: untyped
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: void
+  # @rbs value: untyped
+  # @rbs return: void
   def project_id=: (untyped value) -> void
 
   # +nil+ restores the +"global"+ default.
-  # --
+  #
   # @rbs value: untyped
   # @rbs return: void
   def location=: (untyped value) -> void

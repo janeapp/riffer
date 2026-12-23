@@ -9,34 +9,28 @@ class Riffer::Skills::Config
 
   @activate_tool: singleton(Riffer::Tool)?
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 
-  # --
-  #  @rbs value: (Riffer::Skills::Backend | Proc)?
-  #  @rbs return: (Riffer::Skills::Backend | Proc)?
+  # @rbs value: (Riffer::Skills::Backend | Proc)?
+  # @rbs return: (Riffer::Skills::Backend | Proc)?
   def backend: (?(Riffer::Skills::Backend | Proc)? value) -> (Riffer::Skills::Backend | Proc)?
 
-  # --
-  #  @rbs value: singleton(Riffer::Skills::Adapter)?
-  #  @rbs return: singleton(Riffer::Skills::Adapter)?
+  # @rbs value: singleton(Riffer::Skills::Adapter)?
+  # @rbs return: singleton(Riffer::Skills::Adapter)?
   def adapter: (?singleton(Riffer::Skills::Adapter)? value) -> singleton(Riffer::Skills::Adapter)?
 
-  # --
-  #  @rbs value: (Array[String] | Proc)?
-  #  @rbs return: (Array[String] | Proc)?
+  # @rbs value: (Array[String] | Proc)?
+  # @rbs return: (Array[String] | Proc)?
   def activate: (?(Array[String] | Proc)? value) -> (Array[String] | Proc)?
 
-  # --
-  #  @rbs value: singleton(Riffer::Tool)?
-  #  @rbs return: singleton(Riffer::Tool)?
+  # @rbs value: singleton(Riffer::Tool)?
+  # @rbs return: singleton(Riffer::Tool)?
   def activate_tool: (?singleton(Riffer::Tool)? value) -> singleton(Riffer::Tool)?
 
   private
 
-  # --
-  #  @rbs source: Riffer::Skills::Config
-  #  @rbs return: void
+  # @rbs source: Riffer::Skills::Config
+  # @rbs return: void
   def initialize_copy: (Riffer::Skills::Config source) -> void
 end

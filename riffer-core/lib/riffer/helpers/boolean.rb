@@ -4,7 +4,6 @@
 module Riffer::Helpers::Boolean
   extend self
 
-  #--
   # @rbs value: untyped
   # @rbs attribute: String
   # @rbs return: bool

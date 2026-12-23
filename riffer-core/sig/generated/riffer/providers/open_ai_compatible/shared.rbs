@@ -1,47 +1,41 @@
 # Generated from lib/riffer/providers/open_ai_compatible/shared.rb with RBS::Inline
 
 module Riffer::Providers::OpenAICompatible::Shared
-  # --
-  #  @rbs file: Riffer::Messages::User::FilePart
-  #  @rbs return: Symbol
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Symbol
   def file_delivery: (Riffer::Messages::User::FilePart file) -> Symbol
 
   private
 
   # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
-  # --
+  #
   # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params: (String _user_id) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs stream: bool
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs stream: bool
+  # @rbs return: Hash[Symbol, untyped]
   def request_body: (Hash[Symbol, untyped] params, stream: bool) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs tags: Hash[String, untyped]
-  #  @rbs return: void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs tags: Hash[String, untyped]
+  # @rbs return: void
   def apply_tags!: (Hash[Symbol, untyped] params, Hash[String, untyped] tags) -> void
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Providers::TokenUsage?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage: (Hash[Symbol, untyped] response) -> Riffer::Providers::TokenUsage?
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: String?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: String?
   def extract_model: (Hash[Symbol, untyped] response) -> String?
 
-  # --
-  #  @rbs level: Symbol
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs level: Symbol
+  # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
   # The API rejects file data without a filename.
-  # --
+  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: String
   def document_filename: (Riffer::Messages::User::FilePart file) -> String

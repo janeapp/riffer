@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 module Riffer::Providers::OpenAICompatible::Shared
-  #--
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Symbol
   def file_delivery(file)
@@ -12,13 +11,12 @@ module Riffer::Providers::OpenAICompatible::Shared
   private
 
   # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
-  #--
+  #
   # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params(_user_id)
     {}
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs stream: bool
   # @rbs return: Hash[Symbol, untyped]
@@ -26,7 +24,6 @@ module Riffer::Providers::OpenAICompatible::Shared
     stream ? params.merge(stream: true) : params
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs tags: Hash[String, untyped]
   # @rbs return: void
@@ -38,7 +35,6 @@ module Riffer::Providers::OpenAICompatible::Shared
     params.merge!(user_id_params(user_id)) if user_id
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage(response)
@@ -48,14 +44,12 @@ module Riffer::Providers::OpenAICompatible::Shared
     build_token_usage(usage)
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: String?
   def extract_model(response)
     response[:model]
   end
 
-  #--
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options(level)
@@ -63,7 +57,7 @@ module Riffer::Providers::OpenAICompatible::Shared
   end
 
   # The API rejects file data without a filename.
-  #--
+  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: String
   def document_filename(file)

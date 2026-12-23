@@ -10,7 +10,6 @@ class Riffer::Providers::Anthropic::Client < Riffer::HTTP::Client
   # Override with an anthropic-version entry in +headers+.
   DEFAULT_ANTHROPIC_VERSION = "2026-10-21" #: String
 
-  #--
   # @rbs api_key: String
   # @rbs base_url: String
   # @rbs headers: Hash[String, String]
@@ -24,26 +23,22 @@ class Riffer::Providers::Anthropic::Client < Riffer::HTTP::Client
 
   private
 
-  #--
   # @rbs path: String
   # @rbs return: String
   def url_for(path)
     "#{@base_url}/#{path}"
   end
 
-  #--
   # @rbs return: Hash[String, String]
   def headers
     { "authorization" => "Bearer #{@api_key}", "anthropic-version" => DEFAULT_ANTHROPIC_VERSION }
   end
 
-  #--
   # @rbs return: String
   def error_label
     "Anthropic"
   end
 
-  #--
   # @rbs parsed: Hash[Symbol, untyped]
   # @rbs raw: String
   # @rbs return: String

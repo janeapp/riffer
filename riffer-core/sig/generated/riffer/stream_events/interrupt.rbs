@@ -3,12 +3,10 @@
 class Riffer::StreamEvents::Interrupt < Riffer::StreamEvents::Base
   attr_reader reason: (String | Symbol)?
 
-  # --
-  #  @rbs reason: (String | Symbol)?
-  #  @rbs return: void
+  # @rbs reason: (String | Symbol)?
+  # @rbs return: void
   def initialize: (?reason: (String | Symbol)?) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

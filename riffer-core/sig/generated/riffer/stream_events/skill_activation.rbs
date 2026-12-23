@@ -3,13 +3,11 @@
 class Riffer::StreamEvents::SkillActivation < Riffer::StreamEvents::Base
   attr_reader name: String
 
-  # --
-  #  @rbs name: String
-  #  @rbs role: Symbol
-  #  @rbs return: void
+  # @rbs name: String
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize: (String name, ?role: Symbol) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

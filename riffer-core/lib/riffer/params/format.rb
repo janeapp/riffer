@@ -41,7 +41,6 @@ module Riffer::Params::Format
 
   NAMES = CHECKS.keys.freeze #: Array[String]
 
-  #--
   # @rbs format: String
   # @rbs value: String
   # @rbs return: bool
@@ -51,7 +50,6 @@ module Riffer::Params::Format
 
   private
 
-  #--
   # @rbs pattern: Regexp
   # @rbs value: String
   # @rbs return: bool
@@ -63,7 +61,6 @@ module Riffer::Params::Format
     Date.valid_date?(match[1].to_i, match[2].to_i, match[3].to_i, Date::GREGORIAN)
   end
 
-  #--
   # @rbs value: String
   # @rbs &: (IPAddr) -> bool
   # @rbs return: bool

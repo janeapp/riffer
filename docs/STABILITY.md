@@ -6,7 +6,7 @@ This page covers which parts of Riffer you can depend on, how changes to them ar
 
 The public API is everything documented in these guides. You can build on it, and it changes only in the ways this page describes.
 
-Everything else is internal, even when Ruby lets you reach it. That includes classes, methods and constants that appear in the [API reference](https://riffer.ai/api/) but not in a guide. Internal code can change in any release without notice. At 1.0, every public constant will be documented and everything else marked private.
+Everything else is internal, even when Ruby lets you reach it. That includes any class, method or constant the guides don't mention. Internal code can change in any release without notice. At 1.0, every public constant will be documented and everything else marked private.
 
 ## Experimental features
 

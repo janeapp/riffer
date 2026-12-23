@@ -1,9 +1,8 @@
 # Generated from lib/riffer/providers/token_usage.rb with RBS::Inline
 
 class Riffer::Providers::TokenUsage
-  # --
-  #  @rbs usage: Hash[Symbol, untyped] | Riffer::Providers::TokenUsage
-  #  @rbs return: Riffer::Providers::TokenUsage
+  # @rbs usage: Hash[Symbol, untyped] | Riffer::Providers::TokenUsage
+  # @rbs return: Riffer::Providers::TokenUsage
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Providers::TokenUsage usage) -> Riffer::Providers::TokenUsage
 
   # Normalized across providers: includes cache reads and writes.
@@ -21,39 +20,34 @@ class Riffer::Providers::TokenUsage
   # For observability, not billing.
   attr_reader cost: Float?
 
-  # --
-  #  @rbs input_tokens: Integer
-  #  @rbs output_tokens: Integer
-  #  @rbs cache_write_tokens: Integer?
-  #  @rbs cache_read_tokens: Integer?
-  #  @rbs cost: Float?
-  #  @rbs return: void
+  # @rbs input_tokens: Integer
+  # @rbs output_tokens: Integer
+  # @rbs cache_write_tokens: Integer?
+  # @rbs cache_read_tokens: Integer?
+  # @rbs cost: Float?
+  # @rbs return: void
   def initialize: (input_tokens: Integer, output_tokens: Integer, ?cache_write_tokens: Integer?, ?cache_read_tokens: Integer?, ?cost: Float?) -> void
 
-  # --
-  #  @rbs return: Integer
+  # @rbs return: Integer
   def total_tokens: () -> Integer
 
-  # --
-  #  @rbs other: Riffer::Providers::TokenUsage
-  #  @rbs return: Riffer::Providers::TokenUsage
+  # @rbs other: Riffer::Providers::TokenUsage
+  # @rbs return: Riffer::Providers::TokenUsage
   def +: (Riffer::Providers::TokenUsage other) -> Riffer::Providers::TokenUsage
 
-  # --
-  #  @rbs return: Hash[Symbol, (Integer | Float)]
+  # @rbs return: Hash[Symbol, (Integer | Float)]
   def to_h: () -> Hash[Symbol, Integer | Float]
 
   private
 
-  # --
-  #  @rbs left: Integer?
-  #  @rbs right: Integer?
-  #  @rbs return: Integer?
+  # @rbs left: Integer?
+  # @rbs right: Integer?
+  # @rbs return: Integer?
   def add_nullable: (Integer? left, Integer? right) -> Integer?
 
   # nil is absorbing, not zero: one unpriced call makes the run total nil
   # rather than silently under-reporting.
-  # --
+  #
   # @rbs left: Float?
   # @rbs right: Float?
   # @rbs return: Float?

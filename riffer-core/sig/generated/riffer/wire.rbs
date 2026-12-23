@@ -3,14 +3,12 @@
 module Riffer::Wire
   TOOL_NAME_SEPARATOR: String
 
-  # --
-  #  @rbs name: String
-  #  @rbs return: String
+  # @rbs name: String
+  # @rbs return: String
   def encode_tool_name: (String name) -> String
 
-  # --
-  #  @rbs wire_name: String
-  #  @rbs tools: Array[singleton(Riffer::Tool)]
-  #  @rbs return: String
+  # @rbs wire_name: String
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: String
   def decode_tool_name: (String wire_name, tools: Array[singleton(Riffer::Tool)]) -> String
 end

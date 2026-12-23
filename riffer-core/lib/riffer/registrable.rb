@@ -6,20 +6,17 @@ module Riffer::Registrable
   # @rbs @identifier_registry: Hash[String, Class]?
   # @rbs @explicit_registrations: Hash[String, Class]?
 
-  #--
   # @rbs identifier: String | Symbol
   # @rbs return: Class?
   def find(identifier)
     identifier_registry[identifier.to_s]
   end
 
-  #--
   # @rbs return: Array[Class]
   def all
     identifier_registry.values
   end
 
-  #--
   # @rbs klass: Class
   # @rbs return: void
   def register(klass)
@@ -39,7 +36,6 @@ module Riffer::Registrable
     @identifier_registry = nil
   end
 
-  #--
   # @rbs klass: Class
   # @rbs return: void
   def unregister(klass)
@@ -52,7 +48,6 @@ module Riffer::Registrable
 
   private
 
-  #--
   # @rbs subclass: Class
   # @rbs return: void
   def inherited(subclass)
@@ -62,19 +57,16 @@ module Riffer::Registrable
     @identifier_registry = nil
   end
 
-  #--
   # @rbs return: Hash[String, Class]
   def identifier_registry
     @identifier_registry ||= build_identifier_registry
   end
 
-  #--
   # @rbs return: Hash[String, Class]
   def explicit_registrations
     @explicit_registrations ||= {}
   end
 
-  #--
   # @rbs return: Hash[String, Class]
   def build_identifier_registry
     # Explicit entries skip +live?+ so an ephemeral class stays findable until
@@ -92,7 +84,6 @@ module Riffer::Registrable
     end.freeze
   end
 
-  #--
   # @rbs subclass: Class
   # @rbs return: bool
   def live?(subclass)
@@ -119,7 +110,6 @@ module Riffer::Registrable
     false
   end
 
-  #--
   # @rbs klass: Class
   # @rbs return: String
   def identifier_key(klass)
@@ -127,7 +117,6 @@ module Riffer::Registrable
     candidate.identifier.to_s
   end
 
-  #--
   # @rbs key: String
   # @rbs existing: Class
   # @rbs klass: Class

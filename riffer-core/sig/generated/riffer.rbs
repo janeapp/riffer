@@ -20,11 +20,10 @@ module Riffer
 
     attr_reader body: String?
 
-    # --
-    #  @rbs message: String?
-    #  @rbs status: Integer?
-    #  @rbs body: String?
-    #  @rbs return: void
+    # @rbs message: String?
+    # @rbs status: Integer?
+    # @rbs body: String?
+    # @rbs return: void
     def initialize: (?String? message, ?status: Integer?, ?body: String?) -> void
   end
 
@@ -64,17 +63,15 @@ module Riffer
   class DeprecationError < Error
   end
 
-  # --
-  #  @rbs return: Riffer::Config
+  # @rbs return: Riffer::Config
   def config: () -> Riffer::Config
 
   # Builds the catalog after the block, so a bad catalog file fails boot.
-  # --
+  #
   # @rbs &: ?(Riffer::Config) -> void
   # @rbs return: void
   def configure: () ?{ (Riffer::Config) -> void } -> void
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def version: () -> String
 end

@@ -17,23 +17,20 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   # its result is dropped too.
   SERVER_TOOL_RESULT_TYPE: Regexp
 
-  # --
-  #  @rbs block: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Messages::Assistant::ReasoningPart?
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def self.reasoning_part: (Hash[Symbol, untyped] block) -> Riffer::Messages::Assistant::ReasoningPart?
 
-  # --
-  #  @rbs block: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Messages::Assistant::ServerToolPart
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant::ServerToolPart
   def self.server_tool_part: (Hash[Symbol, untyped] block) -> Riffer::Messages::Assistant::ServerToolPart
 
-  # --
-  #  @rbs tools: Array[singleton(Riffer::Tool)]
-  #  @rbs return: void
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: void
   def initialize: (tools: Array[singleton(Riffer::Tool)]) -> void
 
   # Raises Riffer::APIError on a stream +error+ event.
-  # --
+  #
   # @rbs event: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -41,53 +38,46 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
 
   # The caller reads the text, finish reason and usage from here, since one turn
   # can take several streams.
-  # --
+  #
   # @rbs return: Hash[Symbol, untyped]
   def finish!: () -> Hash[Symbol, untyped]
 
   private
 
-  # --
-  #  @rbs event: Hash[Symbol, untyped]
-  #  @rbs return: void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def start_message: (Hash[Symbol, untyped] event) -> void
 
-  # --
-  #  @rbs event: Hash[Symbol, untyped]
-  #  @rbs return: void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def start_block: (Hash[Symbol, untyped] event) -> void
 
-  # --
-  #  @rbs event: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def apply_delta: (Hash[Symbol, untyped] event, Riffer::Providers::_EventSink yielder) -> void
 
-  # --
-  #  @rbs event: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def stop_block: (Hash[Symbol, untyped] event, Riffer::Providers::_EventSink yielder) -> void
 
-  # --
-  #  @rbs event: Hash[Symbol, untyped]
-  #  @rbs return: void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def apply_message_delta: (Hash[Symbol, untyped] event) -> void
 
-  # --
-  #  @rbs event: Hash[Symbol, untyped]
-  #  @rbs return: void
+  # @rbs event: Hash[Symbol, untyped]
+  # @rbs return: void
   def raise_stream_error: (Hash[Symbol, untyped] event) -> void
 
   # A response cut off by max_tokens can end a block mid-input, leaving JSON
   # that does not parse.
-  # --
+  #
   # @rbs raw: String
   # @rbs return: Hash[String, untyped]?
   def parse_input: (String raw) -> Hash[String, untyped]?
 
-  # --
-  #  @rbs block: Hash[Symbol, untyped]
-  #  @rbs return: Array[Hash[Symbol, String?]]
+  # @rbs block: Hash[Symbol, untyped]
+  # @rbs return: Array[Hash[Symbol, String?]]
   def web_search_sources: (Hash[Symbol, untyped] block) -> Array[Hash[Symbol, String?]]
 end

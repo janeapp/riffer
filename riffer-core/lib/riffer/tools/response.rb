@@ -19,7 +19,6 @@ class Riffer::Tools::Response
   # payload.
   attr_reader :exception #: Exception? # @dynamic exception
 
-  #--
   # @rbs result: untyped
   # @rbs format: Symbol
   # @rbs token_usage: Riffer::Providers::TokenUsage?
@@ -33,7 +32,6 @@ class Riffer::Tools::Response
     new(content: content, success: true, token_usage: token_usage)
   end
 
-  #--
   # @rbs *results: untyped
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs **pairs: untyped
@@ -42,7 +40,6 @@ class Riffer::Tools::Response
     success(single_result(results, pairs), format: :text, token_usage: token_usage)
   end
 
-  #--
   # @rbs *results: untyped
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs **pairs: untyped
@@ -51,7 +48,6 @@ class Riffer::Tools::Response
     success(single_result(results, pairs), format: :json, token_usage: token_usage)
   end
 
-  #--
   # @rbs results: Array[untyped]
   # @rbs pairs: Hash[untyped, untyped]
   # @rbs return: untyped
@@ -65,7 +61,7 @@ class Riffer::Tools::Response
   private_class_method :single_result
 
   # No text alongside: Anthropic rejects a tool result that mixes +tool_reference+ blocks with text.
-  #--
+  #
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs return: Riffer::Tools::Response
@@ -73,7 +69,6 @@ class Riffer::Tools::Response
     new(content: "", success: true, loaded_tools: tools, token_usage: token_usage)
   end
 
-  #--
   # @rbs message: String
   # @rbs type: Symbol
   # @rbs exception: Exception?
@@ -90,15 +85,12 @@ class Riffer::Tools::Response
     )
   end
 
-  #--
   # @rbs return: bool
   def success? = @success
 
-  #--
   # @rbs return: bool
   def error? = !@success
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { content: @content, error: @error_message, error_type: @error_type }
@@ -106,7 +98,6 @@ class Riffer::Tools::Response
 
   private
 
-  #--
   # @rbs content: String
   # @rbs success: bool
   # @rbs error_message: String?

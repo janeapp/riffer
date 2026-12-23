@@ -7,7 +7,6 @@ class Riffer::Skills::Config
   # @rbs @activate: (Array[String] | Proc)?
   # @rbs @activate_tool: singleton(Riffer::Tool)?
 
-  #--
   # @rbs return: void
   def initialize
     @backend = nil
@@ -16,7 +15,6 @@ class Riffer::Skills::Config
     @activate_tool = nil
   end
 
-  #--
   # @rbs value: (Riffer::Skills::Backend | Proc)?
   # @rbs return: (Riffer::Skills::Backend | Proc)?
   def backend(value = nil)
@@ -25,7 +23,6 @@ class Riffer::Skills::Config
     @backend = value
   end
 
-  #--
   # @rbs value: singleton(Riffer::Skills::Adapter)?
   # @rbs return: singleton(Riffer::Skills::Adapter)?
   def adapter(value = nil)
@@ -34,7 +31,6 @@ class Riffer::Skills::Config
     @adapter = value
   end
 
-  #--
   # @rbs value: (Array[String] | Proc)?
   # @rbs return: (Array[String] | Proc)?
   def activate(value = nil)
@@ -43,7 +39,6 @@ class Riffer::Skills::Config
     @activate = value
   end
 
-  #--
   # @rbs value: singleton(Riffer::Tool)?
   # @rbs return: singleton(Riffer::Tool)?
   def activate_tool(value = nil)
@@ -59,7 +54,6 @@ class Riffer::Skills::Config
 
   private
 
-  #--
   # @rbs source: Riffer::Skills::Config
   # @rbs return: void
   def initialize_copy(source)

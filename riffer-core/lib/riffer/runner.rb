@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 class Riffer::Runner
-  #--
   # @rbs items: Array[untyped]
   # @rbs context: Riffer::Agent::Context?
   # @rbs &block: (untyped) -> untyped

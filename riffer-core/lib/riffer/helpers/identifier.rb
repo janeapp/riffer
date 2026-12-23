@@ -4,7 +4,6 @@
 module Riffer::Helpers::Identifier
   extend self
 
-  #--
   # @rbs class_name: String?
   # @rbs return: String
   def derive(class_name)
@@ -16,7 +15,6 @@ module Riffer::Helpers::Identifier
       downcase
   end
 
-  #--
   # @rbs klass: Module
   # @rbs return: String
   def for(klass)
@@ -33,7 +31,6 @@ module Riffer::Helpers::Identifier
     derived
   end
 
-  #--
   # @rbs klass: Module
   # @rbs return: String?
   def real_name(klass)

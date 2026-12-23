@@ -17,7 +17,6 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   LABEL_MAX_LENGTH = 63 #: Integer
   LABEL_INVALID_CHARACTERS = /[^\p{Ll}\p{Lo}\p{N}_-]/ #: Regexp
 
-  #--
   # @rbs return: String
   def self.semconv_provider_name
     "gcp.vertex_ai"
@@ -26,7 +25,7 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   private
 
   # Tags go out as request labels, merged over any +labels+ model option.
-  #--
+  #
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
@@ -41,7 +40,7 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   # Rewrites tags into valid labels (downcased, invalid characters replaced by
   # an underscore, cut to 63 characters) and drops keys that don't start with
   # a letter, so a tag like agent: "support/triage_agent" can't fail the call.
-  #--
+  #
   # @rbs tags: Hash[untyped, untyped]
   # @rbs return: Hash[String, String]
   def tag_labels(tags)
@@ -55,28 +54,25 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
     labels
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: String
   def to_label(value)
     value.to_s.downcase.gsub(LABEL_INVALID_CHARACTERS, "_")[0, LABEL_MAX_LENGTH].to_s
   end
 
-  #--
   # @rbs return: String
   def reasoning_format
     REASONING_FORMAT
   end
 
   # Agent Platform declares responseFormat as a repeated field.
-  #--
+  #
   # @rbs json_schema: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def structured_output_config(json_schema)
     { responseFormat: [{ text: { mimeType: "APPLICATION_JSON", schema: json_schema } }] }
   end
 
-  #--
   # @rbs model: String
   # @rbs method: String
   # @rbs return: String
@@ -85,7 +81,6 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
     "publishers/google/models/#{model}:#{method}"
   end
 
-  #--
   # @rbs model: String
   # @rbs return: void
   def validate_model!(model)

@@ -7,31 +7,26 @@ class Riffer::Files::Downloader
   # re-escapes it. This encoder passes the query through untouched, so each
   # request goes to exactly the URL it was given.
   module RawQuery
-    # --
-    #  @rbs query: String?
-    #  @rbs return: Hash[String, nil]
+    # @rbs query: String?
+    # @rbs return: Hash[String, nil]
     def self.decode: (String? query) -> Hash[String, nil]
 
-    # --
-    #  @rbs params: Hash[String, untyped]
-    #  @rbs return: String
+    # @rbs params: Hash[String, untyped]
+    # @rbs return: String
     def self.encode: (Hash[String, untyped] params) -> String
   end
 
-  # --
-  #  @rbs files: Array[Riffer::Messages::User::FilePart]
-  #  @rbs return: Array[String]
+  # @rbs files: Array[Riffer::Messages::User::FilePart]
+  # @rbs return: Array[String]
   def call: (Array[Riffer::Messages::User::FilePart] files) -> Array[String]
 
   private
 
-  # --
-  #  @rbs url: String
-  #  @rbs return: String
+  # @rbs url: String
+  # @rbs return: String
   def download: (String url) -> String
 
-  # --
-  #  @rbs url: String
-  #  @rbs return: Faraday::Response
+  # @rbs url: String
+  # @rbs return: Faraday::Response
   def get: (String url) -> Faraday::Response
 end

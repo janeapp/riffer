@@ -6,7 +6,6 @@ require "json"
 class Riffer::Tools::Runtime
   # @rbs @runner: Riffer::Runner
 
-  #--
   # @rbs runner: Riffer::Runner
   # @rbs return: void
   def initialize(runner:)
@@ -18,7 +17,6 @@ class Riffer::Tools::Runtime
     @runner = runner
   end
 
-  #--
   # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs context: Riffer::Agent::Context?
@@ -47,7 +45,7 @@ class Riffer::Tools::Runtime
   end
 
   # Overrides must +yield+ and return its Response.
-  #--
+  #
   # @rbs (Riffer::Messages::Assistant::ToolCall _tool_call, context: Riffer::Agent::Context?,
   #         ?assistant_message: Riffer::Messages::Assistant?)
   #        { () -> Riffer::Tools::Response } -> Riffer::Tools::Response
@@ -57,7 +55,6 @@ class Riffer::Tools::Runtime
 
   private
 
-  #--
   # @rbs [T] ((^(Riffer::StreamEvents::Base) -> void)? on_event)
   #        { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
   def relay_events(on_event)
@@ -82,7 +79,6 @@ class Riffer::Tools::Runtime
     end
   end
 
-  #--
   # @rbs thread: Thread
   # @rbs return: void
   def settle(thread)
@@ -91,7 +87,6 @@ class Riffer::Tools::Runtime
     # +value+ has already raised it, or nobody is reading the stream any more.
   end
 
-  #--
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
   # @rbs &: () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
@@ -121,7 +116,6 @@ class Riffer::Tools::Runtime
     outcome
   end
 
-  #--
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs tags: Hash[String, String]
   # @rbs &: () -> Riffer::Tools::Response
@@ -136,7 +130,7 @@ class Riffer::Tools::Runtime
   end
 
   # Subclasses override this to dispatch elsewhere (e.g. HTTP, gRPC).
-  #--
+  #
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs context: Riffer::Agent::Context?
@@ -171,7 +165,6 @@ class Riffer::Tools::Runtime
     invalid_arguments_error("Invalid JSON in tool arguments: #{e.message}", tool_call.arguments)
   end
 
-  #--
   # @rbs message: String
   # @rbs arguments: String
   # @rbs return: Riffer::Tools::Response
@@ -179,7 +172,6 @@ class Riffer::Tools::Runtime
     Riffer::Tools::Response.error("#{message}. Received: #{arguments}", type: :validation_error)
   end
 
-  #--
   # @rbs arguments: String
   # @rbs return: untyped
   def parse_arguments(arguments)
@@ -188,7 +180,6 @@ class Riffer::Tools::Runtime
     JSON.parse(arguments, symbolize_names: true)
   end
 
-  #--
   # @rbs [R] (Riffer::Messages::Assistant::ToolCall tool_call, ?Hash[String, String] tags)
   #        { ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span)) -> R } -> R
   def in_tool_span(tool_call, tags = {})
@@ -207,7 +198,6 @@ class Riffer::Tools::Runtime
     end
   end
 
-  #--
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs tags: Hash[String, String]
   # @rbs return: Hash[String, untyped]
@@ -219,14 +209,12 @@ class Riffer::Tools::Runtime
     }.merge(tag_attributes(tags))
   end
 
-  #--
   # @rbs tags: Hash[String, String]
   # @rbs return: Hash[String, String]
   def tag_attributes(tags)
     tags.transform_keys { |key| "riffer.tag.#{key}" }
   end
 
-  #--
   # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
   # @rbs result: Riffer::Tools::Response
   # @rbs return: void
@@ -245,7 +233,6 @@ class Riffer::Tools::Runtime
     capture_tool_result(span, result)
   end
 
-  #--
   # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs return: void
@@ -255,7 +242,6 @@ class Riffer::Tools::Runtime
     span.set_attribute("gen_ai.tool.call.arguments", tool_call.arguments)
   end
 
-  #--
   # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
   # @rbs result: Riffer::Tools::Response
   # @rbs return: void
@@ -265,7 +251,6 @@ class Riffer::Tools::Runtime
     span.set_attribute("gen_ai.tool.call.result", result.content)
   end
 
-  #--
   # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
   # @rbs return: bool
   def capture_tool_content?(span)

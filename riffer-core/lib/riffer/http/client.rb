@@ -13,7 +13,7 @@ class Riffer::HTTP::Client
 
   # +headers+ are sent on every request and win over the subclass's auth and
   # version headers, as do headers set on the +connection+.
-  #--
+  #
   # @rbs headers: Hash[String, String]
   # @rbs connection: Faraday::Connection?
   # @rbs return: void
@@ -25,14 +25,14 @@ class Riffer::HTTP::Client
   end
 
   # Subclasses hold credentials in ivars, which the default inspect would print.
-  #--
+  #
   # @rbs return: String
   def inspect
     "#<#{self.class.name}>"
   end
 
   # Raises Riffer::APIError on a non-success status.
-  #--
+  #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
@@ -43,7 +43,7 @@ class Riffer::HTTP::Client
   end
 
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
-  #--
+  #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
   # @rbs &: (String) -> void
@@ -85,7 +85,6 @@ class Riffer::HTTP::Client
 
   private
 
-  #--
   # @rbs path: String
   # @rbs return: String
   def url_for(path)
@@ -93,19 +92,17 @@ class Riffer::HTTP::Client
   end
 
   # Called per request so short-lived credentials can refresh.
-  #--
+  #
   # @rbs return: Hash[String, String]
   def headers
     raise NotImplementedError, "Subclasses must implement #headers"
   end
 
-  #--
   # @rbs return: String
   def error_label
     raise NotImplementedError, "Subclasses must implement #error_label"
   end
 
-  #--
   # @rbs parsed: Hash[Symbol, untyped]
   # @rbs raw: String
   # @rbs return: String
@@ -123,7 +120,7 @@ class Riffer::HTTP::Client
   # Faraday matches header names case-insensitively, so a caller's header
   # replaces the subclass's whatever its casing. The content and encoding
   # headers below are always riffer's: the body and the stream depend on them.
-  #--
+  #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
   # @rbs on_data: Proc?
@@ -143,7 +140,6 @@ class Riffer::HTTP::Client
     end
   end
 
-  #--
   # @rbs status: Integer
   # @rbs raw: String
   # @rbs return: bot

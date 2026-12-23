@@ -4,13 +4,11 @@ class Riffer::StreamEvents::ReasoningDone < Riffer::StreamEvents::Base
   # +text+ is the concatenation of the preceding ReasoningDelta events.
   attr_reader part: Riffer::Messages::Assistant::ReasoningPart
 
-  # --
-  #  @rbs part: Riffer::Messages::Assistant::ReasoningPart
-  #  @rbs role: Symbol
-  #  @rbs return: void
+  # @rbs part: Riffer::Messages::Assistant::ReasoningPart
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize: (Riffer::Messages::Assistant::ReasoningPart part, ?role: Symbol) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

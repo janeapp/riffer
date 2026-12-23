@@ -12,7 +12,6 @@ class Riffer::Evals::Judge
   attr_reader :identifier #: String # @dynamic identifier
   attr_reader :structured_output_strategy #: Symbol # @dynamic structured_output_strategy
 
-  #--
   # @rbs model: String
   # @rbs identifier: String
   # @rbs structured_output_strategy: Symbol
@@ -23,7 +22,6 @@ class Riffer::Evals::Judge
     @structured_output_strategy = structured_output_strategy
   end
 
-  #--
   # @rbs instructions: String
   # @rbs input: String
   # @rbs output: String
@@ -51,7 +49,6 @@ class Riffer::Evals::Judge
 
   private
 
-  #--
   # @rbs instructions: String
   # @rbs return: String
   def build_system_message(instructions)
@@ -64,7 +61,6 @@ class Riffer::Evals::Judge
     SYSTEM
   end
 
-  #--
   # @rbs input: String
   # @rbs output: String
   # @rbs ground_truth: String?

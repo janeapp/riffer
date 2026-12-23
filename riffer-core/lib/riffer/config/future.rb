@@ -10,7 +10,6 @@ class Riffer::Config::Future
   # @rbs @flags: Hash[Symbol, { default: bool }]
   # @rbs @enabled: Hash[Symbol, bool]
 
-  #--
   # @rbs flags: Hash[Symbol, { default: bool }]
   # @rbs return: void
   def initialize(flags: FLAGS)
@@ -19,7 +18,6 @@ class Riffer::Config::Future
     flags.each_key { |name| define_singleton_method(:"#{name}=") { |value| set(name, value) } }
   end
 
-  #--
   # @rbs name: Symbol
   # @rbs return: bool
   def enabled?(name)
@@ -28,7 +26,6 @@ class Riffer::Config::Future
 
   private
 
-  #--
   # @rbs name: Symbol
   # @rbs value: untyped
   # @rbs return: void
@@ -46,7 +43,6 @@ class Riffer::Config::Future
     @enabled[name] = enabled
   end
 
-  #--
   # @rbs name: Symbol
   # @rbs return: { default: bool }
   def flag(name)

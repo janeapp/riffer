@@ -6,7 +6,6 @@ require "json"
 module Riffer::Providers::DeferredToolGateway
   extend self
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: Array[Riffer::Messages::Base]
   def wrap_messages(messages)
@@ -20,7 +19,6 @@ module Riffer::Providers::DeferredToolGateway
     end
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: bool
   def used_in?(messages)
@@ -29,7 +27,6 @@ module Riffer::Providers::DeferredToolGateway
     end
   end
 
-  #--
   # @rbs parts: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
@@ -45,7 +42,6 @@ module Riffer::Providers::DeferredToolGateway
     parts.map { |part| part.is_a?(Riffer::Messages::Assistant::ToolCall) ? unwrap_tool_call(part, deferred_tools) : part }
   end
 
-  #--
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Messages::Assistant::ToolCall
@@ -65,7 +61,6 @@ module Riffer::Providers::DeferredToolGateway
     Riffer::Messages::Assistant::ToolCall.new(call_id: tool_call.call_id, name: decoded, arguments: arguments)
   end
 
-  #--
   # @rbs sink: Riffer::Providers::_EventSink
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Providers::_EventSink
@@ -75,7 +70,6 @@ module Riffer::Providers::DeferredToolGateway
 
   private
 
-  #--
   # @rbs arguments: String
   # @rbs return: [String, String]?
   def parse_gateway_arguments(arguments)
@@ -89,7 +83,6 @@ module Riffer::Providers::DeferredToolGateway
     nil
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: Array[String]
   def gateway_call_ids(messages)
@@ -108,21 +101,18 @@ module Riffer::Providers::DeferredToolGateway
     call_ids
   end
 
-  #--
   # @rbs message: Riffer::Messages::Tool
   # @rbs return: Array[Riffer::Messages::Tool::LoadedTool]
   def loaded_by(message)
     message.error? ? [] : message.loaded_tools
   end
 
-  #--
   # @rbs message: Riffer::Messages::Tool
   # @rbs return: bool
   def refused?(message)
     message.error_type == :tool_not_loaded
   end
 
-  #--
   # @rbs message: Riffer::Messages::Assistant
   # @rbs call_ids: Array[String]
   # @rbs return: Riffer::Messages::Assistant
@@ -143,7 +133,6 @@ module Riffer::Providers::DeferredToolGateway
     )
   end
 
-  #--
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs call_ids: Array[String]
   # @rbs return: Riffer::Messages::Assistant::ToolCall
@@ -157,7 +146,6 @@ module Riffer::Providers::DeferredToolGateway
     )
   end
 
-  #--
   # @rbs message: Riffer::Messages::Tool
   # @rbs call_ids: Array[String]
   # @rbs return: Riffer::Messages::Tool
@@ -178,7 +166,6 @@ module Riffer::Providers::DeferredToolGateway
     )
   end
 
-  #--
   # @rbs loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]
   # @rbs return: String
   def describe_loaded_tools(loaded_tools)
@@ -186,7 +173,6 @@ module Riffer::Providers::DeferredToolGateway
     [loaded_tools_header, JSON.generate(loaded_tools.map(&:to_h))].join("\n\n")
   end
 
-  #--
   # @rbs return: String
   def loaded_tools_header
     "These tools are now loaded. They are not in your tool list, so calling one by its own name fails. Call each " \

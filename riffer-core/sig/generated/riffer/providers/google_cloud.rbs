@@ -17,14 +17,13 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
 
   LABEL_INVALID_CHARACTERS: Regexp
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def self.semconv_provider_name: () -> String
 
   private
 
   # Tags go out as request labels, merged over any +labels+ model option.
-  # --
+  #
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
@@ -34,34 +33,30 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
   # Rewrites tags into valid labels (downcased, invalid characters replaced by
   # an underscore, cut to 63 characters) and drops keys that don't start with
   # a letter, so a tag like agent: "support/triage_agent" can't fail the call.
-  # --
+  #
   # @rbs tags: Hash[untyped, untyped]
   # @rbs return: Hash[String, String]
   def tag_labels: (Hash[untyped, untyped] tags) -> Hash[String, String]
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: String
+  # @rbs value: untyped
+  # @rbs return: String
   def to_label: (untyped value) -> String
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def reasoning_format: () -> String
 
   # Agent Platform declares responseFormat as a repeated field.
-  # --
+  #
   # @rbs json_schema: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def structured_output_config: (Hash[Symbol, untyped] json_schema) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs model: String
-  #  @rbs method: String
-  #  @rbs return: String
+  # @rbs model: String
+  # @rbs method: String
+  # @rbs return: String
   def api_path: (String model, String method) -> String
 
-  # --
-  #  @rbs model: String
-  #  @rbs return: void
+  # @rbs model: String
+  # @rbs return: void
   def validate_model!: (String model) -> void
 end

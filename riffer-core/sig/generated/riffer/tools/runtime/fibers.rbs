@@ -1,8 +1,7 @@
 # Generated from lib/riffer/tools/runtime/fibers.rb with RBS::Inline
 
 class Riffer::Tools::Runtime::Fibers < Riffer::Tools::Runtime
-  # --
-  #  @rbs max_concurrency: Integer?
-  #  @rbs return: void
+  # @rbs max_concurrency: Integer?
+  # @rbs return: void
   def initialize: (?max_concurrency: Integer?) -> void
 end

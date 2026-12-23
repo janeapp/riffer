@@ -7,21 +7,18 @@ class Riffer::Wire::SSE
 
   @event: String?
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 
-  # --
-  #  @rbs chunk: String
-  #  @rbs &: (String, String?) -> void
-  #  @rbs return: void
+  # @rbs chunk: String
+  # @rbs &: (String, String?) -> void
+  # @rbs return: void
   def feed: (String chunk) { (String, String?) -> void } -> void
 
   private
 
-  # --
-  #  @rbs line: String
-  #  @rbs &: (String, String?) -> void
-  #  @rbs return: void
+  # @rbs line: String
+  # @rbs &: (String, String?) -> void
+  # @rbs return: void
   def process_line: (String line) { (String, String?) -> void } -> void
 end

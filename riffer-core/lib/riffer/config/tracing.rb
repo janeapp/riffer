@@ -8,7 +8,6 @@ class Riffer::Config::Tracing
 
   attr_reader :backend #: untyped # @dynamic backend
 
-  #--
   # @rbs return: void
   def initialize
     # Spans are a no-op until a host wires an OTEL SDK.
@@ -18,21 +17,18 @@ class Riffer::Config::Tracing
     @backend = nil
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def enabled=(value)
     @enabled = Riffer::Helpers::Boolean.coerce(value, attribute: "enabled")
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def capture_messages=(value)
     @capture_messages = Riffer::Helpers::Boolean.coerce(value, attribute: "capture_messages")
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def backend=(value)

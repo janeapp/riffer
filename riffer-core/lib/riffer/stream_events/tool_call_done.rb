@@ -10,7 +10,6 @@ class Riffer::StreamEvents::ToolCallDone < Riffer::StreamEvents::Base
 
   attr_reader :arguments #: String # @dynamic arguments
 
-  #--
   # @rbs item_id: String
   # @rbs call_id: String
   # @rbs name: String
@@ -25,7 +24,6 @@ class Riffer::StreamEvents::ToolCallDone < Riffer::StreamEvents::Base
     @arguments = arguments
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, item_id: @item_id, call_id: @call_id, name: @name, arguments: @arguments }

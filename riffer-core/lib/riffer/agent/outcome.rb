@@ -13,7 +13,6 @@ class Riffer::Agent::Outcome
 
   attr_reader :detail #: String? # @dynamic detail
 
-  #--
   # @rbs reason: Symbol
   # @rbs detail: String?
   # @rbs return: void
@@ -26,7 +25,6 @@ class Riffer::Agent::Outcome
     @detail = detail
   end
 
-  #--
   # @rbs return: bool
   def success?
     reason == :completed

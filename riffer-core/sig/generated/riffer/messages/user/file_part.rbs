@@ -28,7 +28,7 @@ class Riffer::Messages::User::FilePart
   # +bytes+ is held, not copied, so a large file isn't duplicated in memory;
   # don't mutate it afterwards: base64 providers encode it once and keep
   # sending that encoding.
-  # --
+  #
   # @rbs media_type: String
   # @rbs data: String?
   # @rbs bytes: String?
@@ -38,96 +38,81 @@ class Riffer::Messages::User::FilePart
   # @rbs return: void
   def initialize: (media_type: String, ?data: String?, ?bytes: String?, ?filename: String?, ?url: String?, ?sha256: String?) -> void
 
-  # --
-  #  @rbs url: String
-  #  @rbs media_type: String?
-  #  @rbs filename: String?
-  #  @rbs sha256: String?
-  #  @rbs return: Riffer::Messages::User::FilePart
+  # @rbs url: String
+  # @rbs media_type: String?
+  # @rbs filename: String?
+  # @rbs sha256: String?
+  # @rbs return: Riffer::Messages::User::FilePart
   def self.from_url: (String url, ?media_type: String?, ?filename: String?, ?sha256: String?) -> Riffer::Messages::User::FilePart
 
-  # --
-  #  @rbs file: Hash[Symbol, untyped] | Riffer::Messages::User::FilePart
-  #  @rbs return: Riffer::Messages::User::FilePart
+  # @rbs file: Hash[Symbol, untyped] | Riffer::Messages::User::FilePart
+  # @rbs return: Riffer::Messages::User::FilePart
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::User::FilePart file) -> Riffer::Messages::User::FilePart
 
-  # --
-  #  @rbs media_type: String
-  #  @rbs filename: String?
-  #  @rbs sha256: String?
-  #  @rbs return: Riffer::Messages::User::FilePart
+  # @rbs media_type: String
+  # @rbs filename: String?
+  # @rbs sha256: String?
+  # @rbs return: Riffer::Messages::User::FilePart
   def self.without_content: (media_type: String, filename: String?, sha256: String?) -> Riffer::Messages::User::FilePart
 
-  # --
-  #  @rbs url: String
-  #  @rbs return: String
+  # @rbs url: String
+  # @rbs return: String
   def self.detect_media_type: (String url) -> String
 
-  # --
-  #  @rbs return: String?
+  # @rbs return: String?
   def data: () -> String?
 
-  # --
-  #  @rbs return: String?
+  # @rbs return: String?
   def data_bytes: () -> String?
 
-  # --
-  #  @rbs bytes: String
-  #  @rbs return: void
+  # @rbs bytes: String
+  # @rbs return: void
   def cache_data_bytes: (String bytes) -> void
 
   # A file loaded without its content has no URL, so whatever bytes the
   # downloader supplies for it can only be sent inline.
-  # --
+  #
   # @rbs return: bool
   def inline_data?: () -> bool
 
   # +delivery+ is a Riffer::Providers::Base#file_delivery result.
-  # --
+  #
   # @rbs delivery: Symbol
   # @rbs return: bool
   def missing_data_for?: (Symbol delivery) -> bool
 
-  # --
-  #  @rbs data: String
-  #  @rbs return: void
+  # @rbs data: String
+  # @rbs return: void
   def cache_downloaded_data: (String data) -> void
 
-  # --
-  #  @rbs return: String?
+  # @rbs return: String?
   def url: () -> String?
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def url?: () -> bool
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def image?: () -> bool
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def document?: () -> bool
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def text?: () -> bool
 
   # The first extension registered for the media type, e.g. ".jpg" for image/jpeg.
-  # --
+  #
   # @rbs return: String
   def extension: () -> String
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
   private
 
-  # --
-  #  @rbs media_type: String
-  #  @rbs filename: String?
-  #  @rbs sha256: String?
-  #  @rbs return: void
+  # @rbs media_type: String
+  # @rbs filename: String?
+  # @rbs sha256: String?
+  # @rbs return: void
   def assign_metadata: (media_type: String, filename: String?, sha256: String?) -> void
 end

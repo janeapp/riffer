@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 class Riffer::Providers::TokenUsage
-  #--
   # @rbs usage: Hash[Symbol, untyped] | Riffer::Providers::TokenUsage
   # @rbs return: Riffer::Providers::TokenUsage
   def self.from_hash(usage)
@@ -32,7 +31,6 @@ class Riffer::Providers::TokenUsage
   # For observability, not billing.
   attr_reader :cost #: Float? # @dynamic cost
 
-  #--
   # @rbs input_tokens: Integer
   # @rbs output_tokens: Integer
   # @rbs cache_write_tokens: Integer?
@@ -47,13 +45,11 @@ class Riffer::Providers::TokenUsage
     @cost = cost
   end
 
-  #--
   # @rbs return: Integer
   def total_tokens
     input_tokens + output_tokens
   end
 
-  #--
   # @rbs other: Riffer::Providers::TokenUsage
   # @rbs return: Riffer::Providers::TokenUsage
   def +(other)
@@ -66,7 +62,6 @@ class Riffer::Providers::TokenUsage
     )
   end
 
-  #--
   # @rbs return: Hash[Symbol, (Integer | Float)]
   def to_h
     hash = { input_tokens: input_tokens, output_tokens: output_tokens } #: Hash[Symbol, (Integer | Float)]
@@ -78,7 +73,6 @@ class Riffer::Providers::TokenUsage
 
   private
 
-  #--
   # @rbs left: Integer?
   # @rbs right: Integer?
   # @rbs return: Integer?
@@ -90,7 +84,7 @@ class Riffer::Providers::TokenUsage
 
   # nil is absorbing, not zero: one unpriced call makes the run total nil
   # rather than silently under-reporting.
-  #--
+  #
   # @rbs left: Float?
   # @rbs right: Float?
   # @rbs return: Float?

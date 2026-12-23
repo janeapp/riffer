@@ -13,97 +13,81 @@ class Riffer::Catalog
 
   @models: Hash[String, Hash[Symbol, untyped]]
 
-  # --
-  #  @rbs paths: Array[String]
-  #  @rbs return: Riffer::Catalog
+  # @rbs paths: Array[String]
+  # @rbs return: Riffer::Catalog
   def self.load: (Array[String] paths) -> Riffer::Catalog
 
-  # --
-  #  @rbs models: Hash[String, Hash[Symbol, untyped]]
-  #  @rbs aliases: Hash[String, String]
-  #  @rbs return: void
+  # @rbs models: Hash[String, Hash[Symbol, untyped]]
+  # @rbs aliases: Hash[String, String]
+  # @rbs return: void
   def initialize: (models: Hash[String, Hash[Symbol, untyped]], aliases: Hash[String, String]) -> void
 
-  # --
-  #  @rbs key: String
-  #  @rbs level: Symbol
-  #  @rbs return: Hash[Symbol, untyped]?
+  # @rbs key: String
+  # @rbs level: Symbol
+  # @rbs return: Hash[Symbol, untyped]?
   def reasoning_options: (String key, Symbol level) -> Hash[Symbol, untyped]?
 
-  # --
-  #  @rbs key: String
-  #  @rbs return: Riffer::Catalog::Rates?
+  # @rbs key: String
+  # @rbs return: Riffer::Catalog::Rates?
   def rates_for: (String key) -> Riffer::Catalog::Rates?
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def empty?: () -> bool
 
-  # --
-  #  @rbs path: String
-  #  @rbs return: Hash[String, Hash[Symbol, untyped]]
+  # @rbs path: String
+  # @rbs return: Hash[String, Hash[Symbol, untyped]]
   def self.parse_file: (String path) -> Hash[String, Hash[Symbol, untyped]]
 
-  # --
-  #  @rbs path: String
-  #  @rbs key: String
-  #  @rbs raw: untyped
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Hash[Symbol, untyped]
   def self.parse_entry: (String path, String key, untyped raw) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs path: String
-  #  @rbs key: String
-  #  @rbs raw: untyped
-  #  @rbs return: Array[String]
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Array[String]
   def self.parse_aliases: (String path, String key, untyped raw) -> Array[String]
 
-  # --
-  #  @rbs path: String
-  #  @rbs key: String
-  #  @rbs raw: untyped
-  #  @rbs return: Riffer::Catalog::Rates
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Riffer::Catalog::Rates
   def self.parse_pricing: (String path, String key, untyped raw) -> Riffer::Catalog::Rates
 
-  # --
-  #  @rbs path: String
-  #  @rbs key: String
-  #  @rbs raw: untyped
-  #  @rbs return: Hash[Symbol, Hash[Symbol, untyped]]
+  # @rbs path: String
+  # @rbs key: String
+  # @rbs raw: untyped
+  # @rbs return: Hash[Symbol, Hash[Symbol, untyped]]
   def self.parse_reasoning: (String path, String key, untyped raw) -> Hash[Symbol, Hash[Symbol, untyped]]
 
-  # --
-  #  @rbs path: String
-  #  @rbs value: untyped
-  #  @rbs attribute: String
-  #  @rbs return: void
+  # @rbs path: String
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: void
   def self.validate_model_key!: (String path, untyped value, String attribute) -> void
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: untyped
+  # @rbs value: untyped
+  # @rbs return: untyped
   def self.symbolize_keys: (untyped value) -> untyped
 
-  # --
-  #  @rbs path: String
-  #  @rbs message: String
-  #  @rbs return: bot
+  # @rbs path: String
+  # @rbs message: String
+  # @rbs return: bot
   def self.fail_load!: (String path, String message) -> bot
 
   private
 
-  # --
-  #  @rbs key: String
-  #  @rbs return: Hash[Symbol, untyped]?
+  # @rbs key: String
+  # @rbs return: Hash[Symbol, untyped]?
   def entry: (String key) -> Hash[Symbol, untyped]?
 
-  # --
-  #  @rbs key: String
-  #  @rbs return: Hash[Symbol, untyped]?
+  # @rbs key: String
+  # @rbs return: Hash[Symbol, untyped]?
   def deprecated_azure_entry: (String key) -> Hash[Symbol, untyped]?
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: untyped
+  # @rbs value: untyped
+  # @rbs return: untyped
   def deep_freeze: (untyped value) -> untyped
 end

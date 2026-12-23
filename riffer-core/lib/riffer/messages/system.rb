@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 class Riffer::Messages::System < Riffer::Messages::Base
-  #--
   # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::System
   # @rbs return: Riffer::Messages::System
   def self.from_hash(msg)
@@ -12,13 +11,11 @@ class Riffer::Messages::System < Riffer::Messages::Base
     new(msg[:content] || "", id: msg[:id])
   end
 
-  #--
   # @rbs return: Symbol
   def role
     :system
   end
 
-  #--
   # @rbs other: Riffer::Messages::System
   # @rbs return: Riffer::Messages::System
   def +(other)

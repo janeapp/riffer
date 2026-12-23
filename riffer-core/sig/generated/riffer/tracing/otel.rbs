@@ -3,7 +3,6 @@
 # <tt>::OpenTelemetry</tt> constants must appear only inside method bodies, so
 # the gem eager-loads cleanly when the OpenTelemetry API is absent.
 class Riffer::Tracing::Otel
-  # :nodoc: all
   SUPPORTED_API_VERSIONS: Gem::Requirement
 
   # Keeps callers from touching <tt>::OpenTelemetry</tt> constants (status
@@ -11,75 +10,63 @@ class Riffer::Tracing::Otel
   class Span
     @otel_span: untyped
 
-    # --
-    #  @rbs otel_span: untyped
-    #  @rbs return: void
+    # @rbs otel_span: untyped
+    # @rbs return: void
     def initialize: (untyped otel_span) -> void
 
-    # --
-    #  @rbs key: String
-    #  @rbs value: untyped
-    #  @rbs return: void
+    # @rbs key: String
+    # @rbs value: untyped
+    # @rbs return: void
     def set_attribute: (String key, untyped value) -> void
 
-    # --
-    #  @rbs name: String
-    #  @rbs attributes: Hash[String, untyped]?
-    #  @rbs return: void
+    # @rbs name: String
+    # @rbs attributes: Hash[String, untyped]?
+    # @rbs return: void
     def add_event: (String name, ?attributes: Hash[String, untyped]?) -> void
 
-    # --
-    #  @rbs exception: Exception
-    #  @rbs return: void
+    # @rbs exception: Exception
+    # @rbs return: void
     def record_exception: (Exception exception) -> void
 
-    # --
-    #  @rbs description: String
-    #  @rbs return: void
+    # @rbs description: String
+    # @rbs return: void
     def error!: (?String description) -> void
 
-    # --
-    #  @rbs return: bool
+    # @rbs return: bool
     def recording?: () -> bool
   end
 
   # Returns +nil+ so resolution falls back to NoOp.
-  # --
+  #
   # @rbs provider: untyped
   # @rbs return: Riffer::Tracing::Otel?
   def self.build: (?provider: untyped) -> Riffer::Tracing::Otel?
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def self.available?: () -> bool
 
   # opentelemetry-api is undeclared, so this is the only protection against
   # an incompatible API.
-  # --
+  #
   # @rbs version: Gem::Version
   # @rbs return: bool
   def self.supported?: (Gem::Version version) -> bool
 
-  # --
-  #  @rbs return: Gem::Version?
+  # @rbs return: Gem::Version?
   private def self.api_version: () -> Gem::Version?
 
   @tracer: untyped
 
-  # --
-  #  @rbs provider: untyped
-  #  @rbs return: void
+  # @rbs provider: untyped
+  # @rbs return: void
   def initialize: (provider: untyped) -> void
 
-  # --
-  #  @rbs [R] (String name, attributes: Hash[String, untyped]?, kind: Symbol) { (Riffer::Tracing::Otel::Span) -> R } -> R
+  # @rbs [R] (String name, attributes: Hash[String, untyped]?, kind: Symbol) { (Riffer::Tracing::Otel::Span) -> R } -> R
   def in_span: [R] (String name, attributes: Hash[String, untyped]?, kind: Symbol) { (Riffer::Tracing::Otel::Span) -> R } -> R
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def current_context: () -> untyped
 
-  # --
-  #  @rbs [R] (untyped context) { () -> R } -> R
+  # @rbs [R] (untyped context) { () -> R } -> R
   def with_context: [R] (untyped context) { () -> R } -> R
 end

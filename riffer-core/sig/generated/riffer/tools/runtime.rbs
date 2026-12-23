@@ -3,23 +3,21 @@
 class Riffer::Tools::Runtime
   @runner: Riffer::Runner
 
-  # --
-  #  @rbs runner: Riffer::Runner
-  #  @rbs return: void
+  # @rbs runner: Riffer::Runner
+  # @rbs return: void
   def initialize: (runner: Riffer::Runner) -> void
 
-  # --
-  #  @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
-  #  @rbs tools: Array[singleton(Riffer::Tool)]
-  #  @rbs context: Riffer::Agent::Context?
-  #  @rbs assistant_message: Riffer::Messages::Assistant?
-  #  @rbs tags: Hash[String, String]
-  #  @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
-  #  @rbs return: Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
+  # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs assistant_message: Riffer::Messages::Assistant?
+  # @rbs tags: Hash[String, String]
+  # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
+  # @rbs return: Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
   def execute: (Array[Riffer::Messages::Assistant::ToolCall] tool_calls, tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]]
 
   # Overrides must +yield+ and return its Response.
-  # --
+  #
   # @rbs (Riffer::Messages::Assistant::ToolCall _tool_call, context: Riffer::Agent::Context?,
   #         ?assistant_message: Riffer::Messages::Assistant?)
   #        { () -> Riffer::Tools::Response } -> Riffer::Tools::Response
@@ -27,32 +25,28 @@ class Riffer::Tools::Runtime
 
   private
 
-  # --
-  #  @rbs [T] ((^(Riffer::StreamEvents::Base) -> void)? on_event)
-  #         { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
+  # @rbs [T] ((^(Riffer::StreamEvents::Base) -> void)? on_event)
+  #        { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
   def relay_events: [T] ((^(Riffer::StreamEvents::Base) -> void)? on_event) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
 
-  # --
-  #  @rbs thread: Thread
-  #  @rbs return: void
+  # @rbs thread: Thread
+  # @rbs return: void
   def settle: (Thread thread) -> void
 
-  # --
-  #  @rbs tool_call: Riffer::Messages::Assistant::ToolCall
-  #  @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
-  #  @rbs &: () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
-  #  @rbs return: [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
+  # @rbs &: () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  # @rbs return: [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
   def announce_tool_call: (Riffer::Messages::Assistant::ToolCall tool_call, (^(Riffer::StreamEvents::Base) -> void)? on_event) { () -> [ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ] } -> [ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]
 
-  # --
-  #  @rbs tool_call: Riffer::Messages::Assistant::ToolCall
-  #  @rbs tags: Hash[String, String]
-  #  @rbs &: () -> Riffer::Tools::Response
-  #  @rbs return: [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs tags: Hash[String, String]
+  # @rbs &: () -> Riffer::Tools::Response
+  # @rbs return: [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
   def instrument_tool_call: (Riffer::Messages::Assistant::ToolCall tool_call, ?Hash[String, String] tags) { () -> Riffer::Tools::Response } -> [ Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response ]
 
   # Subclasses override this to dispatch elsewhere (e.g. HTTP, gRPC).
-  # --
+  #
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs context: Riffer::Agent::Context?
@@ -60,53 +54,44 @@ class Riffer::Tools::Runtime
   # @rbs return: Riffer::Tools::Response
   def dispatch_tool_call: (Riffer::Messages::Assistant::ToolCall tool_call, tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs message: String
-  #  @rbs arguments: String
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs message: String
+  # @rbs arguments: String
+  # @rbs return: Riffer::Tools::Response
   def invalid_arguments_error: (String message, String arguments) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs arguments: String
-  #  @rbs return: untyped
+  # @rbs arguments: String
+  # @rbs return: untyped
   def parse_arguments: (String arguments) -> untyped
 
-  # --
-  #  @rbs [R] (Riffer::Messages::Assistant::ToolCall tool_call, ?Hash[String, String] tags)
-  #         { ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span)) -> R } -> R
+  # @rbs [R] (Riffer::Messages::Assistant::ToolCall tool_call, ?Hash[String, String] tags)
+  #        { ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span)) -> R } -> R
   def in_tool_span: [R] (Riffer::Messages::Assistant::ToolCall tool_call, ?Hash[String, String] tags) { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
 
-  # --
-  #  @rbs tool_call: Riffer::Messages::Assistant::ToolCall
-  #  @rbs tags: Hash[String, String]
-  #  @rbs return: Hash[String, untyped]
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[String, untyped]
   def tool_span_attributes: (Riffer::Messages::Assistant::ToolCall tool_call, ?Hash[String, String] tags) -> Hash[String, untyped]
 
-  # --
-  #  @rbs tags: Hash[String, String]
-  #  @rbs return: Hash[String, String]
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[String, String]
   def tag_attributes: (Hash[String, String] tags) -> Hash[String, String]
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs result: Riffer::Tools::Response
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs result: Riffer::Tools::Response
+  # @rbs return: void
   def record_tool_outcome: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Riffer::Tools::Response result) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs tool_call: Riffer::Messages::Assistant::ToolCall
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs return: void
   def capture_tool_arguments: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Riffer::Messages::Assistant::ToolCall tool_call) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs result: Riffer::Tools::Response
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs result: Riffer::Tools::Response
+  # @rbs return: void
   def capture_tool_result: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Riffer::Tools::Response result) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs return: bool
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs return: bool
   def capture_tool_content?: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span) -> bool
 end

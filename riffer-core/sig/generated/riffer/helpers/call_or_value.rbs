@@ -1,10 +1,9 @@
 # Generated from lib/riffer/helpers/call_or_value.rb with RBS::Inline
 
 module Riffer::Helpers::CallOrValue
-  # --
-  #  @rbs thing: untyped
-  #  @rbs context: untyped
-  #  @rbs default: untyped
-  #  @rbs return: untyped
+  # @rbs thing: untyped
+  # @rbs context: untyped
+  # @rbs default: untyped
+  # @rbs return: untyped
   def resolve: (untyped thing, ?context: untyped, ?default: untyped) -> untyped
 end

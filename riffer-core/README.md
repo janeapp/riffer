@@ -12,7 +12,7 @@ gem "riffer"
 
 ## Documentation
 
-Guides and the API reference live at [riffer.ai](https://riffer.ai). The source, issue tracker and contributing guide are at [github.com/janeapp/riffer](https://github.com/janeapp/riffer).
+Guides live at [riffer.ai](https://riffer.ai). The source, issue tracker and contributing guide are at [github.com/janeapp/riffer](https://github.com/janeapp/riffer).
 
 ## License
 

@@ -4,7 +4,6 @@
 class Riffer::StreamEvents::SkillActivation < Riffer::StreamEvents::Base
   attr_reader :name #: String # @dynamic name
 
-  #--
   # @rbs name: String
   # @rbs role: Symbol
   # @rbs return: void
@@ -13,7 +12,6 @@ class Riffer::StreamEvents::SkillActivation < Riffer::StreamEvents::Base
     @name = name
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, name: @name }

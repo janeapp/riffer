@@ -9,7 +9,6 @@ class Riffer::Providers::Gemini::Client < Riffer::HTTP::Client
 
   DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com" #: String
 
-  #--
   # @rbs api_key: String
   # @rbs base_url: String
   # @rbs headers: Hash[String, String]
@@ -23,20 +22,17 @@ class Riffer::Providers::Gemini::Client < Riffer::HTTP::Client
 
   private
 
-  #--
   # @rbs path: String
   # @rbs return: String
   def url_for(path)
     "#{@base_url}/#{path}"
   end
 
-  #--
   # @rbs return: Hash[String, String]
   def headers
     { "x-goog-api-key" => @api_key }
   end
 
-  #--
   # @rbs return: String
   def error_label
     "Gemini"

@@ -13,7 +13,6 @@ module Riffer::Agent::Serializer
 
   DEFAULT_TOOL_RESOLVER = ->(descriptor) { build_tool_shell(descriptor) } #: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
 
-  #--
   # @rbs agent: Riffer::Agent
   # @rbs return: Hash[Symbol, untyped]
   def to_h(agent:)
@@ -37,7 +36,7 @@ module Riffer::Agent::Serializer
   end
 
   # Raises Riffer::Agent::Serializer::VersionError on an unsupported +schema_version+.
-  #--
+  #
   # @rbs hash: Hash[Symbol, untyped]
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
@@ -55,14 +54,12 @@ module Riffer::Agent::Serializer
     end
   end
 
-  #--
   # @rbs agent: Riffer::Agent
   # @rbs return: String
   def to_json(agent:)
     JSON.generate(to_h(agent: agent))
   end
 
-  #--
   # @rbs json: String
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
@@ -81,7 +78,6 @@ module Riffer::Agent::Serializer
 
   private
 
-  #--
   # @rbs hash: Hash[Symbol, untyped]
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
@@ -113,7 +109,6 @@ module Riffer::Agent::Serializer
     Riffer::Agent.new(config: Riffer::Agent::Config.new(**config_args), context: context, session: session)
   end
 
-  #--
   # @rbs schema: Hash[Symbol, untyped]?
   # @rbs return: Riffer::Params?
   def decode_structured_output(schema)
@@ -122,7 +117,6 @@ module Riffer::Agent::Serializer
     Riffer::Params.from_json_schema(schema)
   end
 
-  #--
   # @rbs value: Numeric?
   # @rbs return: Numeric
   def encode_max_steps(value)
@@ -130,7 +124,6 @@ module Riffer::Agent::Serializer
     value.nil? ? -1 : value
   end
 
-  #--
   # @rbs hash: Hash[Symbol, untyped]
   # @rbs return: Numeric?
   def decode_max_steps(hash)
@@ -140,7 +133,6 @@ module Riffer::Agent::Serializer
     hash[:max_steps] == -1 ? nil : hash[:max_steps]
   end
 
-  #--
   # @rbs tool_class: singleton(Riffer::Tool)
   # @rbs return: Hash[Symbol, untyped]
   def tool_descriptor(tool_class)
@@ -150,7 +142,7 @@ module Riffer::Agent::Serializer
   # The strict form of a saved schema, or nil when Riffer::Params can't express
   # it exactly. +from_json_schema+ skips keywords it doesn't know, such as
   # +minimum+, so only a rebuild that renders back the same schema is safe.
-  #--
+  #
   # @rbs schema: Hash[Symbol, untyped]?
   # @rbs return: Hash[Symbol, untyped]?
   def strict_tool_schema(schema)
@@ -165,14 +157,13 @@ module Riffer::Agent::Serializer
   end
 
   # Saved schemas key properties by symbol after a JSON round trip; Params renders them as strings.
-  #--
+  #
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: Hash[String, untyped]
   def plain_json(schema)
     JSON.parse(JSON.generate(schema))
   end
 
-  #--
   # @rbs descriptor: Hash[Symbol, untyped]
   # @rbs return: untyped
   def build_tool_shell(descriptor)

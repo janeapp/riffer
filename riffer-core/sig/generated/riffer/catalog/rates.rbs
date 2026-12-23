@@ -9,27 +9,24 @@ class Riffer::Catalog::Rates
 
   attr_reader cache_write: Float?
 
-  # --
-  #  @rbs input: untyped
-  #  @rbs output: untyped
-  #  @rbs cache_read: untyped
-  #  @rbs cache_write: untyped
-  #  @rbs return: void
+  # @rbs input: untyped
+  # @rbs output: untyped
+  # @rbs cache_read: untyped
+  # @rbs cache_write: untyped
+  # @rbs return: void
   def initialize: (input: untyped, output: untyped, ?cache_read: untyped, ?cache_write: untyped) -> void
 
-  # --
-  #  @rbs input_tokens: Integer
-  #  @rbs output_tokens: Integer
-  #  @rbs cache_read_tokens: Integer?
-  #  @rbs cache_write_tokens: Integer?
-  #  @rbs return: Float
+  # @rbs input_tokens: Integer
+  # @rbs output_tokens: Integer
+  # @rbs cache_read_tokens: Integer?
+  # @rbs cache_write_tokens: Integer?
+  # @rbs return: Float
   def cost_for: (input_tokens: Integer, output_tokens: Integer, ?cache_read_tokens: Integer?, ?cache_write_tokens: Integer?) -> Float
 
   private
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs attribute: String
-  #  @rbs return: Float
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: Float
   def coerce_rate: (untyped value, String attribute) -> Float
 end

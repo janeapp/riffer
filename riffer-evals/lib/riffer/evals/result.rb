@@ -15,7 +15,6 @@ class Riffer::Evals::Result
   # Nil for rule-based evaluators.
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
-  #--
   # @rbs evaluator: singleton(Riffer::Evals::Evaluator)
   # @rbs score: Float
   # @rbs reason: String?
@@ -33,7 +32,6 @@ class Riffer::Evals::Result
     @token_usage = token_usage
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
@@ -48,7 +46,6 @@ class Riffer::Evals::Result
 
   private
 
-  #--
   # @rbs return: void
   def validate_score!
     return if score.is_a?(Numeric) && score >= 0.0 && score <= 1.0

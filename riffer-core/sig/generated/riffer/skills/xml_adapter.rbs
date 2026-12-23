@@ -1,8 +1,7 @@
 # Generated from lib/riffer/skills/xml_adapter.rb with RBS::Inline
 
 class Riffer::Skills::XmlAdapter < Riffer::Skills::Adapter
-  # --
-  #  @rbs skills: Array[Riffer::Skills::Frontmatter]
-  #  @rbs return: String
+  # @rbs skills: Array[Riffer::Skills::Frontmatter]
+  # @rbs return: String
   def render_catalog: (Array[Riffer::Skills::Frontmatter] skills) -> String
 end

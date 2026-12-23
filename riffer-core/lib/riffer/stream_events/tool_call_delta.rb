@@ -9,7 +9,6 @@ class Riffer::StreamEvents::ToolCallDelta < Riffer::StreamEvents::Base
 
   attr_reader :arguments_delta #: String # @dynamic arguments_delta
 
-  #--
   # @rbs item_id: String
   # @rbs arguments_delta: String
   # @rbs name: String?
@@ -22,7 +21,6 @@ class Riffer::StreamEvents::ToolCallDelta < Riffer::StreamEvents::Base
     @arguments_delta = arguments_delta
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, item_id: @item_id, name: @name, arguments_delta: @arguments_delta }.compact

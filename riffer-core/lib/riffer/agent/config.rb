@@ -24,7 +24,6 @@ class Riffer::Agent::Config
   attr_accessor :skills_config #: Riffer::Skills::Config? # @dynamic skills_config, skills_config=
   attr_reader :guardrails #: Hash[Symbol, Array[Hash[Symbol, untyped]]] # @dynamic guardrails
 
-  #--
   # @rbs identifier: String?
   # @rbs model: (String | Proc)?
   # @rbs instructions: (String | Proc)?
@@ -72,14 +71,12 @@ class Riffer::Agent::Config
     self.tool_runtime = tool_runtime if tool_runtime
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: String?
   def identifier=(value)
     @identifier = value&.to_s
   end
 
-  #--
   # @rbs value: Riffer::Params?
   # @rbs return: Riffer::Params?
   def structured_output=(value)
@@ -90,7 +87,6 @@ class Riffer::Agent::Config
     @structured_output = value
   end
 
-  #--
   # @rbs value: Symbol
   # @rbs return: Symbol
   def structured_output_strategy=(value)
@@ -102,7 +98,6 @@ class Riffer::Agent::Config
     @structured_output_strategy = value
   end
 
-  #--
   # @rbs value: Symbol
   # @rbs return: Symbol
   def deferred_tools_strategy=(value)
@@ -114,7 +109,6 @@ class Riffer::Agent::Config
     @deferred_tools_strategy = value
   end
 
-  #--
   # @rbs value: (Symbol | String)?
   # @rbs return: Symbol?
   def reasoning=(value)
@@ -126,7 +120,6 @@ class Riffer::Agent::Config
     @reasoning = level
   end
 
-  #--
   # @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   def tool_runtime
     # Resolved here rather than at construction so a copy can tell an inherited
@@ -134,7 +127,6 @@ class Riffer::Agent::Config
     @tool_runtime || Riffer.config.tool_runtime
   end
 
-  #--
   # @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   # @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   def tool_runtime=(value)
@@ -148,7 +140,6 @@ class Riffer::Agent::Config
     @tool_runtime = value
   end
 
-  #--
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?
   def model=(value)
@@ -156,7 +147,6 @@ class Riffer::Agent::Config
     @model = value
   end
 
-  #--
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?
   def instructions=(value)
@@ -164,7 +154,6 @@ class Riffer::Agent::Config
     @instructions = value
   end
 
-  #--
   # @rbs phase: Symbol
   # @rbs klass: singleton(Riffer::Guardrail)
   # @rbs options: Hash[Symbol, untyped]
@@ -191,7 +180,6 @@ class Riffer::Agent::Config
     end
   end
 
-  #--
   # @rbs phase: Symbol
   # @rbs return: Array[Hash[Symbol, untyped]]
   def guardrails_for(phase)
@@ -200,7 +188,6 @@ class Riffer::Agent::Config
 
   private
 
-  #--
   # @rbs source: Riffer::Agent::Config
   # @rbs return: void
   def initialize_copy(source)
@@ -215,7 +202,6 @@ class Riffer::Agent::Config
     @structured_output = source.structured_output&.dup
   end
 
-  #--
   # @rbs value: untyped
   # @rbs name: String
   # @rbs return: void

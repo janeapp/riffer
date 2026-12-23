@@ -4,7 +4,6 @@
 require "securerandom"
 
 class Riffer::Messages::Base
-  #--
   # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Base
   # @rbs return: Riffer::Messages::Base
   def self.from_hash(msg)
@@ -25,7 +24,6 @@ class Riffer::Messages::Base
 
   attr_reader :id #: String? # @dynamic id
 
-  #--
   # @rbs content: String
   # @rbs id: String?
   # @rbs return: void
@@ -34,7 +32,6 @@ class Riffer::Messages::Base
     @id = id || generate_id
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content }
@@ -42,19 +39,16 @@ class Riffer::Messages::Base
     hash
   end
 
-  #--
   # @rbs return: Symbol
   def role
     raise NotImplementedError, "Subclasses must implement #role"
   end
 
-  #--
   # @rbs return: bool
   def has_tool_calls?
     false
   end
 
-  #--
   # @rbs other: untyped
   # @rbs return: Riffer::Messages::Base
   def +(other)
@@ -63,7 +57,6 @@ class Riffer::Messages::Base
 
   private
 
-  #--
   # @rbs return: String?
   def generate_id
     case Riffer.config.message_id_strategy

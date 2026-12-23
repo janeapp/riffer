@@ -9,7 +9,6 @@ class Riffer::Evals::ScenarioResult
   attr_reader :messages #: Array[Riffer::Messages::Base] # @dynamic messages
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
-  #--
   # @rbs input: String
   # @rbs output: String
   # @rbs ground_truth: String?
@@ -26,7 +25,6 @@ class Riffer::Evals::ScenarioResult
     @token_usage = token_usage
   end
 
-  #--
   # @rbs return: Hash[singleton(Riffer::Evals::Evaluator), Float]
   def scores
     acc = {} #: Hash[singleton(Riffer::Evals::Evaluator), Float]
@@ -35,13 +33,11 @@ class Riffer::Evals::ScenarioResult
     end
   end
 
-  #--
   # @rbs return: Riffer::Providers::TokenUsage?
   def evaluator_token_usage
     results.filter_map(&:token_usage).reduce(:+)
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     {

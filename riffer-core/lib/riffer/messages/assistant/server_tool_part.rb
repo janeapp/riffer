@@ -18,7 +18,6 @@ class Riffer::Messages::Assistant::ServerToolPart
 
   attr_reader :format #: String? # @dynamic format
 
-  #--
   # @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ServerToolPart
   # @rbs return: Riffer::Messages::Assistant::ServerToolPart
   def self.from_hash(part)
@@ -37,7 +36,6 @@ class Riffer::Messages::Assistant::ServerToolPart
     )
   end
 
-  #--
   # @rbs name: String
   # @rbs kind: Symbol
   # @rbs data: String
@@ -57,27 +55,23 @@ class Riffer::Messages::Assistant::ServerToolPart
     @format = format
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { name: name, kind: kind, data: data, id: id, format: format }.compact
   end
 
-  #--
   # @rbs other: untyped
   # @rbs return: bool
   def ==(other)
     other.is_a?(Riffer::Messages::Assistant::ServerToolPart) && to_h == other.to_h
   end
 
-  #--
   # @rbs other: untyped
   # @rbs return: bool
   def eql?(other)
     self == other
   end
 
-  #--
   # @rbs return: Integer
   def hash
     to_h.hash

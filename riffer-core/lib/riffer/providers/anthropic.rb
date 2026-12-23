@@ -2,13 +2,11 @@
 # rbs_inline: enabled
 
 class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::MessagesAPI
-  #--
   # @rbs return: String
   def self.semconv_provider_name
     "anthropic"
   end
 
-  #--
   # @rbs api_key: String?
   # @rbs base_url: String?
   # @rbs client: untyped
@@ -21,7 +19,6 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
 
   private
 
-  #--
   # @rbs return: untyped
   def client
     resolved = super
@@ -34,13 +31,11 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
     resolved
   end
 
-  #--
   # @rbs return: Riffer::Config::Anthropic
   def config_section
     Riffer.config.anthropic
   end
 
-  #--
   # @rbs return: Riffer::Providers::Anthropic::Client
   def build_client
     api_key = resolve_setting(:api_key, env: "ANTHROPIC_API_KEY")

@@ -6,7 +6,6 @@ class Riffer::StreamEvents::WebSearchDone < Riffer::StreamEvents::Base
 
   attr_reader :sources #: Array[Hash[Symbol, String?]] # @dynamic sources
 
-  #--
   # @rbs query: String
   # @rbs sources: Array[Hash[Symbol, String?]]
   # @rbs role: Symbol
@@ -17,7 +16,6 @@ class Riffer::StreamEvents::WebSearchDone < Riffer::StreamEvents::Base
     @sources = sources
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, query: @query, sources: @sources }

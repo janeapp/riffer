@@ -6,7 +6,6 @@ class Riffer::Runner::Threaded < Riffer::Runner
 
   DEFAULT_MAX_CONCURRENCY = 5 #: Integer
 
-  #--
   # @rbs max_concurrency: Integer
   # @rbs return: void
   def initialize(max_concurrency: DEFAULT_MAX_CONCURRENCY)
@@ -14,7 +13,6 @@ class Riffer::Runner::Threaded < Riffer::Runner
     @max_concurrency = max_concurrency
   end
 
-  #--
   # @rbs items: Array[untyped]
   # @rbs context: Riffer::Agent::Context?
   # @rbs &block: (untyped) -> untyped

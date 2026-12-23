@@ -10,7 +10,6 @@ class Riffer::Catalog::Rates
 
   attr_reader :cache_write #: Float? # @dynamic cache_write
 
-  #--
   # @rbs input: untyped
   # @rbs output: untyped
   # @rbs cache_read: untyped
@@ -23,7 +22,6 @@ class Riffer::Catalog::Rates
     @cache_write = cache_write.nil? ? nil : coerce_rate(cache_write, "cache_write")
   end
 
-  #--
   # @rbs input_tokens: Integer
   # @rbs output_tokens: Integer
   # @rbs cache_read_tokens: Integer?
@@ -44,7 +42,6 @@ class Riffer::Catalog::Rates
 
   private
 
-  #--
   # @rbs value: untyped
   # @rbs attribute: String
   # @rbs return: Float

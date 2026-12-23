@@ -39,13 +39,11 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     "FINISH_REASON_UNSPECIFIED" => :other,
   }.freeze #: Hash[String, Symbol]
 
-  #--
   # @rbs return: String
   def self.semconv_provider_name
     "gcp.gemini"
   end
 
-  #--
   # @rbs api_key: String?
   # @rbs base_url: String?
   # @rbs client: untyped
@@ -56,7 +54,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     @constructor_settings = string_settings(api_key: api_key, base_url: base_url)
   end
 
-  #--
   # @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
   def file_delivery(_file)
     :base64
@@ -64,13 +61,11 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   private
 
-  #--
   # @rbs return: Riffer::Config::Gemini
   def config_section
     Riffer.config.gemini
   end
 
-  #--
   # @rbs return: untyped
   def build_client
     api_key = resolve_setting(:api_key, env: "GEMINI_API_KEY")
@@ -85,14 +80,12 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     )
   end
 
-  #--
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options(level)
     { thinkingConfig: { thinkingLevel: level.to_s } }
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
@@ -137,7 +130,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     params
   end
 
-  #--
   # @rbs web_search: true | Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def web_search_tool(web_search)
@@ -146,14 +138,13 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # gemini-2.x models on the Developer API silently ignore responseFormat and
   # return prose; structured output needs gemini-3 or later.
-  #--
+  #
   # @rbs json_schema: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def structured_output_config(json_schema)
     { responseFormat: { text: { mimeType: "APPLICATION_JSON", schema: json_schema } } }
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def execute_generate(params)
@@ -162,7 +153,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     client.post(api_path(model, "generateContent"), body)
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: String
   def extract_content(response)
@@ -172,7 +162,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     parts.filter_map { |part| part[:text] }.join
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls(response)
@@ -191,7 +180,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning(response)
@@ -204,7 +192,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # Gemini 3 needs each thoughtSignature back on the part it came on, and
   # rejects a function call in the current turn that lost it. The reasoning
   # part's id names the tool call it belongs to; nil means the text.
-  #--
+  #
   # @rbs part: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def build_signature_part(part)
@@ -224,7 +212,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # Distinct from GoogleCloud's: the Developer API and Agent Platform each
   # reject the other's signatures.
-  #--
+  #
   # @rbs return: String
   def reasoning_format
     REASONING_FORMAT
@@ -234,7 +222,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # riffer makes its own and appends Gemini's, which gemini_call_id reads back
   # on replay. A signed call's id comes from its signature, so
   # extract_tool_calls and extract_reasoning agree on it.
-  #--
+  #
   # @rbs part: Hash[Symbol, untyped]
   # @rbs return: String
   def tool_call_id(part)
@@ -246,14 +234,13 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # Gemini matches each functionResponse to its functionCall by this id, which
   # parallel calls to the same function need.
-  #--
+  #
   # @rbs call_id: String
   # @rbs return: String?
   def gemini_call_id(call_id)
     call_id[GEMINI_CALL_ID_PATTERN, 1]
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage(response)
@@ -263,7 +250,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     build_token_usage(usage)
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason(response)
@@ -272,14 +258,12 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     build_finish_reason(response.dig(:candidates, 0, :finishReason), tool_calls: has_function_call)
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: String?
   def extract_model(response)
     response[:modelVersion]
   end
 
-  #--
   # @rbs raw_reason: String?
   # @rbs tool_calls: bool
   # @rbs return: Riffer::Providers::FinishReason?
@@ -293,7 +277,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     Riffer::Providers::FinishReason.new(reason: reason, raw: raw)
   end
 
-  #--
   # @rbs usage: Hash[Symbol, untyped]
   # @rbs return: Riffer::Providers::TokenUsage
   def build_token_usage(usage)
@@ -307,7 +290,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     )
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -372,7 +354,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
                         model: model_version,)
   end
 
-  #--
   # @rbs tool_call: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -387,7 +368,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # Gemini reports every query and source of the turn together, without saying
   # which query found which source, so they become one WebSearchDone.
-  #--
+  #
   # @rbs grounding: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -403,7 +384,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     yielder << Riffer::StreamEvents::WebSearchDone.new(queries.join(", "), sources: sources)
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: Hash[Symbol, untyped]
   def partition_messages(messages)
@@ -435,7 +415,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   # Gemini needs every result for one call turn in a single content, one part each.
-  #--
+  #
   # @rbs contents: Array[Hash[Symbol, untyped]]
   # @rbs message: Riffer::Messages::Tool
   # @rbs return: void
@@ -456,7 +436,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
   end
 
-  #--
   # @rbs message: Riffer::Messages::Assistant
   # @rbs return: Hash[Symbol, untyped]
   def convert_assistant_to_gemini_format(message)
@@ -486,14 +465,12 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     { role: "model", parts: parts }
   end
 
-  #--
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Hash[Symbol, untyped]
   def convert_file_part_to_gemini_format(file)
     { inlineData: { mimeType: file.media_type, data: file.data } }
   end
 
-  #--
   # @rbs tool: singleton(Riffer::Tool)
   # @rbs return: Hash[Symbol, untyped]
   def convert_tool_to_gemini_format(tool)
@@ -504,7 +481,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     }
   end
 
-  #--
   # @rbs args: untyped
   # @rbs return: String
   def encode_tool_arguments(args)
@@ -513,7 +489,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     args.is_a?(String) ? args : args.to_json
   end
 
-  #--
   # @rbs model: String
   # @rbs method: String
   # @rbs return: String
@@ -522,7 +497,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     "v1beta/models/#{model}:#{method}"
   end
 
-  #--
   # @rbs model: String
   # @rbs return: void
   def validate_model!(model)

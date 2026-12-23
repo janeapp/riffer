@@ -33,92 +33,78 @@ class Riffer::Params::Param
 
   attr_reader variants: Array[Riffer::Params | Riffer::Params::Param]?
 
-  # --
-  #  @rbs type: untyped
-  #  @rbs subject: String
-  #  @rbs allowed: Array[Symbol]
-  #  @rbs return: void
+  # @rbs type: untyped
+  # @rbs subject: String
+  # @rbs allowed: Array[Symbol]
+  # @rbs return: void
   def self.validate_type!: (untyped type, String subject, Array[Symbol] allowed) -> void
 
-  # --
-  #  @rbs type: Symbol
-  #  @rbs value: untyped
-  #  @rbs return: bool
+  # @rbs type: Symbol
+  # @rbs value: untyped
+  # @rbs return: bool
   def self.value_of_type?: (Symbol type, untyped value) -> bool
 
-  # --
-  #  @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
-  #  @rbs value: untyped
-  #  @rbs return: bool
+  # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
+  # @rbs value: untyped
+  # @rbs return: bool
   def self.matches_variant_type?: (Array[Riffer::Params | Riffer::Params::Param] variants, untyped value) -> bool
 
-  # --
-  #  @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
-  #  @rbs return: String
+  # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
+  # @rbs return: String
   def self.variant_type_name: (Array[Riffer::Params | Riffer::Params::Param] variants) -> String
 
-  # --
-  #  @rbs name: Symbol
-  #  @rbs schema: untyped
-  #  @rbs required: bool
-  #  @rbs return: Riffer::Params::Param
+  # @rbs name: Symbol
+  # @rbs schema: untyped
+  # @rbs required: bool
+  # @rbs return: Riffer::Params::Param
   def self.from_json_schema: (Symbol name, untyped schema, required: bool) -> Riffer::Params::Param
 
-  # --
-  #  @rbs name: Symbol
-  #  @rbs branches: Array[untyped]
-  #  @rbs return: Array[Riffer::Params | Riffer::Params::Param]
+  # @rbs name: Symbol
+  # @rbs branches: Array[untyped]
+  # @rbs return: Array[Riffer::Params | Riffer::Params::Param]
   def self.resolve_variants: (Symbol name, Array[untyped] branches) -> Array[Riffer::Params | Riffer::Params::Param]
 
-  # --
-  #  @rbs name: Symbol
-  #  @rbs schema: Hash[Symbol, untyped]
-  #  @rbs return: Array[Riffer::Params | Riffer::Params::Param]?
+  # @rbs name: Symbol
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Params | Riffer::Params::Param]?
   def self.resolve_item_variants: (Symbol name, Hash[Symbol, untyped] schema) -> Array[Riffer::Params | Riffer::Params::Param]?
 
-  # --
-  #  @rbs type: Symbol
-  #  @rbs schema: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Params?
+  # @rbs type: Symbol
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Params?
   def self.resolve_nested_params: (Symbol type, Hash[Symbol, untyped] schema) -> Riffer::Params?
 
-  # --
-  #  @rbs schema: Hash[Symbol, untyped]
-  #  @rbs return: [Symbol, Integer, Hash[Symbol, untyped]]?
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: [Symbol, Integer, Hash[Symbol, untyped]]?
   def self.resolve_typed_items: (Hash[Symbol, untyped] schema) -> [ Symbol, Integer, Hash[Symbol, untyped] ]?
 
-  # --
-  #  @rbs type: untyped
-  #  @rbs return: Symbol
+  # @rbs type: untyped
+  # @rbs return: Symbol
   def self.json_type: (untyped type) -> Symbol
 
-  # --
-  #  @rbs name: Symbol
-  #  @rbs type: Symbol
-  #  @rbs required: bool
-  #  @rbs description: String?
-  #  @rbs enum: Array[untyped]?
-  #  @rbs format: String?
-  #  @rbs default: untyped
-  #  @rbs item_type: Symbol?
-  #  @rbs dimensions: Integer
-  #  @rbs nested_params: Riffer::Params?
-  #  @rbs variants: Array[Riffer::Params | Riffer::Params::Param]?
-  #  @rbs return: void
+  # @rbs name: Symbol
+  # @rbs type: Symbol
+  # @rbs required: bool
+  # @rbs description: String?
+  # @rbs enum: Array[untyped]?
+  # @rbs format: String?
+  # @rbs default: untyped
+  # @rbs item_type: Symbol?
+  # @rbs dimensions: Integer
+  # @rbs nested_params: Riffer::Params?
+  # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]?
+  # @rbs return: void
   def initialize: (name: Symbol, type: Symbol, required: bool, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?item_type: Symbol?, ?dimensions: Integer, ?nested_params: Riffer::Params?, ?variants: Array[Riffer::Params | Riffer::Params::Param]?) -> void
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: bool
+  # @rbs value: untyped
+  # @rbs return: bool
   def valid_type?: (untyped value) -> bool
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def type_name: () -> String
 
-  # --
-  #  @rbs strict: bool
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs strict: bool
+  # @rbs return: Hash[Symbol, untyped]
   def to_json_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   private
@@ -126,21 +112,19 @@ class Riffer::Params::Param
   # +dup+ would leave the copy sharing this one's nested Params, enum list and
   # default, so defining a parameter or editing either value on one would reach
   # the other.
-  # --
+  #
   # @rbs source: Riffer::Params::Param
   # @rbs return: void
   def initialize_copy: (Riffer::Params::Param source) -> void
 
   # The first matching variant wins, and a :number variant without an enum accepts any number.
-  # --
+  #
   # @rbs return: void
   def validate_variant_order!: () -> void
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def validate_format!: () -> void
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def validate_strict_shape!: () -> void
 end

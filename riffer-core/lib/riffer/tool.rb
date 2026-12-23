@@ -14,7 +14,6 @@ class Riffer::Tool
   DEFAULT_TIMEOUT = 10 #: Integer
 
   class << self
-    #--
     # @rbs value: String?
     # @rbs return: String?
     def description(value = nil)
@@ -23,7 +22,6 @@ class Riffer::Tool
       @description = value.to_s
     end
 
-    #--
     # @rbs value: String?
     # @rbs return: String
     def identifier(value = nil)
@@ -32,7 +30,6 @@ class Riffer::Tool
       @identifier = value.to_s
     end
 
-    #--
     # @rbs value: String?
     # @rbs return: String
     def name(value = nil)
@@ -41,7 +38,6 @@ class Riffer::Tool
       identifier
     end
 
-    #--
     # @rbs value: (Integer | Float)?
     # @rbs return: Integer | Float
     def timeout(value = nil)
@@ -50,7 +46,6 @@ class Riffer::Tool
       @timeout = value.to_f
     end
 
-    #--
     # @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
     # @rbs return: Riffer::Params?
     def params(&block)
@@ -61,7 +56,6 @@ class Riffer::Tool
       @params_builder = builder
     end
 
-    #--
     # @rbs strict: bool
     # @rbs return: Hash[Symbol, untyped]
     def parameters_schema(strict: false)
@@ -69,13 +63,12 @@ class Riffer::Tool
     end
 
     # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
-    #--
+    #
     # @rbs return: bool
-    def strict_schema? # :nodoc:
+    def strict_schema?
       true
     end
 
-    #--
     # @rbs strict: bool
     # @rbs return: Hash[Symbol, untyped]
     def to_tool_schema(strict: false)
@@ -86,7 +79,6 @@ class Riffer::Tool
       }
     end
 
-    #--
     # @rbs return: true
     def validate_as_tool!
       if description.nil? || description.to_s.strip.empty?
@@ -103,14 +95,13 @@ class Riffer::Tool
 
     private
 
-    def empty_schema # :nodoc:
+    def empty_schema
       properties = {} #: Hash[Symbol, untyped]
       required = [] #: Array[untyped]
       { type: "object", properties: properties, required: required, additionalProperties: false }
     end
   end
 
-  #--
   # @rbs context: Riffer::Agent::Context?
   # @rbs **kwargs: untyped
   # @rbs return: Riffer::Tools::Response
@@ -118,7 +109,6 @@ class Riffer::Tool
     raise NotImplementedError, "#{self.class} must implement #call"
   end
 
-  #--
   # @rbs *results: untyped
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs **pairs: untyped
@@ -127,7 +117,6 @@ class Riffer::Tool
     Riffer::Tools::Response.text(*results, token_usage: token_usage, **pairs)
   end
 
-  #--
   # @rbs *results: untyped
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs **pairs: untyped
@@ -136,7 +125,6 @@ class Riffer::Tool
     Riffer::Tools::Response.json(*results, token_usage: token_usage, **pairs)
   end
 
-  #--
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs return: Riffer::Tools::Response
@@ -144,7 +132,6 @@ class Riffer::Tool
     Riffer::Tools::Response.load_tools(tools, token_usage: token_usage)
   end
 
-  #--
   # @rbs message: String
   # @rbs type: Symbol
   # @rbs token_usage: Riffer::Providers::TokenUsage?
@@ -153,7 +140,6 @@ class Riffer::Tool
     Riffer::Tools::Response.error(message, type: type, token_usage: token_usage)
   end
 
-  #--
   # @rbs context: Riffer::Agent::Context?
   # @rbs **kwargs: untyped
   # @rbs return: Riffer::Tools::Response

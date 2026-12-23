@@ -7,7 +7,7 @@ class Riffer::Agent::Context
   RESERVED_KEYS = %i[skills token_usage deferred_tools].freeze #: Array[Symbol]
 
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
-  #--
+  #
   # @rbs data: Hash[Symbol, untyped]
   # @rbs return: void
   def initialize(data = {})
@@ -23,13 +23,11 @@ class Riffer::Agent::Context
     @deferred_tools = nil
   end
 
-  #--
   # @rbs return: Riffer::Skills::Context?
   def skills
     @data[:skills]
   end
 
-  #--
   # @rbs value: Riffer::Skills::Context?
   # @rbs return: Riffer::Skills::Context?
   def skills=(value)
@@ -41,13 +39,12 @@ class Riffer::Agent::Context
   end
 
   # Cumulative across every run on this agent.
-  #--
+  #
   # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage
     @data[:token_usage]
   end
 
-  #--
   # @rbs value: Riffer::Providers::TokenUsage?
   # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage=(value)
@@ -58,7 +55,6 @@ class Riffer::Agent::Context
     @data[:token_usage] = value
   end
 
-  #--
   # @rbs key: Symbol
   # @rbs return: untyped
   def [](key)
@@ -67,7 +63,6 @@ class Riffer::Agent::Context
 
   attr_reader :deferred_tools #: Array[singleton(Riffer::Tool)]? # @dynamic deferred_tools
 
-  #--
   # @rbs value: Array[singleton(Riffer::Tool)]?
   # @rbs return: Array[singleton(Riffer::Tool)]?
   def deferred_tools=(value)
@@ -79,14 +74,12 @@ class Riffer::Agent::Context
     @deferred_tools = value
   end
 
-  #--
   # @rbs *keys: Symbol
   # @rbs return: untyped
   def dig(*keys)
     @data.dig(*keys)
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     @data.dup

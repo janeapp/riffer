@@ -3,17 +3,15 @@
 
 require "json"
 
-module Riffer::Tracing::Capture # :nodoc: all
+module Riffer::Tracing::Capture
   extend self
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: String
   def input_messages(messages)
     JSON.generate(messages.filter_map { |message| convert_message(message) })
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: String?
   def system_instructions(messages)
@@ -23,7 +21,6 @@ module Riffer::Tracing::Capture # :nodoc: all
     JSON.generate(parts)
   end
 
-  #--
   # @rbs content: String?
   # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
   # @rbs finish_reason: Symbol?
@@ -36,7 +33,6 @@ module Riffer::Tracing::Capture # :nodoc: all
 
   private
 
-  #--
   # @rbs message: Riffer::Messages::Base
   # @rbs return: Hash[Symbol, untyped]?
   def convert_message(message)
@@ -52,7 +48,6 @@ module Riffer::Tracing::Capture # :nodoc: all
     end
   end
 
-  #--
   # @rbs content: String?
   # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
   # @rbs return: Array[Hash[Symbol, untyped]]
@@ -63,21 +58,18 @@ module Riffer::Tracing::Capture # :nodoc: all
     parts
   end
 
-  #--
   # @rbs content: String?
   # @rbs return: Hash[Symbol, untyped]
   def text_part(content)
     { type: "text", content: content }
   end
 
-  #--
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs return: Hash[Symbol, untyped]
   def tool_call_part(tool_call)
     { type: "tool_call", id: tool_call.call_id, name: tool_call.name, arguments: parse_arguments(tool_call.arguments) }
   end
 
-  #--
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Hash[Symbol, untyped]
   def file_part(file)
@@ -89,7 +81,7 @@ module Riffer::Tracing::Capture # :nodoc: all
 
   # Semconv's tool_call part carries arguments as a JSON object, so a string
   # would be double-encoded.
-  #--
+  #
   # @rbs arguments: String
   # @rbs return: untyped
   def parse_arguments(arguments)

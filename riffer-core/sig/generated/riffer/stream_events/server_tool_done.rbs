@@ -5,13 +5,11 @@
 class Riffer::StreamEvents::ServerToolDone < Riffer::StreamEvents::Base
   attr_reader part: Riffer::Messages::Assistant::ServerToolPart
 
-  # --
-  #  @rbs part: Riffer::Messages::Assistant::ServerToolPart
-  #  @rbs role: Symbol
-  #  @rbs return: void
+  # @rbs part: Riffer::Messages::Assistant::ServerToolPart
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize: (Riffer::Messages::Assistant::ServerToolPart part, ?role: Symbol) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

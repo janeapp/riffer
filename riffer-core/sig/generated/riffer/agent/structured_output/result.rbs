@@ -7,18 +7,15 @@ class Riffer::Agent::StructuredOutput::Result
 
   attr_reader json: String?
 
-  # --
-  #  @rbs object: Hash[Symbol, untyped]?
-  #  @rbs error: String?
-  #  @rbs json: String?
-  #  @rbs return: void
+  # @rbs object: Hash[Symbol, untyped]?
+  # @rbs error: String?
+  # @rbs json: String?
+  # @rbs return: void
   def initialize: (?object: Hash[Symbol, untyped]?, ?error: String?, ?json: String?) -> void
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def success?: () -> bool
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def failure?: () -> bool
 end

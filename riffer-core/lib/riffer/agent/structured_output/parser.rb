@@ -6,14 +6,12 @@ require "json"
 module Riffer::Agent::StructuredOutput::Parser
   extend self
 
-  #--
   # @rbs content: String
   # @rbs return: Hash[Symbol, untyped]?
   def parse(content)
     extract(content)&.last
   end
 
-  #--
   # @rbs content: String
   # @rbs return: [String, Hash[Symbol, untyped]]?
   def extract(content)
@@ -25,7 +23,6 @@ module Riffer::Agent::StructuredOutput::Parser
 
   private
 
-  #--
   # @rbs content: String
   # @rbs return: [String, Hash[Symbol, untyped]]?
   def outermost_object(content)
@@ -38,7 +35,6 @@ module Riffer::Agent::StructuredOutput::Parser
     [json, parsed] if parsed
   end
 
-  #--
   # @rbs json: String
   # @rbs return: Hash[Symbol, untyped]?
   def parse_object(json)

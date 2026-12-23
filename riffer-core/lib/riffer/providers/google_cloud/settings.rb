@@ -5,7 +5,6 @@
 module Riffer::Providers::GoogleCloud::Settings
   # @rbs @constructor_settings: Hash[Symbol, untyped]?
 
-  #--
   # @rbs project_id: String?
   # @rbs location: String?
   # @rbs credentials: untyped
@@ -22,13 +21,11 @@ module Riffer::Providers::GoogleCloud::Settings
 
   private
 
-  #--
   # @rbs return: Riffer::Config::GoogleCloud
   def config_section
     Riffer.config.google_cloud
   end
 
-  #--
   # @rbs return: Riffer::Providers::GoogleCloud::Client
   def build_client
     Riffer::Providers::GoogleCloud::Client.from_config(config_section, **constructor_settings)

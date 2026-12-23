@@ -7,98 +7,82 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
 
   @responses: Array[Hash[Symbol, untyped]]
 
-  # --
-  #  @rbs model: String?
-  #  @rbs return: singleton(Riffer::Skills::Adapter)
+  # @rbs model: String?
+  # @rbs return: singleton(Riffer::Skills::Adapter)
   def self.skills_adapter: (?String? model) -> singleton(Riffer::Skills::Adapter)
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def self.semconv_provider_name: () -> String
 
   attr_reader calls: Array[Hash[Symbol, untyped]]
 
-  # --
-  #  @rbs responses: Array[Hash[Symbol, untyped]]
-  #  @rbs catalog: Riffer::Catalog?
-  #  @rbs return: void
+  # @rbs responses: Array[Hash[Symbol, untyped]]
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize: (?responses: Array[Hash[Symbol, untyped]], ?catalog: Riffer::Catalog?) -> void
 
-  # --
-  #  @rbs content: String
-  #  @rbs tool_calls: Array[Hash[Symbol, untyped]]
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs finish_reason: Symbol?
-  #  @rbs reasoning: Array[Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart]
-  #  @rbs model: String?
-  #  @rbs return: void
+  # @rbs content: String
+  # @rbs tool_calls: Array[Hash[Symbol, untyped]]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs finish_reason: Symbol?
+  # @rbs reasoning: Array[Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs model: String?
+  # @rbs return: void
   def stub_response: (String content, ?tool_calls: Array[Hash[Symbol, untyped]], ?token_usage: Riffer::Providers::TokenUsage?, ?finish_reason: Symbol?, ?reasoning: Array[Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart], ?model: String?) -> void
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def clear_stubs: () -> void
 
   private
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def normalize_response: (Hash[Symbol, untyped] response) -> Hash[Symbol, untyped]
 
   # Never raises, so test suites can set +reasoning+ without catalog entries.
-  # --
+  #
   # @rbs (Symbol _level) -> Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol _level) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs model: String?
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs model: String?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: Riffer::Providers::TokenUsage?
+  # @rbs response: untyped
+  # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage: (untyped response) -> Riffer::Providers::TokenUsage?
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: Riffer::Providers::FinishReason?
+  # @rbs response: untyped
+  # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason: (untyped response) -> Riffer::Providers::FinishReason?
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: String?
+  # @rbs response: untyped
+  # @rbs return: String?
   def extract_model: (untyped response) -> String?
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs response: untyped
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning: (untyped response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: String
+  # @rbs response: untyped
+  # @rbs return: String
   def extract_content: (untyped response) -> String
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs response: untyped
+  # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls: (untyped response) -> Array[Riffer::Messages::Assistant::ToolCall]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def next_response: () -> Hash[Symbol, untyped]
 end

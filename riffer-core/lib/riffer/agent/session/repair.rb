@@ -10,7 +10,6 @@ module Riffer::Agent::Session::Repair
     Riffer::Tools::Response.error("Tool call interrupted before completion.", type: :interrupted)
   } #: ^(Riffer::Messages::Assistant::ToolCall) -> Riffer::Tools::Response
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: [Array[Riffer::Messages::Base], Array[String]]
   def fill_orphans(messages)
@@ -40,7 +39,6 @@ module Riffer::Agent::Session::Repair
     [new_messages, filled]
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: Array[Riffer::Messages::Base]
   def prune_orphans(messages)

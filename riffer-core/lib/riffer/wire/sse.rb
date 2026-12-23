@@ -6,7 +6,6 @@ class Riffer::Wire::SSE
   # @rbs @data: Array[String]
   # @rbs @event: String?
 
-  #--
   # @rbs return: void
   def initialize
     @buffer = +""
@@ -14,7 +13,6 @@ class Riffer::Wire::SSE
     @event = nil
   end
 
-  #--
   # @rbs chunk: String
   # @rbs &: (String, String?) -> void
   # @rbs return: void
@@ -31,7 +29,6 @@ class Riffer::Wire::SSE
 
   private
 
-  #--
   # @rbs line: String
   # @rbs &: (String, String?) -> void
   # @rbs return: void

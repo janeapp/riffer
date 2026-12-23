@@ -7,7 +7,6 @@ class Riffer::Agent::StructuredOutput
   attr_reader :params #: Riffer::Params # @dynamic params
   attr_reader :strategy #: Symbol # @dynamic strategy
 
-  #--
   # @rbs params: Riffer::Params
   # @rbs strategy: Symbol
   # @rbs return: void
@@ -16,13 +15,11 @@ class Riffer::Agent::StructuredOutput
     @strategy = strategy
   end
 
-  #--
   # @rbs return: bool
   def prompted?
     @strategy == :prompted
   end
 
-  #--
   # @rbs strict: bool
   # @rbs return: Hash[Symbol, untyped]
   def json_schema(strict: false)
@@ -30,7 +27,7 @@ class Riffer::Agent::StructuredOutput
   end
 
   # Worded for the final answer only, so the model can still call tools first.
-  #--
+  #
   # @rbs return: String
   def prompt_instructions
     schema = json_schema
@@ -43,7 +40,6 @@ class Riffer::Agent::StructuredOutput
     ].join("\n\n")
   end
 
-  #--
   # @rbs json_string: String
   # @rbs return: Riffer::Agent::StructuredOutput::Result
   def parse_and_validate(json_string)
@@ -58,7 +54,6 @@ class Riffer::Agent::StructuredOutput
 
   private
 
-  #--
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: untyped
   def placeholder(schema)

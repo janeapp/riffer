@@ -9,33 +9,27 @@ class Riffer::Messages::Assistant::TextPart
 
   attr_reader format: String?
 
-  # --
-  #  @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::TextPart
-  #  @rbs return: Riffer::Messages::Assistant::TextPart
+  # @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::TextPart
+  # @rbs return: Riffer::Messages::Assistant::TextPart
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Assistant::TextPart part) -> Riffer::Messages::Assistant::TextPart
 
-  # --
-  #  @rbs text: String
-  #  @rbs data: String?
-  #  @rbs format: String?
-  #  @rbs return: void
+  # @rbs text: String
+  # @rbs data: String?
+  # @rbs format: String?
+  # @rbs return: void
   def initialize: (String text, ?data: String?, ?format: String?) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==: (untyped other) -> bool
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?: (untyped other) -> bool
 
-  # --
-  #  @rbs return: Integer
+  # @rbs return: Integer
   def hash: () -> Integer
 end

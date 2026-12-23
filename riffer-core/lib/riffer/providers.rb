@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 module Riffer::Providers
-  #--
   # @rbs name: Symbol
   # @rbs return: untyped
   def self.const_missing(name)

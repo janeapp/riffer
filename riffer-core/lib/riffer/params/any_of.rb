@@ -6,7 +6,6 @@ class Riffer::Params::AnyOf
 
   attr_reader :variants #: Array[Riffer::Params | Riffer::Params::Param] # @dynamic variants
 
-  #--
   # @rbs name: Symbol
   # @rbs return: void
   def initialize(name)
@@ -14,7 +13,6 @@ class Riffer::Params::AnyOf
     @variants = []
   end
 
-  #--
   # @rbs type: Symbol?
   # @rbs description: String?
   # @rbs enum: Array[untyped]?
@@ -41,7 +39,6 @@ class Riffer::Params::AnyOf
 
   private
 
-  #--
   # @rbs type: Symbol
   # @rbs description: String?
   # @rbs enum: Array[untyped]?

@@ -12,7 +12,6 @@ class Riffer::Guardrails::Tripwire
 
   attr_reader :metadata #: Hash[Symbol, untyped]? # @dynamic metadata
 
-  #--
   # @rbs reason: String
   # @rbs guardrail: singleton(Riffer::Guardrail)
   # @rbs phase: Symbol
@@ -27,7 +26,6 @@ class Riffer::Guardrails::Tripwire
     @metadata = metadata
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     {

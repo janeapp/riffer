@@ -1,10 +1,9 @@
 # Generated from lib/riffer/runner/sequential.rb with RBS::Inline
 
 class Riffer::Runner::Sequential < Riffer::Runner
-  # --
-  #  @rbs items: Array[untyped]
-  #  @rbs context: Riffer::Agent::Context?
-  #  @rbs &: (untyped) -> untyped
-  #  @rbs return: Array[untyped]
+  # @rbs items: Array[untyped]
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs &: (untyped) -> untyped
+  # @rbs return: Array[untyped]
   def map: (Array[untyped] items, context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
 end

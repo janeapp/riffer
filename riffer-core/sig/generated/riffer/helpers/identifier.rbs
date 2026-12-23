@@ -1,18 +1,15 @@
 # Generated from lib/riffer/helpers/identifier.rb with RBS::Inline
 
 module Riffer::Helpers::Identifier
-  # --
-  #  @rbs class_name: String?
-  #  @rbs return: String
+  # @rbs class_name: String?
+  # @rbs return: String
   def derive: (String? class_name) -> String
 
-  # --
-  #  @rbs klass: Module
-  #  @rbs return: String
+  # @rbs klass: Module
+  # @rbs return: String
   def for: (Module klass) -> String
 
-  # --
-  #  @rbs klass: Module
-  #  @rbs return: String?
+  # @rbs klass: Module
+  # @rbs return: String?
   def real_name: (Module klass) -> String?
 end

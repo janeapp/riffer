@@ -4,7 +4,6 @@
 module Riffer::Helpers::CallOrValue
   extend self
 
-  #--
   # @rbs thing: untyped
   # @rbs context: untyped
   # @rbs default: untyped
