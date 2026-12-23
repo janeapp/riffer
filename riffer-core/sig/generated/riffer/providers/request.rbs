@@ -8,11 +8,13 @@ module Riffer::Providers
 
     attr_reader options(): Hash[Symbol, untyped]
 
-    def self.new: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> instance
-                | (messages: Array[Riffer::Messages::Base], model: String?, options: Hash[Symbol, untyped]) -> instance
+    attr_reader catalog_key(): String?
 
-    def self.members: () -> [ :messages, :model, :options ]
+    def self.new: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options, String? catalog_key) -> instance
+                | (messages: Array[Riffer::Messages::Base], model: String?, options: Hash[Symbol, untyped], catalog_key: String?) -> instance
 
-    def members: () -> [ :messages, :model, :options ]
+    def self.members: () -> [ :messages, :model, :options, :catalog_key ]
+
+    def members: () -> [ :messages, :model, :options, :catalog_key ]
   end
 end

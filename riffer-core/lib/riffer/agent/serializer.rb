@@ -42,12 +42,27 @@ module Riffer::Agent::Serializer
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def from_h(hash, context: nil, session: nil, tool_resolver: DEFAULT_TOOL_RESOLVER, tool_runtime: nil)
+  def from_h(
+    hash,
+    context: nil,
+    session: nil,
+    tool_resolver: DEFAULT_TOOL_RESOLVER,
+    tool_runtime: nil,
+    provider: nil
+  )
     # One arm per supported version keeps older hashes decodable after a breaking change.
     case hash[:schema_version]
     when SCHEMA_VERSION
-      decode_v1(hash, context: context, session: session, tool_resolver: tool_resolver, tool_runtime: tool_runtime)
+      decode_v1(
+        hash,
+        context: context,
+        session: session,
+        tool_resolver: tool_resolver,
+        tool_runtime: tool_runtime,
+        provider: provider,
+      )
     else
       raise VersionError,
             "Unsupported schema_version: #{hash[:schema_version].inspect} (this Riffer supports #{SCHEMA_VERSION})"
@@ -65,14 +80,23 @@ module Riffer::Agent::Serializer
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def from_json(json, context: nil, session: nil, tool_resolver: DEFAULT_TOOL_RESOLVER, tool_runtime: nil)
+  def from_json(
+    json,
+    context: nil,
+    session: nil,
+    tool_resolver: DEFAULT_TOOL_RESOLVER,
+    tool_runtime: nil,
+    provider: nil
+  )
     from_h(
       JSON.parse(json, symbolize_names: true),
       context: context,
       session: session,
       tool_resolver: tool_resolver,
       tool_runtime: tool_runtime,
+      provider: provider,
     )
   end
 
@@ -83,14 +107,16 @@ module Riffer::Agent::Serializer
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def decode_v1(hash, context:, session:, tool_resolver:, tool_runtime:)
+  def decode_v1(hash, context:, session:, tool_resolver:, tool_runtime:, provider:)
     tools = Array(hash[:tools]).map { |descriptor| tool_resolver.call(descriptor) }
     deferred_tools = Array(hash[:deferred_tools]).map { |descriptor| tool_resolver.call(descriptor) }
 
     config_args = {
       identifier: hash[:identifier],
       model: hash[:model],
+      provider: provider,
       instructions: hash[:instructions],
       model_options: hash[:model_options] || {},
       structured_output: decode_structured_output(hash[:structured_output]),

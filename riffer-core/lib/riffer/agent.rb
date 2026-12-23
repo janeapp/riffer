@@ -39,6 +39,12 @@ class Riffer::Agent
     value.nil? ? config.model : (config.model = value)
   end
 
+  # @rbs value: (Riffer::Providers::Base | Proc)?
+  # @rbs return: (Riffer::Providers::Base | Proc)?
+  def self.provider(value = nil)
+    value.nil? ? config.provider : (config.provider = value)
+  end
+
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?
   def self.instructions(value = nil)
@@ -136,13 +142,15 @@ class Riffer::Agent
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
   def self.from_h(
     hash,
     context: nil,
     session: nil,
     tool_resolver: Riffer::Agent::Serializer::DEFAULT_TOOL_RESOLVER,
-    tool_runtime: nil
+    tool_runtime: nil,
+    provider: nil
   )
     Riffer::Agent::Serializer.from_h(
       hash,
@@ -150,6 +158,7 @@ class Riffer::Agent
       session: session,
       tool_resolver: tool_resolver,
       tool_runtime: tool_runtime,
+      provider: provider,
     )
   end
 
@@ -158,13 +167,15 @@ class Riffer::Agent
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
   def self.from_json(
     json,
     context: nil,
     session: nil,
     tool_resolver: Riffer::Agent::Serializer::DEFAULT_TOOL_RESOLVER,
-    tool_runtime: nil
+    tool_runtime: nil,
+    provider: nil
   )
     Riffer::Agent::Serializer.from_json(
       json,
@@ -172,6 +183,7 @@ class Riffer::Agent
       session: session,
       tool_resolver: tool_resolver,
       tool_runtime: tool_runtime,
+      provider: provider,
     )
   end
 
@@ -207,13 +219,15 @@ class Riffer::Agent
   # @rbs session: Riffer::Agent::Session?
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs config: Riffer::Agent::Config?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: void
-  def initialize(session: nil, context: nil, config: nil)
+  def initialize(session: nil, context: nil, config: nil, provider: nil)
     @config = config || self.class.config
+    @config = @config.dup.tap { |copy| copy.provider = provider } if provider
     @context = Riffer::Agent::Context.new(context || {})
 
     @provider_name, @model_name = resolve_provider_and_model
-    @provider = build_provider
+    @provider = resolve_provider
 
     @context.skills = resolve_skills
 
@@ -313,6 +327,16 @@ class Riffer::Agent
     end
 
     [provider_name, model_name]
+  end
+
+  # @rbs return: Riffer::Providers::Base
+  def resolve_provider
+    return build_provider unless @config.provider
+
+    provider = Riffer::Helpers::CallOrValue.resolve(@config.provider, context: @context)
+    return provider if provider.is_a?(Riffer::Providers::Base)
+
+    raise Riffer::ArgumentError, "provider must resolve to a Riffer::Providers::Base instance, got #{provider.class}"
   end
 
   # @rbs return: Riffer::Providers::Base

@@ -111,7 +111,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
   # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage(response, request:)
     usage = response[:token_usage]
-    usage && apply_pricing(usage, request.model)
+    usage && apply_pricing(usage, request)
   end
 
   # @rbs response: untyped
@@ -207,7 +207,7 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     yield_finish_reason(yielder, finish_reason, model: extract_model(response, request: request))
     return unless token_usage
 
-    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage, request.model))
+    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage, request))
   end
 
   # @rbs return: Hash[Symbol, untyped]

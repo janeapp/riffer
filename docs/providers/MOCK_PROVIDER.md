@@ -4,14 +4,28 @@ The Mock provider is a mock provider for testing agents without making real API 
 
 ## Usage
 
-No additional gems required. Use the `mock` provider identifier:
+No additional gems required. Pass an instance as the agent's [`provider`](../AGENTS.md#provider), so the agent keeps the model it uses in production:
+
+```ruby
+class SupportAgent < Riffer::Agent
+  model 'openai/gpt-5-mini'
+  instructions 'You are helpful.'
+  uses_tools [MyTool]
+end
+
+provider = Riffer::Providers::Mock.new
+agent = SupportAgent.new(provider: provider)
+```
+
+Or use the `mock` provider identifier, for an agent that only exists in tests:
 
 ```ruby
 class TestableAgent < Riffer::Agent
   model 'mock/any'  # The model name doesn't matter for mock provider
-  instructions 'You are helpful.'
-  uses_tools [MyTool]
 end
+
+agent = TestableAgent.new
+provider = agent.provider
 ```
 
 ## Stubbing Responses
@@ -19,9 +33,8 @@ end
 Use `stub_response` to queue responses:
 
 ```ruby
-# Get the provider instance from the agent
-agent = TestableAgent.new
-provider = agent.provider
+provider = Riffer::Providers::Mock.new
+agent = SupportAgent.new(provider: provider)
 
 # Stub a simple text response
 provider.stub_response("Hello, I'm here to help!")
@@ -64,7 +77,7 @@ agent.session.messages.last.reasoning_text  # => "The user wants the answer."
 
 When streaming, each part is emitted as a `ReasoningDelta` (only when it carries `text`) followed by a `ReasoningDone` carrying the part, ahead of the text events.
 
-An agent's [`reasoning`](../AGENTS.md#reasoning) level needs no catalog entry on the mock provider: it maps every level to no params, so `calls` show only your `model_options` unless a [catalog](../CATALOG.md) entry under `mock/...` maps the level.
+An agent's [`reasoning`](../AGENTS.md#reasoning) level needs no catalog entry on the mock provider: it maps every level to no params, so `calls` show only your `model_options` unless a [catalog](../CATALOG.md) entry maps the level. The entry is the one under the agent's model string when you set the mock as its `provider`, and under `mock/...` otherwise.
 
 ## Stubbing the Response Model
 
@@ -128,8 +141,8 @@ require 'minitest/autorun'
 
 class MyAgentTest < Minitest::Test
   def setup
-    @agent = TestableAgent.new
-    @provider = @agent.provider
+    @provider = Riffer::Providers::Mock.new
+    @agent = SupportAgent.new(provider: @provider)
   end
 
   def test_generates_response
@@ -158,7 +171,7 @@ class MyAgentTest < Minitest::Test
     ])
     @provider.stub_response("Done.")
 
-    agent = TestableAgent.new(context: {user_id: 123})
+    agent = SupportAgent.new(context: {user_id: 123}, provider: @provider)
     agent.generate("Do something")
 
     # Tool receives the context

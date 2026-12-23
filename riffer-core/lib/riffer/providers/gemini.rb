@@ -294,7 +294,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
         output_tokens: (usage[:candidatesTokenCount] || 0) + (usage[:thoughtsTokenCount] || 0),
         cache_read_tokens: usage[:cachedContentTokenCount],
       ),
-      request.model,
+      request,
     )
   end
 

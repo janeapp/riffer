@@ -79,7 +79,7 @@ class AcmeProvider < Riffer::Providers::Base
 
   def extract_token_usage(response, request:)
     usage = Riffer::Providers::TokenUsage.new(input_tokens: response.input, output_tokens: response.output)
-    apply_pricing(usage, request.model)
+    apply_pricing(usage, request)
   end
 end
 ```
@@ -104,6 +104,14 @@ agent = Riffer::Agent.from_h(saved)
 #### Silenced deprecations
 
 Drop `:azure_openai_class`, `:azure_openai_config`, `:azure_openai_prefix`, `:azure_openai_catalog`, `:future_openai_http_client`, `:future_openrouter_http_client`, `:provider_global_client` and `:provider_hook_arguments` from `config.silenced_deprecations`; nothing reports them any more.
+
+### Pricing helpers take the request
+
+An agent can now set its own [`provider`](https://riffer.ai/guides/agents/#provider), and its model string still picks the [catalog](https://riffer.ai/guides/catalog/#lookup) entry. The entry's key travels on the request as `request.catalog_key`. This only affects you if you wrote a provider that calls or overrides riffer's private pricing helpers.
+
+- If you call `apply_pricing(usage, request.model)`, pass the request instead: `apply_pricing(usage, request)`. The model name still works, but it prices from the entry under your provider's registered identifier, even for an agent that set your provider itself.
+- If you override `apply_pricing` or `pricing_rates`, the second argument of `apply_pricing` and the only argument of `pricing_rates` is now the request when riffer calls them. Read the model from `request.model`.
+- If you price a changed copy of the request, such as `request.with(model: other)`, change `catalog_key` too. The copy keeps the original's.
 
 ## 0.70.0
 

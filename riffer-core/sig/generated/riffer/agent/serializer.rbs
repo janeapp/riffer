@@ -20,8 +20,9 @@ module Riffer::Agent::Serializer
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def from_h: (Hash[Symbol, untyped] hash, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  def from_h: (Hash[Symbol, untyped] hash, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, ?provider: (Riffer::Providers::Base | Proc)?) -> Riffer::Agent
 
   # @rbs agent: Riffer::Agent
   # @rbs return: String
@@ -32,8 +33,9 @@ module Riffer::Agent::Serializer
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def from_json: (String json, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  def from_json: (String json, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, ?provider: (Riffer::Providers::Base | Proc)?) -> Riffer::Agent
 
   private
 
@@ -42,8 +44,9 @@ module Riffer::Agent::Serializer
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def decode_v1: (Hash[Symbol, untyped] hash, context: Hash[Symbol, untyped]?, session: Riffer::Agent::Session?, tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  def decode_v1: (Hash[Symbol, untyped] hash, context: Hash[Symbol, untyped]?, session: Riffer::Agent::Session?, tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, provider: (Riffer::Providers::Base | Proc)?) -> Riffer::Agent
 
   # @rbs schema: Hash[Symbol, untyped]?
   # @rbs return: Riffer::Params?

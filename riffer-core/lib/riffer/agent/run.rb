@@ -560,6 +560,7 @@ module Riffer::Agent::Run
   def merged_model_options(agent, tags = {})
     opts = agent.config.model_options.dup
     opts[:structured_output] = agent.structured_output if agent.structured_output
+    opts[:riffer_catalog_key] = "#{agent.provider_name}/#{agent.model_name}" if agent.config.provider
     reasoning = agent.config.reasoning
     opts[:riffer_reasoning_level] = reasoning if reasoning
     strategy = agent.config.deferred_tools_strategy

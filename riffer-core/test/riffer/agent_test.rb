@@ -45,6 +45,85 @@ describe Riffer::Agent do
     end
   end
 
+  describe ".provider" do
+    it "is nil when not set" do
+      expect(agent_class.provider).must_be_nil
+    end
+
+    it "sets the provider" do
+      provider = Riffer::Providers::Mock.new
+      agent_class.provider(provider)
+
+      expect(agent_class.provider).must_be_same_as provider
+    end
+  end
+
+  describe "#provider" do
+    let(:provider) { Riffer::Providers::Mock.new }
+
+    it "is built from the model prefix when none is set" do
+      expect(agent_class.new.provider).must_be_instance_of Riffer::Providers::Mock
+    end
+
+    it "is the instance set on the class" do
+      agent_class.provider(provider)
+
+      expect(agent_class.new.provider).must_be_same_as provider
+    end
+
+    it "is inherited by a subclass" do
+      agent_class.provider(provider)
+
+      expect(stub_agent("InheritingAgent", base: agent_class).new.provider).must_be_same_as provider
+    end
+
+    it "resolves a Proc with the agent's context" do
+      agent_class.provider ->(context) { context[:tenant_provider] }
+
+      expect(agent_class.new(context: { tenant_provider: provider }).provider).must_be_same_as provider
+    end
+
+    it "raises when the Proc doesn't return a provider" do
+      agent_class.provider -> {}
+      error = expect { agent_class.new }.must_raise(Riffer::ArgumentError)
+
+      expect(error.message).must_equal "provider must resolve to a Riffer::Providers::Base instance, got NilClass"
+    end
+
+    it "takes the names from the model string, even for an unregistered prefix" do
+      agent_class.model("acme/riffer-1")
+      agent = agent_class.new(provider: provider)
+
+      expect(agent.provider_name).must_equal "acme"
+      expect(agent.model_name).must_equal "riffer-1"
+    end
+
+    it "answers through the provider given to the constructor" do
+      provider.stub_response("Hello from the tenant's account")
+      agent = agent_class.new(provider: provider)
+
+      expect(agent.generate("Hi").content).must_equal "Hello from the tenant's account"
+    end
+
+    it "prefers the constructor's provider without changing the class" do
+      class_provider = Riffer::Providers::Mock.new
+      agent_class.provider(class_provider)
+      agent = agent_class.new(provider: provider)
+
+      expect(agent.provider).must_be_same_as provider
+      expect(agent.config.provider).must_be_same_as provider
+      expect(agent_class.provider).must_be_same_as class_provider
+    end
+
+    it "prefers the constructor's provider without changing the config: it was given" do
+      config = Riffer::Agent::Config.new(model: "mock/riffer-1")
+      agent = Riffer::Agent.new(config: config, provider: provider)
+
+      expect(agent.provider).must_be_same_as provider
+      expect(config.provider).must_be_nil
+    end
+  end
+
   describe ".instructions" do
     it "sets the instructions" do
       expect(agent_class.instructions).must_equal "You are a helpful assistant."
@@ -436,8 +515,8 @@ describe Riffer::Agent do
     # copy-or-exclude decision rather than being dropped from every subclass.
     it "accounts for every field on Config" do
       known = %i[
-        identifier model instructions model_options structured_output structured_output_strategy max_steps reasoning
-        tools_config deferred_tools_config deferred_tools_strategy tool_runtime skills_config guardrails
+        identifier model provider instructions model_options structured_output structured_output_strategy max_steps
+        reasoning tools_config deferred_tools_config deferred_tools_strategy tool_runtime skills_config guardrails
       ]
 
       declared = Riffer::Agent::Config.instance_method(:initialize).parameters.map(&:last)

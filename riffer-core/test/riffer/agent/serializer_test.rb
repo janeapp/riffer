@@ -556,6 +556,28 @@ describe Riffer::Agent::Serializer do
       end
     end
 
+    describe "injected provider" do
+      let(:provider) { Riffer::Providers::Mock.new }
+
+      it "leaves the provider out of the hash" do
+        agent_class = build_agent_class
+
+        expect(agent_class.new(provider: provider).to_h).must_equal agent_class.new.to_h
+      end
+
+      it "uses the provider passed to from_h" do
+        agent = Riffer::Agent.from_h(build_agent_class.new.to_h, provider: provider)
+
+        expect(agent.provider).must_be_same_as provider
+      end
+
+      it "uses the provider passed to from_json" do
+        agent = Riffer::Agent.from_json(build_agent_class.new.to_json, provider: provider)
+
+        expect(agent.provider).must_be_same_as provider
+      end
+    end
+
     describe "injected tool_runtime" do
       it "uses the injected runtime for shells" do
         runtime = Riffer::Tools::Runtime::Inline.new

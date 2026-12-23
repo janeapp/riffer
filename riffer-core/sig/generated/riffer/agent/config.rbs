@@ -15,6 +15,8 @@ class Riffer::Agent::Config
 
   attr_reader model: (String | Proc)?
 
+  attr_reader provider: (Riffer::Providers::Base | Proc)?
+
   attr_reader instructions: (String | Proc)?
 
   attr_accessor model_options: Hash[Symbol, untyped]
@@ -39,6 +41,7 @@ class Riffer::Agent::Config
 
   # @rbs identifier: String?
   # @rbs model: (String | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs instructions: (String | Proc)?
   # @rbs model_options: Hash[Symbol, untyped]
   # @rbs structured_output: Riffer::Params?
@@ -52,7 +55,7 @@ class Riffer::Agent::Config
   # @rbs skills_config: Riffer::Skills::Config?
   # @rbs guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]
   # @rbs return: void
-  def initialize: (?identifier: String?, ?model: (String | Proc)?, ?instructions: (String | Proc)?, ?model_options: Hash[Symbol, untyped], ?structured_output: Riffer::Params?, ?structured_output_strategy: Symbol, ?max_steps: Numeric?, ?reasoning: (Symbol | String)?, ?tools_config: (Array[singleton(Riffer::Tool)] | Proc)?, ?deferred_tools_config: (Array[singleton(Riffer::Tool)] | Proc)?, ?deferred_tools_strategy: Symbol, ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, ?skills_config: Riffer::Skills::Config?, ?guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]) -> void
+  def initialize: (?identifier: String?, ?model: (String | Proc)?, ?provider: (Riffer::Providers::Base | Proc)?, ?instructions: (String | Proc)?, ?model_options: Hash[Symbol, untyped], ?structured_output: Riffer::Params?, ?structured_output_strategy: Symbol, ?max_steps: Numeric?, ?reasoning: (Symbol | String)?, ?tools_config: (Array[singleton(Riffer::Tool)] | Proc)?, ?deferred_tools_config: (Array[singleton(Riffer::Tool)] | Proc)?, ?deferred_tools_strategy: Symbol, ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, ?skills_config: Riffer::Skills::Config?, ?guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]) -> void
 
   # @rbs value: untyped
   # @rbs return: String?
@@ -84,6 +87,10 @@ class Riffer::Agent::Config
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?
   def model=: ((String | Proc)? value) -> (String | Proc)?
+
+  # @rbs value: (Riffer::Providers::Base | Proc)?
+  # @rbs return: (Riffer::Providers::Base | Proc)?
+  def provider=: ((Riffer::Providers::Base | Proc)? value) -> (Riffer::Providers::Base | Proc)?
 
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?

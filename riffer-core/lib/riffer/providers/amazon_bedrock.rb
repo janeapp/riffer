@@ -206,7 +206,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
         cache_write_tokens: cache_write,
         cache_read_tokens: cache_read,
       ),
-      request.model,
+      request,
     )
   end
 

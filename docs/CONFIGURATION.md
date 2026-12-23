@@ -578,7 +578,30 @@ The provider picks its client in this order:
 
 ### Choosing a provider per agent
 
-An agent builds its provider from its model prefix, without arguments. To give some agents another account, set the arguments in a subclass and register it under its own identifier:
+An agent builds its provider from its model prefix, without arguments. To give an agent another account, set its [`provider`](AGENTS.md#provider):
+
+```ruby
+class InternalAgent < Riffer::Agent
+  model 'openai/gpt-5-mini'
+  provider Riffer::Providers::OpenAI.new(
+    api_key: ENV.fetch('INTERNAL_OPENAI_KEY'),
+    base_url: ENV.fetch('INTERNAL_GATEWAY')
+  )
+end
+```
+
+It also takes a lambda, which receives the agent's context, so each tenant can have its own account:
+
+```ruby
+class SupportAgent < Riffer::Agent
+  model 'anthropic/claude-sonnet-5-6'
+  provider ->(context) { Riffer::Providers::Anthropic.new(api_key: TENANT_KEYS.fetch(context[:tenant])) }
+end
+```
+
+Read the key in a way that raises when it's missing, as `fetch` does here: a `nil` setting falls back to `Riffer.config`, so the agent would run on the shared account.
+
+To select the account by model prefix instead, set the arguments in a subclass and register it under its own identifier:
 
 ```ruby
 class InternalOpenAI < Riffer::Providers::OpenAI

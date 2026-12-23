@@ -53,6 +53,40 @@ end
 
 The lambda is re-evaluated on each `generate` or `stream` call, so the model can change between calls based on runtime context.
 
+### provider
+
+Sets the provider the agent calls, for example to use a different account, region or tenant. Optional: without it, the agent builds a provider from its model prefix.
+
+```ruby
+class SupportAgent < Riffer::Agent
+  model 'anthropic/claude-sonnet-5-6'
+  provider Riffer::Providers::Anthropic.new(api_key: ENV.fetch('SUPPORT_ANTHROPIC_KEY'))
+end
+```
+
+It takes a provider instance or a lambda that returns one. When the lambda accepts a parameter, it receives the `context`:
+
+```ruby
+class SupportAgent < Riffer::Agent
+  model 'anthropic/claude-sonnet-5-6'
+  provider ->(context) { Tenants.provider_for(context[:tenant]) }
+end
+
+SupportAgent.generate('Hello!', context: { tenant: 'acme' })
+```
+
+The lambda is evaluated once at `Agent.new` time. If it returns anything but a provider, `nil` included, riffer raises `Riffer::ArgumentError` rather than falling back to the model prefix, so a missing tenant never runs on another account.
+
+To set the provider for one instance, pass it to the constructor. It overrides the class's:
+
+```ruby
+SupportAgent.new(provider: Riffer::Providers::Mock.new)
+```
+
+The model string still names the model, its [catalog](CATALOG.md#lookup) entry and what gets [serialized](SERIALIZATION.md#provider). Its prefix doesn't have to be a registered provider.
+
+See [Provider constructor arguments](CONFIGURATION.md#provider-constructor-arguments) for what each provider accepts.
+
 ### instructions
 
 Sets system instructions for the agent:

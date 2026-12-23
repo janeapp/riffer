@@ -151,13 +151,18 @@ class Riffer::Providers::Base
   def extract_token_usage: (untyped response, request: Riffer::Providers::Request) -> Riffer::Providers::TokenUsage?
 
   # @rbs usage: Riffer::Providers::TokenUsage
-  # @rbs model: String?
+  # @rbs request_or_model: (Riffer::Providers::Request | String)?
   # @rbs return: Riffer::Providers::TokenUsage
-  def apply_pricing: (Riffer::Providers::TokenUsage usage, String? model) -> Riffer::Providers::TokenUsage
+  def apply_pricing: (Riffer::Providers::TokenUsage usage, (Riffer::Providers::Request | String)? request_or_model) -> Riffer::Providers::TokenUsage
+
+  # @rbs request_or_model: (Riffer::Providers::Request | String)?
+  # @rbs return: Riffer::Catalog::Rates?
+  def pricing_rates: ((Riffer::Providers::Request | String)? request_or_model) -> Riffer::Catalog::Rates?
 
   # @rbs model: String?
-  # @rbs return: Riffer::Catalog::Rates?
-  def pricing_rates: (String? model) -> Riffer::Catalog::Rates?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: String?
+  def resolve_catalog_key: (String? model, Hash[Symbol, untyped] options) -> String?
 
   # @rbs model: String
   # @rbs return: String?
