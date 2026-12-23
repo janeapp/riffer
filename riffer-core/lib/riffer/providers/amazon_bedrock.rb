@@ -247,7 +247,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
       when Aws::BedrockRuntime::Types::ContentBlock::ToolUse
         Riffer::Messages::Assistant::ToolCall.new(
           call_id: block.tool_use.tool_use_id,
-          name: decode_tool_name(block.tool_use.name, tools: request.tools),
+          name: decode_tool_name(block.tool_use.name, tools: decodable_tools(request)),
           arguments: block.tool_use.input.to_json,
         )
       when Aws::BedrockRuntime::Types::ContentBlock::ReasoningContent
@@ -371,7 +371,7 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     typed_event = event #: Aws::BedrockRuntime::Types::ContentBlockStartEvent
     state[:tool_call] = {
       id: typed_event.start.tool_use.tool_use_id,
-      name: decode_tool_name(typed_event.start.tool_use.name, tools: request.tools),
+      name: decode_tool_name(typed_event.start.tool_use.name, tools: decodable_tools(request)),
       arguments: +"",
     }
   end

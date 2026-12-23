@@ -184,7 +184,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
       Riffer::Messages::Assistant::ToolCall.new(
         call_id: item[:call_id],
-        name: decode_tool_name(item[:name], tools: request.tools),
+        name: decode_tool_name(item[:name], tools: decodable_tools(request)),
         arguments: item[:arguments],
       )
     end
@@ -290,7 +290,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs return: void
   def handle_output_item_added_function_call(event, state:, request:)
     item = event[:item]
-    state[:tool_names][item[:id]] = decode_tool_name(item[:name], tools: request.tools)
+    state[:tool_names][item[:id]] = decode_tool_name(item[:name], tools: decodable_tools(request))
   end
 
   # @rbs event: Hash[Symbol, untyped]
@@ -343,7 +343,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     yielder << Riffer::StreamEvents::ToolCallDone.new(
       item_id: item[:id],
       call_id: item[:call_id],
-      name: decode_tool_name(item[:name], tools: request.tools),
+      name: decode_tool_name(item[:name], tools: decodable_tools(request)),
       arguments: item[:arguments],
     )
   end

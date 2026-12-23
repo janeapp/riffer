@@ -182,7 +182,7 @@ describe Riffer::Providers::Base do
       end
     end
 
-    it "carries the messages, model, every callable tool and the options" do
+    it "carries the messages, model and options" do
       provider.generate_text(
         prompt: "Hi", model: "riffer-1", tools: [lookup], deferred_tools: [deferred], temperature: 0.5,
       )
@@ -190,7 +190,6 @@ describe Riffer::Providers::Base do
 
       expect(request.messages.map(&:content)).must_equal ["Hi"]
       expect(request.model).must_equal "riffer-1"
-      expect(request.tools).must_equal [lookup, deferred]
       expect(request.options).must_equal({ tools: [lookup], deferred_tools: [deferred], temperature: 0.5 })
     end
 
@@ -198,7 +197,7 @@ describe Riffer::Providers::Base do
       provider.generate_text(prompt: "Hi", model: "riffer-1", tools: [lookup])
       request = requests.first
 
-      expect([request, *request.to_h.values_at(:messages, :tools, :options)].map(&:frozen?)).must_equal [true] * 4
+      expect([request, *request.to_h.values_at(:messages, :options)].map(&:frozen?)).must_equal [true] * 3
     end
   end
 
@@ -523,6 +522,26 @@ describe Riffer::Providers::Base do
       expect(events.grep(Riffer::StreamEvents::ToolCallDelta)).must_be_empty
       expect(events.grep(Riffer::StreamEvents::ToolCallDone).map { |e| [e.call_id, e.name, e.arguments] }).
         must_equal [["c_3", "calendar/list_events", '{"day":1}']]
+    end
+
+    describe "when the model calls a deferred tool directly" do
+      before do
+        provider.stub_response("", tool_calls: [{ name: "calendar__list_events", arguments: "{}", call_id: "c_3" }])
+      end
+
+      it "returns the call under the tool's real name" do
+        expect(generate([question]).tool_calls).must_equal [call("calendar/list_events", "c_3")]
+      end
+
+      it "streams the call's deltas and ToolCallDone under the tool's real name" do
+        events = provider.stream_text(messages: [question], **request_options).to_a
+        named = events.grep(Riffer::StreamEvents::ToolCallDelta) + events.grep(Riffer::StreamEvents::ToolCallDone)
+
+        expect(named.map { |event| [event.class, event.name] }).must_equal [
+          [Riffer::StreamEvents::ToolCallDelta, "calendar/list_events"],
+          [Riffer::StreamEvents::ToolCallDone, "calendar/list_events"],
+        ]
+      end
     end
 
     it "keeps the strategy out of the request params" do

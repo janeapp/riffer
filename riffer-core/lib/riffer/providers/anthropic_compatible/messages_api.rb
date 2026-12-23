@@ -100,7 +100,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
   def stream_message(params, yielder, request)
-    stream = Stream.new(tools: request.tools)
+    stream = Stream.new(tools: decodable_tools(request))
     decoder = Riffer::Wire::SSE.new
 
     client.post_stream(messages_path(params[:model], stream: true), request_body(params, stream: true)) do |chunk|
@@ -166,7 +166,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
       when "tool_use"
         Riffer::Messages::Assistant::ToolCall.new(
           call_id: block[:id],
-          name: decode_tool_name(block[:name], tools: request.tools),
+          name: decode_tool_name(block[:name], tools: decodable_tools(request)),
           arguments: (block[:input] || {}).to_json,
         )
       when "server_tool_use", Stream::SERVER_TOOL_RESULT_TYPE then Stream.server_tool_part(block)

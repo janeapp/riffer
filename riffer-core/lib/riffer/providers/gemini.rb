@@ -176,7 +176,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
       fc = part[:functionCall]
       Riffer::Messages::Assistant::ToolCall.new(
         call_id: tool_call_id(part),
-        name: decode_tool_name(fc[:name], tools: request.tools),
+        name: decode_tool_name(fc[:name], tools: decodable_tools(request)),
         arguments: encode_tool_arguments(fc[:args]),
       )
     end
@@ -331,7 +331,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
           yielder << Riffer::StreamEvents::ToolCallDone.new(
             item_id: call_id,
             call_id: call_id,
-            name: decode_tool_name(fc[:name], tools: request.tools),
+            name: decode_tool_name(fc[:name], tools: decodable_tools(request)),
             arguments: arguments,
           )
         elsif part[:toolCall]

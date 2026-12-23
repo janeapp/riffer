@@ -45,7 +45,7 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
 
       @current_request = request
       # Old hooks read these, so a provider that has one can't be shared between threads.
-      @current_tools = request.tools
+      @current_tools = decodable_tools(request)
       @current_model = request.model
       # Copies, since an old hook could change its options in place.
       arguments = [request.messages.dup, request.model, request.options.dup] if name == :build_request_params

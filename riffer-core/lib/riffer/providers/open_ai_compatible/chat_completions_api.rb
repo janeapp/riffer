@@ -148,7 +148,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
       Riffer::Messages::Assistant::ToolCall.new(
         call_id: tc[:id],
-        name: decode_tool_name(tc.dig(:function, :name), tools: request.tools),
+        name: decode_tool_name(tc.dig(:function, :name), tools: decodable_tools(request)),
         arguments: tc.dig(:function, :arguments),
       )
     end
@@ -270,7 +270,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
       fn = tc[:function]
       next unless fn
 
-      entry[:name] = decode_tool_name(fn[:name], tools: request.tools) if fn[:name]
+      entry[:name] = decode_tool_name(fn[:name], tools: decodable_tools(request)) if fn[:name]
 
       args_delta = fn[:arguments]
       next if args_delta.nil? || args_delta.empty?

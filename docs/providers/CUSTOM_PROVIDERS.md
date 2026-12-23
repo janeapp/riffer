@@ -119,12 +119,11 @@ The base class builds the assistant message from the response: `extract_content`
 
 Every hook above except `build_client` gets the call it is running for as a `Riffer::Providers::Request`: `build_request_params` as its only argument, the others as the `request:` keyword. It can't be changed; `request.with(options: ...)` returns a copy, which is how an override passes a changed request to `super`.
 
-| Attribute  | What it holds                                                                                                                          |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `messages` | The messages to send, as `Riffer::Messages` objects.                                                                                   |
-| `model`    | The model name, without the provider prefix.                                                                                           |
-| `options`  | The caller's options, such as `:temperature`, with the tools to send under `:tools` and the call's [tags](#tags) under `:tags`.        |
-| `tools`    | Every tool the model can name in its response, [deferred ones](#deferred-tools-experimental) included. Send `options[:tools]` instead. |
+| Attribute  | What it holds                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `messages` | The messages to send, as `Riffer::Messages` objects.                                                                            |
+| `model`    | The model name, without the provider prefix.                                                                                    |
+| `options`  | The caller's options, such as `:temperature`, with the tools to send under `:tools` and the call's [tags](#tags) under `:tags`. |
 
 Read what a hook needs from the request, not from instance variables you set in another hook. One provider instance can run several calls at once, and a stream is read after `stream_text` returns, so an instance variable may already belong to another call.
 

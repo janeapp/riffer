@@ -18,6 +18,10 @@ class Riffer::Providers::DeferredToolGateway::Sink
 
   private
 
+  # @rbs event: Riffer::StreamEvents::ToolCallDelta
+  # @rbs return: Riffer::StreamEvents::ToolCallDelta
+  def decode: (Riffer::StreamEvents::ToolCallDelta event) -> Riffer::StreamEvents::ToolCallDelta
+
   # @rbs event: Riffer::StreamEvents::ToolCallDone
   # @rbs return: Riffer::StreamEvents::ToolCallDone
   def unwrap: (Riffer::StreamEvents::ToolCallDone event) -> Riffer::StreamEvents::ToolCallDone

@@ -32,6 +32,11 @@ module Riffer::Providers::DeferredToolGateway
 
   private
 
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
+  def decode_direct_call: (Riffer::Messages::Assistant::ToolCall tool_call, Array[singleton(Riffer::Tool)] deferred_tools) -> Riffer::Messages::Assistant::ToolCall
+
   # @rbs arguments: String
   # @rbs return: [String, String]?
   def parse_gateway_arguments: (String arguments) -> [ String, String ]?

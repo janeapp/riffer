@@ -46,7 +46,7 @@ module Riffer::Providers::DeferredToolGateway
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Messages::Assistant::ToolCall
   def unwrap_tool_call(tool_call, deferred_tools)
-    return tool_call unless tool_call.name == Tool.name
+    return decode_direct_call(tool_call, deferred_tools) unless tool_call.name == Tool.name
 
     call = parse_gateway_arguments(tool_call.arguments)
     return tool_call unless call
@@ -69,6 +69,17 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   private
+
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
+  def decode_direct_call(tool_call, deferred_tools)
+    # The provider can't decode a deferred tool's name, since its request leaves those tools out.
+    name = Riffer::Wire.decode_tool_name(tool_call.name, tools: deferred_tools)
+    return tool_call if name == tool_call.name
+
+    Riffer::Messages::Assistant::ToolCall.new(call_id: tool_call.call_id, name: name, arguments: tool_call.arguments)
+  end
 
   # @rbs arguments: String
   # @rbs return: [String, String]?

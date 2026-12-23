@@ -241,18 +241,14 @@ class Riffer::Providers::Base
     Riffer::Providers::Request.new(
       messages: gateway_messages(messages, options).freeze,
       model: model,
-      tools: decodable_tools(options).freeze,
       options: request_options(options, messages).freeze,
     )
   end
 
-  # The model calls a loaded deferred tool, and the gateway, by its wire name too.
-  #
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[singleton(Riffer::Tool)]
-  def decodable_tools(options)
-    tools = (options[:tools] || []) + (options[:deferred_tools] || [])
-    gateway_deferred_tools(options).empty? ? tools : tools + [Riffer::Providers::DeferredToolGateway::Tool]
+  def decodable_tools(request)
+    (request.options[:tools] || []) + (request.options[:deferred_tools] || [])
   end
 
   # @rbs options: Hash[Symbol, untyped]
