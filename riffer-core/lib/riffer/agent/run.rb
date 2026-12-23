@@ -6,6 +6,9 @@ require "base64"
 module Riffer::Agent::Run
   extend self
 
+  REJECTED_FINISH_REASONS = %i[content_filter malformed_output].freeze #: Array[Symbol]
+  private_constant :REJECTED_FINISH_REASONS
+
   # @rbs agent: Riffer::Agent
   # @rbs prompt: String?
   # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
@@ -113,6 +116,19 @@ module Riffer::Agent::Run
               stream_yielder,
               tripwire,
               all_modifications,
+              token_usage: run_usage,
+              steps: run_steps,
+            )
+          end
+
+          finish_reason = response.finish_reason
+          # Never saved: its tool calls would count as pending on the next run, and later requests would resend it.
+          if finish_reason && REJECTED_FINISH_REASONS.include?(finish_reason)
+            return rejected_response(
+              agent,
+              processed_response,
+              all_modifications,
+              outcome: Riffer::Agent::Outcome.new(reason: finish_reason, detail: response.finish_reason_raw),
               token_usage: run_usage,
               steps: run_steps,
             )
@@ -255,6 +271,28 @@ module Riffer::Agent::Run
       outcome: Riffer::Agent::Outcome.new(reason: :guardrail_blocked, detail: tripwire.reason),
       tripwire: tripwire,
       modifications: all_modifications,
+      token_usage: token_usage,
+      steps: steps,
+    )
+  end
+
+  # The outcome comes from the provider's response, since a guardrail may return a message without its finish reason.
+  #
+  # @rbs agent: Riffer::Agent
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs all_modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs outcome: Riffer::Agent::Outcome
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs steps: Integer
+  # @rbs return: Riffer::Agent::Response
+  def rejected_response(agent, message, all_modifications, outcome:, token_usage:, steps:)
+    build_response(
+      agent,
+      message.content,
+      outcome: outcome,
+      modifications: all_modifications,
+      reasoning: message.reasoning,
+      model: message.model,
       token_usage: token_usage,
       steps: steps,
     )

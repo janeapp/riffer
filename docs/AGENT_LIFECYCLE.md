@@ -143,7 +143,7 @@ agent.session
 agent.generate('Hello')
 ```
 
-Works with both `generate` and `stream`. Only emits agent-generated messages (Assistant, Tool), not inputs (System, User).
+Works with both `generate` and `stream`. Only emits agent-generated messages (Assistant, Tool), not inputs (System, User). A [rejected response](MESSAGES.md#rejected-responses) is never added, so it isn't emitted.
 
 ## Interrupting the Agent Loop
 

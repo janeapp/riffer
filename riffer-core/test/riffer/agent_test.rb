@@ -1266,4 +1266,115 @@ describe Riffer::Agent do
       expect(tool_result.content).must_equal "done"
     end
   end
+
+  describe "a response the provider rejected" do
+    let(:ran) { [] }
+    let(:agent_class) do
+      log = ran
+      tool = stub_tool("SendEmail") do
+        description "Send an email"
+        define_method(:call) do |context:|
+          log << :sent
+          text("sent")
+        end
+      end
+      stub_agent("RejectedResponseAgent") do
+        model "mock/riffer-1"
+        uses_tools [tool]
+      end
+    end
+    let(:agent) { agent_class.new }
+
+    def stub_tool_call(finish_reason)
+      agent.provider.stub_response(
+        "Sending.",
+        tool_calls: [{ id: "c_1", name: "send_email", arguments: "{}" }],
+        reasoning: [{ type: :text, text: "Think", signature: "sig", format: "mock-v1" }],
+        finish_reason: finish_reason,
+      )
+    end
+
+    %i[content_filter malformed_output].each do |finish_reason|
+      it "ends the run without running its tool calls or saving it on #{finish_reason}" do
+        stub_tool_call(finish_reason)
+
+        response = agent.generate("Email Ada")
+
+        expect(ran).must_be_empty
+        expect(response.outcome.reason).must_equal finish_reason
+        expect(response.steps).must_equal 1
+        expect(agent.session.messages.map(&:role)).must_equal [:user]
+      end
+
+      it "ends a streamed run without running its tool calls or saving it on #{finish_reason}" do
+        stub_tool_call(finish_reason)
+
+        agent.stream("Email Ada").to_a
+
+        expect(ran).must_be_empty
+        expect(agent.session.messages.map(&:role)).must_equal [:user]
+      end
+    end
+
+    it "is not saved without tool calls either" do
+      agent.provider.stub_response("I can't", finish_reason: :content_filter)
+
+      agent.generate("Email Ada")
+
+      expect(agent.session.messages.map(&:role)).must_equal [:user]
+    end
+
+    it "returns its own text and reasoning rather than an earlier turn's" do
+      agent.provider.stub_response("Hello!")
+      agent.generate("Hi")
+      stub_tool_call(:malformed_output)
+
+      response = agent.generate("Email Ada")
+
+      expect([response.content, response.reasoning.map(&:text)]).must_equal ["Sending.", ["Think"]]
+    end
+
+    it "is not passed to on_message" do
+      seen = []
+      agent.session.on_message { |message| seen << message }
+      stub_tool_call(:malformed_output)
+
+      agent.generate("Email Ada")
+
+      expect(seen).must_be_empty
+    end
+
+    it "can be retried by running again without a prompt" do
+      stub_tool_call(:malformed_output)
+      agent.generate("Email Ada")
+      agent.provider.stub_response("Done.")
+
+      response = agent.generate
+
+      expect(ran).must_be_empty
+      expect([response.outcome.reason, response.content]).must_equal [:completed, "Done."]
+    end
+
+    it "keeps its outcome when a guardrail returns a message without a finish reason" do
+      agent_class.guardrail :after, with: (Class.new(Riffer::Guardrail) do
+        define_method(:process_output) do |_response, messages:, context:|
+          transform(Riffer::Messages::Assistant.new("Edited"))
+        end
+      end)
+      stub_tool_call(:malformed_output)
+
+      response = agent.generate("Email Ada")
+
+      expect([response.outcome.reason, response.content]).must_equal [:malformed_output, "Edited"]
+    end
+
+    it "still runs tool calls when the output hit the token limit" do
+      stub_tool_call(:length)
+      agent.provider.stub_response("Done.")
+
+      agent.generate("Email Ada")
+
+      expect(ran).must_equal [:sent]
+    end
+  end
 end

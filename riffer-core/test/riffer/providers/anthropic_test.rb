@@ -67,6 +67,12 @@ describe Riffer::Providers::Anthropic do
       expect(provider.send(:extract_finish_reason, { stop_reason: "tool_use" }).reason).must_equal :tool_calls
     end
 
+    it "normalizes schema_enforcement_failed to malformed_output" do
+      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "schema_enforcement_failed" })
+
+      expect([finish_reason.reason, finish_reason.raw]).must_equal [:malformed_output, "schema_enforcement_failed"]
+    end
+
     it "normalizes refusal to content_filter" do
       expect(provider.send(:extract_finish_reason, { stop_reason: "refusal" }).reason).must_equal :content_filter
     end

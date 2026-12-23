@@ -15,6 +15,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     "max_tokens" => :length,
     "tool_use" => :tool_calls,
     "refusal" => :content_filter,
+    "schema_enforcement_failed" => :malformed_output,
     "model_context_window_exceeded" => :context_window,
     # Paused turns are continued here, so this surfaces only once
     # PAUSE_TURN_CONTINUATIONS runs out.

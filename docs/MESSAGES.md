@@ -106,16 +106,28 @@ The cache buckets are subsets of `input_tokens`, never additions to it — summi
 | `:tool_calls`       | The model stopped to call tools.                                                                                             |
 | `:content_filter`   | A provider safety system blocked or cut the response.                                                                        |
 | `:context_window`   | Input plus output hit the model's context window; trim or compact history rather than raising `max_tokens`.                  |
-| `:malformed_output` | The model emitted output the provider could not parse, such as an invalid tool call; retry or nudge rather than backing off. |
+| `:malformed_output` | The model's output was invalid, such as a broken tool call or a schema mismatch; retry or nudge rather than backing off.     |
 | `:error`            | The provider reported an error finish.                                                                                       |
 | `:other`            | A provider-specific value with no normalized equivalent.                                                                     |
 
-`finish_reason` is `nil` when the provider doesn't report one. The provider's raw wire value travels alongside as `finish_reason_raw` on the message (round-tripped through `to_h` / `from_hash`), on the `FinishReasonDone` stream event, and as the `riffer.finish_reason.raw` trace attribute — for OpenRouter that is the upstream model's `native_finish_reason`, and for a failed OpenAI response it is the error code. Use `finish_reason` to detect truncation without parsing provider responses:
+`finish_reason` is `nil` when the provider doesn't report one. The provider's raw wire value travels alongside as `finish_reason_raw` on the message (round-tripped through `to_h` / `from_hash`), on the `FinishReasonDone` stream event, and as the `riffer.finish_reason.raw` trace attribute — for OpenRouter that is the upstream model's `native_finish_reason`, and for a failed OpenAI response it is the error code. The run's [outcome](AGENT_LIFECYCLE.md#responseoutcome) carries the same value, so you can detect truncation without parsing provider responses:
 
 ```ruby
 response = agent.generate("Summarize this document")
-retry_with_higher_limit if agent.session.messages.last.finish_reason == :length
+retry_with_higher_limit if response.outcome.reason == :length
 ```
+
+##### Rejected responses
+
+When a response finishes as `:content_filter` or `:malformed_output`, it may be cut short, so the agent:
+
+- doesn't run its tool calls.
+- doesn't save it to the session or pass it to `on_message`. Its text and reasoning are on the returned [response](AGENT_LIFECYCLE.md#response-attributes).
+- ends the run with that reason as its [outcome](AGENT_LIFECYCLE.md#responseoutcome).
+
+The user message stays in the session, so calling `generate` without a prompt tries again. A provider may keep refusing while a declined request is in the history; remove it with [`session.remove`](AGENT_LIFECYCLE.md#mutating-history) to carry on without it.
+
+When streaming, the events for the rejected response, including `ToolCallDone`, may already have been emitted.
 
 #### Provider Metadata
 
