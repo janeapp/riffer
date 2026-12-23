@@ -12,13 +12,15 @@ class Riffer::Files::Downloader
   # request goes to exactly the URL it was given.
   module RawQuery
     #--
-    #: (String?) -> Hash[String, nil]
+    # @rbs query: String?
+    # @rbs return: Hash[String, nil]
     def self.decode(query)
       query.to_s.empty? ? {} : { query.to_s => nil }
     end
 
     #--
-    #: (Hash[String, untyped]) -> String
+    # @rbs params: Hash[String, untyped]
+    # @rbs return: String
     def self.encode(params)
       params.keys.join("&")
     end
@@ -26,7 +28,8 @@ class Riffer::Files::Downloader
   private_constant :RawQuery
 
   #--
-  #: (Array[Riffer::Messages::User::FilePart]) -> Array[String]
+  # @rbs files: Array[Riffer::Messages::User::FilePart]
+  # @rbs return: Array[String]
   def call(files)
     files.map do |file|
       url = file.url
@@ -43,7 +46,8 @@ class Riffer::Files::Downloader
   private
 
   #--
-  #: (String) -> String
+  # @rbs url: String
+  # @rbs return: String
   def download(url)
     redirects = 0
     loop do
@@ -64,7 +68,8 @@ class Riffer::Files::Downloader
   end
 
   #--
-  #: (String) -> Faraday::Response
+  # @rbs url: String
+  # @rbs return: Faraday::Response
   def get(url)
     uri = URI.parse(url)
     raise Riffer::FileDownloadError, "Unsupported URL scheme: #{uri.scheme}" unless uri.is_a?(URI::HTTP)

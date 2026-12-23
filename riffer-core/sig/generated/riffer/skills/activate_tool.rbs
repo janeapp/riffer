@@ -2,12 +2,15 @@
 
 class Riffer::Skills::ActivateTool < Riffer::Tool
   # --
-  # : (context: Riffer::Agent::Context?, name: String) -> Riffer::Tools::Response
+  #  @rbs context: Riffer::Agent::Context?
+  #  @rbs name: String
+  #  @rbs return: Riffer::Tools::Response
   def call: (context: Riffer::Agent::Context?, name: String) -> Riffer::Tools::Response
 
   private
 
   # --
-  # : (String) -> String
-  def already_active_message: (String) -> String
+  #  @rbs name: String
+  #  @rbs return: String
+  def already_active_message: (String name) -> String
 end

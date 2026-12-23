@@ -13,7 +13,7 @@ class Riffer::Config
   attr_reader :azure #: Riffer::Config::Azure # @dynamic azure
 
   #--
-  #: () -> Riffer::Config::Azure
+  # @rbs return: Riffer::Config::Azure
   def azure_openai
     Riffer::Deprecation.warn(
       id: :azure_openai_config,
@@ -33,7 +33,8 @@ class Riffer::Config
   attr_reader :tool_runtime #: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc) # @dynamic tool_runtime
 
   #--
-  #: ((singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)) -> void
+  # @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
+  # @rbs return: void
   def tool_runtime=(value)
     valid = (value.is_a?(Class) && value < Riffer::Tools::Runtime) ||
             value.is_a?(Riffer::Tools::Runtime) || value.is_a?(Proc)
@@ -56,7 +57,8 @@ class Riffer::Config
   attr_reader :catalog_files #: Array[String] # @dynamic catalog_files
 
   #--
-  #: (Array[untyped]) -> void
+  # @rbs paths: Array[untyped]
+  # @rbs return: void
   def catalog_files=(paths)
     valid = paths.is_a?(Array) && paths.all? { |path| path.is_a?(String) || path.respond_to?(:to_path) }
     raise Riffer::ArgumentError, "catalog_files must be an Array of file paths" unless valid
@@ -66,13 +68,13 @@ class Riffer::Config
   end
 
   #--
-  #: () -> Riffer::Catalog
+  # @rbs return: Riffer::Catalog
   def catalog
     @catalog ||= Riffer::Catalog.load(@catalog_files)
   end
 
   #--
-  #: () -> Riffer::Catalog
+  # @rbs return: Riffer::Catalog
   def reload_catalog
     @catalog = Riffer::Catalog.load(@catalog_files)
   end
@@ -82,7 +84,8 @@ class Riffer::Config
   attr_reader :message_id_strategy #: Symbol # @dynamic message_id_strategy
 
   #--
-  #: (Symbol) -> void
+  # @rbs value: Symbol
+  # @rbs return: void
   def message_id_strategy=(value)
     unless VALID_MESSAGE_ID_STRATEGIES.include?(value)
       raise Riffer::ArgumentError,
@@ -94,7 +97,8 @@ class Riffer::Config
   attr_reader :deprecations #: (Symbol | ^(Riffer::Deprecation::Event) -> void) # @dynamic deprecations
 
   #--
-  #: ((Symbol | ^(Riffer::Deprecation::Event) -> void)) -> void
+  # @rbs value: Symbol | ^(Riffer::Deprecation::Event) -> void
+  # @rbs return: void
   def deprecations=(value)
     unless Riffer::Deprecation::MODES.include?(value) || value.respond_to?(:call)
       raise Riffer::ArgumentError,
@@ -106,7 +110,8 @@ class Riffer::Config
   attr_reader :silenced_deprecations #: Array[Symbol] # @dynamic silenced_deprecations
 
   #--
-  #: (Array[Symbol]) -> void
+  # @rbs ids: Array[Symbol]
+  # @rbs return: void
   def silenced_deprecations=(ids)
     unless ids.is_a?(Array) && ids.all?(Symbol)
       raise Riffer::ArgumentError, "silenced_deprecations must be an Array of Symbols, got #{ids.inspect}"
@@ -116,7 +121,7 @@ class Riffer::Config
   end
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @amazon_bedrock = AmazonBedrock.new
     @anthropic = Anthropic.new

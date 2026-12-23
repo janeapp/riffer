@@ -12,7 +12,7 @@ class Riffer::Config
   attr_reader azure: Riffer::Config::Azure
 
   # --
-  # : () -> Riffer::Config::Azure
+  #  @rbs return: Riffer::Config::Azure
   def azure_openai: () -> Riffer::Config::Azure
 
   attr_reader gemini: Riffer::Config::Gemini
@@ -26,8 +26,9 @@ class Riffer::Config
   attr_reader tool_runtime: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
 
   # --
-  # : ((singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)) -> void
-  def tool_runtime=: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc) -> void
+  #  @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
+  #  @rbs return: void
+  def tool_runtime=: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc value) -> void
 
   attr_reader skills: Riffer::Config::Skills
 
@@ -40,15 +41,16 @@ class Riffer::Config
   attr_reader catalog_files: Array[String]
 
   # --
-  # : (Array[untyped]) -> void
-  def catalog_files=: (Array[untyped]) -> void
+  #  @rbs paths: Array[untyped]
+  #  @rbs return: void
+  def catalog_files=: (Array[untyped] paths) -> void
 
   # --
-  # : () -> Riffer::Catalog
+  #  @rbs return: Riffer::Catalog
   def catalog: () -> Riffer::Catalog
 
   # --
-  # : () -> Riffer::Catalog
+  #  @rbs return: Riffer::Catalog
   def reload_catalog: () -> Riffer::Catalog
 
   # When not +:none+, seeded messages passed to +Riffer::Agent#generate+ must
@@ -56,22 +58,25 @@ class Riffer::Config
   attr_reader message_id_strategy: Symbol
 
   # --
-  # : (Symbol) -> void
-  def message_id_strategy=: (Symbol) -> void
+  #  @rbs value: Symbol
+  #  @rbs return: void
+  def message_id_strategy=: (Symbol value) -> void
 
   attr_reader deprecations: Symbol | ^(Riffer::Deprecation::Event) -> void
 
   # --
-  # : ((Symbol | ^(Riffer::Deprecation::Event) -> void)) -> void
-  def deprecations=: (Symbol | ^(Riffer::Deprecation::Event) -> void) -> void
+  #  @rbs value: Symbol | ^(Riffer::Deprecation::Event) -> void
+  #  @rbs return: void
+  def deprecations=: (Symbol | ^(Riffer::Deprecation::Event) -> void value) -> void
 
   attr_reader silenced_deprecations: Array[Symbol]
 
   # --
-  # : (Array[Symbol]) -> void
-  def silenced_deprecations=: (Array[Symbol]) -> void
+  #  @rbs ids: Array[Symbol]
+  #  @rbs return: void
+  def silenced_deprecations=: (Array[Symbol] ids) -> void
 
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 end

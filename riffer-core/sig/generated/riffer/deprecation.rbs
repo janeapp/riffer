@@ -12,16 +12,19 @@ module Riffer::Deprecation
   ALLOWED_KEY: Symbol
 
   # --
-  # : (id: Symbol, message: String) -> void
+  #  @rbs id: Symbol
+  #  @rbs message: String
+  #  @rbs return: void
   def warn: (id: Symbol, message: String) -> void
 
   # --
-  # : [T] () { () -> T } -> T
+  #  @rbs [T] () { () -> T } -> T
   def allow: [T] () { () -> T } -> T
 
   private
 
   # --
-  # : (Event) -> bool
-  def first_report?: (Event) -> bool
+  #  @rbs event: Event
+  #  @rbs return: bool
+  def first_report?: (Event event) -> bool
 end

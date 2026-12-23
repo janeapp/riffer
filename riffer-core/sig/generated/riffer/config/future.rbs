@@ -8,20 +8,25 @@ class Riffer::Config::Future
   @enabled: Hash[Symbol, bool]
 
   # --
-  # : (?flags: Hash[Symbol, { default: bool }]) -> void
+  #  @rbs flags: Hash[Symbol, { default: bool }]
+  #  @rbs return: void
   def initialize: (?flags: Hash[Symbol, { default: bool }]) -> void
 
   # --
-  # : (Symbol) -> bool
-  def enabled?: (Symbol) -> bool
+  #  @rbs name: Symbol
+  #  @rbs return: bool
+  def enabled?: (Symbol name) -> bool
 
   private
 
   # --
-  # : (Symbol, untyped) -> void
-  def set: (Symbol, untyped) -> void
+  #  @rbs name: Symbol
+  #  @rbs value: untyped
+  #  @rbs return: void
+  def set: (Symbol name, untyped value) -> void
 
   # --
-  # : (Symbol) -> { default: bool }
-  def flag: (Symbol) -> { default: bool }
+  #  @rbs name: Symbol
+  #  @rbs return: { default: bool }
+  def flag: (Symbol name) -> { default: bool }
 end

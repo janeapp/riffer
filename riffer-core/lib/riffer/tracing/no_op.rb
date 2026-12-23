@@ -6,23 +6,29 @@ module Riffer::Tracing::NoOp # :nodoc: all
 
   class Span
     #--
-    #: (String, untyped) -> void
+    # @rbs key: String
+    # @rbs value: untyped
+    # @rbs return: void
     def set_attribute(key, value); end
 
     #--
-    #: (String, ?attributes: Hash[String, untyped]?) -> void
+    # @rbs name: String
+    # @rbs attributes: Hash[String, untyped]?
+    # @rbs return: void
     def add_event(name, attributes: nil); end
 
     #--
-    #: (Exception) -> void
+    # @rbs exception: Exception
+    # @rbs return: void
     def record_exception(exception); end
 
     #--
-    #: (?String) -> void
+    # @rbs description: String
+    # @rbs return: void
     def error!(description = ""); end
 
     #--
-    #: () -> bool
+    # @rbs return: bool
     def recording?
       false
     end
@@ -31,19 +37,19 @@ module Riffer::Tracing::NoOp # :nodoc: all
   SPAN = Span.new.freeze #: Riffer::Tracing::NoOp::Span
 
   #--
-  #: [R] (String, **untyped) { (Riffer::Tracing::NoOp::Span) -> R } -> R
+  # @rbs [R] (String _name, **untyped) { (Riffer::Tracing::NoOp::Span) -> R } -> R
   def in_span(_name, **)
     yield SPAN
   end
 
   #--
-  #: () -> nil
+  # @rbs return: nil
   def current_context
     nil
   end
 
   #--
-  #: [R] (untyped) { () -> R } -> R
+  # @rbs [R] (untyped _context) { () -> R } -> R
   def with_context(_context)
     yield
   end

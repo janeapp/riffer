@@ -7,7 +7,9 @@ class Riffer::Providers::DeferredToolGateway::Sink
   # @rbs @gateway_item_ids: Array[String]
 
   #--
-  #: (Riffer::Providers::_EventSink, deferred_tools: Array[singleton(Riffer::Tool)]) -> void
+  # @rbs sink: Riffer::Providers::_EventSink
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: void
   def initialize(sink, deferred_tools:)
     @sink = sink
     @deferred_tools = deferred_tools
@@ -15,7 +17,8 @@ class Riffer::Providers::DeferredToolGateway::Sink
   end
 
   #--
-  #: (Riffer::StreamEvents::Base) -> self
+  # @rbs event: Riffer::StreamEvents::Base
+  # @rbs return: self
   def <<(event)
     case event
     when Riffer::StreamEvents::ToolCallDelta
@@ -34,7 +37,8 @@ class Riffer::Providers::DeferredToolGateway::Sink
   private
 
   #--
-  #: (Riffer::StreamEvents::ToolCallDone) -> Riffer::StreamEvents::ToolCallDone
+  # @rbs event: Riffer::StreamEvents::ToolCallDone
+  # @rbs return: Riffer::StreamEvents::ToolCallDone
   def unwrap(event)
     tool_call = Riffer::Messages::Assistant::ToolCall.new(
       call_id: event.call_id,

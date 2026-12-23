@@ -3,37 +3,43 @@
 module Riffer::Tracing::NoOp
   class Span
     # --
-    # : (String, untyped) -> void
-    def set_attribute: (String, untyped) -> void
+    #  @rbs key: String
+    #  @rbs value: untyped
+    #  @rbs return: void
+    def set_attribute: (String key, untyped value) -> void
 
     # --
-    # : (String, ?attributes: Hash[String, untyped]?) -> void
-    def add_event: (String, ?attributes: Hash[String, untyped]?) -> void
+    #  @rbs name: String
+    #  @rbs attributes: Hash[String, untyped]?
+    #  @rbs return: void
+    def add_event: (String name, ?attributes: Hash[String, untyped]?) -> void
 
     # --
-    # : (Exception) -> void
-    def record_exception: (Exception) -> void
+    #  @rbs exception: Exception
+    #  @rbs return: void
+    def record_exception: (Exception exception) -> void
 
     # --
-    # : (?String) -> void
-    def error!: (?String) -> void
+    #  @rbs description: String
+    #  @rbs return: void
+    def error!: (?String description) -> void
 
     # --
-    # : () -> bool
+    #  @rbs return: bool
     def recording?: () -> bool
   end
 
   SPAN: Riffer::Tracing::NoOp::Span
 
   # --
-  # : [R] (String, **untyped) { (Riffer::Tracing::NoOp::Span) -> R } -> R
-  def in_span: [R] (String, **untyped) { (Riffer::Tracing::NoOp::Span) -> R } -> R
+  #  @rbs [R] (String _name, **untyped) { (Riffer::Tracing::NoOp::Span) -> R } -> R
+  def in_span: [R] (String _name, **untyped) { (Riffer::Tracing::NoOp::Span) -> R } -> R
 
   # --
-  # : () -> nil
+  #  @rbs return: nil
   def current_context: () -> nil
 
   # --
-  # : [R] (untyped) { () -> R } -> R
-  def with_context: [R] (untyped) { () -> R } -> R
+  #  @rbs [R] (untyped _context) { () -> R } -> R
+  def with_context: [R] (untyped _context) { () -> R } -> R
 end

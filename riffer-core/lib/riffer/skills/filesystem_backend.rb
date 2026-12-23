@@ -6,7 +6,8 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
   # @rbs @skills_cache: Hash[String, String]?
 
   #--
-  #: (*String) -> void
+  # @rbs *paths: String
+  # @rbs return: void
   def initialize(*paths)
     super()
     @paths = paths.flatten.map { |p| File.expand_path(p) }
@@ -14,7 +15,7 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
   end
 
   #--
-  #: () -> Array[Riffer::Skills::Frontmatter]
+  # @rbs return: Array[Riffer::Skills::Frontmatter]
   def list_skills
     cache = {} #: Hash[String, String]
     @skills_cache = cache
@@ -42,7 +43,8 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
   end
 
   #--
-  #: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
   def read_skill(name)
     list_skills unless @skills_cache
     cache = @skills_cache #: Hash[String, String]
@@ -55,7 +57,9 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
   private
 
   #--
-  #: (String, String) -> void
+  # @rbs dirname: String
+  # @rbs name: String
+  # @rbs return: void
   def validate_dirname_matches_name!(dirname, name)
     return if dirname == name
 

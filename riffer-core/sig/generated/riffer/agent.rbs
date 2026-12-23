@@ -8,80 +8,117 @@ class Riffer::Agent
   INTERRUPT_MAX_STEPS: Symbol
 
   # --
-  # : () -> Riffer::Agent::Config
+  #  @rbs return: Riffer::Agent::Config
   def self.config: () -> Riffer::Agent::Config
 
   # --
-  # : (Class) -> void
-  def self.inherited: (Class) -> void
+  #  @rbs subclass: Class
+  #  @rbs return: void
+  def self.inherited: (Class subclass) -> void
 
   # --
-  # : (?String?) -> String
-  def self.identifier: (?String?) -> String
+  #  @rbs value: String?
+  #  @rbs return: String
+  def self.identifier: (?String? value) -> String
 
   # --
-  # : (?(String | Proc)?) -> (String | Proc)?
-  def self.model: (?(String | Proc)?) -> (String | Proc)?
+  #  @rbs value: (String | Proc)?
+  #  @rbs return: (String | Proc)?
+  def self.model: (?(String | Proc)? value) -> (String | Proc)?
 
   # --
-  # : (?(String | Proc)?) -> (String | Proc)?
-  def self.instructions: (?(String | Proc)?) -> (String | Proc)?
+  #  @rbs value: (String | Proc)?
+  #  @rbs return: (String | Proc)?
+  def self.instructions: (?(String | Proc)? value) -> (String | Proc)?
 
   # --
-  # : (?Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]
-  def self.model_options: (?Hash[Symbol, untyped]?) -> Hash[Symbol, untyped]
+  #  @rbs options: Hash[Symbol, untyped]?
+  #  @rbs return: Hash[Symbol, untyped]
+  def self.model_options: (?Hash[Symbol, untyped]? options) -> Hash[Symbol, untyped]
 
   # --
-  # : (?Riffer::Params?, ?strategy: Symbol?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
-  def self.structured_output: (?Riffer::Params?, ?strategy: Symbol?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
+  #  @rbs params: Riffer::Params?
+  #  @rbs strategy: Symbol?
+  #  @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+  #  @rbs return: Riffer::Params?
+  def self.structured_output: (?Riffer::Params? params, ?strategy: Symbol?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
 
   # --
-  # : (*Numeric?) -> Numeric?
-  def self.max_steps: (*Numeric?) -> Numeric?
+  #  @rbs *value: Numeric?
+  #  @rbs return: Numeric?
+  def self.max_steps: (*Numeric? value) -> Numeric?
 
   # --
-  # : (?(Symbol | String)?) -> Symbol?
-  def self.reasoning: (?(Symbol | String)?) -> Symbol?
+  #  @rbs value: (Symbol | String)?
+  #  @rbs return: Symbol?
+  def self.reasoning: (?(Symbol | String)? value) -> Symbol?
 
   # --
-  # : (?(Array[singleton(Riffer::Tool)] | Proc)?) -> (Array[singleton(Riffer::Tool)] | Proc)?
-  def self.uses_tools: (?(Array[singleton(Riffer::Tool)] | Proc)?) -> (Array[singleton(Riffer::Tool)] | Proc)?
+  #  @rbs value: (Array[singleton(Riffer::Tool)] | Proc)?
+  #  @rbs return: (Array[singleton(Riffer::Tool)] | Proc)?
+  def self.uses_tools: (?(Array[singleton(Riffer::Tool)] | Proc)? value) -> (Array[singleton(Riffer::Tool)] | Proc)?
 
   # --
-  # : (?(Array[singleton(Riffer::Tool)] | Proc)?, ?strategy: Symbol?) -> (Array[singleton(Riffer::Tool)] | Proc)?
-  def self.deferred_tools: (?(Array[singleton(Riffer::Tool)] | Proc)?, ?strategy: Symbol?) -> (Array[singleton(Riffer::Tool)] | Proc)?
+  #  @rbs value: (Array[singleton(Riffer::Tool)] | Proc)?
+  #  @rbs strategy: Symbol?
+  #  @rbs return: (Array[singleton(Riffer::Tool)] | Proc)?
+  def self.deferred_tools: (?(Array[singleton(Riffer::Tool)] | Proc)? value, ?strategy: Symbol?) -> (Array[singleton(Riffer::Tool)] | Proc)?
 
   # --
-  # : (?(singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
-  def self.tool_runtime: (?(singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
+  #  @rbs value: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  #  @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
+  def self.tool_runtime: (?(singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)? value) -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
 
   # --
-  # : () ?{ (Riffer::Skills::Config) [self: Riffer::Skills::Config] -> void } -> Riffer::Skills::Config?
+  #  @rbs &block: ?(Riffer::Skills::Config) [self: Riffer::Skills::Config] -> void
+  #  @rbs return: Riffer::Skills::Config?
   def self.skills: () ?{ (Riffer::Skills::Config) [self: Riffer::Skills::Config] -> void } -> Riffer::Skills::Config?
 
   # --
-  # : (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
-  def self.generate: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[String | Symbol, untyped]) -> Riffer::Agent::Response
+  #  @rbs prompt: String?
+  #  @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  #  @rbs context: Hash[Symbol, untyped]?
+  #  @rbs tags: Hash[(String | Symbol), untyped]
+  #  @rbs return: Riffer::Agent::Response
+  def self.generate: (?String? prompt, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[String | Symbol, untyped]) -> Riffer::Agent::Response
 
   # --
-  # : (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[(String | Symbol), untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
-  def self.stream: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[String | Symbol, untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  #  @rbs prompt: String?
+  #  @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  #  @rbs context: Hash[Symbol, untyped]?
+  #  @rbs tags: Hash[(String | Symbol), untyped]
+  #  @rbs return: Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  def self.stream: (?String? prompt, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?context: Hash[Symbol, untyped]?, ?tags: Hash[String | Symbol, untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
 
   # --
-  # : (Hash[Symbol, untyped], ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
-  def self.from_h: (Hash[Symbol, untyped], ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  #  @rbs hash: Hash[Symbol, untyped]
+  #  @rbs context: Hash[Symbol, untyped]?
+  #  @rbs session: Riffer::Agent::Session?
+  #  @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
+  #  @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  #  @rbs return: Riffer::Agent
+  def self.from_h: (Hash[Symbol, untyped] hash, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
 
   # --
-  # : (String, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
-  def self.from_json: (String, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  #  @rbs json: String
+  #  @rbs context: Hash[Symbol, untyped]?
+  #  @rbs session: Riffer::Agent::Session?
+  #  @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
+  #  @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  #  @rbs return: Riffer::Agent
+  def self.from_json: (String json, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
 
   # --
-  # : (Symbol, with: singleton(Riffer::Guardrail), **untyped) -> void
-  def self.guardrail: (Symbol, with: singleton(Riffer::Guardrail), **untyped) -> void
+  #  @rbs phase: Symbol
+  #  @rbs with: singleton(Riffer::Guardrail)
+  #  @rbs **options: untyped
+  #  @rbs return: void
+  def self.guardrail: (Symbol phase, with: singleton(Riffer::Guardrail), **untyped options) -> void
 
   # --
-  # : (Symbol) -> Array[Hash[Symbol, untyped]]
-  def self.guardrails_for: (Symbol) -> Array[Hash[Symbol, untyped]]
+  #  @rbs phase: Symbol
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def self.guardrails_for: (Symbol phase) -> Array[Hash[Symbol, untyped]]
 
   attr_reader session: Riffer::Agent::Session
 
@@ -107,78 +144,90 @@ class Riffer::Agent
   attr_reader tool_runtime: Riffer::Tools::Runtime
 
   # --
-  # : (?session: Riffer::Agent::Session?, ?context: Hash[Symbol, untyped]?, ?config: Riffer::Agent::Config?) -> void
+  #  @rbs session: Riffer::Agent::Session?
+  #  @rbs context: Hash[Symbol, untyped]?
+  #  @rbs config: Riffer::Agent::Config?
+  #  @rbs return: void
   def initialize: (?session: Riffer::Agent::Session?, ?context: Hash[Symbol, untyped]?, ?config: Riffer::Agent::Config?) -> void
 
   # --
-  # : () -> String
+  #  @rbs return: String
   def identifier: () -> String
 
   # --
-  # : () -> Array[singleton(Riffer::Tool)]
+  #  @rbs return: Array[singleton(Riffer::Tool)]
   def deferred_tools: () -> Array[singleton(Riffer::Tool)]
 
   # --
-  # : (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Riffer::Agent::Response
-  def generate: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[String | Symbol, untyped]) -> Riffer::Agent::Response
+  #  @rbs prompt: String?
+  #  @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  #  @rbs tags: Hash[(String | Symbol), untyped]
+  #  @rbs return: Riffer::Agent::Response
+  def generate: (?String? prompt, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[String | Symbol, untyped]) -> Riffer::Agent::Response
 
   # --
-  # : (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[(String | Symbol), untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
-  def stream: (?String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[String | Symbol, untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  #  @rbs prompt: String?
+  #  @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  #  @rbs tags: Hash[(String | Symbol), untyped]
+  #  @rbs return: Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
+  def stream: (?String? prompt, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, ?tags: Hash[String | Symbol, untyped]) -> Enumerator[Riffer::StreamEvents::Base, Riffer::Agent::Response]
 
   # --
-  # : (?(String | Symbol)?) -> void
-  def interrupt!: (?(String | Symbol)?) -> void
+  #  @rbs reason: (String | Symbol)?
+  #  @rbs return: void
+  def interrupt!: (?(String | Symbol)? reason) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
   # The +*+ absorbs JSON's generator-state argument so
   # <tt>JSON.generate(agent)</tt> works.
   # --
-  # : (*untyped) -> String
+  # @rbs *: untyped
+  # @rbs return: String
   def to_json: (*untyped) -> String
 
   private
 
   # --
-  # : () -> Riffer::Messages::System?
+  #  @rbs return: Riffer::Messages::System?
   def build_instruction_message: () -> Riffer::Messages::System?
 
   # --
-  # : () -> Riffer::Messages::System?
+  #  @rbs return: Riffer::Messages::System?
   def build_skills_message: () -> Riffer::Messages::System?
 
   # --
-  # : () -> [String, String]
+  #  @rbs return: [String, String]
   def resolve_provider_and_model: () -> [ String, String ]
 
   # --
-  # : () -> Riffer::Providers::Base
+  #  @rbs return: Riffer::Providers::Base
   def build_provider: () -> Riffer::Providers::Base
 
   # --
-  # : () -> Riffer::Skills::Context?
+  #  @rbs return: Riffer::Skills::Context?
   def resolve_skills: () -> Riffer::Skills::Context?
 
   # --
-  # : () -> Riffer::Agent::StructuredOutput?
+  #  @rbs return: Riffer::Agent::StructuredOutput?
   def resolve_structured_output: () -> Riffer::Agent::StructuredOutput?
 
   # --
-  # : () -> Array[singleton(Riffer::Tool)]
+  #  @rbs return: Array[singleton(Riffer::Tool)]
   def resolve_tools: () -> Array[singleton(Riffer::Tool)]
 
   # --
-  # : () -> Array[singleton(Riffer::Tool)]
+  #  @rbs return: Array[singleton(Riffer::Tool)]
   def resolve_deferred_tools: () -> Array[singleton(Riffer::Tool)]
 
   # --
-  # : () -> Riffer::Tools::Runtime
+  #  @rbs return: Riffer::Tools::Runtime
   def resolve_tool_runtime: () -> Riffer::Tools::Runtime
 
   # --
-  # : (Array[singleton(Riffer::Tool)]) -> void
-  def assert_distinct_tool_names!: (Array[singleton(Riffer::Tool)]) -> void
+  #  @rbs tool_classes: Array[singleton(Riffer::Tool)]
+  #  @rbs return: void
+  def assert_distinct_tool_names!: (Array[singleton(Riffer::Tool)] tool_classes) -> void
 end

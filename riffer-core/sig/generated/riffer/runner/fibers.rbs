@@ -4,15 +4,21 @@ class Riffer::Runner::Fibers < Riffer::Runner
   @max_concurrency: Integer?
 
   # --
-  # : (?max_concurrency: Integer?) -> void
+  #  @rbs max_concurrency: Integer?
+  #  @rbs return: void
   def initialize: (?max_concurrency: Integer?) -> void
 
   # --
-  # : (Array[untyped], context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
-  def map: (Array[untyped], context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
+  #  @rbs items: Array[untyped]
+  #  @rbs context: Riffer::Agent::Context?
+  #  @rbs &block: (untyped) -> untyped
+  #  @rbs return: Array[untyped]
+  def map: (Array[untyped] items, context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
 
   private
 
-  # : (String) -> true
-  def depends_on: (String) -> true
+  # --
+  #  @rbs gem_name: String
+  #  @rbs return: true
+  def depends_on: (String gem_name) -> true
 end

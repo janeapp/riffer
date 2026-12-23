@@ -5,32 +5,34 @@ class Riffer::StreamEvents::GuardrailTripwire < Riffer::StreamEvents::Base
   attr_reader :tripwire #: Riffer::Guardrails::Tripwire # @dynamic tripwire
 
   #--
-  #: (Riffer::Guardrails::Tripwire, ?role: Symbol) -> void
+  # @rbs tripwire: Riffer::Guardrails::Tripwire
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(tripwire, role: :assistant)
     super(role: role)
     @tripwire = tripwire
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def reason
     tripwire.reason
   end
 
   #--
-  #: () -> Symbol
+  # @rbs return: Symbol
   def phase
     tripwire.phase
   end
 
   #--
-  #: () -> singleton(Riffer::Guardrail)
+  # @rbs return: singleton(Riffer::Guardrail)
   def guardrail
     tripwire.guardrail
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
       role: @role,

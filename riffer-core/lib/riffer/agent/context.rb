@@ -8,7 +8,8 @@ class Riffer::Agent::Context
 
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
   #--
-  #: (?Hash[Symbol, untyped]) -> void
+  # @rbs data: Hash[Symbol, untyped]
+  # @rbs return: void
   def initialize(data = {})
     reserved = data.keys & RESERVED_KEYS
     if reserved.any?
@@ -23,13 +24,14 @@ class Riffer::Agent::Context
   end
 
   #--
-  #: () -> Riffer::Skills::Context?
+  # @rbs return: Riffer::Skills::Context?
   def skills
     @data[:skills]
   end
 
   #--
-  #: (Riffer::Skills::Context?) -> Riffer::Skills::Context?
+  # @rbs value: Riffer::Skills::Context?
+  # @rbs return: Riffer::Skills::Context?
   def skills=(value)
     unless value.nil? || value.is_a?(Riffer::Skills::Context)
       raise Riffer::ArgumentError,
@@ -40,13 +42,14 @@ class Riffer::Agent::Context
 
   # Cumulative across every run on this agent.
   #--
-  #: () -> Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage
     @data[:token_usage]
   end
 
   #--
-  #: (Riffer::Providers::TokenUsage?) -> Riffer::Providers::TokenUsage?
+  # @rbs value: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage=(value)
     unless value.nil? || value.is_a?(Riffer::Providers::TokenUsage)
       raise Riffer::ArgumentError,
@@ -56,7 +59,8 @@ class Riffer::Agent::Context
   end
 
   #--
-  #: (Symbol) -> untyped
+  # @rbs key: Symbol
+  # @rbs return: untyped
   def [](key)
     @data[key]
   end
@@ -64,7 +68,8 @@ class Riffer::Agent::Context
   attr_reader :deferred_tools #: Array[singleton(Riffer::Tool)]? # @dynamic deferred_tools
 
   #--
-  #: (Array[singleton(Riffer::Tool)]?) -> Array[singleton(Riffer::Tool)]?
+  # @rbs value: Array[singleton(Riffer::Tool)]?
+  # @rbs return: Array[singleton(Riffer::Tool)]?
   def deferred_tools=(value)
     valid = value.nil? || (value.is_a?(Array) && value.all? { |tool| tool.is_a?(Class) && tool < Riffer::Tool })
     unless valid
@@ -75,13 +80,14 @@ class Riffer::Agent::Context
   end
 
   #--
-  #: (*Symbol) -> untyped
+  # @rbs *keys: Symbol
+  # @rbs return: untyped
   def dig(*keys)
     @data.dig(*keys)
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     @data.dup
   end

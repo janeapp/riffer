@@ -17,7 +17,8 @@ class Riffer::Messages::Assistant::ReasoningPart
   attr_reader :format #: String? # @dynamic format
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart)) -> Riffer::Messages::Assistant::ReasoningPart
+  # @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart
   def self.from_hash(part)
     return part if part.is_a?(Riffer::Messages::Assistant::ReasoningPart)
 
@@ -32,7 +33,13 @@ class Riffer::Messages::Assistant::ReasoningPart
   end
 
   #--
-  #: (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?) -> void
+  # @rbs type: Symbol
+  # @rbs text: String?
+  # @rbs data: String?
+  # @rbs signature: String?
+  # @rbs id: String?
+  # @rbs format: String?
+  # @rbs return: void
   def initialize(type:, text: nil, data: nil, signature: nil, id: nil, format: nil)
     unless TYPES.include?(type)
       raise Riffer::ArgumentError,
@@ -48,25 +55,27 @@ class Riffer::Messages::Assistant::ReasoningPart
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { type: type, text: text, data: data, signature: signature, id: id, format: format }.compact
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==(other)
     other.is_a?(Riffer::Messages::Assistant::ReasoningPart) && to_h == other.to_h
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?(other)
     self == other
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def hash
     to_h.hash
   end

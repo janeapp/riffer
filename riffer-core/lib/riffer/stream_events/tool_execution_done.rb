@@ -20,7 +20,16 @@ class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
   #--
-  #: (call_id: String, name: String, arguments: String, content: String, error: String?, error_type: Symbol?, duration: Float, ?token_usage: Riffer::Providers::TokenUsage?, ?role: Symbol) -> void
+  # @rbs call_id: String
+  # @rbs name: String
+  # @rbs arguments: String
+  # @rbs content: String
+  # @rbs error: String?
+  # @rbs error_type: Symbol?
+  # @rbs duration: Float
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(
     call_id:,
     name:,
@@ -44,7 +53,7 @@ class Riffer::StreamEvents::ToolExecutionDone < Riffer::StreamEvents::Base
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
       role: @role,

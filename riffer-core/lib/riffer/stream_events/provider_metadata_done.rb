@@ -6,7 +6,9 @@ class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
   attr_reader :provider_metadata #: Hash[String, String] # @dynamic provider_metadata
 
   #--
-  #: (provider_metadata: Hash[String, String], ?role: Symbol) -> void
+  # @rbs provider_metadata: Hash[String, String]
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(provider_metadata:, role: :assistant)
     unless provider_metadata.is_a?(Hash) && provider_metadata.all? { |pair| pair.all?(String) }
       raise Riffer::ArgumentError, "provider_metadata must map Strings to Strings, got #{provider_metadata.inspect}"
@@ -17,7 +19,7 @@ class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, provider_metadata: @provider_metadata }
   end

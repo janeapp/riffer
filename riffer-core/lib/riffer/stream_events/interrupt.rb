@@ -5,14 +5,15 @@ class Riffer::StreamEvents::Interrupt < Riffer::StreamEvents::Base
   attr_reader :reason #: (String | Symbol)? # @dynamic reason
 
   #--
-  #: (?reason: (String | Symbol)?) -> void
+  # @rbs reason: (String | Symbol)?
+  # @rbs return: void
   def initialize(reason: nil)
     super(role: :system)
     @reason = reason
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     h = { role: @role, interrupt: true } #: Hash[Symbol, untyped]
     h[:reason] = @reason if @reason

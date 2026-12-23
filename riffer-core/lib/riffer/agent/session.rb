@@ -9,14 +9,16 @@ class Riffer::Agent::Session
   attr_reader :messages #: Array[Riffer::Messages::Base] # @dynamic messages
 
   #--
-  #: (?messages: Array[Riffer::Messages::Base]) -> void
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: void
   def initialize(messages: [])
     @messages = messages
     @callbacks = [] #: Array[^(Riffer::Messages::Base) -> void]
   end
 
   #--
-  #: () { (Riffer::Messages::Base) -> void } -> self
+  # @rbs &block: (Riffer::Messages::Base) -> void
+  # @rbs return: self
   def on_message(&block)
     raise Riffer::ArgumentError, "on_message requires a block" unless block_given?
 
@@ -25,7 +27,9 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: (Riffer::Messages::Base, ?silent: bool) -> Riffer::Messages::Base
+  # @rbs message: Riffer::Messages::Base
+  # @rbs silent: bool
+  # @rbs return: Riffer::Messages::Base
   def add(message, silent: false)
     @messages.insert(insertion_index(message), message)
     # +silent+ is for non-inference inputs (e.g. user messages) that subscribers don't expect.
@@ -34,21 +38,23 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: (Array[Riffer::Messages::Base]) -> self
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: self
   def set(messages)
     @messages = messages
     self
   end
 
   #--
-  #: () -> self
+  # @rbs return: self
   def unset
     @messages = []
     self
   end
 
   #--
-  #: (id: String) -> Riffer::Messages::Base?
+  # @rbs id: String
+  # @rbs return: Riffer::Messages::Base?
   def remove(id:)
     idx = @messages.index { |m| m.id == id }
     return nil unless idx
@@ -70,7 +76,10 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: (?id: String?, ?tool_call_id: String?, **untyped) -> Riffer::Messages::Base
+  # @rbs id: String?
+  # @rbs tool_call_id: String?
+  # @rbs **attrs: untyped
+  # @rbs return: Riffer::Messages::Base
   def update(id: nil, tool_call_id: nil, **attrs)
     raise Riffer::ArgumentError, "update requires either id: or tool_call_id:" if id.nil? && tool_call_id.nil?
     raise Riffer::ArgumentError, "update accepts id: or tool_call_id:, not both" if id && tool_call_id
@@ -94,7 +103,7 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: () -> Array[String]
+  # @rbs return: Array[String]
   def orphaned_tool_call_ids
     result_ids = @messages.filter_map { |m| m.tool_call_id if m.is_a?(Riffer::Messages::Tool) }
     @messages.flat_map do |m|
@@ -105,7 +114,7 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: () -> [Riffer::Messages::Assistant?, Array[Riffer::Messages::Assistant::ToolCall]]
+  # @rbs return: [Riffer::Messages::Assistant?, Array[Riffer::Messages::Assistant::ToolCall]]
   def pending_tool_calls
     last_assistant_idx = @messages.rindex { |m| m.is_a?(Riffer::Messages::Assistant) }
     return [nil, []] unless last_assistant_idx
@@ -121,7 +130,7 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: () -> Array[String]
+  # @rbs return: Array[String]
   def discard_pending_tool_calls
     messages, filled = Repair.fill_orphans(@messages)
     set(messages)
@@ -129,7 +138,7 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: () -> Array[Riffer::Messages::Base]
+  # @rbs return: Array[Riffer::Messages::Base]
   def repair
     kept = Repair.prune_orphans(@messages)
     removed = @messages - kept
@@ -138,8 +147,8 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: () -> Enumerator[Riffer::Messages::Base, self]
-  #: () { (Riffer::Messages::Base) -> void } -> untyped
+  # @rbs () -> Enumerator[Riffer::Messages::Base, self]
+  # @rbs () { (Riffer::Messages::Base) -> void } -> untyped
   def each(&block)
     return @messages.each unless block
 
@@ -147,20 +156,20 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def steps
     @messages.count { |m| m.is_a?(Riffer::Messages::Assistant) }
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def steps_since_last_user_message
     since_last_user = @messages.reverse_each.take_while { |m| !m.is_a?(Riffer::Messages::User) }
     since_last_user.count { |m| m.is_a?(Riffer::Messages::Assistant) }
   end
 
   #--
-  #: () -> Riffer::Messages::Assistant?
+  # @rbs return: Riffer::Messages::Assistant?
   def final_assistant_message
     # TODO: Replace with rfind when minimum Ruby is 4.0+
     @messages.reverse_each.find { |m| m.is_a?(Riffer::Messages::Assistant) } #: Riffer::Messages::Assistant?
@@ -171,7 +180,8 @@ class Riffer::Agent::Session
   # Providers require tool results to directly follow their tool_use, but a
   # resumed turn appends the new user message before pending calls execute.
   #--
-  #: (Riffer::Messages::Base) -> Integer
+  # @rbs message: Riffer::Messages::Base
+  # @rbs return: Integer
   def insertion_index(message)
     return @messages.length unless message.is_a?(Riffer::Messages::Tool)
 
@@ -184,7 +194,9 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: (Riffer::Messages::Base, Riffer::Messages::Base) -> void
+  # @rbs old: Riffer::Messages::Base
+  # @rbs replacement: Riffer::Messages::Base
+  # @rbs return: void
   def cascade_dropped_tool_calls(old, replacement)
     return unless old.is_a?(Riffer::Messages::Assistant)
     return unless replacement.is_a?(Riffer::Messages::Assistant)
@@ -196,7 +208,9 @@ class Riffer::Agent::Session
   end
 
   #--
-  #: (Riffer::Messages::Base, Hash[Symbol, untyped]) -> Riffer::Messages::Base
+  # @rbs old: Riffer::Messages::Base
+  # @rbs attrs: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Base
   def rebuild_message(old, attrs)
     case old
     when Riffer::Messages::Assistant
@@ -229,7 +243,9 @@ class Riffer::Agent::Session
   # A +content+, +tool_calls+ or +reasoning+ edit rebuilds the parts in the default order, which
   # drops server tool parts; +parts:+ replaces them as given.
   #--
-  #: (Riffer::Messages::Assistant, Hash[Symbol, untyped]) -> Riffer::Messages::Assistant
+  # @rbs old: Riffer::Messages::Assistant
+  # @rbs attrs: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Messages::Assistant
   def rebuild_assistant(old, attrs)
     options = {
       id: attrs.fetch(:id, old.id),

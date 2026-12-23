@@ -11,7 +11,8 @@ class Riffer::Messages::Assistant::TextPart
   attr_reader :format #: String? # @dynamic format
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::TextPart)) -> Riffer::Messages::Assistant::TextPart
+  # @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::TextPart
+  # @rbs return: Riffer::Messages::Assistant::TextPart
   def self.from_hash(part)
     return part if part.is_a?(Riffer::Messages::Assistant::TextPart)
 
@@ -19,7 +20,10 @@ class Riffer::Messages::Assistant::TextPart
   end
 
   #--
-  #: (String, ?data: String?, ?format: String?) -> void
+  # @rbs text: String
+  # @rbs data: String?
+  # @rbs format: String?
+  # @rbs return: void
   def initialize(text, data: nil, format: nil)
     @text = text
     @data = data
@@ -27,25 +31,27 @@ class Riffer::Messages::Assistant::TextPart
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { text: text, data: data, format: format }.compact
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==(other)
     other.is_a?(Riffer::Messages::Assistant::TextPart) && to_h == other.to_h
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?(other)
     self == other
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def hash
     to_h.hash
   end

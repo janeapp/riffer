@@ -3,7 +3,8 @@
 
 class Riffer::Messages::Tool < Riffer::Messages::Base
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Tool)) -> Riffer::Messages::Tool
+  # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Tool
+  # @rbs return: Riffer::Messages::Tool
   def self.from_hash(msg)
     return msg if msg.is_a?(Riffer::Messages::Tool)
 
@@ -32,7 +33,15 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
   #--
-  #: (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  # @rbs content: String
+  # @rbs tool_call_id: String
+  # @rbs name: String
+  # @rbs id: String?
+  # @rbs error: String?
+  # @rbs error_type: Symbol?
+  # @rbs loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: void
   def initialize(
     content,
     tool_call_id:,
@@ -53,19 +62,19 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def error?
     !@error.nil?
   end
 
   #--
-  #: () -> Symbol
+  # @rbs return: Symbol
   def role
     :tool
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content, tool_call_id: tool_call_id, name: name } #: Hash[Symbol, untyped]
     hash[:id] = id if id

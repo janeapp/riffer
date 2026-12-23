@@ -10,7 +10,11 @@ class Riffer::StreamEvents::WebSearchStatus < Riffer::StreamEvents::Base
   attr_reader :query #: String? # @dynamic query
 
   #--
-  #: (String, ?url: String?, ?query: String?, ?role: Symbol) -> void
+  # @rbs status: String
+  # @rbs url: String?
+  # @rbs query: String?
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(status, url: nil, query: nil, role: :assistant)
     super(role: role)
     @status = status
@@ -19,7 +23,7 @@ class Riffer::StreamEvents::WebSearchStatus < Riffer::StreamEvents::Base
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     h = { role: @role, status: @status } #: Hash[Symbol, untyped]
     h[:url] = @url if @url

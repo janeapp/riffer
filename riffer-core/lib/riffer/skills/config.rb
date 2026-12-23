@@ -8,7 +8,7 @@ class Riffer::Skills::Config
   # @rbs @activate_tool: singleton(Riffer::Tool)?
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @backend = nil
     @adapter = nil
@@ -17,7 +17,8 @@ class Riffer::Skills::Config
   end
 
   #--
-  #: (?(Riffer::Skills::Backend | Proc)?) -> (Riffer::Skills::Backend | Proc)?
+  # @rbs value: (Riffer::Skills::Backend | Proc)?
+  # @rbs return: (Riffer::Skills::Backend | Proc)?
   def backend(value = nil)
     return @backend if value.nil?
 
@@ -25,7 +26,8 @@ class Riffer::Skills::Config
   end
 
   #--
-  #: (?singleton(Riffer::Skills::Adapter)?) -> singleton(Riffer::Skills::Adapter)?
+  # @rbs value: singleton(Riffer::Skills::Adapter)?
+  # @rbs return: singleton(Riffer::Skills::Adapter)?
   def adapter(value = nil)
     return @adapter if value.nil?
 
@@ -33,7 +35,8 @@ class Riffer::Skills::Config
   end
 
   #--
-  #: (?(Array[String] | Proc)?) -> (Array[String] | Proc)?
+  # @rbs value: (Array[String] | Proc)?
+  # @rbs return: (Array[String] | Proc)?
   def activate(value = nil)
     return @activate if value.nil?
 
@@ -41,7 +44,8 @@ class Riffer::Skills::Config
   end
 
   #--
-  #: (?singleton(Riffer::Tool)?) -> singleton(Riffer::Tool)?
+  # @rbs value: singleton(Riffer::Tool)?
+  # @rbs return: singleton(Riffer::Tool)?
   def activate_tool(value = nil)
     # No fallback to <tt>Riffer.config.skills.default_activate_tool</tt> here;
     # the agent applies it at resolution.
@@ -56,7 +60,8 @@ class Riffer::Skills::Config
   private
 
   #--
-  #: (Riffer::Skills::Config) -> void
+  # @rbs source: Riffer::Skills::Config
+  # @rbs return: void
   def initialize_copy(source)
     super
     # A shallow copy would share the activation list, so activating a skill on

@@ -3,19 +3,26 @@
 
 class Riffer::Guardrail
   #--
-  #: (Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs context: untyped
+  # @rbs return: Riffer::Guardrails::Result
   def process_input(messages, context:)
     pass(messages)
   end
 
   #--
-  #: (Riffer::Messages::Assistant, messages: Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
+  # @rbs response: Riffer::Messages::Assistant
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs context: untyped
+  # @rbs return: Riffer::Guardrails::Result
   def process_output(response, messages:, context:)
     pass(response)
   end
 
   #--
-  #: (Array[Riffer::Messages::Base], context: untyped) -> Riffer::Guardrails::Result
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs context: untyped
+  # @rbs return: Riffer::Guardrails::Result
   def process_downloaded_files(messages, context:)
     pass(messages)
   end
@@ -23,7 +30,7 @@ class Riffer::Guardrail
   # Used as the tracing span suffix and the <tt>riffer.guardrail.name</tt>
   # attribute.
   #--
-  #: () -> String
+  # @rbs return: String
   def name
     Riffer::Helpers::Identifier.for(self.class)
   end
@@ -31,19 +38,23 @@ class Riffer::Guardrail
   protected
 
   #--
-  #: (untyped) -> Riffer::Guardrails::Result
+  # @rbs data: untyped
+  # @rbs return: Riffer::Guardrails::Result
   def pass(data)
     Riffer::Guardrails::Result.pass(data)
   end
 
   #--
-  #: (untyped) -> Riffer::Guardrails::Result
+  # @rbs data: untyped
+  # @rbs return: Riffer::Guardrails::Result
   def transform(data)
     Riffer::Guardrails::Result.transform(data)
   end
 
   #--
-  #: (String, ?metadata: Hash[Symbol, untyped]?) -> Riffer::Guardrails::Result
+  # @rbs reason: String
+  # @rbs metadata: Hash[Symbol, untyped]?
+  # @rbs return: Riffer::Guardrails::Result
   def block(reason, metadata: nil)
     Riffer::Guardrails::Result.block(reason, metadata: metadata)
   end

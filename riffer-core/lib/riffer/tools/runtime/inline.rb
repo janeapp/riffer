@@ -3,7 +3,7 @@
 
 class Riffer::Tools::Runtime::Inline < Riffer::Tools::Runtime
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     super(runner: Riffer::Runner::Sequential.new)
   end

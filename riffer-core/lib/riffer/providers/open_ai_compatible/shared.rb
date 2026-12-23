@@ -3,7 +3,8 @@
 
 module Riffer::Providers::OpenAICompatible::Shared
   #--
-  #: (Riffer::Messages::User::FilePart) -> Symbol
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Symbol
   def file_delivery(file)
     file.image? ? :url : :base64
   end
@@ -12,19 +13,23 @@ module Riffer::Providers::OpenAICompatible::Shared
 
   # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
   #--
-  #: (String) -> Hash[Symbol, untyped]
+  # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params(_user_id)
     {}
   end
 
   #--
-  #: (Hash[Symbol, untyped], stream: bool) -> Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs stream: bool
+  # @rbs return: Hash[Symbol, untyped]
   def request_body(params, stream:)
     stream ? params.merge(stream: true) : params
   end
 
   #--
-  #: (Hash[Symbol, untyped], Hash[String, untyped]) -> void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs tags: Hash[String, untyped]
+  # @rbs return: void
   def apply_tags!(params, tags)
     return if tags.empty?
 
@@ -34,7 +39,8 @@ module Riffer::Providers::OpenAICompatible::Shared
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage(response)
     usage = response[:usage]
     return nil unless usage
@@ -43,20 +49,23 @@ module Riffer::Providers::OpenAICompatible::Shared
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> String?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: String?
   def extract_model(response)
     response[:model]
   end
 
   #--
-  #: (Symbol) -> Hash[Symbol, untyped]
+  # @rbs level: Symbol
+  # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options(level)
     { reasoning: level == :off ? "none" : level.to_s }
   end
 
   # The API rejects file data without a filename.
   #--
-  #: (Riffer::Messages::User::FilePart) -> String
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: String
   def document_filename(file)
     file.filename || "file#{file.extension}"
   end

@@ -5,10 +5,12 @@ class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
   attr_reader provider_metadata: Hash[String, String]
 
   # --
-  # : (provider_metadata: Hash[String, String], ?role: Symbol) -> void
+  #  @rbs provider_metadata: Hash[String, String]
+  #  @rbs role: Symbol
+  #  @rbs return: void
   def initialize: (provider_metadata: Hash[String, String], ?role: Symbol) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

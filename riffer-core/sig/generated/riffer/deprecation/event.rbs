@@ -8,10 +8,13 @@ class Riffer::Deprecation::Event
   attr_reader location: String?
 
   # --
-  # : (id: Symbol, message: String, location: String?) -> void
+  #  @rbs id: Symbol
+  #  @rbs message: String
+  #  @rbs location: String?
+  #  @rbs return: void
   def initialize: (id: Symbol, message: String, location: String?) -> void
 
   # --
-  # : () -> String
+  #  @rbs return: String
   def to_s: () -> String
 end

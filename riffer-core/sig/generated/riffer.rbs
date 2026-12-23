@@ -21,8 +21,11 @@ module Riffer
     attr_reader body: String?
 
     # --
-    # : (?String?, ?status: Integer?, ?body: String?) -> void
-    def initialize: (?String?, ?status: Integer?, ?body: String?) -> void
+    #  @rbs message: String?
+    #  @rbs status: Integer?
+    #  @rbs body: String?
+    #  @rbs return: void
+    def initialize: (?String? message, ?status: Integer?, ?body: String?) -> void
   end
 
   # Rescue it in the tool to clean up; otherwise it becomes a
@@ -62,15 +65,16 @@ module Riffer
   end
 
   # --
-  # : () -> Riffer::Config
+  #  @rbs return: Riffer::Config
   def config: () -> Riffer::Config
 
   # Builds the catalog after the block, so a bad catalog file fails boot.
   # --
-  # : () ?{ (Riffer::Config) -> void } -> void
+  # @rbs &: ?(Riffer::Config) -> void
+  # @rbs return: void
   def configure: () ?{ (Riffer::Config) -> void } -> void
 
   # --
-  # : () -> String
+  #  @rbs return: String
   def version: () -> String
 end

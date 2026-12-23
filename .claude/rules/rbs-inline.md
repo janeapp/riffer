@@ -12,9 +12,45 @@ Every `lib/**/*.rb` file in a gem starts with the two-line header `# frozen_stri
 
 ## Annotation Conventions
 
-The **`#:`** prefix is used — standalone lines above methods (RBS method signatures) or inline on the same line (attributes, constants).
+Use **`# @rbs`** wherever rbs-inline accepts it, and a trailing **`#:`** only where it doesn't.
 
-`# @rbs` is used **only** for ivar declarations; everything else uses `#:`. The `#:` shorthand on an assignment is a Steep _assertion_ — it types the expression but does **not declare the ivar**. To declare an ivar's type, use a `# @rbs` comment inside the class body:
+**Methods** take one `# @rbs` line per parameter, in the order of the `def`, then the block, then the return. Don't mark optional parameters: rbs-inline reads that from the `def`.
+
+```ruby
+#--
+# @rbs name: String
+# @rbs *paths: String
+# @rbs timeout: Integer?
+# @rbs **options: untyped
+# @rbs &block: ?(String) [self: Riffer::Params] -> void
+# @rbs return: Array[String]
+def load(name, *paths, timeout: nil, **options, &block)
+```
+
+An anonymous parameter drops the name (`# @rbs *: String`, `# @rbs &: () -> void`), and so does the block of a method that only `yield`s. A leading `?` makes the block optional.
+
+**Fall back to `# @rbs METHOD-TYPE`**, with the positional parameters named, only for what the per-parameter form can't express:
+
+```ruby
+# A generic method
+# @rbs [R] (untyped context) { () -> R } -> R
+
+# A parameter starting with an underscore, which rbs-inline's `name:` form can't parse
+# @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
+
+# Overloads: one annotation each. Joining them with `|` silently drops every overload after one that wraps.
+# @rbs () -> Enumerator[Riffer::Messages::Base, self]
+# @rbs () { (Riffer::Messages::Base) -> void } -> untyped
+```
+
+**Long annotations** wrap at 120 columns onto lines indented past the `@rbs`; a union puts each further member on its own line:
+
+```ruby
+# @rbs return: Array[Riffer::Messages::Assistant::TextPart
+#    | Riffer::Messages::Assistant::ToolCall]
+```
+
+**Ivars** are declared inside the class body:
 
 ```ruby
 class Riffer::Agent::Session
@@ -26,33 +62,37 @@ module Riffer
 end
 ```
 
-## The `#--` stop directive
-
-Place `#--` on the line immediately before a **standalone** `#:` type annotation, even when no comment precedes it. Without it, RDoc treats `#:` as a label-list marker and mangles the method's rendered docs. Inline `#:` on the same line as code (attributes, constants) does not need it.
+**Attributes, constants and assertions** take a trailing `#: Type` on the same line, since they have no `# @rbs` form. On an assignment, `#:` is a Steep _assertion_: it types the expression but does **not declare the ivar**.
 
 ```ruby
-#--
-#: (Riffer::Agent) -> String
-def serialize(agent)
-
 attr_reader :name #: String
+DEFAULT_MAX_STEPS = 16 #: Integer
+errors = [] #: Array[String]
 ```
+
+## The `#--` stop directive
+
+Place `#--` on the line immediately before a method's first `# @rbs` line, even when no comment precedes it. Without it, RDoc prints the annotations as prose in the method's rendered docs. A trailing `#:` does not need it.
 
 ## Optional-dependency types (consumer-safe signatures)
 
-`sig/generated/` ships with the gem and is loaded by downstream projects (`rbs collection` / `rbs -r riffer`). rbs-inline copies a method's `#:` signature **verbatim** into the shipped sig, so **never name an optional-dependency type in a `#:` signature** — `Aws::*`, `Google::*`, `Async::*`, `Zeitwerk::*`, etc. A consumer who installs riffer without that gem would hit `Cannot find type`, because those providers are pluggable and the gems ship no usable RBS of their own.
+`sig/generated/` ships with the gem and is loaded by downstream projects (`rbs collection` / `rbs -r riffer`). rbs-inline copies a method's annotated types **verbatim** into the shipped sig, so **never name an optional-dependency type in a method's `# @rbs` annotations** — `Aws::*`, `Google::*`, `Async::*`, `Zeitwerk::*`, etc. A consumer who installs riffer without that gem would hit `Cannot find type`, because those providers are pluggable and the gems ship no usable RBS of their own.
 
-**Workaround — assert the type inside the method body instead.** An inline assertion (`local = arg #: Aws::BedrockRuntime::…`) is a Steep-only hint that rbs-inline does **not** emit into the signature. Leave the SDK param/return `untyped` in the `#:` line, keep every riffer/stdlib param and return typed, and recover the SDK type with a body assertion:
+**Workaround — assert the type inside the method body instead.** An inline assertion (`local = arg #: Aws::BedrockRuntime::…`) is a Steep-only hint that rbs-inline does **not** emit into the signature. Leave the SDK param/return `untyped` in the `# @rbs` line, keep every riffer/stdlib param and return typed, and recover the SDK type with a body assertion:
 
 ```ruby
-#: (untyped) -> Riffer::Providers::TokenUsage?
+#--
+# @rbs response: untyped
+# @rbs return: Riffer::Providers::TokenUsage?
 def extract_token_usage(response)
   typed_response = response #: Aws::BedrockRuntime::Client::_ConverseResponseSuccess
   build_token_usage(typed_response.usage)   # fully type-checked against the SDK type
 end
 
 # When the return value IS the SDK object, type the return `untyped` (no body assertion needed):
-#: (Hash[Symbol, untyped]) -> untyped
+#--
+# @rbs params: Hash[Symbol, untyped]
+# @rbs return: untyped
 def execute_generate(params)
   @client.converse(**params)
 end

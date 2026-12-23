@@ -9,7 +9,7 @@ class Riffer::Config::AmazonBedrock
   attr_accessor :client #: untyped # @dynamic client, client=
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @api_token = nil
     @region = nil
@@ -17,13 +17,15 @@ class Riffer::Config::AmazonBedrock
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def api_token=(value)
     @api_token = Riffer::Helpers::Validate.optional_string(value, attribute: "api_token")
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def region=(value)
     @region = Riffer::Helpers::Validate.optional_string(value, attribute: "region")
   end

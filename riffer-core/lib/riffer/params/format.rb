@@ -42,7 +42,9 @@ module Riffer::Params::Format
   NAMES = CHECKS.keys.freeze #: Array[String]
 
   #--
-  #: (String, String) -> bool
+  # @rbs format: String
+  # @rbs value: String
+  # @rbs return: bool
   def valid?(format, value)
     CHECKS.fetch(format).call(value)
   end
@@ -50,7 +52,9 @@ module Riffer::Params::Format
   private
 
   #--
-  #: (Regexp, String) -> bool
+  # @rbs pattern: Regexp
+  # @rbs value: String
+  # @rbs return: bool
   def calendar_date?(pattern, value)
     match = pattern.match(value)
     return false unless match
@@ -60,7 +64,9 @@ module Riffer::Params::Format
   end
 
   #--
-  #: (String) { (IPAddr) -> bool } -> bool
+  # @rbs value: String
+  # @rbs &: (IPAddr) -> bool
+  # @rbs return: bool
   def ip_address?(value)
     # IPAddr also accepts a prefix (10.0.0.0/24), a zone ID (fe80::1%eth0) and
     # brackets ([::1]), none of which are part of an address.

@@ -5,7 +5,7 @@ class Riffer::Params
   attr_reader :parameters #: Array[Riffer::Params::Param] # @dynamic parameters
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @parameters = []
   end
@@ -13,7 +13,8 @@ class Riffer::Params
   # The inverse of +to_json_schema(strict: false)+. Raises Riffer::ArgumentError
   # on features outside the Params-expressible subset of JSON Schema.
   #--
-  #: (Hash[Symbol, untyped]) -> Riffer::Params
+  # @rbs schema: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Params
   def self.from_json_schema(schema)
     params = new
     properties = schema[:properties] || {}
@@ -29,24 +30,33 @@ class Riffer::Params
   end
 
   #--
-  #: (Symbol, :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  #: (Symbol, :array, of: :any_of, ?description: String?) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  #: (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  # @rbs (Symbol name, :any_of type, ?description: String?)
+  #        { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  # @rbs (Symbol name, :array type, of: :any_of, ?description: String?)
+  #        { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  # @rbs (Symbol name, Symbol type, ?description: String?, ?enum: Array[untyped]?, ?format: String?,
+  #         ?of: (Symbol | Array[untyped])?)
+  #        ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
   def required(name, type, description: nil, enum: nil, format: nil, of: nil, &)
     add_param(name, type, required: true, description: description, enum: enum, format: format, of: of, &)
   end
 
   #--
-  #: (Symbol, :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  #: (Symbol, :array, of: :any_of, ?description: String?, ?default: untyped) { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
-  #: (Symbol, Symbol, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped, ?of: (Symbol | Array[untyped])?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
+  # @rbs (Symbol name, :any_of type, ?description: String?, ?default: untyped)
+  #        { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  # @rbs (Symbol name, :array type, of: :any_of, ?description: String?, ?default: untyped)
+  #        { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
+  # @rbs (Symbol name, Symbol type, ?description: String?, ?enum: Array[untyped]?, ?format: String?, ?default: untyped,
+  #         ?of: (Symbol | Array[untyped])?)
+  #        ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
   def optional(name, type, description: nil, enum: nil, format: nil, default: nil, of: nil, &)
     add_param(name, type,
               required: false, description: description, enum: enum, format: format, default: default, of: of, &)
   end
 
   #--
-  #: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  # @rbs arguments: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def validate(arguments)
     validated = {} #: Hash[Symbol, untyped]
     errors = [] #: Array[String]
@@ -80,7 +90,8 @@ class Riffer::Params
   end
 
   #--
-  #: (?strict: bool) -> Hash[Symbol, untyped]
+  # @rbs strict: bool
+  # @rbs return: Hash[Symbol, untyped]
   def to_json_schema(strict: false)
     properties = {} #: Hash[String, untyped]
     required_params = [] #: Array[String]
@@ -105,14 +116,24 @@ class Riffer::Params
   # Without this, +dup+ shares parameters, so defining one on either copy
   # would reach the other.
   #--
-  #: (Riffer::Params) -> void
+  # @rbs source: Riffer::Params
+  # @rbs return: void
   def initialize_copy(source)
     super
     @parameters = source.parameters.map(&:dup)
   end
 
   #--
-  #: (Symbol, Symbol, required: bool, description: String?, enum: Array[untyped]?, format: String?, ?default: untyped, of: (Symbol | Array[untyped])?) ?{ (untyped) [self: untyped] -> void } -> void
+  # @rbs name: Symbol
+  # @rbs type: Symbol
+  # @rbs required: bool
+  # @rbs description: String?
+  # @rbs enum: Array[untyped]?
+  # @rbs format: String?
+  # @rbs of: (Symbol | Array[untyped])?
+  # @rbs default: untyped
+  # @rbs &: ?(untyped) [self: untyped] -> void
+  # @rbs return: void
   def add_param(name, type, required:, description:, enum:, format:, of:, default: nil, &)
     Riffer::Params::Param.validate_type!(type, "type", Riffer::Params::Param::TYPES)
     of_type, dimensions = unwrap_of(of)
@@ -143,7 +164,9 @@ class Riffer::Params
   end
 
   #--
-  #: ((Symbol | Array[untyped])?, ?Integer) -> [Symbol?, Integer]
+  # @rbs of: (Symbol | Array[untyped])?
+  # @rbs dimensions: Integer
+  # @rbs return: [Symbol?, Integer]
   def unwrap_of(of, dimensions = 1)
     return [of, dimensions] unless of.is_a?(Array)
     raise Riffer::ArgumentError, "of: must nest exactly one type, got #{of.inspect}" unless of.size == 1 && of.first
@@ -152,7 +175,11 @@ class Riffer::Params
   end
 
   #--
-  #: (Symbol, Symbol?, Array[untyped]?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
+  # @rbs type: Symbol
+  # @rbs of: Symbol?
+  # @rbs enum: Array[untyped]?
+  # @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+  # @rbs return: Riffer::Params?
   def build_nested(type, of, enum, &block)
     raise Riffer::ArgumentError, "cannot use both of: and a block" if of && block
     raise Riffer::ArgumentError, "enum: cannot be used with :object" if enum && type == :object
@@ -170,7 +197,10 @@ class Riffer::Params
   end
 
   #--
-  #: (Symbol, Array[untyped]?) ?{ (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> Array[Riffer::Params | Riffer::Params::Param]
+  # @rbs name: Symbol
+  # @rbs enum: Array[untyped]?
+  # @rbs &block: ?(Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void
+  # @rbs return: Array[Riffer::Params | Riffer::Params::Param]
   def build_variants(name, enum, &block)
     raise Riffer::ArgumentError, "enum: cannot be used with :any_of" if enum
     raise Riffer::ArgumentError, ":any_of requires a block defining its variants" unless block
@@ -183,7 +213,9 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, untyped) -> String?
+  # @rbs param: Riffer::Params::Param
+  # @rbs value: untyped
+  # @rbs return: String?
   def value_error(param, value)
     return "must be a #{param.type_name}" unless param.valid_type?(value)
 
@@ -196,7 +228,10 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, untyped, Array[String]) -> untyped
+  # @rbs param: Riffer::Params::Param
+  # @rbs value: untyped
+  # @rbs errors: Array[String]
+  # @rbs return: untyped
   def validate_nested(param, value, errors)
     if param.type == :any_of
       validate_any_of(param, value, errors)
@@ -214,7 +249,10 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, Hash[Symbol, untyped], Array[String]) -> Hash[Symbol, untyped]
+  # @rbs param: Riffer::Params::Param
+  # @rbs value: Hash[Symbol, untyped]
+  # @rbs errors: Array[String]
+  # @rbs return: Hash[Symbol, untyped]
   def validate_nested_hash(param, value, errors)
     nested = param.nested_params
     return value unless nested
@@ -228,7 +266,11 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, untyped, Array[String], ?String) -> untyped
+  # @rbs param: Riffer::Params::Param
+  # @rbs value: untyped
+  # @rbs errors: Array[String]
+  # @rbs path: String
+  # @rbs return: untyped
   def validate_any_of(param, value, errors, path = param.name.to_s)
     variants = param.variants
     return value unless variants
@@ -266,7 +308,10 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, Array[untyped], Array[String]) -> Array[untyped]
+  # @rbs param: Riffer::Params::Param
+  # @rbs value: Array[untyped]
+  # @rbs errors: Array[String]
+  # @rbs return: Array[untyped]
   def validate_array_of_variants(param, value, errors)
     variants = param.variants
     return value unless variants
@@ -285,7 +330,10 @@ class Riffer::Params
   # Validation drops keys a Params doesn't declare, at any depth, so they are
   # the keys in the input that are missing from the output.
   #--
-  #: (untyped, untyped, ?String?) -> Array[String]
+  # @rbs value: untyped
+  # @rbs validated: untyped
+  # @rbs path: String?
+  # @rbs return: Array[String]
   def undeclared_keys(value, validated, path = nil)
     case value
     when Hash
@@ -301,7 +349,10 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, Array[untyped], Array[String]) -> Array[untyped]
+  # @rbs param: Riffer::Params::Param
+  # @rbs value: Array[untyped]
+  # @rbs errors: Array[String]
+  # @rbs return: Array[untyped]
   def validate_nested_array_of_objects(param, value, errors)
     nested = param.nested_params
     return value unless nested
@@ -321,7 +372,12 @@ class Riffer::Params
   end
 
   #--
-  #: (Riffer::Params::Param, Array[untyped], Array[String], ?String, ?Integer) -> Array[untyped]
+  # @rbs param: Riffer::Params::Param
+  # @rbs value: Array[untyped]
+  # @rbs errors: Array[String]
+  # @rbs path: String
+  # @rbs dimensions: Integer
+  # @rbs return: Array[untyped]
   def validate_typed_array(param, value, errors, path = param.name.to_s, dimensions = param.dimensions)
     item_type = param.item_type
     return value unless item_type
@@ -356,7 +412,9 @@ class Riffer::Params
   end
 
   #--
-  #: (Symbol, untyped) -> untyped
+  # @rbs type: Symbol
+  # @rbs value: untyped
+  # @rbs return: untyped
   def coerce_value(type, value)
     # JSON Schema "number" accepts integers; callers shouldn't get a type that
     # depends on whether the model wrote a decimal point.

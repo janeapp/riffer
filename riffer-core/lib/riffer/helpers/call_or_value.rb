@@ -5,7 +5,10 @@ module Riffer::Helpers::CallOrValue
   extend self
 
   #--
-  #: (untyped, ?context: untyped, ?default: untyped) -> untyped
+  # @rbs thing: untyped
+  # @rbs context: untyped
+  # @rbs default: untyped
+  # @rbs return: untyped
   def resolve(thing, context: nil, default: nil)
     return default if thing.nil?
     return thing unless thing.is_a?(Proc)

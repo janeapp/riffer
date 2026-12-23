@@ -3,7 +3,8 @@
 
 class Riffer::Messages::System < Riffer::Messages::Base
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::System)) -> Riffer::Messages::System
+  # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::System
+  # @rbs return: Riffer::Messages::System
   def self.from_hash(msg)
     return msg if msg.is_a?(Riffer::Messages::System)
 
@@ -12,13 +13,14 @@ class Riffer::Messages::System < Riffer::Messages::Base
   end
 
   #--
-  #: () -> Symbol
+  # @rbs return: Symbol
   def role
     :system
   end
 
   #--
-  #: (Riffer::Messages::System) -> Riffer::Messages::System
+  # @rbs other: Riffer::Messages::System
+  # @rbs return: Riffer::Messages::System
   def +(other)
     self.class.new("#{content}\n\n#{other.content}")
   end

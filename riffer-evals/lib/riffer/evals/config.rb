@@ -6,14 +6,15 @@ class Riffer::Evals::Config
   attr_accessor :judge_structured_output_strategy #: Symbol # @dynamic judge_structured_output_strategy, judge_structured_output_strategy=
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @judge_model = nil
     @judge_structured_output_strategy = :native
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def judge_model=(value)
     @judge_model = value.nil? ? nil : validate_model_id(value)
   end
@@ -21,7 +22,8 @@ class Riffer::Evals::Config
   private
 
   #--
-  #: (untyped) -> String
+  # @rbs value: untyped
+  # @rbs return: String
   def validate_model_id(value)
     segments = value.to_s.split("/", 2)
     valid = value.is_a?(String) && segments.length == 2 && segments.none? { |segment| segment.strip.empty? }

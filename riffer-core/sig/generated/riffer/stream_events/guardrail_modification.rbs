@@ -4,22 +4,24 @@ class Riffer::StreamEvents::GuardrailModification < Riffer::StreamEvents::Base
   attr_reader modification: Riffer::Guardrails::Modification
 
   # --
-  # : (Riffer::Guardrails::Modification, ?role: Symbol) -> void
-  def initialize: (Riffer::Guardrails::Modification, ?role: Symbol) -> void
+  #  @rbs modification: Riffer::Guardrails::Modification
+  #  @rbs role: Symbol
+  #  @rbs return: void
+  def initialize: (Riffer::Guardrails::Modification modification, ?role: Symbol) -> void
 
   # --
-  # : () -> singleton(Riffer::Guardrail)
+  #  @rbs return: singleton(Riffer::Guardrail)
   def guardrail: () -> singleton(Riffer::Guardrail)
 
   # --
-  # : () -> Symbol
+  #  @rbs return: Symbol
   def phase: () -> Symbol
 
   # --
-  # : () -> Array[Integer]
+  #  @rbs return: Array[Integer]
   def message_indices: () -> Array[Integer]
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

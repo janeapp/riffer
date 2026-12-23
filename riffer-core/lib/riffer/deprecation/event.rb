@@ -9,7 +9,10 @@ class Riffer::Deprecation::Event
   attr_reader :location #: String? # @dynamic location
 
   #--
-  #: (id: Symbol, message: String, location: String?) -> void
+  # @rbs id: Symbol
+  # @rbs message: String
+  # @rbs location: String?
+  # @rbs return: void
   def initialize(id:, message:, location:)
     @id = id
     @message = message
@@ -17,7 +20,7 @@ class Riffer::Deprecation::Event
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def to_s
     text = "riffer: [#{id}] #{message}"
     location ? "#{text} Called from #{location}." : text

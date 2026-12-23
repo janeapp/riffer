@@ -10,36 +10,54 @@ class Riffer::Guardrails::Runner
   attr_reader tags: Hash[String, String]
 
   # --
-  # : (Array[Hash[Symbol, untyped]], phase: Symbol, ?context: untyped, ?tags: Hash[String, String]) -> void
-  def initialize: (Array[Hash[Symbol, untyped]], phase: Symbol, ?context: untyped, ?tags: Hash[String, String]) -> void
+  #  @rbs guardrail_configs: Array[Hash[Symbol, untyped]]
+  #  @rbs phase: Symbol
+  #  @rbs context: untyped
+  #  @rbs tags: Hash[String, String]
+  #  @rbs return: void
+  def initialize: (Array[Hash[Symbol, untyped]] guardrail_configs, phase: Symbol, ?context: untyped, ?tags: Hash[String, String]) -> void
 
   # --
-  # : (untyped, ?messages: Array[Riffer::Messages::Base]?) -> [untyped, Riffer::Guardrails::Tripwire?, Array[Riffer::Guardrails::Modification]]
-  def run: (untyped, ?messages: Array[Riffer::Messages::Base]?) -> [ untyped, Riffer::Guardrails::Tripwire?, Array[Riffer::Guardrails::Modification] ]
+  #  @rbs data: untyped
+  #  @rbs messages: Array[Riffer::Messages::Base]?
+  #  @rbs return: [untyped, Riffer::Guardrails::Tripwire?, Array[Riffer::Guardrails::Modification]]
+  def run: (untyped data, ?messages: Array[Riffer::Messages::Base]?) -> [ untyped, Riffer::Guardrails::Tripwire?, Array[Riffer::Guardrails::Modification] ]
 
   private
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Guardrail
-  def instantiate_guardrail: (Hash[Symbol, untyped]) -> Riffer::Guardrail
+  #  @rbs config: Hash[Symbol, untyped]
+  #  @rbs return: Riffer::Guardrail
+  def instantiate_guardrail: (Hash[Symbol, untyped] config) -> Riffer::Guardrail
 
   # --
-  # : (untyped, untyped) -> Array[Integer]
-  def detect_changed_indices: (untyped, untyped) -> Array[Integer]
+  #  @rbs old_data: untyped
+  #  @rbs new_data: untyped
+  #  @rbs return: Array[Integer]
+  def detect_changed_indices: (untyped old_data, untyped new_data) -> Array[Integer]
 
   # --
-  # : (Riffer::Guardrail, untyped, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
-  def execute_guardrail: (Riffer::Guardrail, untyped, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
+  #  @rbs guardrail: Riffer::Guardrail
+  #  @rbs data: untyped
+  #  @rbs messages: Array[Riffer::Messages::Base]?
+  #  @rbs return: Riffer::Guardrails::Result
+  def execute_guardrail: (Riffer::Guardrail guardrail, untyped data, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
 
   # --
-  # : (Riffer::Guardrail, untyped, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
-  def run_guardrail_phase: (Riffer::Guardrail, untyped, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
+  #  @rbs guardrail: Riffer::Guardrail
+  #  @rbs data: untyped
+  #  @rbs messages: Array[Riffer::Messages::Base]?
+  #  @rbs return: Riffer::Guardrails::Result
+  def run_guardrail_phase: (Riffer::Guardrail guardrail, untyped data, messages: Array[Riffer::Messages::Base]?) -> Riffer::Guardrails::Result
 
   # --
-  # : (Riffer::Guardrail) -> Hash[String, untyped]
-  def guardrail_span_attributes: (Riffer::Guardrail) -> Hash[String, untyped]
+  #  @rbs guardrail: Riffer::Guardrail
+  #  @rbs return: Hash[String, untyped]
+  def guardrail_span_attributes: (Riffer::Guardrail guardrail) -> Hash[String, untyped]
 
   # --
-  # : ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Guardrails::Result) -> void
-  def record_guardrail_outcome: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span, Riffer::Guardrails::Result) -> void
+  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  #  @rbs result: Riffer::Guardrails::Result
+  #  @rbs return: void
+  def record_guardrail_outcome: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Riffer::Guardrails::Result result) -> void
 end

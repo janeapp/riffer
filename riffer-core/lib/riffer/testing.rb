@@ -10,25 +10,31 @@ module Riffer::Testing
   private_constant :CONST_NAME_PATTERN
 
   #--
-  #: (?(String | Symbol)?, ?base: singleton(Riffer::Agent)) ?{ () [self: singleton(Riffer::Agent)] -> void } -> singleton(Riffer::Agent)
+  # @rbs name: (String | Symbol)?
+  # @rbs base: singleton(Riffer::Agent)
+  # @rbs &body: ?() [self: singleton(Riffer::Agent)] -> void
+  # @rbs return: singleton(Riffer::Agent)
   def stub_agent(name = nil, base: Riffer::Agent, &body)
     build_stub(name, base: base, &body) #: singleton(Riffer::Agent)
   end
 
   #--
-  #: (?(String | Symbol)?, ?base: singleton(Riffer::Tool)) ?{ () [self: singleton(Riffer::Tool)] -> void } -> singleton(Riffer::Tool)
+  # @rbs name: (String | Symbol)?
+  # @rbs base: singleton(Riffer::Tool)
+  # @rbs &body: ?() [self: singleton(Riffer::Tool)] -> void
+  # @rbs return: singleton(Riffer::Tool)
   def stub_tool(name = nil, base: Riffer::Tool, &body)
     build_stub(name, base: base, &body) #: singleton(Riffer::Tool)
   end
 
   #--
-  #: [T] () { () -> T } -> T
+  # @rbs [T] () { () -> T } -> T
   def allow_deprecations(&)
     Riffer::Deprecation.allow(&)
   end
 
   #--
-  #: () -> void
+  # @rbs return: void
   def reset!
     tracked = Riffer::Testing.registrations
     tracked.reverse_each do |stub, const_name|
@@ -40,7 +46,7 @@ module Riffer::Testing
   end
 
   #--
-  #: () -> Array[[Class, String?]]
+  # @rbs return: Array[[Class, String?]]
   def self.registrations # :nodoc:
     # Lives on the module rather than the caller so an including test case and
     # a direct <tt>Riffer::Testing.stub_*</tt> call share one list. Not
@@ -51,7 +57,10 @@ module Riffer::Testing
   private
 
   #--
-  #: ((String | Symbol)?, base: Class) ?{ () [self: untyped] -> void } -> Class
+  # @rbs name: (String | Symbol)?
+  # @rbs base: Class
+  # @rbs &body: ?() [self: untyped] -> void
+  # @rbs return: Class
   def build_stub(name, base:, &body)
     const_name = validate_const_name(name)
     stub = Class.new(base)
@@ -74,7 +83,8 @@ module Riffer::Testing
   end
 
   #--
-  #: ((String | Symbol)?) -> String?
+  # @rbs name: (String | Symbol)?
+  # @rbs return: String?
   def validate_const_name(name)
     return nil if name.nil?
 
@@ -92,7 +102,9 @@ module Riffer::Testing
   end
 
   #--
-  #: (String, Class) -> void
+  # @rbs const_name: String
+  # @rbs stub: Class
+  # @rbs return: void
   def remove_stub_const(const_name, stub)
     # A test may have removed or replaced the constant itself, so never clobber
     # one that no longer points at the stub.

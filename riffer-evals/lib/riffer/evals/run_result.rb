@@ -5,13 +5,14 @@ class Riffer::Evals::RunResult
   attr_reader :scenario_results #: Array[Riffer::Evals::ScenarioResult] # @dynamic scenario_results
 
   #--
-  #: (scenario_results: Array[Riffer::Evals::ScenarioResult]) -> void
+  # @rbs scenario_results: Array[Riffer::Evals::ScenarioResult]
+  # @rbs return: void
   def initialize(scenario_results:)
     @scenario_results = scenario_results
   end
 
   #--
-  #: () -> Hash[singleton(Riffer::Evals::Evaluator), Float]
+  # @rbs return: Hash[singleton(Riffer::Evals::Evaluator), Float]
   def scores
     return {} if scenario_results.empty?
 
@@ -32,19 +33,19 @@ class Riffer::Evals::RunResult
   end
 
   #--
-  #: () -> Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage
     scenario_results.filter_map(&:token_usage).reduce(:+)
   end
 
   #--
-  #: () -> Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Providers::TokenUsage?
   def evaluator_token_usage
     scenario_results.filter_map(&:evaluator_token_usage).reduce(:+)
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
       scores: scores.transform_keys(&:name),

@@ -15,143 +15,195 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # Each vendor resolves and decrypts only the reasoning items it produced, so its parts carry its own format and
   # another vendor's are never replayed to it.
   # --
-  # : () -> String
+  # @rbs return: String
   def reasoning_format: () -> String
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def native_deferred_tools?: () -> bool
 
   # --
-  # : (String) -> Hash[Symbol, untyped]
-  def reasoning_params: (String) -> Hash[Symbol, untyped]
+  #  @rbs effort: String
+  #  @rbs return: Hash[Symbol, untyped]
+  def reasoning_params: (String effort) -> Hash[Symbol, untyped]
 
   # --
-  # : (untyped) -> Hash[Symbol, untyped]
-  def web_search_tool: (untyped) -> Hash[Symbol, untyped]
+  #  @rbs (untyped _web_search) -> Hash[Symbol, untyped]
+  def web_search_tool: (untyped _web_search) -> Hash[Symbol, untyped]
 
   # Relative to the client's base URL.
   # --
-  # : (String?, stream: bool) -> String
-  def responses_path: (String?, stream: bool) -> String
+  # @rbs (String? _model, stream: bool) -> String
+  def responses_path: (String? _model, stream: bool) -> String
 
   # --
-  # : (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base], String?, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs model: String?
+  #  @rbs options: Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
+  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
-  def build_token_usage: (Hash[Symbol, untyped]) -> Riffer::Providers::TokenUsage
+  #  @rbs usage: Hash[Symbol, untyped]
+  #  @rbs return: Riffer::Providers::TokenUsage
+  def build_token_usage: (Hash[Symbol, untyped] usage) -> Riffer::Providers::TokenUsage
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
 
   # --
-  # : (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
-  def build_finish_reason: (Hash[Symbol, untyped]) -> Riffer::Providers::FinishReason?
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Riffer::Providers::FinishReason?
+  def build_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
 
   # --
-  # : (Hash[Symbol, untyped], String) -> String?
-  def finish_detail: (Hash[Symbol, untyped], String) -> String?
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs status: String
+  #  @rbs return: String?
+  def finish_detail: (Hash[Symbol, untyped] response, String status) -> String?
 
   # --
-  # : (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
-  def output_items: (Hash[Symbol, untyped]) -> Array[Hash[Symbol, untyped]]
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def output_items: (Hash[Symbol, untyped] response) -> Array[Hash[Symbol, untyped]]
 
   # --
-  # : (Hash[Symbol, untyped]) -> String
-  def extract_content: (Hash[Symbol, untyped]) -> String
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: String
+  def extract_content: (Hash[Symbol, untyped] response) -> String
 
   # --
-  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ToolCall]
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ToolCall]
 
   # --
-  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  #  @rbs response: Hash[Symbol, untyped]
+  #  @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # The trailing +:encrypted+ part is always present, even without a payload, so the item's id
   # survives for replay: with +store+ on, OpenAI resolves the item from the id alone.
   # --
-  # : (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def build_reasoning_parts: (Hash[Symbol, untyped]) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs item: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def build_reasoning_parts: (Hash[Symbol, untyped] item) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # --
-  # : (type: Symbol, id: String, ?text: String?, ?data: String?) -> Riffer::Messages::Assistant::ReasoningPart
+  #  @rbs type: Symbol
+  #  @rbs id: String
+  #  @rbs text: String?
+  #  @rbs data: String?
+  #  @rbs return: Riffer::Messages::Assistant::ReasoningPart
   def build_reasoning_part: (type: Symbol, id: String, ?text: String?, ?data: String?) -> Riffer::Messages::Assistant::ReasoningPart
 
   # --
-  # : (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
-  def execute_stream: (Hash[Symbol, untyped], Riffer::Providers::_EventSink) -> void
+  #  @rbs params: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
 
   # --
-  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_stream_event: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: Hash[Symbol, untyped]
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_stream_event: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped]) -> void
-  def handle_output_item_added_function_call: (Hash[Symbol, untyped], state: Hash[Symbol, untyped]) -> void
+  #  @rbs event: Hash[Symbol, untyped]
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs return: void
+  def handle_output_item_added_function_call: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped]) -> void
 
   # --
-  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_text_delta: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: Hash[Symbol, untyped]
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_output_text_delta: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_function_call_arguments_delta: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: Hash[Symbol, untyped]
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_function_call_arguments_delta: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs item: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_output_item_done: (Hash[Symbol, untyped] item, yielder: Riffer::Providers::_EventSink) -> void
 
   # Emitted from the finished item rather than function_call_arguments.done, because only the
   # item's status marks a call cut off by max_output_tokens, whose arguments can't be run.
   # --
-  # : (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_function_call: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  # @rbs item: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
+  def handle_output_item_done_function_call: (Hash[Symbol, untyped] item, yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_response_finished: (Hash[Symbol, untyped], state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs event: Hash[Symbol, untyped]
+  #  @rbs state: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_response_finished: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
-  def handle_output_item_done_web_search: (Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  #  @rbs item: Hash[Symbol, untyped]
+  #  @rbs yielder: Riffer::Providers::_EventSink
+  #  @rbs return: void
+  def handle_output_item_done_web_search: (Hash[Symbol, untyped] item, yielder: Riffer::Providers::_EventSink) -> void
 
   # --
-  # : (Array[Riffer::Messages::Base], deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
-  def convert_messages_to_openai_format: (Array[Riffer::Messages::Base], deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
+  #  @rbs messages: Array[Riffer::Messages::Base]
+  #  @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def convert_messages_to_openai_format: (Array[Riffer::Messages::Base] messages, deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
 
   # --
-  # : (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[singleton(Riffer::Tool)]
-  def loaded_deferred_tools: (Riffer::Messages::Tool, Array[singleton(Riffer::Tool)]) -> Array[singleton(Riffer::Tool)]
+  #  @rbs message: Riffer::Messages::Tool
+  #  @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  #  @rbs return: Array[singleton(Riffer::Tool)]
+  def loaded_deferred_tools: (Riffer::Messages::Tool message, Array[singleton(Riffer::Tool)] deferred_tools) -> Array[singleton(Riffer::Tool)]
 
   # --
-  # : (Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
-  def convert_additional_tools_to_openai_format: (Array[singleton(Riffer::Tool)]) -> Hash[Symbol, untyped]
+  #  @rbs tools: Array[singleton(Riffer::Tool)]
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_additional_tools_to_openai_format: (Array[singleton(Riffer::Tool)] tools) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::Assistant, deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
-  def convert_assistant_to_openai_format: (Riffer::Messages::Assistant, deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
+  #  @rbs message: Riffer::Messages::Assistant
+  #  @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def convert_assistant_to_openai_format: (Riffer::Messages::Assistant message, deferred_tools: Array[singleton(Riffer::Tool)]) -> Array[Hash[Symbol, untyped]]
 
   # --
-  # : (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Array[Hash[Symbol, untyped]]
-  def convert_reasoning_to_openai_format: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Array[Hash[Symbol, untyped]]
+  #  @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def convert_reasoning_to_openai_format: (Array[Riffer::Messages::Assistant::ReasoningPart] reasoning) -> Array[Hash[Symbol, untyped]]
 
   # --
-  # : (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
-  def convert_reasoning_item_to_openai_format: (Array[Riffer::Messages::Assistant::ReasoningPart]) -> Hash[Symbol, untyped]
+  #  @rbs parts: Array[Riffer::Messages::Assistant::ReasoningPart]
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_reasoning_item_to_openai_format: (Array[Riffer::Messages::Assistant::ReasoningPart] parts) -> Hash[Symbol, untyped]
 
   # --
-  # : (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
-  def convert_file_part_to_openai_format: (Riffer::Messages::User::FilePart) -> Hash[Symbol, untyped]
+  #  @rbs file: Riffer::Messages::User::FilePart
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_file_part_to_openai_format: (Riffer::Messages::User::FilePart file) -> Hash[Symbol, untyped]
 
   # --
-  # : (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
-  def convert_tool_to_openai_format: (singleton(Riffer::Tool)) -> Hash[Symbol, untyped]
+  #  @rbs tool: singleton(Riffer::Tool)
+  #  @rbs return: Hash[Symbol, untyped]
+  def convert_tool_to_openai_format: (singleton(Riffer::Tool) tool) -> Hash[Symbol, untyped]
 end

@@ -11,7 +11,8 @@ module Riffer::Tracing # :nodoc: all
   SCHEMA_URL = "https://opentelemetry.io/schemas/1.37.0" #: String
 
   #--
-  #: [R] (String, ?attributes: Hash[String, untyped]?, ?kind: Symbol) { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
+  # @rbs [R] (String name, ?attributes: Hash[String, untyped]?, ?kind: Symbol)
+  #        { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
   def in_span(name, attributes: nil, kind: :internal, &)
     return NoOp.in_span(name, &) unless Riffer.config.tracing.enabled
 
@@ -20,7 +21,7 @@ module Riffer::Tracing # :nodoc: all
 
   # For re-attachment across fiber or thread boundaries.
   #--
-  #: () -> untyped
+  # @rbs return: untyped
   def current_context
     return NoOp.current_context unless Riffer.config.tracing.enabled
 
@@ -29,7 +30,7 @@ module Riffer::Tracing # :nodoc: all
 
   # +nil+ passes through so captures taken while tracing was off stay harmless.
   #--
-  #: [R] (untyped) { () -> R } -> R
+  # @rbs [R] (untyped context) { () -> R } -> R
   def with_context(context, &)
     return NoOp.with_context(context, &) unless Riffer.config.tracing.enabled
 
@@ -37,7 +38,9 @@ module Riffer::Tracing # :nodoc: all
   end
 
   #--
-  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Providers::TokenUsage?) -> void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs usage: Riffer::Providers::TokenUsage?
+  # @rbs return: void
   def record_usage(span, usage)
     return unless usage
 
@@ -51,7 +54,7 @@ module Riffer::Tracing # :nodoc: all
   private
 
   #--
-  #: () -> untyped
+  # @rbs return: untyped
   def backend
     Riffer.config.tracing.backend || NoOp
   end

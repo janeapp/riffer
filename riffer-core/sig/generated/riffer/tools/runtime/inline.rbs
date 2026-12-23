@@ -2,6 +2,6 @@
 
 class Riffer::Tools::Runtime::Inline < Riffer::Tools::Runtime
   # --
-  # : () -> void
+  #  @rbs return: void
   def initialize: () -> void
 end

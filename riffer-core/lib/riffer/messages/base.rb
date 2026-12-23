@@ -5,7 +5,8 @@ require "securerandom"
 
 class Riffer::Messages::Base
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Base)) -> Riffer::Messages::Base
+  # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Base
+  # @rbs return: Riffer::Messages::Base
   def self.from_hash(msg)
     return msg if msg.is_a?(Riffer::Messages::Base)
 
@@ -25,14 +26,16 @@ class Riffer::Messages::Base
   attr_reader :id #: String? # @dynamic id
 
   #--
-  #: (String, ?id: String?) -> void
+  # @rbs content: String
+  # @rbs id: String?
+  # @rbs return: void
   def initialize(content, id: nil)
     @content = content
     @id = id || generate_id
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content }
     hash[:id] = id if id
@@ -40,26 +43,28 @@ class Riffer::Messages::Base
   end
 
   #--
-  #: () -> Symbol
+  # @rbs return: Symbol
   def role
     raise NotImplementedError, "Subclasses must implement #role"
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def has_tool_calls?
     false
   end
 
   #--
-  #: (untyped) -> Riffer::Messages::Base
+  # @rbs other: untyped
+  # @rbs return: Riffer::Messages::Base
   def +(other)
     raise NotImplementedError, "Subclasses must implement #+"
   end
 
   private
 
-  #: () -> String?
+  #--
+  # @rbs return: String?
   def generate_id
     case Riffer.config.message_id_strategy
     when :uuid then SecureRandom.uuid

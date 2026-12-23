@@ -11,7 +11,11 @@ class Riffer::Catalog::Rates
   attr_reader :cache_write #: Float? # @dynamic cache_write
 
   #--
-  #: (input: untyped, output: untyped, ?cache_read: untyped, ?cache_write: untyped) -> void
+  # @rbs input: untyped
+  # @rbs output: untyped
+  # @rbs cache_read: untyped
+  # @rbs cache_write: untyped
+  # @rbs return: void
   def initialize(input:, output:, cache_read: nil, cache_write: nil)
     @input = coerce_rate(input, "input")
     @output = coerce_rate(output, "output")
@@ -20,7 +24,11 @@ class Riffer::Catalog::Rates
   end
 
   #--
-  #: (input_tokens: Integer, output_tokens: Integer, ?cache_read_tokens: Integer?, ?cache_write_tokens: Integer?) -> Float
+  # @rbs input_tokens: Integer
+  # @rbs output_tokens: Integer
+  # @rbs cache_read_tokens: Integer?
+  # @rbs cache_write_tokens: Integer?
+  # @rbs return: Float
   def cost_for(input_tokens:, output_tokens:, cache_read_tokens: nil, cache_write_tokens: nil)
     read = cache_read_tokens || 0
     write = cache_write_tokens || 0
@@ -37,7 +45,9 @@ class Riffer::Catalog::Rates
   private
 
   #--
-  #: (untyped, String) -> Float
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: Float
   def coerce_rate(value, attribute)
     number = value
     float = value.is_a?(Numeric) ? number.to_f : nil #: Float?

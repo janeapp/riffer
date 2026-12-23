@@ -3,7 +3,8 @@
 
 class Riffer::Skills::MarkdownAdapter < Riffer::Skills::Adapter
   #--
-  #: (Array[Riffer::Skills::Frontmatter]) -> String
+  # @rbs skills: Array[Riffer::Skills::Frontmatter]
+  # @rbs return: String
   def render_catalog(skills)
     lines = [] #: Array[String]
     lines << "## Available Skills"
@@ -19,7 +20,8 @@ class Riffer::Skills::MarkdownAdapter < Riffer::Skills::Adapter
   private
 
   #--
-  #: (String) -> String
+  # @rbs description: String
+  # @rbs return: String
   def single_line(description)
     # A multi-line (block scalar) description must stay within its `-` list
     # item; continuation lines at column 0 would read as top-level prompt text

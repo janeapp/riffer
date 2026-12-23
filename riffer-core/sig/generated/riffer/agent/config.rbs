@@ -38,75 +38,89 @@ class Riffer::Agent::Config
   attr_reader guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]
 
   # --
-  # : (
-  #     ?identifier: String?,
-  #     ?model: (String | Proc)?,
-  #     ?instructions: (String | Proc)?,
-  #     ?model_options: Hash[Symbol, untyped],
-  #     ?structured_output: Riffer::Params?,
-  #     ?structured_output_strategy: Symbol,
-  #     ?max_steps: Numeric?,
-  #     ?reasoning: (Symbol | String)?,
-  #     ?tools_config: (Array[singleton(Riffer::Tool)] | Proc)?,
-  #     ?deferred_tools_config: (Array[singleton(Riffer::Tool)] | Proc)?,
-  #     ?deferred_tools_strategy: Symbol,
-  #     ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?,
-  #     ?skills_config: Riffer::Skills::Config?,
-  #     ?guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]
-  #   ) -> void
+  #  @rbs identifier: String?
+  #  @rbs model: (String | Proc)?
+  #  @rbs instructions: (String | Proc)?
+  #  @rbs model_options: Hash[Symbol, untyped]
+  #  @rbs structured_output: Riffer::Params?
+  #  @rbs structured_output_strategy: Symbol
+  #  @rbs max_steps: Numeric?
+  #  @rbs reasoning: (Symbol | String)?
+  #  @rbs tools_config: (Array[singleton(Riffer::Tool)] | Proc)?
+  #  @rbs deferred_tools_config: (Array[singleton(Riffer::Tool)] | Proc)?
+  #  @rbs deferred_tools_strategy: Symbol
+  #  @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  #  @rbs skills_config: Riffer::Skills::Config?
+  #  @rbs guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]
+  #  @rbs return: void
   def initialize: (?identifier: String?, ?model: (String | Proc)?, ?instructions: (String | Proc)?, ?model_options: Hash[Symbol, untyped], ?structured_output: Riffer::Params?, ?structured_output_strategy: Symbol, ?max_steps: Numeric?, ?reasoning: (Symbol | String)?, ?tools_config: (Array[singleton(Riffer::Tool)] | Proc)?, ?deferred_tools_config: (Array[singleton(Riffer::Tool)] | Proc)?, ?deferred_tools_strategy: Symbol, ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, ?skills_config: Riffer::Skills::Config?, ?guardrails: Hash[Symbol, Array[Hash[Symbol, untyped]]]) -> void
 
   # --
-  # : (untyped) -> String?
-  def identifier=: (untyped) -> String?
+  #  @rbs value: untyped
+  #  @rbs return: String?
+  def identifier=: (untyped value) -> String?
 
   # --
-  # : (Riffer::Params?) -> Riffer::Params?
-  def structured_output=: (Riffer::Params?) -> Riffer::Params?
+  #  @rbs value: Riffer::Params?
+  #  @rbs return: Riffer::Params?
+  def structured_output=: (Riffer::Params? value) -> Riffer::Params?
 
   # --
-  # : (Symbol) -> Symbol
-  def structured_output_strategy=: (Symbol) -> Symbol
+  #  @rbs value: Symbol
+  #  @rbs return: Symbol
+  def structured_output_strategy=: (Symbol value) -> Symbol
 
   # --
-  # : (Symbol) -> Symbol
-  def deferred_tools_strategy=: (Symbol) -> Symbol
+  #  @rbs value: Symbol
+  #  @rbs return: Symbol
+  def deferred_tools_strategy=: (Symbol value) -> Symbol
 
   # --
-  # : ((Symbol | String)?) -> Symbol?
-  def reasoning=: ((Symbol | String)?) -> Symbol?
+  #  @rbs value: (Symbol | String)?
+  #  @rbs return: Symbol?
+  def reasoning=: ((Symbol | String)? value) -> Symbol?
 
   # --
-  # : () -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
+  #  @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   def tool_runtime: () -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
 
   # --
-  # : ((singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)) -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
-  def tool_runtime=: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc) -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
+  #  @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
+  #  @rbs return: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
+  def tool_runtime=: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc value) -> (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)
 
   # --
-  # : ((String | Proc)?) -> (String | Proc)?
-  def model=: ((String | Proc)?) -> (String | Proc)?
+  #  @rbs value: (String | Proc)?
+  #  @rbs return: (String | Proc)?
+  def model=: ((String | Proc)? value) -> (String | Proc)?
 
   # --
-  # : ((String | Proc)?) -> (String | Proc)?
-  def instructions=: ((String | Proc)?) -> (String | Proc)?
+  #  @rbs value: (String | Proc)?
+  #  @rbs return: (String | Proc)?
+  def instructions=: ((String | Proc)? value) -> (String | Proc)?
 
   # --
-  # : (Symbol, klass: singleton(Riffer::Guardrail), ?options: Hash[Symbol, untyped]) -> void
-  def add_guardrail: (Symbol, klass: singleton(Riffer::Guardrail), ?options: Hash[Symbol, untyped]) -> void
+  #  @rbs phase: Symbol
+  #  @rbs klass: singleton(Riffer::Guardrail)
+  #  @rbs options: Hash[Symbol, untyped]
+  #  @rbs return: void
+  def add_guardrail: (Symbol phase, klass: singleton(Riffer::Guardrail), ?options: Hash[Symbol, untyped]) -> void
 
   # --
-  # : (Symbol) -> Array[Hash[Symbol, untyped]]
-  def guardrails_for: (Symbol) -> Array[Hash[Symbol, untyped]]
+  #  @rbs phase: Symbol
+  #  @rbs return: Array[Hash[Symbol, untyped]]
+  def guardrails_for: (Symbol phase) -> Array[Hash[Symbol, untyped]]
 
   private
 
   # --
-  # : (Riffer::Agent::Config) -> void
-  def initialize_copy: (Riffer::Agent::Config) -> void
+  #  @rbs source: Riffer::Agent::Config
+  #  @rbs return: void
+  def initialize_copy: (Riffer::Agent::Config source) -> void
 
   # --
-  # : (untyped, String) -> void
-  def validate_string_or_proc!: (untyped, String) -> void
+  #  @rbs value: untyped
+  #  @rbs name: String
+  #  @rbs return: void
+  def validate_string_or_proc!: (untyped value, String name) -> void
 end

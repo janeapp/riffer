@@ -7,13 +7,15 @@ module Riffer::Agent::StructuredOutput::Parser
   extend self
 
   #--
-  #: (String) -> Hash[Symbol, untyped]?
+  # @rbs content: String
+  # @rbs return: Hash[Symbol, untyped]?
   def parse(content)
     extract(content)&.last
   end
 
   #--
-  #: (String) -> [String, Hash[Symbol, untyped]]?
+  # @rbs content: String
+  # @rbs return: [String, Hash[Symbol, untyped]]?
   def extract(content)
     parsed = parse_object(content)
     return [content, parsed] if parsed
@@ -24,7 +26,8 @@ module Riffer::Agent::StructuredOutput::Parser
   private
 
   #--
-  #: (String) -> [String, Hash[Symbol, untyped]]?
+  # @rbs content: String
+  # @rbs return: [String, Hash[Symbol, untyped]]?
   def outermost_object(content)
     start = content.index("{")
     stop = content.rindex("}")
@@ -36,7 +39,8 @@ module Riffer::Agent::StructuredOutput::Parser
   end
 
   #--
-  #: (String) -> Hash[Symbol, untyped]?
+  # @rbs json: String
+  # @rbs return: Hash[Symbol, untyped]?
   def parse_object(json)
     parsed = JSON.parse(json, symbolize_names: true)
     parsed if parsed.is_a?(Hash)

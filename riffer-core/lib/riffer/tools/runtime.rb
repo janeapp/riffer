@@ -7,7 +7,8 @@ class Riffer::Tools::Runtime
   # @rbs @runner: Riffer::Runner
 
   #--
-  #: (runner: Riffer::Runner) -> void
+  # @rbs runner: Riffer::Runner
+  # @rbs return: void
   def initialize(runner:)
     if instance_of?(Riffer::Tools::Runtime)
       raise NotImplementedError,
@@ -18,7 +19,13 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Array[Riffer::Messages::Assistant::ToolCall], tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?, ?tags: Hash[String, String], ?on_event: (^(Riffer::StreamEvents::Base) -> void)?) -> Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
+  # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs assistant_message: Riffer::Messages::Assistant?
+  # @rbs tags: Hash[String, String]
+  # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
+  # @rbs return: Array[[Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]]
   def execute(tool_calls, tools:, context:, assistant_message: nil, tags: {}, on_event: nil)
     # Each Runner worker runs in its own thread/fiber, where the OTEL context
     # starts empty — capture here so the execute_tool span parents correctly.
@@ -41,7 +48,9 @@ class Riffer::Tools::Runtime
 
   # Overrides must +yield+ and return its Response.
   #--
-  #: (Riffer::Messages::Assistant::ToolCall, context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) { () -> Riffer::Tools::Response } -> Riffer::Tools::Response
+  # @rbs (Riffer::Messages::Assistant::ToolCall _tool_call, context: Riffer::Agent::Context?,
+  #         ?assistant_message: Riffer::Messages::Assistant?)
+  #        { () -> Riffer::Tools::Response } -> Riffer::Tools::Response
   def around_tool_call(_tool_call, context:, assistant_message: nil)
     yield
   end
@@ -49,7 +58,8 @@ class Riffer::Tools::Runtime
   private
 
   #--
-  #: [T] ((^(Riffer::StreamEvents::Base) -> void)?) { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
+  # @rbs [T] ((^(Riffer::StreamEvents::Base) -> void)? on_event)
+  #        { ((^(Riffer::StreamEvents::Base) -> void)?) -> T } -> T
   def relay_events(on_event)
     return yield(on_event) if on_event.nil? || @runner.is_a?(Riffer::Runner::Sequential)
 
@@ -73,7 +83,8 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Thread) -> void
+  # @rbs thread: Thread
+  # @rbs return: void
   def settle(thread)
     thread.join
   rescue StandardError
@@ -81,7 +92,10 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Riffer::Messages::Assistant::ToolCall, (^(Riffer::StreamEvents::Base) -> void)?) { () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response] } -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs on_event: (^(Riffer::StreamEvents::Base) -> void)?
+  # @rbs &: () -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  # @rbs return: [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
   def announce_tool_call(tool_call, on_event)
     return yield unless on_event
 
@@ -108,7 +122,10 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Riffer::Messages::Assistant::ToolCall, ?Hash[String, String]) { () -> Riffer::Tools::Response } -> [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs tags: Hash[String, String]
+  # @rbs &: () -> Riffer::Tools::Response
+  # @rbs return: [Riffer::Messages::Assistant::ToolCall, Riffer::Tools::Response]
   def instrument_tool_call(tool_call, tags = {})
     result = in_tool_span(tool_call, tags) do |span|
       response = yield
@@ -120,7 +137,11 @@ class Riffer::Tools::Runtime
 
   # Subclasses override this to dispatch elsewhere (e.g. HTTP, gRPC).
   #--
-  #: (Riffer::Messages::Assistant::ToolCall, tools: Array[singleton(Riffer::Tool)], context: Riffer::Agent::Context?, ?assistant_message: Riffer::Messages::Assistant?) -> Riffer::Tools::Response
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs assistant_message: Riffer::Messages::Assistant?
+  # @rbs return: Riffer::Tools::Response
   def dispatch_tool_call(tool_call, tools:, context:, assistant_message: nil)
     tool_class = tools.find { |tc| tc.name == tool_call.name }
 
@@ -151,13 +172,16 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (String, String) -> Riffer::Tools::Response
+  # @rbs message: String
+  # @rbs arguments: String
+  # @rbs return: Riffer::Tools::Response
   def invalid_arguments_error(message, arguments)
     Riffer::Tools::Response.error("#{message}. Received: #{arguments}", type: :validation_error)
   end
 
   #--
-  #: (String) -> untyped
+  # @rbs arguments: String
+  # @rbs return: untyped
   def parse_arguments(arguments)
     return {} if arguments.empty?
 
@@ -165,7 +189,8 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: [R] (Riffer::Messages::Assistant::ToolCall, ?Hash[String, String]) { ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span)) -> R } -> R
+  # @rbs [R] (Riffer::Messages::Assistant::ToolCall tool_call, ?Hash[String, String] tags)
+  #        { ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span)) -> R } -> R
   def in_tool_span(tool_call, tags = {})
     Riffer::Tracing.in_span(
       "execute_tool #{tool_call.name}",
@@ -183,7 +208,9 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Riffer::Messages::Assistant::ToolCall, ?Hash[String, String]) -> Hash[String, untyped]
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[String, untyped]
   def tool_span_attributes(tool_call, tags = {})
     {
       "gen_ai.operation.name" => "execute_tool",
@@ -193,13 +220,16 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: (Hash[String, String]) -> Hash[String, String]
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[String, String]
   def tag_attributes(tags)
     tags.transform_keys { |key| "riffer.tag.#{key}" }
   end
 
   #--
-  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tools::Response) -> void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs result: Riffer::Tools::Response
+  # @rbs return: void
   def record_tool_outcome(span, result)
     error_type = result.error_type
     span.set_attribute("error.type", error_type.to_s) if error_type
@@ -216,7 +246,9 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Messages::Assistant::ToolCall) -> void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs return: void
   def capture_tool_arguments(span, tool_call)
     return unless capture_tool_content?(span)
 
@@ -224,7 +256,9 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span), Riffer::Tools::Response) -> void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs result: Riffer::Tools::Response
+  # @rbs return: void
   def capture_tool_result(span, result)
     return unless capture_tool_content?(span)
 
@@ -232,7 +266,8 @@ class Riffer::Tools::Runtime
   end
 
   #--
-  #: ((Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span)) -> bool
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs return: bool
   def capture_tool_content?(span)
     Riffer.config.tracing.capture_messages && span.recording?
   end

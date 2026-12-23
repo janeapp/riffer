@@ -5,7 +5,8 @@ module Riffer::Helpers::DeepDup
   extend self
 
   #--
-  #: (untyped) -> untyped
+  # @rbs value: untyped
+  # @rbs return: untyped
   def call(value)
     # References shared within +value+ stay shared in the copy — an +:around+
     # guardrail registered under two phases is still one registration.
@@ -17,7 +18,9 @@ module Riffer::Helpers::DeepDup
   private
 
   #--
-  #: (untyped, Hash[untyped, untyped]) -> untyped
+  # @rbs value: untyped
+  # @rbs seen: Hash[untyped, untyped]
+  # @rbs return: untyped
   def rebuild(value, seen)
     return seen[value] if seen.key?(value)
 

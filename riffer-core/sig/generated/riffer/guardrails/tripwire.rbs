@@ -12,10 +12,14 @@ class Riffer::Guardrails::Tripwire
   attr_reader metadata: Hash[Symbol, untyped]?
 
   # --
-  # : (reason: String, guardrail: singleton(Riffer::Guardrail), phase: Symbol, ?metadata: Hash[Symbol, untyped]?) -> void
+  #  @rbs reason: String
+  #  @rbs guardrail: singleton(Riffer::Guardrail)
+  #  @rbs phase: Symbol
+  #  @rbs metadata: Hash[Symbol, untyped]?
+  #  @rbs return: void
   def initialize: (reason: String, guardrail: singleton(Riffer::Guardrail), phase: Symbol, ?metadata: Hash[Symbol, untyped]?) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

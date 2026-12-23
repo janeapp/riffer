@@ -5,7 +5,11 @@ module Riffer::Evals::EvaluatorRunner
   extend self
 
   #--
-  #: (agent: singleton(Riffer::Agent), scenarios: Array[Hash[Symbol, untyped]], evaluators: Array[singleton(Riffer::Evals::Evaluator)], ?context: Hash[Symbol, untyped]?) -> Riffer::Evals::RunResult
+  # @rbs agent: singleton(Riffer::Agent)
+  # @rbs scenarios: Array[Hash[Symbol, untyped]]
+  # @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
+  # @rbs context: Hash[Symbol, untyped]?
+  # @rbs return: Riffer::Evals::RunResult
   def run(agent:, scenarios:, evaluators:, context: nil)
     validate_agent!(agent)
     validate_evaluators!(evaluators)
@@ -20,7 +24,8 @@ module Riffer::Evals::EvaluatorRunner
   private
 
   #--
-  #: (singleton(Riffer::Agent)) -> void
+  # @rbs agent: singleton(Riffer::Agent)
+  # @rbs return: void
   def validate_agent!(agent)
     return if agent.is_a?(Class) && agent < Riffer::Agent
 
@@ -28,7 +33,8 @@ module Riffer::Evals::EvaluatorRunner
   end
 
   #--
-  #: (Array[singleton(Riffer::Evals::Evaluator)]) -> void
+  # @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
+  # @rbs return: void
   def validate_evaluators!(evaluators)
     evaluators.each do |evaluator_class|
       next if evaluator_class.is_a?(Class) && evaluator_class < Riffer::Evals::Evaluator
@@ -39,7 +45,11 @@ module Riffer::Evals::EvaluatorRunner
   end
 
   #--
-  #: (agent: singleton(Riffer::Agent), scenario: Hash[Symbol, untyped], evaluators: Array[singleton(Riffer::Evals::Evaluator)], ?context: Hash[Symbol, untyped]?) -> Riffer::Evals::ScenarioResult
+  # @rbs agent: singleton(Riffer::Agent)
+  # @rbs scenario: Hash[Symbol, untyped]
+  # @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
+  # @rbs context: Hash[Symbol, untyped]?
+  # @rbs return: Riffer::Evals::ScenarioResult
   def run_scenario(agent:, scenario:, evaluators:, context: nil)
     input = scenario[:input]
     ground_truth = scenario[:ground_truth]

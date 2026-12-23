@@ -7,7 +7,7 @@ class Riffer::Skills::Backend
   def initialize = nil
 
   #--
-  #: () -> Array[Riffer::Skills::Frontmatter]
+  # @rbs return: Array[Riffer::Skills::Frontmatter]
   def list_skills
     raise NotImplementedError, "#{self.class} must implement #list_skills"
   end
@@ -15,7 +15,8 @@ class Riffer::Skills::Backend
   # Returns the SKILL.md body without frontmatter. Raises Riffer::ArgumentError
   # if the skill is not found.
   #--
-  #: (String) -> String
+  # @rbs name: String
+  # @rbs return: String
   def read_skill(name)
     raise NotImplementedError, "#{self.class} must implement #read_skill"
   end

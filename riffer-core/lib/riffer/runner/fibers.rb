@@ -5,7 +5,8 @@ class Riffer::Runner::Fibers < Riffer::Runner
   # @rbs @max_concurrency: Integer?
 
   #--
-  #: (?max_concurrency: Integer?) -> void
+  # @rbs max_concurrency: Integer?
+  # @rbs return: void
   def initialize(max_concurrency: nil)
     super()
     depends_on "async"
@@ -14,7 +15,10 @@ class Riffer::Runner::Fibers < Riffer::Runner
   end
 
   #--
-  #: (Array[untyped], context: Riffer::Agent::Context?) { (untyped) -> untyped } -> Array[untyped]
+  # @rbs items: Array[untyped]
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs &block: (untyped) -> untyped
+  # @rbs return: Array[untyped]
   def map(items, context:, &block)
     return [] if items.empty?
 
@@ -52,7 +56,9 @@ class Riffer::Runner::Fibers < Riffer::Runner
 
   private
 
-  #: (String) -> true
+  #--
+  # @rbs gem_name: String
+  # @rbs return: true
   def depends_on(gem_name)
     Riffer::Helpers::Dependencies.depends_on(gem_name)
   end

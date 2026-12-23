@@ -7,7 +7,8 @@ module Riffer::Providers::DeferredToolGateway
   extend self
 
   #--
-  #: (Array[Riffer::Messages::Base]) -> Array[Riffer::Messages::Base]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[Riffer::Messages::Base]
   def wrap_messages(messages)
     call_ids = gateway_call_ids(messages)
     messages.map do |message|
@@ -20,7 +21,8 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Array[Riffer::Messages::Base]) -> bool
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: bool
   def used_in?(messages)
     messages.any? do |message|
       message.is_a?(Riffer::Messages::Tool) && (!loaded_by(message).empty? || refused?(message))
@@ -28,7 +30,15 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart], Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs parts: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
   def unwrap_parts(parts, deferred_tools)
     return parts if deferred_tools.empty?
 
@@ -36,7 +46,9 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Riffer::Messages::Assistant::ToolCall, Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Assistant::ToolCall
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
   def unwrap_tool_call(tool_call, deferred_tools)
     return tool_call unless tool_call.name == Tool.name
 
@@ -54,7 +66,9 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Riffer::Providers::_EventSink, Array[singleton(Riffer::Tool)]) -> Riffer::Providers::_EventSink
+  # @rbs sink: Riffer::Providers::_EventSink
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Riffer::Providers::_EventSink
   def unwrapping_sink(sink, deferred_tools)
     deferred_tools.empty? ? sink : Sink.new(sink, deferred_tools: deferred_tools)
   end
@@ -62,7 +76,8 @@ module Riffer::Providers::DeferredToolGateway
   private
 
   #--
-  #: (String) -> [String, String]?
+  # @rbs arguments: String
+  # @rbs return: [String, String]?
   def parse_gateway_arguments(arguments)
     parsed = JSON.parse(arguments)
     return unless parsed.is_a?(Hash)
@@ -75,7 +90,8 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Array[Riffer::Messages::Base]) -> Array[String]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[String]
   def gateway_call_ids(messages)
     tool_messages = messages.grep(Riffer::Messages::Tool) #: Array[Riffer::Messages::Tool]
     # A deferred tool is never in the tool list, so the model reached a refused call through the gateway too.
@@ -93,19 +109,23 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Riffer::Messages::Tool) -> Array[Riffer::Messages::Tool::LoadedTool]
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs return: Array[Riffer::Messages::Tool::LoadedTool]
   def loaded_by(message)
     message.error? ? [] : message.loaded_tools
   end
 
   #--
-  #: (Riffer::Messages::Tool) -> bool
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs return: bool
   def refused?(message)
     message.error_type == :tool_not_loaded
   end
 
   #--
-  #: (Riffer::Messages::Assistant, Array[String]) -> Riffer::Messages::Assistant
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs call_ids: Array[String]
+  # @rbs return: Riffer::Messages::Assistant
   def wrap_assistant(message, call_ids)
     return message if message.tool_calls.none? { |tool_call| call_ids.include?(tool_call.call_id) }
 
@@ -124,7 +144,9 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Riffer::Messages::Assistant::ToolCall, Array[String]) -> Riffer::Messages::Assistant::ToolCall
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs call_ids: Array[String]
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
   def wrap_tool_call(tool_call, call_ids)
     return tool_call unless call_ids.include?(tool_call.call_id)
 
@@ -136,7 +158,9 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Riffer::Messages::Tool, Array[String]) -> Riffer::Messages::Tool
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs call_ids: Array[String]
+  # @rbs return: Riffer::Messages::Tool
   def wrap_tool_result(message, call_ids)
     loaded = loaded_by(message)
     gateway_call = call_ids.include?(message.tool_call_id)
@@ -155,14 +179,15 @@ module Riffer::Providers::DeferredToolGateway
   end
 
   #--
-  #: (Array[Riffer::Messages::Tool::LoadedTool]) -> String
+  # @rbs loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]
+  # @rbs return: String
   def describe_loaded_tools(loaded_tools)
     # Rendered again on every request, so it must come out the same each time for the prompt cache to hold.
     [loaded_tools_header, JSON.generate(loaded_tools.map(&:to_h))].join("\n\n")
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def loaded_tools_header
     "These tools are now loaded. They are not in your tool list, so calling one by its own name fails. Call each " \
       "one through the #{Tool.name} tool: set name to the tool's name exactly as written below, and set arguments " \

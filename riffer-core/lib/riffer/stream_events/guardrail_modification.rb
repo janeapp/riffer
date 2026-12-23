@@ -5,26 +5,28 @@ class Riffer::StreamEvents::GuardrailModification < Riffer::StreamEvents::Base
   attr_reader :modification #: Riffer::Guardrails::Modification # @dynamic modification
 
   #--
-  #: (Riffer::Guardrails::Modification, ?role: Symbol) -> void
+  # @rbs modification: Riffer::Guardrails::Modification
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize(modification, role: :assistant)
     super(role: role)
     @modification = modification
   end
 
   #--
-  #: () -> singleton(Riffer::Guardrail)
+  # @rbs return: singleton(Riffer::Guardrail)
   def guardrail = modification.guardrail
 
   #--
-  #: () -> Symbol
+  # @rbs return: Symbol
   def phase = modification.phase
 
   #--
-  #: () -> Array[Integer]
+  # @rbs return: Array[Integer]
   def message_indices = modification.message_indices
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, modification: modification.to_h }
   end

@@ -5,16 +5,21 @@ module Riffer::Providers::GoogleCloud::Settings : Riffer::Providers::Base
   @constructor_settings: Hash[Symbol, untyped]?
 
   # --
-  # : (?project_id: String?, ?location: String?, ?credentials: untyped, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  #  @rbs project_id: String?
+  #  @rbs location: String?
+  #  @rbs credentials: untyped
+  #  @rbs client: untyped
+  #  @rbs catalog: Riffer::Catalog?
+  #  @rbs return: void
   def initialize: (?project_id: String?, ?location: String?, ?credentials: untyped, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
   private
 
   # --
-  # : () -> Riffer::Config::GoogleCloud
+  #  @rbs return: Riffer::Config::GoogleCloud
   def config_section: () -> Riffer::Config::GoogleCloud
 
   # --
-  # : () -> Riffer::Providers::GoogleCloud::Client
+  #  @rbs return: Riffer::Providers::GoogleCloud::Client
   def build_client: () -> Riffer::Providers::GoogleCloud::Client
 end

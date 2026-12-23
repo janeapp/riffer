@@ -26,7 +26,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
 
   # Memoized process-wide so every client shares one token cache.
   #--
-  #: () -> untyped
+  # @rbs return: untyped
   def self.application_default_credentials
     AUTH_LOCK.synchronize do
       @application_default_credentials ||= begin
@@ -37,7 +37,8 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   end
 
   #--
-  #: (location: String) -> String
+  # @rbs location: String
+  # @rbs return: String
   def self.base_url_for(location:)
     case location
     when "global" then "https://aiplatform.googleapis.com"
@@ -47,7 +48,11 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   end
 
   #--
-  #: (Riffer::Config::GoogleCloud, ?project_id: String?, ?location: String?, ?credentials: untyped) -> Riffer::Providers::GoogleCloud::Client
+  # @rbs config: Riffer::Config::GoogleCloud
+  # @rbs project_id: String?
+  # @rbs location: String?
+  # @rbs credentials: untyped
+  # @rbs return: Riffer::Providers::GoogleCloud::Client
   def self.from_config(config, project_id: nil, location: nil, credentials: nil)
     project_id ||= config.project_id
     unless project_id
@@ -65,7 +70,13 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   # +credentials+ is a googleauth credentials object (anything responding to
   # +updater_proc+); +nil+ resolves Application Default Credentials.
   #--
-  #: (project_id: String, location: String, ?credentials: untyped, ?base_url: String?, ?headers: Hash[String, String], ?connection: Faraday::Connection?) -> void
+  # @rbs project_id: String
+  # @rbs location: String
+  # @rbs credentials: untyped
+  # @rbs base_url: String?
+  # @rbs headers: Hash[String, String]
+  # @rbs connection: Faraday::Connection?
+  # @rbs return: void
   def initialize(project_id:, location:, credentials: nil, base_url: nil, headers: {}, connection: nil)
     validate!(project_id, VALID_PROJECT_ID_PATTERN, "project_id")
     validate!(location, VALID_LOCATION_PATTERN, "location")
@@ -80,7 +91,10 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   private
 
   #--
-  #: (String, Regexp, String) -> void
+  # @rbs value: String
+  # @rbs pattern: Regexp
+  # @rbs attribute: String
+  # @rbs return: void
   def validate!(value, pattern, attribute)
     return if value.is_a?(String) && value.match?(pattern)
 
@@ -88,7 +102,8 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   end
 
   #--
-  #: (String) -> String
+  # @rbs path: String
+  # @rbs return: String
   def url_for(path)
     "#{@base_url}/v1/projects/#{@project_id}/locations/#{@location}/#{path}"
   end
@@ -98,7 +113,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   # whose return value is the header String for some credential types and the
   # headers Hash for others (self-signed JWTs).
   #--
-  #: () -> Hash[String, String]
+  # @rbs return: Hash[String, String]
   def headers
     credentials = @credentials || self.class.application_default_credentials
     auth = {} #: Hash[Symbol, String]
@@ -106,7 +121,7 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   end
 
   #--
-  #: () -> String
+  # @rbs return: String
   def error_label
     "Google Cloud"
   end

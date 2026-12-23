@@ -2,20 +2,30 @@
 
 module Riffer::Evals::EvaluatorRunner
   # --
-  # : (agent: singleton(Riffer::Agent), scenarios: Array[Hash[Symbol, untyped]], evaluators: Array[singleton(Riffer::Evals::Evaluator)], ?context: Hash[Symbol, untyped]?) -> Riffer::Evals::RunResult
+  #  @rbs agent: singleton(Riffer::Agent)
+  #  @rbs scenarios: Array[Hash[Symbol, untyped]]
+  #  @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
+  #  @rbs context: Hash[Symbol, untyped]?
+  #  @rbs return: Riffer::Evals::RunResult
   def run: (agent: singleton(Riffer::Agent), scenarios: Array[Hash[Symbol, untyped]], evaluators: Array[singleton(Riffer::Evals::Evaluator)], ?context: Hash[Symbol, untyped]?) -> Riffer::Evals::RunResult
 
   private
 
   # --
-  # : (singleton(Riffer::Agent)) -> void
-  def validate_agent!: (singleton(Riffer::Agent)) -> void
+  #  @rbs agent: singleton(Riffer::Agent)
+  #  @rbs return: void
+  def validate_agent!: (singleton(Riffer::Agent) agent) -> void
 
   # --
-  # : (Array[singleton(Riffer::Evals::Evaluator)]) -> void
-  def validate_evaluators!: (Array[singleton(Riffer::Evals::Evaluator)]) -> void
+  #  @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
+  #  @rbs return: void
+  def validate_evaluators!: (Array[singleton(Riffer::Evals::Evaluator)] evaluators) -> void
 
   # --
-  # : (agent: singleton(Riffer::Agent), scenario: Hash[Symbol, untyped], evaluators: Array[singleton(Riffer::Evals::Evaluator)], ?context: Hash[Symbol, untyped]?) -> Riffer::Evals::ScenarioResult
+  #  @rbs agent: singleton(Riffer::Agent)
+  #  @rbs scenario: Hash[Symbol, untyped]
+  #  @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
+  #  @rbs context: Hash[Symbol, untyped]?
+  #  @rbs return: Riffer::Evals::ScenarioResult
   def run_scenario: (agent: singleton(Riffer::Agent), scenario: Hash[Symbol, untyped], evaluators: Array[singleton(Riffer::Evals::Evaluator)], ?context: Hash[Symbol, untyped]?) -> Riffer::Evals::ScenarioResult
 end

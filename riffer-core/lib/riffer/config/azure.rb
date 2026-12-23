@@ -9,7 +9,7 @@ class Riffer::Config::Azure
   attr_accessor :client #: untyped # @dynamic client, client=
 
   #--
-  #: () -> void
+  # @rbs return: void
   def initialize
     @api_key = nil
     @endpoint = nil
@@ -17,13 +17,15 @@ class Riffer::Config::Azure
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def api_key=(value)
     @api_key = Riffer::Helpers::Validate.optional_string(value, attribute: "api_key")
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs value: untyped
+  # @rbs return: void
   def endpoint=(value)
     @endpoint = Riffer::Helpers::Validate.optional_string(value, attribute: "endpoint")
   end

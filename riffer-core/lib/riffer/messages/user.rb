@@ -3,7 +3,8 @@
 
 class Riffer::Messages::User < Riffer::Messages::Base
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::User)) -> Riffer::Messages::User
+  # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::User
+  # @rbs return: Riffer::Messages::User
   def self.from_hash(msg)
     return msg if msg.is_a?(Riffer::Messages::User)
 
@@ -15,26 +16,30 @@ class Riffer::Messages::User < Riffer::Messages::Base
   attr_reader :files #: Array[Riffer::Messages::User::FilePart] # @dynamic files
 
   #--
-  #: (String, ?id: String?, ?files: Array[Riffer::Messages::User::FilePart]) -> void
+  # @rbs content: String
+  # @rbs id: String?
+  # @rbs files: Array[Riffer::Messages::User::FilePart]
+  # @rbs return: void
   def initialize(content, id: nil, files: [])
     super(content, id: id)
     @files = files
   end
 
   #--
-  #: () -> Symbol
+  # @rbs return: Symbol
   def role
     :user
   end
 
   #--
-  #: (Riffer::Messages::User) -> Riffer::Messages::User
+  # @rbs other: Riffer::Messages::User
+  # @rbs return: Riffer::Messages::User
   def +(other)
     self.class.new("#{content}\n\n#{other.content}", files: files + other.files)
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content } #: Hash[Symbol, untyped]
     hash[:id] = id if id

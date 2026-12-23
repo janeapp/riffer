@@ -19,7 +19,8 @@ class Riffer::Skills::Frontmatter
   # Public so custom backends needn't reimplement parsing. Raises
   # Riffer::ArgumentError if the frontmatter is invalid.
   #--
-  #: (String) -> [Riffer::Skills::Frontmatter, String]
+  # @rbs raw: String
+  # @rbs return: [Riffer::Skills::Frontmatter, String]
   def self.parse(raw)
     yaml, body = split_frontmatter(raw)
     raise Riffer::ArgumentError, "missing YAML frontmatter (expected --- delimiters)" if yaml.empty?
@@ -37,7 +38,8 @@ class Riffer::Skills::Frontmatter
 
   # Raises Riffer::ArgumentError if the frontmatter is invalid.
   #--
-  #: (String) -> Riffer::Skills::Frontmatter
+  # @rbs raw: String
+  # @rbs return: Riffer::Skills::Frontmatter
   def self.parse_frontmatter(raw)
     yaml, = split_frontmatter(raw)
     raise Riffer::ArgumentError, "missing YAML frontmatter (expected --- delimiters)" if yaml.empty?
@@ -51,7 +53,8 @@ class Riffer::Skills::Frontmatter
   end
 
   #--
-  #: (String) -> [Hash[Symbol, untyped], String]
+  # @rbs raw: String
+  # @rbs return: [Hash[Symbol, untyped], String]
   def self.split_frontmatter(raw) # :nodoc:
     parts = raw.split(/^---\s*$/, 3)
 
@@ -68,7 +71,11 @@ class Riffer::Skills::Frontmatter
 
   # Raises Riffer::ArgumentError if +name+ or +description+ is invalid.
   #--
-  #: (name: String, description: String, ?disable_model_invocation: bool, ?metadata: Hash[Symbol, untyped]) -> void
+  # @rbs name: String
+  # @rbs description: String
+  # @rbs disable_model_invocation: bool
+  # @rbs metadata: Hash[Symbol, untyped]
+  # @rbs return: void
   def initialize(name:, description:, disable_model_invocation: false, metadata: {})
     validate_name!(name)
     validate_description!(description)
@@ -81,7 +88,8 @@ class Riffer::Skills::Frontmatter
   private
 
   #--
-  #: (untyped) -> void
+  # @rbs name: untyped
+  # @rbs return: void
   def validate_name!(name)
     raise Riffer::ArgumentError, "name must be a String" unless name.is_a?(String)
     if name.empty? || name.length > MAX_NAME_LENGTH
@@ -92,7 +100,8 @@ class Riffer::Skills::Frontmatter
   end
 
   #--
-  #: (untyped) -> void
+  # @rbs description: untyped
+  # @rbs return: void
   def validate_description!(description)
     raise Riffer::ArgumentError, "description must be a String" unless description.is_a?(String)
     return unless description.empty? || description.length > MAX_DESCRIPTION_LENGTH

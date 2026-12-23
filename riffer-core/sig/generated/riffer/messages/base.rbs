@@ -2,35 +2,40 @@
 
 class Riffer::Messages::Base
   # --
-  # : ((Hash[Symbol, untyped] | Riffer::Messages::Base)) -> Riffer::Messages::Base
-  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Base) -> Riffer::Messages::Base
+  #  @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Base
+  #  @rbs return: Riffer::Messages::Base
+  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Base msg) -> Riffer::Messages::Base
 
   attr_reader content: String
 
   attr_reader id: String?
 
   # --
-  # : (String, ?id: String?) -> void
-  def initialize: (String, ?id: String?) -> void
+  #  @rbs content: String
+  #  @rbs id: String?
+  #  @rbs return: void
+  def initialize: (String content, ?id: String?) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
   # --
-  # : () -> Symbol
+  #  @rbs return: Symbol
   def role: () -> Symbol
 
   # --
-  # : () -> bool
+  #  @rbs return: bool
   def has_tool_calls?: () -> bool
 
   # --
-  # : (untyped) -> Riffer::Messages::Base
-  def +: (untyped) -> Riffer::Messages::Base
+  #  @rbs other: untyped
+  #  @rbs return: Riffer::Messages::Base
+  def +: (untyped other) -> Riffer::Messages::Base
 
   private
 
-  # : () -> String?
+  # --
+  #  @rbs return: String?
   def generate_id: () -> String?
 end

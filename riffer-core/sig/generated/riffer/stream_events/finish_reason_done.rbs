@@ -10,10 +10,14 @@ class Riffer::StreamEvents::FinishReasonDone < Riffer::StreamEvents::Base
   attr_reader model: String?
 
   # --
-  # : (finish_reason: Symbol, ?raw_finish_reason: String?, ?model: String?, ?role: Symbol) -> void
+  #  @rbs finish_reason: Symbol
+  #  @rbs raw_finish_reason: String?
+  #  @rbs model: String?
+  #  @rbs role: Symbol
+  #  @rbs return: void
   def initialize: (finish_reason: Symbol, ?raw_finish_reason: String?, ?model: String?, ?role: Symbol) -> void
 
   # --
-  # : () -> Hash[Symbol, untyped]
+  #  @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

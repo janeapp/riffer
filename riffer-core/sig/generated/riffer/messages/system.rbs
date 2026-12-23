@@ -2,14 +2,16 @@
 
 class Riffer::Messages::System < Riffer::Messages::Base
   # --
-  # : ((Hash[Symbol, untyped] | Riffer::Messages::System)) -> Riffer::Messages::System
-  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::System) -> Riffer::Messages::System
+  #  @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::System
+  #  @rbs return: Riffer::Messages::System
+  def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::System msg) -> Riffer::Messages::System
 
   # --
-  # : () -> Symbol
+  #  @rbs return: Symbol
   def role: () -> Symbol
 
   # --
-  # : (Riffer::Messages::System) -> Riffer::Messages::System
-  def +: (Riffer::Messages::System) -> Riffer::Messages::System
+  #  @rbs other: Riffer::Messages::System
+  #  @rbs return: Riffer::Messages::System
+  def +: (Riffer::Messages::System other) -> Riffer::Messages::System
 end

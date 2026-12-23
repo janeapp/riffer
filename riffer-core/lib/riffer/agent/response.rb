@@ -14,18 +14,17 @@ class Riffer::Agent::Response
   attr_reader :model #: String? # @dynamic model
 
   #--
-  #: (
-  #    String,
-  #    outcome: Riffer::Agent::Outcome,
-  #    ?tripwire: Riffer::Guardrails::Tripwire?,
-  #    ?modifications: Array[Riffer::Guardrails::Modification],
-  #    ?reasoning: Array[Riffer::Messages::Assistant::ReasoningPart],
-  #    ?structured_output: Hash[Symbol, untyped]?,
-  #    ?messages: Array[Riffer::Messages::Base],
-  #    ?token_usage: Riffer::Providers::TokenUsage?,
-  #    ?steps: Integer,
-  #    ?model: String?
-  #  ) -> void
+  # @rbs content: String
+  # @rbs outcome: Riffer::Agent::Outcome
+  # @rbs tripwire: Riffer::Guardrails::Tripwire?
+  # @rbs modifications: Array[Riffer::Guardrails::Modification]
+  # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs structured_output: Hash[Symbol, untyped]?
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs steps: Integer
+  # @rbs model: String?
+  # @rbs return: void
   def initialize(
     content,
     outcome:,
@@ -51,7 +50,7 @@ class Riffer::Agent::Response
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def modified?
     modifications.any?
   end

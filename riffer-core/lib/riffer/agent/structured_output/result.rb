@@ -8,7 +8,10 @@ class Riffer::Agent::StructuredOutput::Result
   attr_reader :json #: String? # @dynamic json
 
   #--
-  #: (?object: Hash[Symbol, untyped]?, ?error: String?, ?json: String?) -> void
+  # @rbs object: Hash[Symbol, untyped]?
+  # @rbs error: String?
+  # @rbs json: String?
+  # @rbs return: void
   def initialize(object: nil, error: nil, json: nil)
     @object = object
     @error = error
@@ -16,10 +19,10 @@ class Riffer::Agent::StructuredOutput::Result
   end
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def success? = @error.nil?
 
   #--
-  #: () -> bool
+  # @rbs return: bool
   def failure? = !success?
 end

@@ -10,7 +10,8 @@ class Riffer::Messages::Assistant::ToolCall
   attr_reader :arguments #: String # @dynamic arguments
 
   #--
-  #: ((Hash[Symbol, untyped] | Riffer::Messages::Assistant::ToolCall)) -> Riffer::Messages::Assistant::ToolCall
+  # @rbs call: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ToolCall
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
   def self.from_hash(call)
     return call if call.is_a?(Riffer::Messages::Assistant::ToolCall)
 
@@ -23,7 +24,10 @@ class Riffer::Messages::Assistant::ToolCall
   end
 
   #--
-  #: (call_id: String, name: String, arguments: String) -> void
+  # @rbs call_id: String
+  # @rbs name: String
+  # @rbs arguments: String
+  # @rbs return: void
   def initialize(call_id:, name:, arguments:)
     @call_id = call_id
     @name = name
@@ -31,25 +35,27 @@ class Riffer::Messages::Assistant::ToolCall
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     { call_id: call_id, name: name, arguments: arguments }
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==(other)
     other.is_a?(Riffer::Messages::Assistant::ToolCall) && to_h == other.to_h
   end
 
   #--
-  #: (untyped) -> bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?(other)
     self == other
   end
 
   #--
-  #: () -> Integer
+  # @rbs return: Integer
   def hash
     to_h.hash
   end

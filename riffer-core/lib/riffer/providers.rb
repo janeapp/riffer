@@ -3,7 +3,8 @@
 
 module Riffer::Providers
   #--
-  #: (Symbol) -> untyped
+  # @rbs name: Symbol
+  # @rbs return: untyped
   def self.const_missing(name)
     return super unless name == :AzureOpenAI
 

@@ -13,7 +13,11 @@ class Riffer::Guardrails::Tripwire
   attr_reader :metadata #: Hash[Symbol, untyped]? # @dynamic metadata
 
   #--
-  #: (reason: String, guardrail: singleton(Riffer::Guardrail), phase: Symbol, ?metadata: Hash[Symbol, untyped]?) -> void
+  # @rbs reason: String
+  # @rbs guardrail: singleton(Riffer::Guardrail)
+  # @rbs phase: Symbol
+  # @rbs metadata: Hash[Symbol, untyped]?
+  # @rbs return: void
   def initialize(reason:, guardrail:, phase:, metadata: nil)
     raise Riffer::ArgumentError, "Invalid phase: #{phase}" unless PHASES.include?(phase)
 
@@ -24,7 +28,7 @@ class Riffer::Guardrails::Tripwire
   end
 
   #--
-  #: () -> Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h
     {
       reason: reason,

@@ -4,10 +4,11 @@ module Riffer::Evals
   @config: Riffer::Evals::Config?
 
   # --
-  # : () -> Riffer::Evals::Config
+  #  @rbs return: Riffer::Evals::Config
   def config: () -> Riffer::Evals::Config
 
   # --
-  # : () ?{ (Riffer::Evals::Config) -> void } -> void
+  #  @rbs &: ?(Riffer::Evals::Config) -> void
+  #  @rbs return: void
   def configure: () ?{ (Riffer::Evals::Config) -> void } -> void
 end

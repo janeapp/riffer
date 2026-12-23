@@ -5,7 +5,8 @@ module Riffer::Helpers::Identifier
   extend self
 
   #--
-  #: (String?) -> String
+  # @rbs class_name: String?
+  # @rbs return: String
   def derive(class_name)
     class_name.
       to_s.
@@ -16,7 +17,8 @@ module Riffer::Helpers::Identifier
   end
 
   #--
-  #: (Module) -> String
+  # @rbs klass: Module
+  # @rbs return: String
   def for(klass)
     cached = klass.instance_variable_get(:@derived_identifier) #: String?
     return cached if cached
@@ -32,7 +34,8 @@ module Riffer::Helpers::Identifier
   end
 
   #--
-  #: (Module) -> String?
+  # @rbs klass: Module
+  # @rbs return: String?
   def real_name(klass)
     # Tool classes shadow Module#name with the identifier DSL.
     Module.instance_method(:name).bind_call(klass) #: String?

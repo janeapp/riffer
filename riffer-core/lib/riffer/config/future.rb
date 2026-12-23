@@ -11,7 +11,8 @@ class Riffer::Config::Future
   # @rbs @enabled: Hash[Symbol, bool]
 
   #--
-  #: (?flags: Hash[Symbol, { default: bool }]) -> void
+  # @rbs flags: Hash[Symbol, { default: bool }]
+  # @rbs return: void
   def initialize(flags: FLAGS)
     @flags = flags
     @enabled = {}
@@ -19,7 +20,8 @@ class Riffer::Config::Future
   end
 
   #--
-  #: (Symbol) -> bool
+  # @rbs name: Symbol
+  # @rbs return: bool
   def enabled?(name)
     flag(name)[:default] || @enabled.fetch(name, false)
   end
@@ -27,7 +29,9 @@ class Riffer::Config::Future
   private
 
   #--
-  #: (Symbol, untyped) -> void
+  # @rbs name: Symbol
+  # @rbs value: untyped
+  # @rbs return: void
   def set(name, value)
     graduated = flag(name)[:default]
     enabled = Riffer::Helpers::Boolean.coerce(value, attribute: "config.future.#{name}")
@@ -43,7 +47,8 @@ class Riffer::Config::Future
   end
 
   #--
-  #: (Symbol) -> { default: bool }
+  # @rbs name: Symbol
+  # @rbs return: { default: bool }
   def flag(name)
     @flags.fetch(name) do
       known = @flags.empty? ? "none" : @flags.keys.map(&:inspect).join(", ")
