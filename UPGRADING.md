@@ -78,6 +78,12 @@ end
 
 A hook with the old arguments still works, `super` calls included, and reports the `provider_hook_arguments` deprecation; a later breaking release stops calling hooks that way. An override that forwards everything with `*` counts as one, since it drops the keyword; use `(*, **)` or `(...)`. An override that accepts `**` counts as already moved, so its `super` call has to pass `**` on. You can move one hook at a time, in any order. Until every hook is moved, don't share that provider between threads.
 
+These aren't adapted, and raise `ArgumentError` until you change them:
+
+- A hook wrapped with `alias_method`, in a built-in provider or in your own subclass. The method under its new name takes the request too, so pass it on, or override the hook and call `super` instead.
+- Your own method calling a built-in hook, such as `extract_content(response)`, once the provider has no old hooks left. Pass `request:`.
+- An override of a private helper that now takes more arguments: `apply_pricing(usage, model)`, `pricing_rates(model)` and the built-in providers' `build_token_usage(usage, request)`.
+
 The `@current_tools` and `@current_model` instance variables were never part of the public API, but custom providers read them. They're now set only for a provider that still has a hook with the old arguments, just before such a hook runs. Hooks that aren't in the table, such as `default_reasoning_options`, can't read them. Use `request.model` and `request.options[:tools]` instead (plus `request.options[:deferred_tools]` if your provider loads deferred tools natively), and pass the model to `apply_pricing(usage, request.model)` if you call it.
 
 ## 0.69.0

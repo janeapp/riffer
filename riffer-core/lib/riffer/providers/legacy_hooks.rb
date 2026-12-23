@@ -70,7 +70,7 @@ module Riffer::Providers::LegacyHooks
     hooks = own_hooks(owner).select { |hook| old_arguments?(hook) }
     return if hooks.empty?
 
-    owner.include(ToOldArguments.new(owner, hooks))
+    owner.include(ToOldArguments.new(hooks))
     # A new module each time: Ruby skips an include that a superclass already has.
     owner.include(ToNewArguments.new(HOOKS))
     owner.include(Pricing)
@@ -108,9 +108,7 @@ module Riffer::Providers::LegacyHooks
   def old_arguments?(hook)
     types = hook.parameters.map(&:first)
     if hook.name == :build_request_params
-      # A named splat is there to be unpacked, while an anonymous one only passes the request on.
-      named_splat = hook.parameters.any? { |type, name| type == :rest && name != :* }
-      return (named_splat && !types.include?(:keyrest)) || types.count(:req) + types.count(:opt) > 1
+      return types.count(:req) + types.count(:opt) > 1 || (types.include?(:rest) && !types.include?(:keyrest))
     end
 
     !types.include?(:keyrest) && !hook.parameters.intersect?([%i[keyreq request], %i[key request]])

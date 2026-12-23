@@ -5,18 +5,18 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
 
   attr_reader owner: Module
 
-  # @rbs owner: Module
   # @rbs hooks: Array[UnboundMethod]
   # @rbs return: void
-  def initialize: (Module owner, Array[UnboundMethod] hooks) -> void
+  def initialize: (Array[UnboundMethod] hooks) -> void
 
   # @rbs return: Array[String]
   def hook_names: () -> Array[String]
 
   private
 
-  # @rbs (Module _base) -> void
-  def included: (Module _base) -> void
+  # @rbs owner: Module
+  # @rbs return: void
+  def included: (Module owner) -> void
 
   # @rbs hook: UnboundMethod
   # @rbs return: void

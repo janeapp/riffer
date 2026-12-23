@@ -6,12 +6,10 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
 
   attr_reader :owner #: Module # @dynamic owner
 
-  # @rbs owner: Module
   # @rbs hooks: Array[UnboundMethod]
   # @rbs return: void
-  def initialize(owner, hooks)
+  def initialize(hooks)
     super()
-    @owner = owner
     @hooks = hooks
   end
 
@@ -22,9 +20,11 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
 
   private
 
-  # @rbs (Module _base) -> void
-  def included(_base)
+  # @rbs owner: Module
+  # @rbs return: void
+  def included(owner)
     super
+    @owner = owner
     @hooks.each { |hook| replace_hook(hook) }
   end
 
@@ -37,10 +37,10 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
     # steep:ignore:start
     # Replaced on the owner, since a module prepended here would run before the ones the owner already has.
     owner.remove_method(name)
-    owner.define_method(name) do |*arguments, request: nil, **keywords|
+    owner.define_method(name) do |*arguments, request: nil, **keywords, &block|
       arguments, keywords = Riffer::Providers::LegacyHooks.restore_last_hash(name, arguments, keywords)
       request = arguments.first if arguments.first.is_a?(Riffer::Providers::Request)
-      next hook.bind_call(self, *arguments, **keywords) unless request
+      next hook.bind_call(self, *arguments, **keywords, &block) unless request
 
       @current_request = request
       # Old hooks read these, so a provider that has one can't be shared between threads.
@@ -49,7 +49,7 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
       # Copies, since an old hook could change its options in place.
       arguments = [request.messages.dup, request.model, request.options.dup] if name == :build_request_params
 
-      hook.bind_call(self, *arguments, **keywords)
+      hook.bind_call(self, *arguments, **keywords, &block)
     end
     # steep:ignore:end
     owner.send(:private, name) if private_hook

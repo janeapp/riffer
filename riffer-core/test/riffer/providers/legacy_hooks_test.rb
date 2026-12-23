@@ -188,10 +188,13 @@ describe Riffer::Providers::LegacyHooks do
     none_named = Class.new(Riffer::Providers::Mock) do
       def build_request_params(*arguments) = super(*arguments.first(2), arguments.last.merge(top_p: 1))
     end
-    providers = [one_named, none_named].map { |provider_class| build(provider_class) }
+    rest_ignored = Class.new(Riffer::Providers::Mock) do
+      def build_request_params(messages, *) = super(messages, "cheap", { top_p: 1 })
+    end
+    providers = [one_named, none_named, rest_ignored].map { |provider_class| build(provider_class) }
     providers.each { |provider| generate(provider) }
 
-    expect(providers.map { |provider| provider.calls.last[:top_p] }).must_equal [1, 1]
+    expect(providers.map { |provider| provider.calls.last[:top_p] }).must_equal [1, 1, 1]
   end
 
   it "passes an old hook's own keywords to it, from a hook or a super call" do
@@ -209,6 +212,34 @@ describe Riffer::Providers::LegacyHooks do
 
     expect(generate(provider).content).must_equal "Hi?!"
     expect(provider.calls.last[:top_p]).must_equal 1
+  end
+
+  it "passes a moved hook's own keywords to it while another hook is old" do
+    provider_class = Class.new(Riffer::Providers::Mock) do
+      def extract_model(_response) = "named"
+      def extract_content(response, request:, trim: false) = trim ? super(response, request: request).strip : super
+
+      def extract_parts(response, request:)
+        [Riffer::Messages::Assistant::TextPart.new(extract_content(response, request: request, trim: true))]
+      end
+    end
+
+    expect(generate(build(provider_class, responses: [{ content: " Hi " }])).content).must_equal "Hi"
+  end
+
+  it "passes a hook's block to it, from a hook or a super call" do
+    parent = Class.new(Riffer::Providers::Mock) do
+      def extract_content(response) = block_given? ? yield(super) : "no block"
+    end
+    child = Class.new(parent) do
+      def extract_content(response, &) = "#{super}?"
+
+      def extract_parts(response)
+        [Riffer::Messages::Assistant::TextPart.new(extract_content(response) { |text| "#{text}!" })]
+      end
+    end
+
+    expect(generate(build(child, responses: [{ content: "Hi" }])).content).must_equal "Hi!?"
   end
 
   it "accepts a super call that leaves the braces off the last hash" do
