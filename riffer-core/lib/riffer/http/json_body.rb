@@ -26,7 +26,7 @@ class Riffer::HTTP::JSONBody
       return unless body.is_a?(Riffer::HTTP::JSONBody)
 
       request.body = body.dup.tap(&:rewind)
-      # Set here, not by the client, because middleware may have replaced the body.
+      # Middleware before this one may have replaced the body, which changes its length.
       request.request_headers["content-length"] = body.size.to_s
     end
   end

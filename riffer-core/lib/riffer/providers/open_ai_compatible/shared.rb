@@ -56,9 +56,6 @@ module Riffer::Providers::OpenAICompatible::Shared
     { reasoning: level == :off ? "none" : level.to_s }
   end
 
-  # An object in place of the String while bodies are streamed, so the base64
-  # isn't copied into the URI.
-  #
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: String | Riffer::HTTP::DataURI
   def data_uri(file)

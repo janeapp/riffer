@@ -22,10 +22,10 @@ class Riffer::HTTP::Client
     @connection = connection || Faraday.new(
       request: { open_timeout: DEFAULT_OPEN_TIMEOUT, read_timeout: DEFAULT_READ_TIMEOUT },
     )
-    # Added whatever the setting says now, because a connection locks its
-    # middleware at its first request.
+    # Faraday rejects new middleware after a connection's first request, so this
+    # can't wait until stream_request_bodies is turned on.
     builder = @connection.builder
-    builder.use(Riffer::HTTP::JSONBody::FreshReader) unless builder.locked? || fresh_reader_innermost?
+    builder.use(Riffer::HTTP::JSONBody::FreshReader) unless builder.locked? || fresh_reader_last?
   end
 
   # Subclasses hold credentials in ivars, which the default inspect would print.
@@ -147,15 +147,15 @@ class Riffer::HTTP::Client
 
   # @rbs return: bool
   def stream_request_body?
-    Riffer.config.stream_request_bodies && fresh_reader_innermost? &&
-      # Faraday's :json request middleware would encode the reader object itself.
+    Riffer.config.stream_request_bodies && fresh_reader_last? &&
+      # Faraday's :json middleware encodes any body that isn't a String, so it
+      # would encode this one a second time.
       !@connection.builder.handlers.include?(Faraday::Request::Json)
   end
 
-  # Only the innermost middleware sees every attempt a retry makes.
-  #
   # @rbs return: bool
-  def fresh_reader_innermost?
+  def fresh_reader_last?
+    # Retry middleware re-runs only the middleware after it.
     @connection.builder.handlers.last == Riffer::HTTP::JSONBody::FreshReader
   end
 

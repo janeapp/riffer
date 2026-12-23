@@ -71,10 +71,8 @@ class Riffer::HTTP::Client
   # @rbs return: bool
   def stream_request_body?: () -> bool
 
-  # Only the innermost middleware sees every attempt a retry makes.
-  #
   # @rbs return: bool
-  def fresh_reader_innermost?: () -> bool
+  def fresh_reader_last?: () -> bool
 
   # @rbs status: Integer
   # @rbs raw: String
