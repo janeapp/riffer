@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-class Riffer::Tracing::StreamRecorder # :nodoc: all
+class Riffer::Tracing::StreamRecorder
   # @rbs @yielder: Enumerator::Yielder
   # @rbs @clock: ^() -> Float
   # @rbs @started_at: Float

@@ -3,7 +3,7 @@
 
 # No-ops unless the host bundles the OpenTelemetry API, so riffer never
 # declares an OTEL dependency.
-module Riffer::Tracing # :nodoc: all
+module Riffer::Tracing
   extend self
 
   # The Ruby API cannot attach a schema URL to a tracer, so the semconv pin

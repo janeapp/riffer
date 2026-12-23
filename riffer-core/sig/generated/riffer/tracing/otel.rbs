@@ -3,7 +3,6 @@
 # <tt>::OpenTelemetry</tt> constants must appear only inside method bodies, so
 # the gem eager-loads cleanly when the OpenTelemetry API is absent.
 class Riffer::Tracing::Otel
-  # :nodoc: all
   SUPPORTED_API_VERSIONS: Gem::Requirement
 
   # Keeps callers from touching <tt>::OpenTelemetry</tt> constants (status

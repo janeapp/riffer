@@ -52,7 +52,7 @@ class Riffer::Skills::Frontmatter
 
   # @rbs raw: String
   # @rbs return: [Hash[Symbol, untyped], String]
-  def self.split_frontmatter(raw) # :nodoc:
+  def self.split_frontmatter(raw)
     parts = raw.split(/^---\s*$/, 3)
 
     if parts.length >= 3 && parts[0].strip.empty?

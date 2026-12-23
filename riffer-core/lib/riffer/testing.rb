@@ -42,7 +42,7 @@ module Riffer::Testing
   end
 
   # @rbs return: Array[[Class, String?]]
-  def self.registrations # :nodoc:
+  def self.registrations
     # Lives on the module rather than the caller so an including test case and
     # a direct <tt>Riffer::Testing.stub_*</tt> call share one list. Not
     # synchronized: stub from a single-threaded test.

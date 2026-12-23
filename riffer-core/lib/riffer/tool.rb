@@ -64,7 +64,7 @@ class Riffer::Tool
 
     # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
     # @rbs return: bool
-    def strict_schema? # :nodoc:
+    def strict_schema?
       true
     end
 
@@ -94,7 +94,7 @@ class Riffer::Tool
 
     private
 
-    def empty_schema # :nodoc:
+    def empty_schema
       properties = {} #: Hash[Symbol, untyped]
       required = [] #: Array[untyped]
       { type: "object", properties: properties, required: required, additionalProperties: false }

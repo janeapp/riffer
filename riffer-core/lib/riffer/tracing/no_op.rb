@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-module Riffer::Tracing::NoOp # :nodoc: all
+module Riffer::Tracing::NoOp
   extend self
 
   class Span

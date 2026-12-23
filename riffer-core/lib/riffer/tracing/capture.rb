@@ -3,7 +3,7 @@
 
 require "json"
 
-module Riffer::Tracing::Capture # :nodoc: all
+module Riffer::Tracing::Capture
   extend self
 
   # @rbs messages: Array[Riffer::Messages::Base]
