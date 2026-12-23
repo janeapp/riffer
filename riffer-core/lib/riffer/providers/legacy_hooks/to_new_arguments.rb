@@ -24,10 +24,10 @@ class Riffer::Providers::LegacyHooks::ToNewArguments < Module
 
       @current_request = request
       next super(*arguments, request: request, **keywords, &block) unless hook == :build_request_params
-      next super(request, **keywords, &block) if arguments.one?
+      next super(*arguments, **keywords, &block) if arguments.first.equal?(request)
 
-      messages, model, options = arguments
-      super(request.with(messages: messages, model: model, options: options), **keywords, &block)
+      messages, model, options, *extra = arguments
+      super(request.with(messages: messages, model: model, options: options), *extra, **keywords, &block)
     end
     # steep:ignore:end
   end

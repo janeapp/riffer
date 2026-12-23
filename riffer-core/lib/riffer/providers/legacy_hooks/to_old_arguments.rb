@@ -47,7 +47,9 @@ class Riffer::Providers::LegacyHooks::ToOldArguments < Module
       @current_tools = decodable_tools(request)
       @current_model = request.model
       # Copies, since an old hook could change its options in place.
-      arguments = [request.messages.dup, request.model, request.options.dup] if name == :build_request_params
+      if name == :build_request_params
+        arguments = [request.messages.dup, request.model, request.options.dup, *arguments.drop(1)]
+      end
 
       hook.bind_call(self, *arguments, **keywords, &block)
     end

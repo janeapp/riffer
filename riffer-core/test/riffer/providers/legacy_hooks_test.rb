@@ -214,6 +214,21 @@ describe Riffer::Providers::LegacyHooks do
     expect(provider.calls.last[:top_p]).must_equal 1
   end
 
+  it "passes an old build_request_params's extra argument to it" do
+    parent = Class.new(Riffer::Providers::Mock) do
+      def build_request_params(messages, model, options, top_p = 0)
+        super(messages, model, { **options, top_p: top_p })
+      end
+    end
+    child = Class.new(parent) do
+      def build_request_params(messages, model, options) = super(messages, model, options, 1)
+    end
+    provider = build(child)
+    generate(provider)
+
+    expect(provider.calls.last[:top_p]).must_equal 1
+  end
+
   it "passes a moved hook's own keywords to it while another hook is old" do
     provider_class = Class.new(Riffer::Providers::Mock) do
       def extract_model(_response) = "named"
