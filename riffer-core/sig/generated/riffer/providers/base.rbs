@@ -70,12 +70,6 @@ class Riffer::Providers::Base
   def fallback_client: () -> untyped
 
   # @rbs return: untyped
-  def global_client: () -> untyped
-
-  # @rbs return: void
-  def warn_global_client_override: () -> void
-
-  # @rbs return: untyped
   def config_section: () -> untyped
 
   # @rbs return: Hash[Symbol, untyped]

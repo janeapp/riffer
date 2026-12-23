@@ -127,8 +127,6 @@ Every hook above except `build_client` gets the call it is running for as a `Rif
 
 Read what a hook needs from the request, not from instance variables you set in another hook. One provider instance can run several calls at once, and a stream is read after `stream_text` returns, so an instance variable may already belong to another call.
 
-Hooks with the arguments they had before riffer 0.70 still work and report the `provider_hook_arguments` deprecation; the [upgrade guide](https://github.com/janeapp/riffer/blob/main/UPGRADING.md#provider-hooks-receive-the-request) covers moving off them.
-
 ## Client resolution
 
 An agent builds its provider with `provider_class.new`, so every argument your `initialize` takes needs a default. `Riffer::Providers::Base` accepts `client:` and `catalog:` (see [Provider constructor arguments](../CONFIGURATION.md#provider-constructor-arguments)) and provides a private `client` method for your `execute_generate`/`execute_stream` to call. It resolves, in order:
@@ -147,8 +145,6 @@ end
 ```
 
 This gives your provider the same "works out of the box, bring your own client in production" behavior as the built-ins. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
-
-Overriding the `global_client` hook is deprecated: it still works, below `client:`, and reports `provider_global_client`. A coming breaking release removes it and changes `build_client` ([#532](https://github.com/janeapp/riffer/issues/532)). Its upgrade guide covers updating a custom provider.
 
 ## Using depends_on
 

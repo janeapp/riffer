@@ -52,7 +52,6 @@ class Riffer::Providers::Base
   # @rbs return: Riffer::Messages::Assistant
   def generate_text(prompt: nil, system: nil, messages: nil, model: nil, files: nil, **options)
     validate_input!(prompt: prompt, system: system, messages: messages)
-    Riffer::Providers::LegacyHooks.adapt(self)
     messages = normalize_messages(prompt: prompt, system: system, messages: messages, files: files)
     validate_normalized_messages!(messages)
     validate_files!(messages)
@@ -101,7 +100,6 @@ class Riffer::Providers::Base
   # @rbs return: Enumerator[Riffer::StreamEvents::Base, void]
   def stream_text(prompt: nil, system: nil, messages: nil, model: nil, files: nil, **options)
     validate_input!(prompt: prompt, system: system, messages: messages)
-    Riffer::Providers::LegacyHooks.adapt(self)
     messages = normalize_messages(prompt: prompt, system: system, messages: messages, files: files)
     validate_normalized_messages!(messages)
     validate_files!(messages)
@@ -180,26 +178,7 @@ class Riffer::Providers::Base
   # @rbs return: untyped
   def fallback_client
     # A configured client carries its own credentials, so using it would ignore the constructor's.
-    return unless constructor_settings.empty?
-
-    warn_global_client_override
-    global_client
-  end
-
-  # @rbs return: untyped
-  def global_client
-    config_section&.client
-  end
-
-  # @rbs return: void
-  def warn_global_client_override
-    return if method(:global_client).owner == Riffer::Providers::Base
-
-    Riffer::Deprecation.warn(
-      id: :provider_global_client,
-      message: "#{self.class} overrides global_client, which is deprecated and will be removed; pass client: to " \
-               "the provider's constructor.",
-    )
+    config_section&.client if constructor_settings.empty?
   end
 
   # @rbs return: untyped

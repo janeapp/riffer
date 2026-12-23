@@ -2,6 +2,109 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.71.0
+
+### Deprecated provider APIs are removed
+
+Everything here was deprecated in 0.68.0, 0.69.0 or 0.70.0. If your app and tests run on 0.70.0 without reporting any of the deprecations listed at the end of this section, you have nothing to change, apart from [saved agents](#saved-agents-with-an-azure_openai-model) you haven't loaded since.
+
+| Removed                                                                      | Now                                                                                                                            | Use instead                                                             |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `Riffer::Providers::AzureOpenAI`, `...::AzureOpenAI::Client`                 | Raises `NameError`                                                                                                             | `Riffer::Providers::Azure`, `...::Azure::Client`                        |
+| `config.azure_openai`                                                        | Raises `NoMethodError`                                                                                                         | `config.azure`                                                          |
+| `model "azure_openai/my-gpt-prod"`                                           | Raises `Riffer::ArgumentError` (`Provider not found: azure_openai`)                                                            | `model "azure/my-gpt-prod"`                                             |
+| `Repository.find(:azure_openai)`                                             | Returns `nil`                                                                                                                  | `Repository.find(:azure)`                                               |
+| `"azure_openai/my-gpt-prod"` as a model key or alias in a catalog file       | Never matches an `azure/` model, so its pricing and reasoning don't apply                                                      | `"azure/my-gpt-prod"`                                                   |
+| `config.future.openai_http_client=`, `config.future.openrouter_http_client=` | Raises `NoMethodError`                                                                                                         | Remove the line; riffer's own client has been the only one since 0.68.0 |
+| The `global_client` hook                                                     | Never called. The configured client or `build_client` is used **without an error**; with neither, raises `NotImplementedError` | `client:` on the constructor, see [below](#updating-a-custom-provider)  |
+| Provider hooks without the request                                           | Raise `ArgumentError` when the provider is called                                                                              | Hooks with the request, see [below](#updating-a-custom-provider)        |
+| `@current_tools` and `@current_model` in a provider                          | Always `nil`                                                                                                                   | `request.options[:tools]` and `request.model`                           |
+
+#### Updating a custom provider
+
+This only affects you if you wrote a provider or override a hook of a built-in one. Take the client in the constructor, take the request in every hook, and read the tools and model from it:
+
+```ruby
+# Before
+class AcmeProvider < Riffer::Providers::Base
+  private
+
+  def global_client = AcmeConfig.client
+
+  def build_request_params(messages, model, options)
+    { model: model, messages: convert_messages(messages), **options.slice(:temperature) }
+  end
+
+  def execute_generate(params) = client.chat(**params)
+
+  def extract_content(response) = response.text
+
+  def extract_tool_calls(response)
+    response.tool_calls.map do |call|
+      Riffer::Messages::Assistant::ToolCall.new(
+        call_id: call.id, name: decode_tool_name(call.name, tools: @current_tools), arguments: call.arguments
+      )
+    end
+  end
+
+  def extract_token_usage(response)
+    apply_pricing(Riffer::Providers::TokenUsage.new(input_tokens: response.input, output_tokens: response.output))
+  end
+end
+
+# After
+class AcmeProvider < Riffer::Providers::Base
+  def initialize(client: AcmeConfig.client, **)
+    super
+  end
+
+  private
+
+  def build_request_params(request)
+    { model: request.model, messages: convert_messages(request.messages), **request.options.slice(:temperature) }
+  end
+
+  def execute_generate(params, request:) = client.chat(**params)
+
+  def extract_content(response, request:) = response.text
+
+  def extract_tool_calls(response, request:)
+    tools = request.options[:tools] || []
+    response.tool_calls.map do |call|
+      Riffer::Messages::Assistant::ToolCall.new(
+        call_id: call.id, name: decode_tool_name(call.name, tools: tools), arguments: call.arguments
+      )
+    end
+  end
+
+  def extract_token_usage(response, request:)
+    usage = Riffer::Providers::TokenUsage.new(input_tokens: response.input, output_tokens: response.output)
+    apply_pricing(usage, request.model)
+  end
+end
+```
+
+The 0.70.0 notes have [every hook's new arguments](#provider-hooks-receive-the-request) and [more on replacing `global_client`](#overriding-global_client-is-deprecated).
+
+Two old forms don't fail at the hook itself, so look for them:
+
+- A `global_client` override does nothing. The provider uses its configured client or the one from `build_client` instead, which may have different credentials. With neither, it raises `NotImplementedError`.
+- A hook with an optional extra argument, such as `extract_content(response, suffix = "")`, gets `{ request: request }` as that argument. Add `request:`.
+
+#### Saved agents with an `azure_openai/` model
+
+[Serialized agents](https://riffer.ai/guides/serialization/) saved with an `azure_openai/` model no longer load. They raise `Riffer::ArgumentError` (`Provider not found: azure_openai`). Loading and saving them again on 0.69 or 0.70 kept the old prefix, so rewrite the ones you store, or change the model as you load each one:
+
+```ruby
+saved = JSON.parse(json, symbolize_names: true)
+saved[:model] = saved[:model].sub(%r{\Aazure_openai/}, "azure/")
+agent = Riffer::Agent.from_h(saved)
+```
+
+#### Silenced deprecations
+
+Drop `:azure_openai_class`, `:azure_openai_config`, `:azure_openai_prefix`, `:azure_openai_catalog`, `:future_openai_http_client`, `:future_openrouter_http_client`, `:provider_global_client` and `:provider_hook_arguments` from `config.silenced_deprecations`; nothing reports them any more.
+
 ## 0.70.0
 
 ### Overriding `global_client` is deprecated

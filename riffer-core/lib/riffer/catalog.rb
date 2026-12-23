@@ -221,23 +221,7 @@ class Riffer::Catalog
   # @rbs key: String
   # @rbs return: Hash[Symbol, untyped]?
   def entry(key)
-    @models[@aliases.fetch(key, key)] || deprecated_azure_entry(key)
-  end
-
-  # @rbs key: String
-  # @rbs return: Hash[Symbol, untyped]?
-  def deprecated_azure_entry(key)
-    return unless key.start_with?("azure/")
-
-    old_key = key.sub("azure/", "azure_openai/")
-    target = @aliases.fetch(old_key, old_key)
-    return unless @models.key?(target)
-
-    Riffer::Deprecation.warn(
-      id: :azure_openai_catalog,
-      message: "The catalog id #{old_key.inspect} is deprecated and will stop matching; use #{key.inspect}.",
-    )
-    @models[target]
+    @models[@aliases.fetch(key, key)]
   end
 
   # @rbs value: untyped

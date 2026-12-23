@@ -83,10 +83,6 @@ class Riffer::Catalog
   # @rbs return: Hash[Symbol, untyped]?
   def entry: (String key) -> Hash[Symbol, untyped]?
 
-  # @rbs key: String
-  # @rbs return: Hash[Symbol, untyped]?
-  def deprecated_azure_entry: (String key) -> Hash[Symbol, untyped]?
-
   # @rbs value: untyped
   # @rbs return: untyped
   def deep_freeze: (untyped value) -> untyped

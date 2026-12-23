@@ -29,10 +29,6 @@ module Riffer::Providers::Repository
 
   private
 
-  # @rbs key: Symbol
-  # @rbs return: singleton(Riffer::Providers::Base)?
-  def find_deprecated: (Symbol key) -> singleton(Riffer::Providers::Base)?
-
   # @rbs return: Hash[singleton(Riffer::Providers::Base), Symbol]
   def build_key_index: () -> Hash[singleton(Riffer::Providers::Base), Symbol]
 end

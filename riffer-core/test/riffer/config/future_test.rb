@@ -14,20 +14,6 @@ describe Riffer::Config::Future do
     expect(defaults - [true, false]).must_be_empty
   end
 
-  %i[openai_http_client openrouter_http_client].each do |name|
-    describe name.to_s do
-      it "is enabled by default" do
-        expect(Riffer::Config::Future.new.enabled?(name)).must_equal true
-      end
-
-      it "reports a deprecation when set" do
-        error = expect { Riffer::Config::Future.new.public_send(:"#{name}=", true) }.must_raise Riffer::DeprecationError
-
-        expect(error.message).must_include "[future_#{name}] config.future.#{name} is now the default"
-      end
-    end
-  end
-
   describe "#enabled?" do
     it "is false until a flag is turned on" do
       expect(future.enabled?(:early_access)).must_equal false

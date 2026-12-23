@@ -11,9 +11,6 @@ class Riffer::Config
 
   attr_reader azure: Riffer::Config::Azure
 
-  # @rbs return: Riffer::Config::Azure
-  def azure_openai: () -> Riffer::Config::Azure
-
   attr_reader gemini: Riffer::Config::Gemini
 
   attr_reader google_cloud: Riffer::Config::GoogleCloud

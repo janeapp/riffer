@@ -56,18 +56,6 @@ describe Riffer::Providers::Repository do
       expect(Riffer::Providers::Repository.find(:azure)).must_equal Riffer::Providers::Azure
     end
 
-    it "reports a deprecation for azure_openai" do
-      error = expect { Riffer::Providers::Repository.find("azure_openai") }.must_raise Riffer::DeprecationError
-
-      expect(error.message).must_include "[azure_openai_prefix] The azure_openai provider identifier is deprecated"
-    end
-
-    it "returns the Azure provider class for azure_openai" do
-      result = allow_deprecations { Riffer::Providers::Repository.find("azure_openai") }
-
-      expect(result).must_equal Riffer::Providers::Azure
-    end
-
     it "returns nil for unknown identifiers" do
       expect(Riffer::Providers::Repository.find(:missing)).must_be_nil
     end
@@ -93,7 +81,7 @@ describe Riffer::Providers::Repository do
 
   describe ".register" do
     after do
-      %i[jane openai azure_openai].each { |id| Riffer::Providers::Repository.unregister(id) }
+      %i[jane openai].each { |id| Riffer::Providers::Repository.unregister(id) }
     end
 
     it "resolves a registered custom provider via find" do
@@ -115,13 +103,6 @@ describe Riffer::Providers::Repository do
       Riffer::Providers::Repository.register(:openai) { custom }
 
       expect(Riffer::Providers::Repository.find(:openai)).must_equal custom
-    end
-
-    it "finds a custom provider registered as azure_openai without a deprecation" do
-      custom = Class.new(Riffer::Providers::Base)
-      Riffer::Providers::Repository.register(:azure_openai) { custom }
-
-      expect(Riffer::Providers::Repository.find(:azure_openai)).must_equal custom
     end
 
     it "replaces the previous factory when re-registering the same identifier" do
