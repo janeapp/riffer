@@ -47,6 +47,43 @@ describe Riffer::HTTP::Client do
     end
   end
 
+  # Writes each attempt's body the way net_http does.
+  let(:copy_adapter) do
+    Class.new(Faraday::Adapter) do
+      def initialize(app, attempts, cut: nil)
+        super(app)
+        @attempts = attempts
+        @cut = cut
+      end
+
+      def call(env)
+        super
+        io = StringIO.new("".b)
+        cut = @cut if @attempts.empty?
+        env.body.respond_to?(:read) ? IO.copy_stream(env.body, io, cut) : io.write(env.body)
+        @attempts << { body: io.string, reader: env.body.respond_to?(:read), headers: env.request_headers.dup }
+        raise Faraday::ConnectionFailed, "dropped" if cut
+
+        save_response(env, 200, "{}")
+        @app.call(env)
+      end
+    end
+  end
+
+  let(:retry_dropped_middleware) do
+    Class.new(Faraday::Middleware) do
+      def call(env)
+        request_body = env.body
+        begin
+          @app.call(env)
+        rescue Faraday::ConnectionFailed
+          env.body = request_body
+          @app.call(env)
+        end
+      end
+    end
+  end
+
   describe "#initialize" do
     it "applies the default timeouts" do
       options = client.instance_variable_get(:@connection).options
@@ -178,6 +215,109 @@ describe Riffer::HTTP::Client do
       error = expect { custom.new.post("v1/messages", {}) }.must_raise Riffer::APIError
 
       expect(error.message).must_equal "Example API error (400): invalid: no"
+    end
+  end
+
+  describe "request body streaming" do
+    let(:attempts) { [] }
+    let(:params) { { model: "m", data: "A" * 100_000, note: "h\u00e9" } }
+    let(:connection) { Faraday.new { |f| f.adapter copy_adapter, attempts } }
+
+    before { Riffer.config.stream_request_bodies = true }
+    after { Riffer.config.stream_request_bodies = false }
+
+    it "sends a reader with the same bytes and their length" do
+      client_class.new(connection: connection).post("v1/messages", params)
+
+      expect(attempts.map { |a| [a[:reader], a[:body], a[:headers]["content-length"]] }).
+        must_equal [[true, params.to_json.b, params.to_json.bytesize.to_s]]
+    end
+
+    it "streams through the default connection" do
+      stub_request(:post, url).to_return(status: 200, body: "{}")
+      client.post("v1/messages", params)
+
+      assert_requested(:post, url, headers: { "Content-Length" => params.to_json.bytesize.to_s }, body: params.to_json)
+    end
+
+    it "streams a streaming request" do
+      client_class.new(connection: connection).post_stream("v1/messages", params) { |_chunk| nil }
+
+      expect(attempts.first[:reader]).must_equal true
+    end
+
+    it "sends a String when the setting is off" do
+      Riffer.config.stream_request_bodies = false
+      client_class.new(connection: connection).post("v1/messages", params)
+
+      expect(attempts.map { |a| [a[:reader], a[:body]] }).must_equal [[false, params.to_json.b]]
+    end
+
+    it "reads the setting on each request" do
+      Riffer.config.stream_request_bodies = false
+      client = client_class.new(connection: connection)
+      Riffer.config.stream_request_bodies = true
+      client.post("v1/messages", params)
+
+      expect(attempts.first[:reader]).must_equal true
+    end
+
+    it "sends a small body as a String" do
+      client_class.new(connection: connection).post("v1/messages", { model: "m" })
+
+      expect(attempts.first[:reader]).must_equal false
+    end
+
+    it "adds the fresh reader middleware once to a shared connection" do
+      2.times { client_class.new(connection: connection) }
+
+      expect(connection.builder.handlers.count(Riffer::HTTP::JSONBody::FreshReader)).must_equal 1
+    end
+
+    it "sends a String when middleware was added after the client was built" do
+      client = client_class.new(connection: connection)
+      connection.use repeat_middleware
+      client.post("v1/messages", params)
+
+      expect(attempts.map { |a| a[:reader] }).must_equal [false, false]
+    end
+
+    it "sends a String on a connection already used" do
+      connection.post(url, "{}")
+      client_class.new(connection: connection).post("v1/messages", params)
+
+      expect(attempts.last[:reader]).must_equal false
+    end
+
+    it "sends a String through Faraday's JSON request middleware" do
+      connection = Faraday.new do |f|
+        f.request :json
+        f.adapter copy_adapter, attempts
+      end
+      client_class.new(connection: connection).post("v1/messages", params)
+
+      expect(attempts.map { |a| [a[:reader], a[:body]] }).must_equal [[false, params.to_json.b]]
+    end
+
+    it "resends the whole body on a retry after a full read" do
+      connection = Faraday.new do |f|
+        f.use repeat_middleware
+        f.adapter copy_adapter, attempts
+      end
+      client_class.new(connection: connection).post("v1/messages", params)
+
+      expect(attempts.map { |a| a[:body] }).must_equal [params.to_json.b] * 2
+    end
+
+    it "resends the whole body on a retry after an upload cut halfway" do
+      connection = Faraday.new do |f|
+        f.use retry_dropped_middleware
+        f.adapter copy_adapter, attempts, cut: 50_000
+      end
+      client_class.new(connection: connection).post("v1/messages", params)
+
+      expect(attempts.map { |a| a[:body].bytesize }).must_equal [50_000, params.to_json.bytesize]
+      expect(attempts.last[:body]).must_equal params.to_json.b
     end
   end
 

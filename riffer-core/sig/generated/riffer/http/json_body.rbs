@@ -1,0 +1,71 @@
+# Generated from lib/riffer/http/json_body.rb with RBS::Inline
+
+# A JSON request body that reads its large strings from the params that already
+# hold them, instead of copying them into one serialized String.
+class Riffer::HTTP::JSONBody
+  MIN_STREAMED_BYTES: Integer
+
+  # A String#count set: anything but printable ASCII without the quote and
+  # backslash, which JSON sends as they are.
+  NOT_VERBATIM: String
+
+  # A retry may start while the last attempt is still reading the body, or after
+  # it stopped halfway, so attempts can't share a read position.
+  class FreshReader < Faraday::Middleware
+    # @rbs env: Faraday::Env
+    # @rbs return: void
+    def on_request: (Faraday::Env env) -> void
+  end
+
+  @offset: Integer
+
+  @index: Integer
+
+  @parts: Array[String]
+
+  attr_reader size: Integer
+
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: Riffer::HTTP::JSONBody?
+  def self.build: (Hash[Symbol, untyped] params) -> Riffer::HTTP::JSONBody?
+
+  # @rbs value: untyped
+  # @rbs token: String
+  # @rbs strings: Array[String]
+  # @rbs return: untyped
+  def self.extract: (untyped value, String token, Array[String] strings) -> untyped
+
+  # @rbs string: String
+  # @rbs return: bool
+  def self.streamable?: (String string) -> bool
+
+  # @rbs parts: Array[String]
+  # @rbs return: void
+  def initialize: (Array[String] parts) -> void
+
+  # Follows IO#read, except that a read may stop short of +length+ before the end.
+  #
+  # @rbs length: Integer?
+  # @rbs buffer: String?
+  # @rbs return: String?
+  def read: (?Integer? length, ?String? buffer) -> String?
+
+  # @rbs return: Integer
+  def rewind: () -> Integer
+
+  # The whole JSON, for middleware that writes the body to an IO, such as gzip.
+  #
+  # @rbs return: String
+  def to_s: () -> String
+
+  # Body-logging middleware would otherwise print the whole payload.
+  #
+  # @rbs return: String
+  def inspect: () -> String
+
+  private
+
+  # @rbs buffer: String?
+  # @rbs return: String
+  def read_rest: (String? buffer) -> String
+end

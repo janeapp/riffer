@@ -129,6 +129,30 @@ Retrying a streaming request is only safe before any data has arrived. If a retr
 
 Streaming is tested with the default `net_http` adapter.
 
+#### Streaming request bodies
+
+By default riffer serializes each request body into one String, which stays in memory until the request ends. For a file sent as base64, that String holds another copy of the file. With `stream_request_bodies`, riffer sends large strings straight from the params that already hold them, so it doesn't make that copy:
+
+```ruby
+Riffer.configure do |config|
+  config.stream_request_bodies = true
+end
+```
+
+It accepts booleans or `'true'`/`'false'`/`'1'`/`'0'`, and defaults to `false`. The request carries the same JSON, with a `content-length`. A body is streamed when it holds a string of at least 64 KB made of printable ASCII without `"` or `\`, such as unwrapped base64. Any other body is sent as a String.
+
+How much memory this saves depends on the adapter: `net_http` and `net_http_persistent` read the body in slices, while some adapters read all of it first.
+
+What changes for your connection:
+
+- Middleware that reads the request body sees an object that responds to `read`, `rewind`, `size` and `to_s`, not a String.
+- Riffer adds a small middleware, which gives each attempt its own reader of the body, to the connection you pass. It adds it when the client is built, whether or not the setting is on.
+- Bodies are streamed only while that middleware is the last one. Adding middleware after the client is built turns streaming off for that client, and so does using the connection before any client is built on it.
+- On a connection with Faraday's `:json` request middleware, riffer sends Strings, since that middleware would encode the object itself.
+- An adapter that resends refused requests by itself may not resend a streamed body, so the request fails with a Faraday error instead.
+
+The setting has no effect on Amazon Bedrock, whose request bodies the AWS SDK builds.
+
 #### Errors
 
 - A non-success status raises `Riffer::APIError` (a `Riffer::Error`). `status` holds the HTTP status (`nil` for an error event inside a stream) and `body` the raw response text.

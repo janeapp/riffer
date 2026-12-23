@@ -470,11 +470,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs return: Hash[Symbol, untyped]
   def convert_file_part_to_openai_format(file)
     if file.image?
-      image_url = file.inline_data? ? "data:#{file.media_type};base64,#{file.data}" : file.url
+      image_url = file.inline_data? ? data_uri(file) : file.url
       { type: "input_image", image_url: image_url }
     else
-      data_uri = "data:#{file.media_type};base64,#{file.data}"
-      { type: "input_file", file_data: data_uri, filename: document_filename(file) }
+      { type: "input_file", file_data: data_uri(file), filename: document_filename(file) }
     end
   end
 

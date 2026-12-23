@@ -1,0 +1,27 @@
+# Generated from lib/riffer/http/data_uri.rb with RBS::Inline
+
+# A base64 data URI that joins its prefix and data only when serialized, so
+# Riffer::HTTP::JSONBody can send the data without copying it.
+class Riffer::HTTP::DataURI
+  attr_reader prefix: String
+
+  attr_reader data: String
+
+  # @rbs media_type: String
+  # @rbs data: String
+  # @rbs return: void
+  def initialize: (media_type: String, data: String) -> void
+
+  # @rbs return: String
+  def to_s: () -> String
+
+  # ActiveSupport's encoder calls this instead of +to_json+.
+  #
+  # @rbs *: untyped
+  # @rbs return: String
+  def as_json: (*untyped) -> String
+
+  # @rbs state: untyped
+  # @rbs return: String
+  def to_json: (?untyped state) -> String
+end
