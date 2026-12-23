@@ -48,6 +48,12 @@ class Riffer::Config
   # @rbs return: Riffer::Catalog
   def reload_catalog: () -> Riffer::Catalog
 
+  attr_reader stream_request_bodies: bool
+
+  # @rbs value: untyped
+  # @rbs return: void
+  def stream_request_bodies=: (untyped value) -> void
+
   # When not +:none+, seeded messages passed to +Riffer::Agent#generate+ must
   # carry their own +id+.
   attr_reader message_id_strategy: Symbol

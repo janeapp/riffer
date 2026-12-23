@@ -30,6 +30,28 @@ describe Riffer::Config do
     end
   end
 
+  describe "stream_request_bodies" do
+    it "defaults to false" do
+      expect(Riffer::Config.new.stream_request_bodies).must_equal false
+    end
+
+    it "coerces boolean spellings" do
+      config = Riffer::Config.new
+      values = ["true", "1", 1, true, "false", "0", 0, nil].map do |value|
+        config.stream_request_bodies = value
+        config.stream_request_bodies
+      end
+
+      expect(values).must_equal [true, true, true, true, false, false, false, false]
+    end
+
+    it "raises for an unrecognized value" do
+      error = expect { Riffer::Config.new.stream_request_bodies = "yes" }.must_raise Riffer::ArgumentError
+
+      expect(error.message).must_match(/\Astream_request_bodies must be a boolean/)
+    end
+  end
+
   describe "#azure_openai" do
     it "reports a deprecation" do
       error = expect { Riffer::Config.new.azure_openai }.must_raise Riffer::DeprecationError

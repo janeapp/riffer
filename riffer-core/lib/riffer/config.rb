@@ -74,6 +74,14 @@ class Riffer::Config
     @catalog = Riffer::Catalog.load(@catalog_files)
   end
 
+  attr_reader :stream_request_bodies #: bool # @dynamic stream_request_bodies
+
+  # @rbs value: untyped
+  # @rbs return: void
+  def stream_request_bodies=(value)
+    @stream_request_bodies = Riffer::Helpers::Boolean.coerce(value, attribute: "stream_request_bodies")
+  end
+
   # When not +:none+, seeded messages passed to +Riffer::Agent#generate+ must
   # carry their own +id+.
   attr_reader :message_id_strategy #: Symbol # @dynamic message_id_strategy
@@ -126,6 +134,7 @@ class Riffer::Config
     @tracing = Tracing.new
     @files = Files.new
     @future = Future.new
+    @stream_request_bodies = false
     no_files = [] #: Array[String]
     @catalog_files = no_files.freeze
     @message_id_strategy = :none

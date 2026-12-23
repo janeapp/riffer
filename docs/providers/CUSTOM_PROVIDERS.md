@@ -297,6 +297,12 @@ def extract_reasoning(response)
 end
 ```
 
+## Streaming Request Bodies (experimental)
+
+With [`stream_request_bodies`](../CONFIGURATION.md#streaming-request-bodies-experimental) on, the OpenAI-compatible bases put an object that responds to `to_s` and `to_json`, not a String, in the `file_data` and `image_url` params of a file sent as base64. Call `to_s` if your `request_body` or client needs the String.
+
+Clients built on `Riffer::HTTP::Client` stream large strings with no changes of their own.
+
 ## Overriding the Compatible Bases
 
 The request and response hooks of the three compatible bases are [public API](../STABILITY.md#public-api): override them, and they change only through deprecation. They are:

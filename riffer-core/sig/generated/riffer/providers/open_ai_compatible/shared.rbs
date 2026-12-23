@@ -34,6 +34,10 @@ module Riffer::Providers::OpenAICompatible::Shared
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: String | Riffer::HTTP::DataURI
+  def data_uri: (Riffer::Messages::User::FilePart file) -> (String | Riffer::HTTP::DataURI)
+
   # The API rejects file data without a filename.
   #
   # @rbs file: Riffer::Messages::User::FilePart

@@ -1,9 +1,9 @@
 # Generated from lib/riffer/http/client.rb with RBS::Inline
 
 class Riffer::HTTP::Client
-  @connection: Faraday::Connection
-
   @extra_headers: Hash[String, String]
+
+  @connection: Faraday::Connection
 
   DEFAULT_OPEN_TIMEOUT: Integer
 
@@ -67,6 +67,12 @@ class Riffer::HTTP::Client
   # @rbs on_data: Proc?
   # @rbs return: Faraday::Response
   def request: (String path, Hash[Symbol, untyped] body, ?on_data: Proc?) -> Faraday::Response
+
+  # @rbs return: bool
+  def stream_request_body?: () -> bool
+
+  # @rbs return: bool
+  def fresh_reader_last?: () -> bool
 
   # @rbs status: Integer
   # @rbs raw: String

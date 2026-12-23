@@ -56,6 +56,13 @@ module Riffer::Providers::OpenAICompatible::Shared
     { reasoning: level == :off ? "none" : level.to_s }
   end
 
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: String | Riffer::HTTP::DataURI
+  def data_uri(file)
+    uri = Riffer::HTTP::DataURI.new(media_type: file.media_type, data: file.data.to_s)
+    Riffer.config.stream_request_bodies ? uri : uri.to_s
+  end
+
   # The API rejects file data without a filename.
   #
   # @rbs file: Riffer::Messages::User::FilePart

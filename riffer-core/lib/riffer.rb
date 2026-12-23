@@ -9,6 +9,8 @@ loader.inflector.inflect(
   "open_router" => "OpenRouter",
   "sse" => "SSE",
   "http" => "HTTP",
+  "json_body" => "JSONBody",
+  "data_uri" => "DataURI",
   "messages_api" => "MessagesAPI",
   "open_ai_compatible" => "OpenAICompatible",
   "responses_api" => "ResponsesAPI",

@@ -85,4 +85,30 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
 
     expect(converted).must_equal [{ role: "assistant", content: "Hello" }]
   end
+
+  describe "file data with stream_request_bodies" do
+    after { Riffer.config.stream_request_bodies = false }
+
+    {
+      "image/png" => ->(result) { result.dig(:image_url, :url) },
+      "application/pdf" => ->(result) { result.dig(:file, :file_data) },
+    }.each do |media_type, extract|
+      it "joins the #{media_type} data URI when off" do
+        file = Riffer::Messages::User::FilePart.new(data: "QUJD", media_type: media_type)
+        result = extract.call(provider.send(:convert_file_part_to_chat_completions_format, file))
+
+        expect(result).must_be_instance_of String
+        expect(result).must_equal "data:#{media_type};base64,QUJD"
+      end
+
+      it "defers joining the #{media_type} data URI when on" do
+        Riffer.config.stream_request_bodies = true
+        file = Riffer::Messages::User::FilePart.new(data: "QUJD", media_type: media_type)
+        result = extract.call(provider.send(:convert_file_part_to_chat_completions_format, file))
+
+        expect(result).must_be_instance_of Riffer::HTTP::DataURI
+        expect(result.to_json).must_equal "data:#{media_type};base64,QUJD".to_json
+      end
+    end
+  end
 end
