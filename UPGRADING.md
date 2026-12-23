@@ -2,24 +2,7 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
-## 0.69.0
-
-### Azure OpenAI is renamed to Azure
-
-Azure serves models from other vendors through the same APIs as OpenAI's, so the provider is now called Azure. Each old name in the table still works in this release and reports a [deprecation](https://riffer.ai/guides/configuration/#deprecations), and a later breaking release removes it.
-
-| Old                                                                                                         | New                                                    | Deprecation id         |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------- |
-| `Riffer::Providers::AzureOpenAI`, `...::AzureOpenAI::Client`                                                | `Riffer::Providers::Azure`, `...::Azure::Client`       | `azure_openai_class`   |
-| `config.azure_openai`                                                                                       | `config.azure`                                         | `azure_openai_config`  |
-| `model "azure_openai/my-gpt-prod"`, `Repository.find(:azure_openai)`                                        | `model "azure/my-gpt-prod"`, `Repository.find(:azure)` | `azure_openai_prefix`  |
-| `"azure_openai/my-gpt-prod"` as a model key or alias in a [catalog file](https://riffer.ai/guides/catalog/) | `"azure/my-gpt-prod"`                                  | `azure_openai_catalog` |
-
-The `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` environment variables, the `azure.ai.openai` tracing value and the `azure-openai-v1` reasoning format keep their names. API errors now start with `Azure API error` instead of `Azure OpenAI API error`.
-
-[Serialized agents](https://riffer.ai/guides/serialization/) saved with an `azure_openai/` model still load, report `azure_openai_prefix`, and keep that model when saved again. Riffer 0.68 and earlier can't load an agent saved with `azure/`, so if you store agents or pass them between processes, upgrade every process before you change the model string.
-
-`defined?(Riffer::Providers::AzureOpenAI)` now returns nil and `Riffer::Providers.const_defined?(:AzureOpenAI)` returns false; referencing the constant still works.
+## 0.70.0
 
 ### Overriding `global_client` is deprecated
 
@@ -46,6 +29,25 @@ end
 The default is read when the provider is built, where `global_client` ran on every request. If the client can change in between, use a `Proc`: `client: -> { AcmeConfig.client }`.
 
 If you overrode `global_client` to return `nil`, so that a subclass of a built-in provider ignored the configured client, pass the settings instead: a provider given any of its own settings skips `config.<provider>.client`.
+
+## 0.69.0
+
+### Azure OpenAI is renamed to Azure
+
+Azure serves models from other vendors through the same APIs as OpenAI's, so the provider is now called Azure. Each old name in the table still works in this release and reports a [deprecation](https://riffer.ai/guides/configuration/#deprecations), and a later breaking release removes it.
+
+| Old                                                                                                         | New                                                    | Deprecation id         |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------- |
+| `Riffer::Providers::AzureOpenAI`, `...::AzureOpenAI::Client`                                                | `Riffer::Providers::Azure`, `...::Azure::Client`       | `azure_openai_class`   |
+| `config.azure_openai`                                                                                       | `config.azure`                                         | `azure_openai_config`  |
+| `model "azure_openai/my-gpt-prod"`, `Repository.find(:azure_openai)`                                        | `model "azure/my-gpt-prod"`, `Repository.find(:azure)` | `azure_openai_prefix`  |
+| `"azure_openai/my-gpt-prod"` as a model key or alias in a [catalog file](https://riffer.ai/guides/catalog/) | `"azure/my-gpt-prod"`                                  | `azure_openai_catalog` |
+
+The `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` environment variables, the `azure.ai.openai` tracing value and the `azure-openai-v1` reasoning format keep their names. API errors now start with `Azure API error` instead of `Azure OpenAI API error`.
+
+[Serialized agents](https://riffer.ai/guides/serialization/) saved with an `azure_openai/` model still load, report `azure_openai_prefix`, and keep that model when saved again. Riffer 0.68 and earlier can't load an agent saved with `azure/`, so if you store agents or pass them between processes, upgrade every process before you change the model string.
+
+`defined?(Riffer::Providers::AzureOpenAI)` now returns nil and `Riffer::Providers.const_defined?(:AzureOpenAI)` returns false; referencing the constant still works.
 
 ### Params no longer accept Ruby classes as types
 

@@ -90,8 +90,8 @@ To route different agents to different locations, register a provider subclass p
 
 ```ruby
 class GoogleCloudEurope < Riffer::Providers::GoogleCloud
-  def initialize(location: 'europe-west4', **)
-    super
+  def initialize(**)
+    super(**, location: 'europe-west4')
   end
 end
 
