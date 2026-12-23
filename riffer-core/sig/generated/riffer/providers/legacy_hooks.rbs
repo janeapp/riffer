@@ -3,11 +3,19 @@
 module Riffer::Providers::LegacyHooks
   @mutex: Thread::Mutex
 
+  OLD_ARGUMENT_COUNTS: Hash[Symbol, Integer]
+
   HOOKS: Array[Symbol]
 
   # @rbs provider: Riffer::Providers::Base
   # @rbs return: void
   def adapt: (Riffer::Providers::Base provider) -> void
+
+  # @rbs hook: Symbol
+  # @rbs arguments: Array[untyped]
+  # @rbs keywords: Hash[Symbol, untyped]
+  # @rbs return: [Array[untyped], Hash[Symbol, untyped]]
+  def restore_last_hash: (Symbol hook, Array[untyped] arguments, Hash[Symbol, untyped] keywords) -> [ Array[untyped], Hash[Symbol, untyped] ]
 
   private
 

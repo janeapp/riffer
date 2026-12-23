@@ -181,6 +181,36 @@ describe Riffer::Providers::LegacyHooks do
     expect(generate(build(provider_class, responses: [{ content: "Hi" }])).content).must_equal "Hi!"
   end
 
+  it "adapts an old build_request_params that collects its arguments" do
+    one_named = Class.new(Riffer::Providers::Mock) do
+      def build_request_params(messages, *rest) = super(messages, rest.first, rest.last.merge(top_p: 1))
+    end
+    none_named = Class.new(Riffer::Providers::Mock) do
+      def build_request_params(*arguments) = super(*arguments.first(2), arguments.last.merge(top_p: 1))
+    end
+    providers = [one_named, none_named].map { |provider_class| build(provider_class) }
+    providers.each { |provider| generate(provider) }
+
+    expect(providers.map { |provider| provider.calls.last[:top_p] }).must_equal [1, 1]
+  end
+
+  it "passes an old hook's own keywords to it, from a hook or a super call" do
+    parent = Class.new(Riffer::Providers::Mock) do
+      def build_request_params(messages, model, options, top_p: 0) = super(messages, model, { **options, top_p: top_p })
+      def extract_content(response, suffix: "") = "#{super(response)}#{suffix}"
+      def extract_parts(response) = [Riffer::Messages::Assistant::TextPart.new(extract_content(response, suffix: "!"))]
+    end
+    child = Class.new(parent) do
+      def build_request_params(messages, model, options) = super(messages, model, options, top_p: 1)
+      def extract_content(response, suffix: "") = super(response, suffix: "?#{suffix}")
+    end
+    provider = build(child)
+    provider.stub_response("Hi")
+
+    expect(generate(provider).content).must_equal "Hi?!"
+    expect(provider.calls.last[:top_p]).must_equal 1
+  end
+
   it "accepts a super call that leaves the braces off the last hash" do
     provider_class = Class.new(OldHooksProvider) do
       private

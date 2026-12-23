@@ -199,6 +199,17 @@ describe Riffer::Providers::Base do
 
       expect([request, *request.to_h.values_at(:messages, :options)].map(&:frozen?)).must_equal [true] * 3
     end
+
+    it "keeps its tools when the caller changes the lists before reading the stream" do
+      tools = [lookup]
+      deferred_tools = [deferred]
+      stream = provider.stream_text(prompt: "Hi", model: "riffer-1", tools: tools, deferred_tools: deferred_tools)
+      [tools, deferred_tools].each(&:clear)
+      stream.to_a
+
+      expect(requests.first.options.slice(:tools, :deferred_tools)).
+        must_equal({ tools: [lookup], deferred_tools: [deferred] })
+    end
   end
 
   describe "sharing one instance" do
@@ -541,6 +552,17 @@ describe Riffer::Providers::Base do
           [Riffer::StreamEvents::ToolCallDelta, "calendar/list_events"],
           [Riffer::StreamEvents::ToolCallDone, "calendar/list_events"],
         ]
+      end
+
+      it "keeps the call on one of the agent's own tools with the same wire name" do
+        provider.stub_response("", tool_calls: [{ name: "calendar__list_events", arguments: "{}", call_id: "c_4" }])
+        own_tool = stub_tool("OwnListEvents") { identifier "calendar__list_events" }
+        options = { **request_options, tools: [own_tool] }
+        message = provider.generate_text(messages: [question], **options)
+        events = provider.stream_text(messages: [question], **options).to_a
+        named = events.grep(Riffer::StreamEvents::ToolCallDelta) + events.grep(Riffer::StreamEvents::ToolCallDone)
+
+        expect([*message.tool_calls, *named].map(&:name)).must_equal ["calendar__list_events"] * 3
       end
     end
 

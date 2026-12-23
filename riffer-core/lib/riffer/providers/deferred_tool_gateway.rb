@@ -32,21 +32,27 @@ module Riffer::Providers::DeferredToolGateway
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def unwrap_parts(parts, deferred_tools)
+  def unwrap_parts(parts, deferred_tools, tools: [])
     return parts if deferred_tools.empty?
 
-    parts.map { |part| part.is_a?(Riffer::Messages::Assistant::ToolCall) ? unwrap_tool_call(part, deferred_tools) : part }
+    parts.map do |part|
+      next part unless part.is_a?(Riffer::Messages::Assistant::ToolCall)
+
+      unwrap_tool_call(part, deferred_tools, tools: tools)
+    end
   end
 
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Messages::Assistant::ToolCall
-  def unwrap_tool_call(tool_call, deferred_tools)
-    return decode_direct_call(tool_call, deferred_tools) unless tool_call.name == Tool.name
+  def unwrap_tool_call(tool_call, deferred_tools, tools: [])
+    return decode_direct_call(tool_call, deferred_tools, tools) unless tool_call.name == Tool.name
 
     call = parse_gateway_arguments(tool_call.arguments)
     return tool_call unless call
@@ -61,21 +67,32 @@ module Riffer::Providers::DeferredToolGateway
     Riffer::Messages::Assistant::ToolCall.new(call_id: tool_call.call_id, name: decoded, arguments: arguments)
   end
 
+  # @rbs wire_name: String
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: String
+  def decode_direct_name(wire_name, deferred_tools, tools)
+    # The provider can't decode a deferred tool's name, since its request leaves those tools out. Its own tools come
+    # first, so a call to one keeps its name when a deferred tool has the same wire name.
+    Riffer::Wire.decode_tool_name(wire_name, tools: tools + deferred_tools)
+  end
+
   # @rbs sink: Riffer::Providers::_EventSink
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Providers::_EventSink
-  def unwrapping_sink(sink, deferred_tools)
-    deferred_tools.empty? ? sink : Sink.new(sink, deferred_tools: deferred_tools)
+  def unwrapping_sink(sink, deferred_tools, tools: [])
+    deferred_tools.empty? ? sink : Sink.new(sink, deferred_tools: deferred_tools, tools: tools)
   end
 
   private
 
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Messages::Assistant::ToolCall
-  def decode_direct_call(tool_call, deferred_tools)
-    # The provider can't decode a deferred tool's name, since its request leaves those tools out.
-    name = Riffer::Wire.decode_tool_name(tool_call.name, tools: deferred_tools)
+  def decode_direct_call(tool_call, deferred_tools, tools)
+    name = decode_direct_name(tool_call.name, deferred_tools, tools)
     return tool_call if name == tool_call.name
 
     Riffer::Messages::Assistant::ToolCall.new(call_id: tool_call.call_id, name: name, arguments: tool_call.arguments)

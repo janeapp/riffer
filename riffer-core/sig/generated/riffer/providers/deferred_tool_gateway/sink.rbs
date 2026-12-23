@@ -5,12 +5,15 @@ class Riffer::Providers::DeferredToolGateway::Sink
 
   @deferred_tools: Array[singleton(Riffer::Tool)]
 
+  @tools: Array[singleton(Riffer::Tool)]
+
   @gateway_item_ids: Array[String]
 
   # @rbs sink: Riffer::Providers::_EventSink
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: void
-  def initialize: (Riffer::Providers::_EventSink sink, deferred_tools: Array[singleton(Riffer::Tool)]) -> void
+  def initialize: (Riffer::Providers::_EventSink sink, deferred_tools: Array[singleton(Riffer::Tool)], tools: Array[singleton(Riffer::Tool)]) -> void
 
   # @rbs event: Riffer::StreamEvents::Base
   # @rbs return: self

@@ -57,7 +57,7 @@ class Riffer::Providers::Base
     validate_normalized_messages!(messages)
     validate_files!(messages)
     messages = with_structured_output_prompt(merge_consecutive_messages(messages), options[:structured_output])
-    options = apply_reasoning(model, options)
+    options = copy_tool_lists(apply_reasoning(model, options))
     gateway_tools = gateway_deferred_tools(options)
     request = build_request(messages, model, options)
     params = build_request_params(request)
@@ -66,7 +66,7 @@ class Riffer::Providers::Base
       response = execute_generate(params, request: request)
 
       parts = Riffer::Providers::DeferredToolGateway.unwrap_parts(
-        extract_parts(response, request: request), gateway_tools,
+        extract_parts(response, request: request), gateway_tools, tools: decodable_tools(request),
       )
       content = parts.filter_map { |part| part.text if part.is_a?(Riffer::Messages::Assistant::TextPart) }.join
       tool_calls = parts.grep(Riffer::Messages::Assistant::ToolCall) #: Array[Riffer::Messages::Assistant::ToolCall]
@@ -106,7 +106,7 @@ class Riffer::Providers::Base
     validate_normalized_messages!(messages)
     validate_files!(messages)
     messages = with_structured_output_prompt(merge_consecutive_messages(messages), options[:structured_output])
-    options = apply_reasoning(model, options)
+    options = copy_tool_lists(apply_reasoning(model, options))
     gateway_tools = gateway_deferred_tools(options)
     request = build_request(messages, model, options)
     params = build_request_params(request)
@@ -120,7 +120,9 @@ class Riffer::Providers::Base
         in_chat_span(model, messages, options) do |span|
           sink = span.recording? ? Riffer::Tracing::StreamRecorder.new(yielder) : yielder
           # Outside the recorder, so traces record the unwrapped calls too.
-          unwrapping_sink = Riffer::Providers::DeferredToolGateway.unwrapping_sink(sink, gateway_tools)
+          unwrapping_sink = Riffer::Providers::DeferredToolGateway.unwrapping_sink(
+            sink, gateway_tools, tools: decodable_tools(request),
+          )
           execute_stream(params, unwrapping_sink, request: request)
           record_stream_outcome(span, sink, model) if sink.is_a?(Riffer::Tracing::StreamRecorder)
         end
@@ -243,6 +245,13 @@ class Riffer::Providers::Base
       model: model,
       options: request_options(options, messages).freeze,
     )
+  end
+
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def copy_tool_lists(options)
+    # A stream decodes tool names as it's read, when the caller may have changed the lists it passed.
+    options.merge(options.slice(:tools, :deferred_tools).transform_values(&:dup))
   end
 
   # @rbs request: Riffer::Providers::Request

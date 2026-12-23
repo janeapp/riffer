@@ -102,6 +102,10 @@ class Riffer::Providers::Base
   # @rbs return: Riffer::Providers::Request
   def build_request: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Riffer::Providers::Request
 
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def copy_tool_lists: (Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[singleton(Riffer::Tool)]
   def decodable_tools: (Riffer::Providers::Request request) -> Array[singleton(Riffer::Tool)]

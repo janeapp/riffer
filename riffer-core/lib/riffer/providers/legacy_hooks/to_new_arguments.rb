@@ -17,18 +17,17 @@ class Riffer::Providers::LegacyHooks::ToNewArguments < Module
   # @rbs return: void
   def define_hook(hook)
     # steep:ignore:start
-    define_method(hook) do |*arguments, request: @current_request, **options|
-      # An old hook can pass its last hash to +super+ without braces.
-      arguments << options unless options.empty?
+    define_method(hook) do |*arguments, request: @current_request, **keywords|
+      arguments, keywords = Riffer::Providers::LegacyHooks.restore_last_hash(hook, arguments, keywords)
       request = arguments.first if arguments.first.is_a?(Riffer::Providers::Request)
-      next super(*arguments) unless request
+      next super(*arguments, **keywords) unless request
 
       @current_request = request
-      next super(*arguments, request: request) unless hook == :build_request_params
-      next super(request) if arguments.one?
+      next super(*arguments, request: request, **keywords) unless hook == :build_request_params
+      next super(request, **keywords) if arguments.one?
 
       messages, model, options = arguments
-      super(request.with(messages: messages, model: model, options: options))
+      super(request.with(messages: messages, model: model, options: options), **keywords)
     end
     # steep:ignore:end
   end

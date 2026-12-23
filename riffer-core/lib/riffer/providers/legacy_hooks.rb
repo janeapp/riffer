@@ -6,19 +6,20 @@ module Riffer::Providers::LegacyHooks
 
   # @rbs @mutex: Thread::Mutex
 
-  HOOKS = %i[
-    build_request_params
-    execute_generate
-    execute_stream
-    extract_token_usage
-    extract_finish_reason
-    extract_provider_metadata
-    extract_model
-    extract_parts
-    extract_reasoning
-    extract_content
-    extract_tool_calls
-  ].freeze #: Array[Symbol]
+  OLD_ARGUMENT_COUNTS = {
+    build_request_params: 3,
+    execute_generate: 1,
+    execute_stream: 2,
+    extract_token_usage: 1,
+    extract_finish_reason: 1,
+    extract_provider_metadata: 2,
+    extract_model: 1,
+    extract_parts: 1,
+    extract_reasoning: 1,
+    extract_content: 1,
+    extract_tool_calls: 1,
+  }.freeze #: Hash[Symbol, Integer]
+  HOOKS = OLD_ARGUMENT_COUNTS.keys.freeze #: Array[Symbol]
 
   @mutex = Mutex.new
 
@@ -35,6 +36,16 @@ module Riffer::Providers::LegacyHooks
                "working; take the Riffer::Providers::Request as the request: keyword, or as the only argument of " \
                "build_request_params (see UPGRADING.md).",
     )
+  end
+
+  # @rbs hook: Symbol
+  # @rbs arguments: Array[untyped]
+  # @rbs keywords: Hash[Symbol, untyped]
+  # @rbs return: [Array[untyped], Hash[Symbol, untyped]]
+  def restore_last_hash(hook, arguments, keywords)
+    complete = arguments.first.is_a?(Riffer::Providers::Request) || arguments.size >= OLD_ARGUMENT_COUNTS.fetch(hook)
+    # An old hook can pass its last hash to +super+ without braces. With no argument missing, they're its own keywords.
+    complete || keywords.empty? ? [arguments, keywords] : [[*arguments, keywords], {}]
   end
 
   private
@@ -96,7 +107,11 @@ module Riffer::Providers::LegacyHooks
   # @rbs return: bool
   def old_arguments?(hook)
     types = hook.parameters.map(&:first)
-    return types.count(:req) + types.count(:opt) > 1 if hook.name == :build_request_params
+    if hook.name == :build_request_params
+      # A named splat is there to be unpacked, while an anonymous one only passes the request on.
+      named_splat = hook.parameters.any? { |type, name| type == :rest && name != :* }
+      return (named_splat && !types.include?(:keyrest)) || types.count(:req) + types.count(:opt) > 1
+    end
 
     !types.include?(:keyrest) && !hook.parameters.intersect?([%i[keyreq request], %i[key request]])
   end
