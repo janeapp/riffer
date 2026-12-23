@@ -129,7 +129,7 @@ Retrying a streaming request is only safe before any data has arrived. If a retr
 
 Streaming is tested with the default `net_http` adapter.
 
-#### Streaming request bodies
+#### Streaming request bodies (experimental)
 
 By default riffer serializes each request body into one String, which stays in memory until the request ends. For a file sent as base64, that String holds another copy of the file. With `stream_request_bodies`, riffer sends large strings straight from the params that already hold them, so it doesn't make that copy:
 
@@ -152,6 +152,8 @@ What changes for your connection:
 - An adapter that resends refused requests by itself may not resend a streamed body, so the request fails with a Faraday error instead.
 
 The setting has no effect on Amazon Bedrock, whose request bodies the AWS SDK builds.
+
+The feature is **experimental**: it can change in any minor release (see [Stability](STABILITY.md#experimental-features)).
 
 #### Errors
 
