@@ -110,11 +110,11 @@ The cache buckets are subsets of `input_tokens`, never additions to it — summi
 | `:error`            | The provider reported an error finish.                                                                                       |
 | `:other`            | A provider-specific value with no normalized equivalent.                                                                     |
 
-`finish_reason` is `nil` when the provider doesn't report one. The provider's raw wire value travels alongside as `finish_reason_raw` on the message (round-tripped through `to_h` / `from_hash`), on the `FinishReasonDone` stream event, and as the `riffer.finish_reason.raw` trace attribute — for OpenRouter that is the upstream model's `native_finish_reason`, and for a failed OpenAI response it is the error code. Use `finish_reason` to detect truncation without parsing provider responses:
+`finish_reason` is `nil` when the provider doesn't report one. The provider's raw wire value travels alongside as `finish_reason_raw` on the message (round-tripped through `to_h` / `from_hash`), on the `FinishReasonDone` stream event, and as the `riffer.finish_reason.raw` trace attribute — for OpenRouter that is the upstream model's `native_finish_reason`, and for a failed OpenAI response it is the error code. The run's [outcome](AGENT_LIFECYCLE.md#responseoutcome) carries the same value, so you can detect truncation without parsing provider responses:
 
 ```ruby
 response = agent.generate("Summarize this document")
-retry_with_higher_limit if agent.session.messages.last.finish_reason == :length
+retry_with_higher_limit if response.outcome.reason == :length
 ```
 
 ##### Rejected responses
