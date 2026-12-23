@@ -25,13 +25,11 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     google-gemini-v1
   ].freeze #: Array[String]
 
-  #--
   # @rbs return: String
   def self.semconv_provider_name
     "openrouter"
   end
 
-  #--
   # @rbs api_key: String?
   # @rbs client: untyped
   # @rbs catalog: Riffer::Catalog?
@@ -43,7 +41,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
 
   private
 
-  #--
   # @rbs return: untyped
   def client
     # A configured client is unchecked until here: it can still be the openai gem's, or a proxy or fake shaped like
@@ -56,13 +53,11 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
           "timeouts, retries and proxies through its connection: (see UPGRADING.md)"
   end
 
-  #--
   # @rbs return: Riffer::Config::OpenRouter
   def config_section
     Riffer.config.openrouter
   end
 
-  #--
   # @rbs return: Riffer::Providers::OpenAI::Client
   def build_client
     api_key = resolve_setting(:api_key, env: "OPENROUTER_API_KEY")
@@ -74,7 +69,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     Riffer::Providers::OpenAI::Client.new(api_key: api_key, base_url: BASE_URL, label: "OpenRouter")
   end
 
-  #--
   # @rbs reasoning: untyped
   # @rbs return: Hash[Symbol, untyped]
   def reasoning_params(reasoning)
@@ -83,14 +77,12 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
 
   # OpenRouter exposes the legacy Chat Completions user field rather than
   # safety_identifier.
-  #--
   # @rbs user_id: String
   # @rbs return: Hash[Symbol, untyped]
   def user_id_params(user_id)
     { user: user_id }
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def execute_generate(params)
@@ -101,14 +93,12 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     raise Riffer::APIError.new("OpenRouter API error (#{error[:code]}): #{error[:message]}", body: response.to_json)
   end
 
-  #--
   # @rbs choice: Hash[Symbol, untyped]
   # @rbs return: String?
   def native_finish_reason(choice)
     choice[:native_finish_reason]
   end
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning(response)
@@ -116,7 +106,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     details.filter_map { |detail| build_reasoning_part(detail) }
   end
 
-  #--
   # @rbs delta: Hash[Symbol, untyped]
   # @rbs accumulated: Hash[untyped, untyped]
   # @rbs return: Array[String]
@@ -126,14 +115,12 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     details.filter_map { |detail| detail[:text] || detail[:summary] }.reject(&:empty?)
   end
 
-  #--
   # @rbs accumulated: Hash[untyped, untyped]
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def streamed_reasoning(accumulated)
     accumulated.values.filter_map { |detail| build_reasoning_part(detail) }
   end
 
-  #--
   # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
   # @rbs return: Hash[Symbol, untyped]
   def reasoning_replay_params(reasoning)
@@ -143,7 +130,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     details.empty? ? {} : { reasoning_details: details }
   end
 
-  #--
   # @rbs detail: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def build_reasoning_part(detail)
@@ -164,7 +150,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   # +index+: prose and payload arrive in pieces to concatenate, while the
   # signature, id, and format arrive once, often on the last fragment. Keying
   # on +type+ as well keeps index-less fragments of different kinds apart.
-  #--
   # @rbs accumulated: Hash[untyped, untyped]
   # @rbs detail: Hash[Symbol, untyped]
   # @rbs return: void
@@ -174,7 +159,6 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
     %i[signature id format].each { |key| entry[key] = detail[key] if detail[key] }
   end
 
-  #--
   # @rbs part: Riffer::Messages::Assistant::ReasoningPart
   # @rbs return: Hash[Symbol, untyped]
   def convert_reasoning_part_to_detail(part)

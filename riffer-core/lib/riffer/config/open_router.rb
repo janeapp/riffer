@@ -6,14 +6,12 @@ class Riffer::Config::OpenRouter
 
   attr_accessor :client #: untyped # @dynamic client, client=
 
-  #--
   # @rbs return: void
   def initialize
     @api_key = nil
     @client = nil
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def api_key=(value)

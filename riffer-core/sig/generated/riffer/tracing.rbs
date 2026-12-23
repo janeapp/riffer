@@ -7,30 +7,25 @@ module Riffer::Tracing
   # lives here as the documented contract version.
   SCHEMA_URL: String
 
-  # --
-  #  @rbs [R] (String name, ?attributes: Hash[String, untyped]?, ?kind: Symbol)
-  #         { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
+  # @rbs [R] (String name, ?attributes: Hash[String, untyped]?, ?kind: Symbol)
+  #        { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
   def in_span: [R] (String name, ?attributes: Hash[String, untyped]?, ?kind: Symbol) { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
 
   # For re-attachment across fiber or thread boundaries.
-  # --
   # @rbs return: untyped
   def current_context: () -> untyped
 
   # +nil+ passes through so captures taken while tracing was off stay harmless.
-  # --
   # @rbs [R] (untyped context) { () -> R } -> R
   def with_context: [R] (untyped context) { () -> R } -> R
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs usage: Riffer::Providers::TokenUsage?
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs usage: Riffer::Providers::TokenUsage?
+  # @rbs return: void
   def record_usage: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Riffer::Providers::TokenUsage? usage) -> void
 
   private
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def backend: () -> untyped
 end

@@ -8,33 +8,27 @@ class Riffer::Messages::Assistant::ToolCall
   # JSON-encoded, exactly as the provider emitted them.
   attr_reader arguments: String
 
-  # --
-  #  @rbs call: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ToolCall
-  #  @rbs return: Riffer::Messages::Assistant::ToolCall
+  # @rbs call: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ToolCall
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Assistant::ToolCall call) -> Riffer::Messages::Assistant::ToolCall
 
-  # --
-  #  @rbs call_id: String
-  #  @rbs name: String
-  #  @rbs arguments: String
-  #  @rbs return: void
+  # @rbs call_id: String
+  # @rbs name: String
+  # @rbs arguments: String
+  # @rbs return: void
   def initialize: (call_id: String, name: String, arguments: String) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==: (untyped other) -> bool
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?: (untyped other) -> bool
 
-  # --
-  #  @rbs return: Integer
+  # @rbs return: Integer
   def hash: () -> Integer
 end

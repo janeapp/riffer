@@ -5,7 +5,6 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
   # @rbs @paths: Array[String]
   # @rbs @skills_cache: Hash[String, String]?
 
-  #--
   # @rbs *paths: String
   # @rbs return: void
   def initialize(*paths)
@@ -14,7 +13,6 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
     @skills_cache = nil #: Hash[String, String]?
   end
 
-  #--
   # @rbs return: Array[Riffer::Skills::Frontmatter]
   def list_skills
     cache = {} #: Hash[String, String]
@@ -42,7 +40,6 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
     frontmatters
   end
 
-  #--
   # @rbs name: String
   # @rbs return: String
   def read_skill(name)
@@ -56,7 +53,6 @@ class Riffer::Skills::FilesystemBackend < Riffer::Skills::Backend
 
   private
 
-  #--
   # @rbs dirname: String
   # @rbs name: String
   # @rbs return: void

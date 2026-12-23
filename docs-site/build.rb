@@ -37,7 +37,7 @@ def main
   layout = ERB.new(HERE.join("layout.html.erb").read, trim_mode: "-")
   landing = ERB.new(HERE.join("index.html.erb").read, trim_mode: "-")
 
-  FileUtils.rm_rf(SITE.join("guides"))
+  FileUtils.rm_rf(SITE)
   FileUtils.mkdir_p(SITE)
   ASSETS.each { |asset| FileUtils.cp(HERE.join(asset), SITE) }
 

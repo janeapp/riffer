@@ -7,17 +7,14 @@ class Riffer::Config::Gemini
 
   attr_accessor client: untyped
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: void
+  # @rbs value: untyped
+  # @rbs return: void
   def api_key=: (untyped value) -> void
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: void
+  # @rbs value: untyped
+  # @rbs return: void
   def base_url=: (untyped value) -> void
 end

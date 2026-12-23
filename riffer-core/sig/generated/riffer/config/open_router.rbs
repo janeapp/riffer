@@ -5,12 +5,10 @@ class Riffer::Config::OpenRouter
 
   attr_accessor client: untyped
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: void
+  # @rbs value: untyped
+  # @rbs return: void
   def api_key=: (untyped value) -> void
 end

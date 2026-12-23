@@ -12,7 +12,6 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     Riffer::Messages::Assistant::ServerToolPart => :server_tool,
   }.freeze #: Hash[singleton(Riffer::Messages::Assistant::TextPart) | singleton(Riffer::Messages::Assistant::ReasoningPart) | singleton(Riffer::Messages::Assistant::ToolCall) | singleton(Riffer::Messages::Assistant::ServerToolPart), Symbol]
 
-  #--
   # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Assistant
   # @rbs return: Riffer::Messages::Assistant
   def self.from_hash(msg)
@@ -33,7 +32,6 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     )
   end
 
-  #--
   # @rbs part: Hash[Symbol, untyped]
   #    | Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
@@ -79,7 +77,6 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
 
   # Without +parts:+, the parts are built in a fixed order: reasoning, then the content as one
   # text part, then tool calls.
-  #--
   # @rbs content: String?
   # @rbs id: String?
   # @rbs parts: Array[Riffer::Messages::Assistant::TextPart
@@ -133,38 +130,32 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     @model = model
   end
 
-  #--
   # @rbs return: Symbol
   def role
     :assistant
   end
 
-  #--
   # @rbs return: bool
   def structured_output?
     !@structured_output.nil?
   end
 
-  #--
   # @rbs return: bool
   def has_tool_calls?
     !@tool_calls.empty?
   end
 
-  #--
   # @rbs return: bool
   def reasoning?
     !@reasoning.empty?
   end
 
-  #--
   # @rbs return: String?
   def reasoning_text
     texts = reasoning.filter_map { |part| part.text if REASONING_TEXT_TYPES.include?(part.type) }
     texts.empty? ? nil : texts.join("\n\n")
   end
 
-  #--
   # @rbs other: Riffer::Messages::Assistant
   # @rbs return: Riffer::Messages::Assistant
   def +(other)
@@ -183,7 +174,6 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     )
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role } #: Hash[Symbol, untyped]
@@ -200,7 +190,6 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
 
   private
 
-  #--
   # @rbs content: String?
   # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
   # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
@@ -215,7 +204,6 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     parts.concat(tool_calls)
   end
 
-  #--
   # @rbs message: Riffer::Messages::Assistant
   # @rbs return: bool
   def described_by_fields?(message)

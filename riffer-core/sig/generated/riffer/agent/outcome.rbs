@@ -11,13 +11,11 @@ class Riffer::Agent::Outcome
 
   attr_reader detail: String?
 
-  # --
-  #  @rbs reason: Symbol
-  #  @rbs detail: String?
-  #  @rbs return: void
+  # @rbs reason: Symbol
+  # @rbs detail: String?
+  # @rbs return: void
   def initialize: (reason: Symbol, ?detail: String?) -> void
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def success?: () -> bool
 end

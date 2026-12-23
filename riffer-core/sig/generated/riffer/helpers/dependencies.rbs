@@ -4,8 +4,7 @@ module Riffer::Helpers::Dependencies
   class LoadError < ::LoadError
   end
 
-  # --
-  #  @rbs gem_name: String
-  #  @rbs return: true
+  # @rbs gem_name: String
+  # @rbs return: true
   def depends_on: (String gem_name) -> true
 end

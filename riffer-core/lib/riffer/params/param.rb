@@ -45,7 +45,6 @@ class Riffer::Params::Param
 
   attr_reader :variants #: Array[Riffer::Params | Riffer::Params::Param]? # @dynamic variants
 
-  #--
   # @rbs type: untyped
   # @rbs subject: String
   # @rbs allowed: Array[Symbol]
@@ -59,7 +58,6 @@ class Riffer::Params::Param
     raise Riffer::ArgumentError, message
   end
 
-  #--
   # @rbs type: Symbol
   # @rbs value: untyped
   # @rbs return: bool
@@ -75,7 +73,6 @@ class Riffer::Params::Param
     end
   end
 
-  #--
   # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
   # @rbs value: untyped
   # @rbs return: bool
@@ -83,14 +80,12 @@ class Riffer::Params::Param
     variants.any? { |variant| variant.is_a?(Riffer::Params) ? value.is_a?(Hash) : variant.valid_type?(value) }
   end
 
-  #--
   # @rbs variants: Array[Riffer::Params | Riffer::Params::Param]
   # @rbs return: String
   def self.variant_type_name(variants)
     variants.map { |variant| variant.is_a?(Riffer::Params) ? "object" : variant.type_name }.uniq.join(" or ")
   end
 
-  #--
   # @rbs name: Symbol
   # @rbs schema: untyped
   # @rbs required: bool
@@ -119,7 +114,6 @@ class Riffer::Params::Param
     )
   end
 
-  #--
   # @rbs name: Symbol
   # @rbs branches: Array[untyped]
   # @rbs return: Array[Riffer::Params | Riffer::Params::Param]
@@ -142,7 +136,6 @@ class Riffer::Params::Param
   end
   private_class_method :resolve_variants
 
-  #--
   # @rbs name: Symbol
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: Array[Riffer::Params | Riffer::Params::Param]?
@@ -152,7 +145,6 @@ class Riffer::Params::Param
   end
   private_class_method :resolve_item_variants
 
-  #--
   # @rbs type: Symbol
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: Riffer::Params?
@@ -165,7 +157,6 @@ class Riffer::Params::Param
   end
   private_class_method :resolve_nested_params
 
-  #--
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: [Symbol, Integer, Hash[Symbol, untyped]]?
   def self.resolve_typed_items(schema)
@@ -199,7 +190,6 @@ class Riffer::Params::Param
   end
   private_class_method :resolve_typed_items
 
-  #--
   # @rbs type: untyped
   # @rbs return: Symbol
   def self.json_type(type)
@@ -209,7 +199,6 @@ class Riffer::Params::Param
   end
   private_class_method :json_type
 
-  #--
   # @rbs name: Symbol
   # @rbs type: Symbol
   # @rbs required: bool
@@ -243,7 +232,6 @@ class Riffer::Params::Param
     validate_variant_order! if variants
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: bool
   def valid_type?(value)
@@ -256,7 +244,6 @@ class Riffer::Params::Param
     end
   end
 
-  #--
   # @rbs return: String
   def type_name
     return self.class.variant_type_name(Array(variants)) if type == :any_of
@@ -264,7 +251,6 @@ class Riffer::Params::Param
     type.name
   end
 
-  #--
   # @rbs strict: bool
   # @rbs return: Hash[Symbol, untyped]
   def to_json_schema(strict: false)
@@ -324,7 +310,6 @@ class Riffer::Params::Param
   # +dup+ would leave the copy sharing this one's nested Params, enum list and
   # default, so defining a parameter or editing either value on one would reach
   # the other.
-  #--
   # @rbs source: Riffer::Params::Param
   # @rbs return: void
   def initialize_copy(source)
@@ -336,7 +321,6 @@ class Riffer::Params::Param
   end
 
   # The first matching variant wins, and a :number variant without an enum accepts any number.
-  #--
   # @rbs return: void
   def validate_variant_order!
     primitives = Array(variants).grep(Riffer::Params::Param) #: Array[Riffer::Params::Param]
@@ -347,7 +331,6 @@ class Riffer::Params::Param
     raise Riffer::ArgumentError, "#{name}: an :integer variant after a :number variant without enum: can never match"
   end
 
-  #--
   # @rbs return: void
   def validate_format!
     unless Riffer::Params::Format::NAMES.include?(format)
@@ -361,7 +344,6 @@ class Riffer::Params::Param
     raise Riffer::ArgumentError, "#{name}: format: cannot be used with enum:" if enum
   end
 
-  #--
   # @rbs return: void
   def validate_strict_shape!
     # Strict providers reject objects without properties and arrays without items.

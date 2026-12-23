@@ -15,87 +15,72 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   FINISH_REASONS: Hash[String, Symbol]
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def self.semconv_provider_name: () -> String
 
-  # --
-  #  @rbs api_key: String?
-  #  @rbs base_url: String?
-  #  @rbs client: untyped
-  #  @rbs catalog: Riffer::Catalog?
-  #  @rbs return: void
+  # @rbs api_key: String?
+  # @rbs base_url: String?
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize: (?api_key: String?, ?base_url: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
-  # --
-  #  @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
+  # @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
   def file_delivery: (Riffer::Messages::User::FilePart _file) -> Symbol
 
   private
 
-  # --
-  #  @rbs return: Riffer::Config::Gemini
+  # @rbs return: Riffer::Config::Gemini
   def config_section: () -> Riffer::Config::Gemini
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def build_client: () -> untyped
 
-  # --
-  #  @rbs level: Symbol
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs level: Symbol
+  # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs model: String?
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs model: String?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs web_search: true | Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs web_search: true | Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def web_search_tool: (true | Hash[Symbol, untyped] web_search) -> Hash[Symbol, untyped]
 
   # gemini-2.x models on the Developer API silently ignore responseFormat and
   # return prose; structured output needs gemini-3 or later.
-  # --
   # @rbs json_schema: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def structured_output_config: (Hash[Symbol, untyped] json_schema) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: String
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: String
   def extract_content: (Hash[Symbol, untyped] response) -> String
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ToolCall]
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # Gemini 3 needs each thoughtSignature back on the part it came on, and
   # rejects a function call in the current turn that lost it. The reasoning
   # part's id names the tool call it belongs to; nil means the text.
-  # --
   # @rbs part: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def build_signature_part: (Hash[Symbol, untyped] part) -> Riffer::Messages::Assistant::ReasoningPart?
 
   # Distinct from GoogleCloud's: the Developer API and Agent Platform each
   # reject the other's signatures.
-  # --
   # @rbs return: String
   def reasoning_format: () -> String
 
@@ -103,104 +88,86 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # riffer makes its own and appends Gemini's, which gemini_call_id reads back
   # on replay. A signed call's id comes from its signature, so
   # extract_tool_calls and extract_reasoning agree on it.
-  # --
   # @rbs part: Hash[Symbol, untyped]
   # @rbs return: String
   def tool_call_id: (Hash[Symbol, untyped] part) -> String
 
   # Gemini matches each functionResponse to its functionCall by this id, which
   # parallel calls to the same function need.
-  # --
   # @rbs call_id: String
   # @rbs return: String?
   def gemini_call_id: (String call_id) -> String?
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Providers::TokenUsage?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage: (Hash[Symbol, untyped] response) -> Riffer::Providers::TokenUsage?
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Providers::FinishReason?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: String?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: String?
   def extract_model: (Hash[Symbol, untyped] response) -> String?
 
-  # --
-  #  @rbs raw_reason: String?
-  #  @rbs tool_calls: bool
-  #  @rbs return: Riffer::Providers::FinishReason?
+  # @rbs raw_reason: String?
+  # @rbs tool_calls: bool
+  # @rbs return: Riffer::Providers::FinishReason?
   def build_finish_reason: (String? raw_reason, tool_calls: bool) -> Riffer::Providers::FinishReason?
 
-  # --
-  #  @rbs usage: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Providers::TokenUsage
+  # @rbs usage: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::TokenUsage
   def build_token_usage: (Hash[Symbol, untyped] usage) -> Riffer::Providers::TokenUsage
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
 
-  # --
-  #  @rbs tool_call: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs tool_call: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def yield_web_search_queries: (Hash[Symbol, untyped] tool_call, Riffer::Providers::_EventSink yielder) -> void
 
   # Gemini reports every query and source of the turn together, without saying
   # which query found which source, so they become one WebSearchDone.
-  # --
   # @rbs grounding: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
   def yield_web_search_done: (Hash[Symbol, untyped] grounding, Riffer::Providers::_EventSink yielder) -> void
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Hash[Symbol, untyped]
   def partition_messages: (Array[Riffer::Messages::Base] messages) -> Hash[Symbol, untyped]
 
   # Gemini needs every result for one call turn in a single content, one part each.
-  # --
   # @rbs contents: Array[Hash[Symbol, untyped]]
   # @rbs message: Riffer::Messages::Tool
   # @rbs return: void
   def append_tool_result: (Array[Hash[Symbol, untyped]] contents, Riffer::Messages::Tool message) -> void
 
-  # --
-  #  @rbs message: Riffer::Messages::Assistant
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs return: Hash[Symbol, untyped]
   def convert_assistant_to_gemini_format: (Riffer::Messages::Assistant message) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs file: Riffer::Messages::User::FilePart
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Hash[Symbol, untyped]
   def convert_file_part_to_gemini_format: (Riffer::Messages::User::FilePart file) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs tool: singleton(Riffer::Tool)
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs tool: singleton(Riffer::Tool)
+  # @rbs return: Hash[Symbol, untyped]
   def convert_tool_to_gemini_format: (singleton(Riffer::Tool) tool) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs args: untyped
-  #  @rbs return: String
+  # @rbs args: untyped
+  # @rbs return: String
   def encode_tool_arguments: (untyped args) -> String
 
-  # --
-  #  @rbs model: String
-  #  @rbs method: String
-  #  @rbs return: String
+  # @rbs model: String
+  # @rbs method: String
+  # @rbs return: String
   def api_path: (String model, String method) -> String
 
-  # --
-  #  @rbs model: String
-  #  @rbs return: void
+  # @rbs model: String
+  # @rbs return: void
   def validate_model!: (String model) -> void
 end

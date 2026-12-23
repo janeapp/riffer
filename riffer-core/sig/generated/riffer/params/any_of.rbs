@@ -5,27 +5,24 @@ class Riffer::Params::AnyOf
 
   attr_reader variants: Array[Riffer::Params | Riffer::Params::Param]
 
-  # --
-  #  @rbs name: Symbol
-  #  @rbs return: void
+  # @rbs name: Symbol
+  # @rbs return: void
   def initialize: (Symbol name) -> void
 
-  # --
-  #  @rbs type: Symbol?
-  #  @rbs description: String?
-  #  @rbs enum: Array[untyped]?
-  #  @rbs format: String?
-  #  @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
-  #  @rbs return: void
+  # @rbs type: Symbol?
+  # @rbs description: String?
+  # @rbs enum: Array[untyped]?
+  # @rbs format: String?
+  # @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+  # @rbs return: void
   def variant: (?Symbol? type, ?description: String?, ?enum: Array[untyped]?, ?format: String?) ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> void
 
   private
 
-  # --
-  #  @rbs type: Symbol
-  #  @rbs description: String?
-  #  @rbs enum: Array[untyped]?
-  #  @rbs format: String?
-  #  @rbs return: Riffer::Params::Param
+  # @rbs type: Symbol
+  # @rbs description: String?
+  # @rbs enum: Array[untyped]?
+  # @rbs format: String?
+  # @rbs return: Riffer::Params::Param
   def primitive: (Symbol type, String? description, Array[untyped]? enum, String? format) -> Riffer::Params::Param
 end

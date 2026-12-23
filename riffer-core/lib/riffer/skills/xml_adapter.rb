@@ -4,7 +4,6 @@
 require "cgi/escape"
 
 class Riffer::Skills::XmlAdapter < Riffer::Skills::Adapter
-  #--
   # @rbs skills: Array[Riffer::Skills::Frontmatter]
   # @rbs return: String
   def render_catalog(skills)

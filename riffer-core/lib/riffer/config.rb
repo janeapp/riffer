@@ -12,7 +12,6 @@ class Riffer::Config
 
   attr_reader :azure #: Riffer::Config::Azure # @dynamic azure
 
-  #--
   # @rbs return: Riffer::Config::Azure
   def azure_openai
     Riffer::Deprecation.warn(
@@ -32,7 +31,6 @@ class Riffer::Config
 
   attr_reader :tool_runtime #: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc) # @dynamic tool_runtime
 
-  #--
   # @rbs value: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
   # @rbs return: void
   def tool_runtime=(value)
@@ -56,7 +54,6 @@ class Riffer::Config
 
   attr_reader :catalog_files #: Array[String] # @dynamic catalog_files
 
-  #--
   # @rbs paths: Array[untyped]
   # @rbs return: void
   def catalog_files=(paths)
@@ -67,13 +64,11 @@ class Riffer::Config
     @catalog = nil
   end
 
-  #--
   # @rbs return: Riffer::Catalog
   def catalog
     @catalog ||= Riffer::Catalog.load(@catalog_files)
   end
 
-  #--
   # @rbs return: Riffer::Catalog
   def reload_catalog
     @catalog = Riffer::Catalog.load(@catalog_files)
@@ -83,7 +78,6 @@ class Riffer::Config
   # carry their own +id+.
   attr_reader :message_id_strategy #: Symbol # @dynamic message_id_strategy
 
-  #--
   # @rbs value: Symbol
   # @rbs return: void
   def message_id_strategy=(value)
@@ -96,7 +90,6 @@ class Riffer::Config
 
   attr_reader :deprecations #: (Symbol | ^(Riffer::Deprecation::Event) -> void) # @dynamic deprecations
 
-  #--
   # @rbs value: Symbol | ^(Riffer::Deprecation::Event) -> void
   # @rbs return: void
   def deprecations=(value)
@@ -109,7 +102,6 @@ class Riffer::Config
 
   attr_reader :silenced_deprecations #: Array[Symbol] # @dynamic silenced_deprecations
 
-  #--
   # @rbs ids: Array[Symbol]
   # @rbs return: void
   def silenced_deprecations=(ids)
@@ -120,7 +112,6 @@ class Riffer::Config
     @silenced_deprecations = ids.dup.freeze
   end
 
-  #--
   # @rbs return: void
   def initialize
     @amazon_bedrock = AmazonBedrock.new

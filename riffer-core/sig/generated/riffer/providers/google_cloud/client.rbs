@@ -29,26 +29,22 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
   AUTH_LOCK: Thread::Mutex
 
   # Memoized process-wide so every client shares one token cache.
-  # --
   # @rbs return: untyped
   def self.application_default_credentials: () -> untyped
 
-  # --
-  #  @rbs location: String
-  #  @rbs return: String
+  # @rbs location: String
+  # @rbs return: String
   def self.base_url_for: (location: String) -> String
 
-  # --
-  #  @rbs config: Riffer::Config::GoogleCloud
-  #  @rbs project_id: String?
-  #  @rbs location: String?
-  #  @rbs credentials: untyped
-  #  @rbs return: Riffer::Providers::GoogleCloud::Client
+  # @rbs config: Riffer::Config::GoogleCloud
+  # @rbs project_id: String?
+  # @rbs location: String?
+  # @rbs credentials: untyped
+  # @rbs return: Riffer::Providers::GoogleCloud::Client
   def self.from_config: (Riffer::Config::GoogleCloud config, ?project_id: String?, ?location: String?, ?credentials: untyped) -> Riffer::Providers::GoogleCloud::Client
 
   # +credentials+ is a googleauth credentials object (anything responding to
   # +updater_proc+); +nil+ resolves Application Default Credentials.
-  # --
   # @rbs project_id: String
   # @rbs location: String
   # @rbs credentials: untyped
@@ -60,27 +56,23 @@ class Riffer::Providers::GoogleCloud::Client < Riffer::HTTP::Client
 
   private
 
-  # --
-  #  @rbs value: String
-  #  @rbs pattern: Regexp
-  #  @rbs attribute: String
-  #  @rbs return: void
+  # @rbs value: String
+  # @rbs pattern: Regexp
+  # @rbs attribute: String
+  # @rbs return: void
   def validate!: (String value, Regexp pattern, String attribute) -> void
 
-  # --
-  #  @rbs path: String
-  #  @rbs return: String
+  # @rbs path: String
+  # @rbs return: String
   def url_for: (String path) -> String
 
   # googleauth refreshes only a missing or near-expiry token, so fibers queued
   # behind a refresh reuse its result. +updater_proc+ rather than +apply!+,
   # whose return value is the header String for some credential types and the
   # headers Hash for others (self-signed JWTs).
-  # --
   # @rbs return: Hash[String, String]
   def headers: () -> Hash[String, String]
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def error_label: () -> String
 end

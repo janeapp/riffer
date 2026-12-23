@@ -4,7 +4,6 @@
 module Riffer::Evals::EvaluatorRunner
   extend self
 
-  #--
   # @rbs agent: singleton(Riffer::Agent)
   # @rbs scenarios: Array[Hash[Symbol, untyped]]
   # @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
@@ -23,7 +22,6 @@ module Riffer::Evals::EvaluatorRunner
 
   private
 
-  #--
   # @rbs agent: singleton(Riffer::Agent)
   # @rbs return: void
   def validate_agent!(agent)
@@ -32,7 +30,6 @@ module Riffer::Evals::EvaluatorRunner
     raise Riffer::ArgumentError, "agent must be a subclass of Riffer::Agent, got #{agent.inspect}"
   end
 
-  #--
   # @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]
   # @rbs return: void
   def validate_evaluators!(evaluators)
@@ -44,7 +41,6 @@ module Riffer::Evals::EvaluatorRunner
     end
   end
 
-  #--
   # @rbs agent: singleton(Riffer::Agent)
   # @rbs scenario: Hash[Symbol, untyped]
   # @rbs evaluators: Array[singleton(Riffer::Evals::Evaluator)]

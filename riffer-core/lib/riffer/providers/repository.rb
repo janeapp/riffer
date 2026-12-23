@@ -23,7 +23,6 @@ module Riffer::Providers::Repository
 
   # Not synchronized — register during boot, before concurrent generation
   # begins.
-  #--
   # @rbs identifier: String | Symbol
   # @rbs &factory: () -> singleton(Riffer::Providers::Base)
   # @rbs return: void
@@ -32,7 +31,6 @@ module Riffer::Providers::Repository
     @key_for = nil
   end
 
-  #--
   # @rbs identifier: String | Symbol
   # @rbs return: void
   def unregister(identifier)
@@ -40,7 +38,6 @@ module Riffer::Providers::Repository
     @key_for = nil
   end
 
-  #--
   # @rbs identifier: String | Symbol
   # @rbs return: singleton(Riffer::Providers::Base)?
   def find(identifier)
@@ -51,7 +48,6 @@ module Riffer::Providers::Repository
     find_deprecated(key)
   end
 
-  #--
   # @rbs provider_class: singleton(Riffer::Providers::Base)
   # @rbs return: Symbol?
   def key_for(provider_class)
@@ -60,7 +56,6 @@ module Riffer::Providers::Repository
 
   private
 
-  #--
   # @rbs key: Symbol
   # @rbs return: singleton(Riffer::Providers::Base)?
   def find_deprecated(key)
@@ -74,7 +69,6 @@ module Riffer::Providers::Repository
     Riffer::Providers::Azure
   end
 
-  #--
   # @rbs return: Hash[singleton(Riffer::Providers::Base), Symbol]
   def build_key_index
     REPO.merge(@registrations).to_h { |key, factory| [factory.call, key] }

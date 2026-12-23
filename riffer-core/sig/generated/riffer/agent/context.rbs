@@ -6,48 +6,39 @@ class Riffer::Agent::Context
   RESERVED_KEYS: Array[Symbol]
 
   # Raises Riffer::ArgumentError if +data+ contains a reserved key.
-  # --
   # @rbs data: Hash[Symbol, untyped]
   # @rbs return: void
   def initialize: (?Hash[Symbol, untyped] data) -> void
 
-  # --
-  #  @rbs return: Riffer::Skills::Context?
+  # @rbs return: Riffer::Skills::Context?
   def skills: () -> Riffer::Skills::Context?
 
-  # --
-  #  @rbs value: Riffer::Skills::Context?
-  #  @rbs return: Riffer::Skills::Context?
+  # @rbs value: Riffer::Skills::Context?
+  # @rbs return: Riffer::Skills::Context?
   def skills=: (Riffer::Skills::Context? value) -> Riffer::Skills::Context?
 
   # Cumulative across every run on this agent.
-  # --
   # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage: () -> Riffer::Providers::TokenUsage?
 
-  # --
-  #  @rbs value: Riffer::Providers::TokenUsage?
-  #  @rbs return: Riffer::Providers::TokenUsage?
+  # @rbs value: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Providers::TokenUsage?
   def token_usage=: (Riffer::Providers::TokenUsage? value) -> Riffer::Providers::TokenUsage?
 
-  # --
-  #  @rbs key: Symbol
-  #  @rbs return: untyped
+  # @rbs key: Symbol
+  # @rbs return: untyped
   def []: (Symbol key) -> untyped
 
   attr_reader deferred_tools: Array[singleton(Riffer::Tool)]?
 
-  # --
-  #  @rbs value: Array[singleton(Riffer::Tool)]?
-  #  @rbs return: Array[singleton(Riffer::Tool)]?
+  # @rbs value: Array[singleton(Riffer::Tool)]?
+  # @rbs return: Array[singleton(Riffer::Tool)]?
   def deferred_tools=: (Array[singleton(Riffer::Tool)]? value) -> Array[singleton(Riffer::Tool)]?
 
-  # --
-  #  @rbs *keys: Symbol
-  #  @rbs return: untyped
+  # @rbs *keys: Symbol
+  # @rbs return: untyped
   def dig: (*Symbol keys) -> untyped
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

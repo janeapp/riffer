@@ -14,7 +14,6 @@ class Riffer::Config::GoogleCloud
 
   attr_accessor :client #: untyped # @dynamic client, client=
 
-  #--
   # @rbs return: void
   def initialize
     @project_id = nil
@@ -23,7 +22,6 @@ class Riffer::Config::GoogleCloud
     @client = nil
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def project_id=(value)
@@ -31,7 +29,6 @@ class Riffer::Config::GoogleCloud
   end
 
   # +nil+ restores the +"global"+ default.
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def location=(value)

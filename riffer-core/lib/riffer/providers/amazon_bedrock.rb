@@ -24,7 +24,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # request.
   REASONING_FORMAT = "bedrock-converse-v1" #: String
 
-  #--
   # @rbs model: String?
   # @rbs return: singleton(Riffer::Skills::Adapter)
   def self.skills_adapter(model = nil)
@@ -33,13 +32,11 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     Riffer::Skills::MarkdownAdapter
   end
 
-  #--
   # @rbs return: String
   def self.semconv_provider_name
     "aws.bedrock"
   end
 
-  #--
   # @rbs api_token: String?
   # @rbs region: String?
   # @rbs client: untyped
@@ -51,7 +48,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     depends_on "aws-sdk-bedrockruntime"
   end
 
-  #--
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Symbol
   def file_delivery(file)
@@ -60,13 +56,11 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   private
 
-  #--
   # @rbs return: Riffer::Config::AmazonBedrock
   def config_section
     Riffer.config.amazon_bedrock
   end
 
-  #--
   # @rbs return: untyped
   def build_client
     api_token = resolve_setting(:api_token)
@@ -88,7 +82,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # Claude's fields, since application inference profile ARNs hide the model
   # family; other families need a catalog entry.
-  #--
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options(level)
@@ -101,7 +94,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     { additional_model_request_fields: fields }
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
@@ -153,7 +145,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     params
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs cache_control: untyped
   # @rbs return: void
@@ -176,7 +167,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     last_message[:content] << cache_point if last_message
   end
 
-  #--
   # @rbs cache_control: untyped
   # @rbs return: Hash[Symbol, untyped]
   def build_cache_point(cache_control)
@@ -186,14 +176,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     point
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs return: untyped
   def execute_generate(params)
     client.converse(**params)
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage(response)
@@ -201,7 +189,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     build_token_usage(typed_response.usage)
   end
 
-  #--
   # @rbs usage: untyped
   # @rbs return: Riffer::Providers::TokenUsage
   def build_token_usage(usage)
@@ -219,7 +206,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     )
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason(response)
@@ -227,7 +213,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     build_finish_reason(typed_response.stop_reason)
   end
 
-  #--
   # @rbs stop_reason: untyped
   # @rbs return: Riffer::Providers::FinishReason?
   def build_finish_reason(stop_reason)
@@ -239,7 +224,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # Claude signs each reasoning block over every block before it in the turn, so
   # the blocks go back in the order they came.
-  #--
   # @rbs response: untyped
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
@@ -265,7 +249,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     end
   end
 
-  #--
   # @rbs reasoning: untyped
   # @rbs return: Riffer::Messages::Assistant::ReasoningPart?
   def extract_reasoning_part(reasoning)
@@ -281,7 +264,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # +redacted_content+ is raw bytes; it is stored Base64-encoded so the part
   # survives JSON persistence.
-  #--
   # @rbs text: String?
   # @rbs signature: String?
   # @rbs redacted_content: String?
@@ -303,7 +285,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     end
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -349,7 +330,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     raise Riffer::IncompleteStreamError, "Bedrock ConverseStream ended without a messageStop event"
   end
 
-  #--
   # @rbs event: untyped
   # @rbs return: void
   def raise_stream_event_error!(event)
@@ -360,7 +340,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     raise event.exception(details)
   end
 
-  #--
   # @rbs event: untyped
   # @rbs return: void
   def raise_if_stream_exception!(event)
@@ -375,7 +354,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     raise error_klass.new(context, event.message, event)
   end
 
-  #--
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
@@ -389,7 +367,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     }
   end
 
-  #--
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
@@ -404,7 +381,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     yielder << Riffer::StreamEvents::TextDelta.new(delta_text)
   end
 
-  #--
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
@@ -424,7 +400,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # A reasoning block streams its text in pieces, then its signature (or its
   # redacted bytes) in a delta of its own.
-  #--
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
@@ -441,14 +416,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     yielder << Riffer::StreamEvents::ReasoningDelta.new(delta.text) unless delta.text.nil? || delta.text.empty?
   end
 
-  #--
   # @rbs (untyped _event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
   def handle_reasoning_stop(_event, state:, yielder:)
     yielder << Riffer::StreamEvents::ReasoningDone.new(build_reasoning_part(**state[:reasoning]))
     state[:reasoning] = nil
   end
 
-  #--
   # @rbs (untyped _event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
   def handle_content_block_stop_tool_use(_event, state:, yielder:)
     tool_call = state[:tool_call]
@@ -462,7 +435,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     state[:tool_call] = nil
   end
 
-  #--
   # @rbs event: untyped
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
@@ -472,7 +444,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(typed_event.usage))
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: Hash[Symbol, untyped]
   def partition_messages(messages)
@@ -503,14 +474,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     }
   end
 
-  #--
   # @rbs message: Riffer::Messages::Assistant
   # @rbs return: Hash[Symbol, untyped]
   def convert_assistant_to_bedrock_format(message)
     { role: "assistant", content: message.parts.filter_map { |part| convert_part_to_bedrock_format(part) } }
   end
 
-  #--
   # @rbs part: Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
@@ -541,7 +510,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # Bedrock validates toolUse names in replayed history, so a name the model made up
   # would fail every later request. The toolResult pairs by id, so the placeholder loses nothing.
   # Stripping characters instead could produce a real tool's name.
-  #--
   # @rbs name: String
   # @rbs return: String
   def replayable_tool_name(name)
@@ -549,7 +517,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     VALID_TOOL_NAME.match?(encoded) ? encoded : INVALID_TOOL_NAME_PLACEHOLDER
   end
 
-  #--
   # @rbs part: Riffer::Messages::Assistant::ReasoningPart
   # @rbs return: Hash[Symbol, untyped]
   def convert_reasoning_part_to_bedrock_format(part)
@@ -559,7 +526,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
     { reasoning_content: { reasoning_text: { text: part.text.to_s, signature: part.signature }.compact } }
   end
 
-  #--
   # @rbs conversation_messages: Array[Hash[Symbol, untyped]]
   # @rbs message: Riffer::Messages::Tool
   # @rbs return: void
@@ -581,7 +547,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
 
   # +document_names+ collects the names already used in the request, which
   # Converse requires to be unique across every message.
-  #--
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs document_names: Array[String]
   # @rbs return: Hash[Symbol, untyped]
@@ -604,7 +569,6 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   # and square brackets in a document name, up to 200 characters, so
   # +invoice.pdf+ is sent as +invoice+ and a repeated name gets a counter:
   # +invoice (2)+.
-  #--
   # @rbs filename: String?
   # @rbs document_names: Array[String]
   # @rbs return: String
@@ -640,14 +604,12 @@ class Riffer::Providers::AmazonBedrock < Riffer::Providers::Base
   }.freeze #: Hash[String, String]
   private_constant :BEDROCK_FORMAT_MAP
 
-  #--
   # @rbs media_type: String
   # @rbs return: String
   def bedrock_format(media_type)
     BEDROCK_FORMAT_MAP.fetch(media_type)
   end
 
-  #--
   # @rbs tool: singleton(Riffer::Tool)
   # @rbs return: Hash[Symbol, untyped]
   def convert_tool_to_bedrock_format(tool)

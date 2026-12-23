@@ -3,7 +3,6 @@
 
 class Riffer::Providers::Azure::Client < Riffer::Providers::OpenAI::Client
   # An Azure resource has no default endpoint, so +base_url+ is required.
-  #--
   # @rbs api_key: String
   # @rbs base_url: String
   # @rbs headers: Hash[String, String]

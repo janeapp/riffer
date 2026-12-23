@@ -16,7 +16,6 @@ module Riffer::Deprecation
   @mutex = Mutex.new
   @reported = Set.new
 
-  #--
   # @rbs id: Symbol
   # @rbs message: String
   # @rbs return: void
@@ -38,7 +37,6 @@ module Riffer::Deprecation
     end
   end
 
-  #--
   # @rbs [T] () { () -> T } -> T
   def allow
     previous = Fiber[ALLOWED_KEY] #: bool?
@@ -54,7 +52,6 @@ module Riffer::Deprecation
 
   private
 
-  #--
   # @rbs event: Event
   # @rbs return: bool
   def first_report?(event)

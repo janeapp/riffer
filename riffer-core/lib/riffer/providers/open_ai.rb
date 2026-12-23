@@ -4,13 +4,11 @@
 class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::ResponsesAPI
   WEB_SEARCH_TOOL_TYPE = "web_search_preview" #: String
 
-  #--
   # @rbs return: String
   def self.semconv_provider_name
     "openai"
   end
 
-  #--
   # @rbs api_key: String?
   # @rbs base_url: String?
   # @rbs organization: String?
@@ -30,7 +28,6 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
   private
 
-  #--
   # @rbs return: untyped
   def client
     # A configured client is unchecked until here: it can still be the openai gem's, or a proxy or fake shaped like
@@ -43,13 +40,11 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
           "and proxies through its connection: (see UPGRADING.md)"
   end
 
-  #--
   # @rbs return: Riffer::Config::OpenAI
   def config_section
     Riffer.config.openai
   end
 
-  #--
   # @rbs return: Riffer::Providers::OpenAI::Client
   def build_client
     api_key = resolve_setting(:api_key, env: "OPENAI_API_KEY")
@@ -63,7 +58,6 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
   end
 
   # A key with access to several organizations or projects bills its default one unless these name another.
-  #--
   # @rbs return: Hash[String, String]
   def account_headers
     {
@@ -74,26 +68,22 @@ class Riffer::Providers::OpenAI < Riffer::Providers::OpenAICompatible::Responses
 
   # Distinct from OpenRouter's +openai-responses-v1+: reasoning relayed through OpenRouter is
   # encrypted and stored under OpenRouter's organization, so neither side can replay the other's.
-  #--
   # @rbs return: String
   def reasoning_format
     "openai-v1"
   end
 
-  #--
   # @rbs return: bool
   def native_deferred_tools?
     true
   end
 
-  #--
   # @rbs user_id: String
   # @rbs return: Hash[Symbol, untyped]
   def user_id_params(user_id)
     { safety_identifier: user_id }
   end
 
-  #--
   # @rbs web_search: untyped
   # @rbs return: Hash[Symbol, untyped]
   def web_search_tool(web_search)

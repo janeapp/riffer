@@ -3,23 +3,19 @@
 class Riffer::Skills::Adapter
   attr_reader skill_activate_tool: singleton(Riffer::Tool)
 
-  # --
-  #  @rbs skill_activate_tool: singleton(Riffer::Tool)
-  #  @rbs return: void
+  # @rbs skill_activate_tool: singleton(Riffer::Tool)
+  # @rbs return: void
   def initialize: (skill_activate_tool: singleton(Riffer::Tool)) -> void
 
-  # --
-  #  @rbs skills: Array[Riffer::Skills::Frontmatter]
-  #  @rbs return: String
+  # @rbs skills: Array[Riffer::Skills::Frontmatter]
+  # @rbs return: String
   def render_catalog: (Array[Riffer::Skills::Frontmatter] skills) -> String
 
-  # --
-  #  @rbs skill: Riffer::Skills::Frontmatter
-  #  @rbs body: String
-  #  @rbs return: String
+  # @rbs skill: Riffer::Skills::Frontmatter
+  # @rbs body: String
+  # @rbs return: String
   def render_activation: (Riffer::Skills::Frontmatter skill, String body) -> String
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def catalog_instructions: () -> String
 end

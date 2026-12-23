@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 class Riffer::Skills::MarkdownAdapter < Riffer::Skills::Adapter
-  #--
   # @rbs skills: Array[Riffer::Skills::Frontmatter]
   # @rbs return: String
   def render_catalog(skills)
@@ -19,7 +18,6 @@ class Riffer::Skills::MarkdownAdapter < Riffer::Skills::Adapter
 
   private
 
-  #--
   # @rbs description: String
   # @rbs return: String
   def single_line(description)

@@ -4,7 +4,6 @@
 class Riffer::Params
   attr_reader :parameters #: Array[Riffer::Params::Param] # @dynamic parameters
 
-  #--
   # @rbs return: void
   def initialize
     @parameters = []
@@ -12,7 +11,6 @@ class Riffer::Params
 
   # The inverse of +to_json_schema(strict: false)+. Raises Riffer::ArgumentError
   # on features outside the Params-expressible subset of JSON Schema.
-  #--
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: Riffer::Params
   def self.from_json_schema(schema)
@@ -29,7 +27,6 @@ class Riffer::Params
     params
   end
 
-  #--
   # @rbs (Symbol name, :any_of type, ?description: String?)
   #        { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
   # @rbs (Symbol name, :array type, of: :any_of, ?description: String?)
@@ -41,7 +38,6 @@ class Riffer::Params
     add_param(name, type, required: true, description: description, enum: enum, format: format, of: of, &)
   end
 
-  #--
   # @rbs (Symbol name, :any_of type, ?description: String?, ?default: untyped)
   #        { (Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void } -> void
   # @rbs (Symbol name, :array type, of: :any_of, ?description: String?, ?default: untyped)
@@ -54,7 +50,6 @@ class Riffer::Params
               required: false, description: description, enum: enum, format: format, default: default, of: of, &)
   end
 
-  #--
   # @rbs arguments: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def validate(arguments)
@@ -89,7 +84,6 @@ class Riffer::Params
     validated
   end
 
-  #--
   # @rbs strict: bool
   # @rbs return: Hash[Symbol, untyped]
   def to_json_schema(strict: false)
@@ -115,7 +109,6 @@ class Riffer::Params
 
   # Without this, +dup+ shares parameters, so defining one on either copy
   # would reach the other.
-  #--
   # @rbs source: Riffer::Params
   # @rbs return: void
   def initialize_copy(source)
@@ -123,7 +116,6 @@ class Riffer::Params
     @parameters = source.parameters.map(&:dup)
   end
 
-  #--
   # @rbs name: Symbol
   # @rbs type: Symbol
   # @rbs required: bool
@@ -163,7 +155,6 @@ class Riffer::Params
     )
   end
 
-  #--
   # @rbs of: (Symbol | Array[untyped])?
   # @rbs dimensions: Integer
   # @rbs return: [Symbol?, Integer]
@@ -174,7 +165,6 @@ class Riffer::Params
     unwrap_of(of.first, dimensions + 1)
   end
 
-  #--
   # @rbs type: Symbol
   # @rbs of: Symbol?
   # @rbs enum: Array[untyped]?
@@ -196,7 +186,6 @@ class Riffer::Params
     nested
   end
 
-  #--
   # @rbs name: Symbol
   # @rbs enum: Array[untyped]?
   # @rbs &block: ?(Riffer::Params::AnyOf) [self: Riffer::Params::AnyOf] -> void
@@ -212,7 +201,6 @@ class Riffer::Params
     any_of.variants
   end
 
-  #--
   # @rbs param: Riffer::Params::Param
   # @rbs value: untyped
   # @rbs return: String?
@@ -227,7 +215,6 @@ class Riffer::Params
     "must be a valid #{param.format}"
   end
 
-  #--
   # @rbs param: Riffer::Params::Param
   # @rbs value: untyped
   # @rbs errors: Array[String]
@@ -248,7 +235,6 @@ class Riffer::Params
     end
   end
 
-  #--
   # @rbs param: Riffer::Params::Param
   # @rbs value: Hash[Symbol, untyped]
   # @rbs errors: Array[String]
@@ -265,7 +251,6 @@ class Riffer::Params
     value
   end
 
-  #--
   # @rbs param: Riffer::Params::Param
   # @rbs value: untyped
   # @rbs errors: Array[String]
@@ -307,7 +292,6 @@ class Riffer::Params
     value
   end
 
-  #--
   # @rbs param: Riffer::Params::Param
   # @rbs value: Array[untyped]
   # @rbs errors: Array[String]
@@ -329,7 +313,6 @@ class Riffer::Params
 
   # Validation drops keys a Params doesn't declare, at any depth, so they are
   # the keys in the input that are missing from the output.
-  #--
   # @rbs value: untyped
   # @rbs validated: untyped
   # @rbs path: String?
@@ -348,7 +331,6 @@ class Riffer::Params
     end
   end
 
-  #--
   # @rbs param: Riffer::Params::Param
   # @rbs value: Array[untyped]
   # @rbs errors: Array[String]
@@ -371,7 +353,6 @@ class Riffer::Params
     end
   end
 
-  #--
   # @rbs param: Riffer::Params::Param
   # @rbs value: Array[untyped]
   # @rbs errors: Array[String]
@@ -411,7 +392,6 @@ class Riffer::Params
     end
   end
 
-  #--
   # @rbs type: Symbol
   # @rbs value: untyped
   # @rbs return: untyped

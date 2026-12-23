@@ -13,88 +13,73 @@ class Riffer::Tool
 
   DEFAULT_TIMEOUT: Integer
 
-  # --
-  #  @rbs value: String?
-  #  @rbs return: String?
+  # @rbs value: String?
+  # @rbs return: String?
   def self.description: (?String? value) -> String?
 
-  # --
-  #  @rbs value: String?
-  #  @rbs return: String
+  # @rbs value: String?
+  # @rbs return: String
   def self.identifier: (?String? value) -> String
 
-  # --
-  #  @rbs value: String?
-  #  @rbs return: String
+  # @rbs value: String?
+  # @rbs return: String
   def self.name: (?String? value) -> String
 
-  # --
-  #  @rbs value: (Integer | Float)?
-  #  @rbs return: Integer | Float
+  # @rbs value: (Integer | Float)?
+  # @rbs return: Integer | Float
   def self.timeout: (?(Integer | Float)? value) -> (Integer | Float)
 
-  # --
-  #  @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
-  #  @rbs return: Riffer::Params?
+  # @rbs &block: ?(Riffer::Params) [self: Riffer::Params] -> void
+  # @rbs return: Riffer::Params?
   def self.params: () ?{ (Riffer::Params) [self: Riffer::Params] -> void } -> Riffer::Params?
 
-  # --
-  #  @rbs strict: bool
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs strict: bool
+  # @rbs return: Hash[Symbol, untyped]
   def self.parameters_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
   # A tool shell restored from a raw schema returns false; see Riffer::Agent::Serializer.
-  # --
   # @rbs return: bool
   def self.strict_schema?: () -> bool
 
-  # --
-  #  @rbs strict: bool
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs strict: bool
+  # @rbs return: Hash[Symbol, untyped]
   def self.to_tool_schema: (?strict: bool) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs return: true
+  # @rbs return: true
   def self.validate_as_tool!: () -> true
 
   private def self.empty_schema: () -> untyped
 
-  # --
-  #  @rbs context: Riffer::Agent::Context?
-  #  @rbs **kwargs: untyped
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs **kwargs: untyped
+  # @rbs return: Riffer::Tools::Response
   def call: (context: Riffer::Agent::Context?, **untyped kwargs) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs *results: untyped
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs **pairs: untyped
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs *results: untyped
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs **pairs: untyped
+  # @rbs return: Riffer::Tools::Response
   def text: (*untyped results, ?token_usage: Riffer::Providers::TokenUsage?, **untyped pairs) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs *results: untyped
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs **pairs: untyped
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs *results: untyped
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs **pairs: untyped
+  # @rbs return: Riffer::Tools::Response
   def json: (*untyped results, ?token_usage: Riffer::Providers::TokenUsage?, **untyped pairs) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs tools: Array[singleton(Riffer::Tool)]
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Tools::Response
   def load_tools: (Array[singleton(Riffer::Tool)] tools, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs message: String
-  #  @rbs type: Symbol
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs message: String
+  # @rbs type: Symbol
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Tools::Response
   def error: (String message, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs context: Riffer::Agent::Context?
-  #  @rbs **kwargs: untyped
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs **kwargs: untyped
+  # @rbs return: Riffer::Tools::Response
   def call_with_validation: (context: Riffer::Agent::Context?, **untyped kwargs) -> Riffer::Tools::Response
 end

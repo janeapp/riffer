@@ -20,70 +20,60 @@ class Riffer::Tools::Response
   # payload.
   attr_reader exception: Exception?
 
-  # --
-  #  @rbs result: untyped
-  #  @rbs format: Symbol
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs result: untyped
+  # @rbs format: Symbol
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Tools::Response
   def self.success: (untyped result, ?format: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs *results: untyped
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs **pairs: untyped
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs *results: untyped
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs **pairs: untyped
+  # @rbs return: Riffer::Tools::Response
   def self.text: (*untyped results, ?token_usage: Riffer::Providers::TokenUsage?, **untyped pairs) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs *results: untyped
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs **pairs: untyped
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs *results: untyped
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs **pairs: untyped
+  # @rbs return: Riffer::Tools::Response
   def self.json: (*untyped results, ?token_usage: Riffer::Providers::TokenUsage?, **untyped pairs) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs results: Array[untyped]
-  #  @rbs pairs: Hash[untyped, untyped]
-  #  @rbs return: untyped
+  # @rbs results: Array[untyped]
+  # @rbs pairs: Hash[untyped, untyped]
+  # @rbs return: untyped
   def self.single_result: (Array[untyped] results, Hash[untyped, untyped] pairs) -> untyped
 
   # No text alongside: Anthropic rejects a tool result that mixes +tool_reference+ blocks with text.
-  # --
   # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs token_usage: Riffer::Providers::TokenUsage?
   # @rbs return: Riffer::Tools::Response
   def self.load_tools: (Array[singleton(Riffer::Tool)] tools, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs message: String
-  #  @rbs type: Symbol
-  #  @rbs exception: Exception?
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs message: String
+  # @rbs type: Symbol
+  # @rbs exception: Exception?
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: Riffer::Tools::Response
   def self.error: (String message, ?type: Symbol, ?exception: Exception?, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def success?: () -> bool
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def error?: () -> bool
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
   private
 
-  # --
-  #  @rbs content: String
-  #  @rbs success: bool
-  #  @rbs error_message: String?
-  #  @rbs error_type: Symbol?
-  #  @rbs exception: Exception?
-  #  @rbs loaded_tools: Array[singleton(Riffer::Tool)]
-  #  @rbs token_usage: Riffer::Providers::TokenUsage?
-  #  @rbs return: void
+  # @rbs content: String
+  # @rbs success: bool
+  # @rbs error_message: String?
+  # @rbs error_type: Symbol?
+  # @rbs exception: Exception?
+  # @rbs loaded_tools: Array[singleton(Riffer::Tool)]
+  # @rbs token_usage: Riffer::Providers::TokenUsage?
+  # @rbs return: void
   def initialize: (content: String, success: bool, ?error_message: String?, ?error_type: Symbol?, ?exception: Exception?, ?loaded_tools: Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> void
 end

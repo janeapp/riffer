@@ -5,13 +5,11 @@ class Riffer::Skills::Backend
 
   def initialize: () -> untyped
 
-  # --
-  #  @rbs return: Array[Riffer::Skills::Frontmatter]
+  # @rbs return: Array[Riffer::Skills::Frontmatter]
   def list_skills: () -> Array[Riffer::Skills::Frontmatter]
 
   # Returns the SKILL.md body without frontmatter. Raises Riffer::ArgumentError
   # if the skill is not found.
-  # --
   # @rbs name: String
   # @rbs return: String
   def read_skill: (String name) -> String

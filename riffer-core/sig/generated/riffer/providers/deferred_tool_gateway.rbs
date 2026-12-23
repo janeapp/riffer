@@ -1,86 +1,72 @@
 # Generated from lib/riffer/providers/deferred_tool_gateway.rb with RBS::Inline
 
 module Riffer::Providers::DeferredToolGateway
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: Array[Riffer::Messages::Base]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[Riffer::Messages::Base]
   def wrap_messages: (Array[Riffer::Messages::Base] messages) -> Array[Riffer::Messages::Base]
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: bool
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: bool
   def used_in?: (Array[Riffer::Messages::Base] messages) -> bool
 
-  # --
-  #  @rbs parts: Array[Riffer::Messages::Assistant::TextPart
-  #     | Riffer::Messages::Assistant::ReasoningPart
-  #     | Riffer::Messages::Assistant::ToolCall
-  #     | Riffer::Messages::Assistant::ServerToolPart]
-  #  @rbs deferred_tools: Array[singleton(Riffer::Tool)]
-  #  @rbs return: Array[Riffer::Messages::Assistant::TextPart
-  #     | Riffer::Messages::Assistant::ReasoningPart
-  #     | Riffer::Messages::Assistant::ToolCall
-  #     | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs parts: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Array[Riffer::Messages::Assistant::TextPart
+  #    | Riffer::Messages::Assistant::ReasoningPart
+  #    | Riffer::Messages::Assistant::ToolCall
+  #    | Riffer::Messages::Assistant::ServerToolPart]
   def unwrap_parts: (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart] parts, Array[singleton(Riffer::Tool)] deferred_tools) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
-  # --
-  #  @rbs tool_call: Riffer::Messages::Assistant::ToolCall
-  #  @rbs deferred_tools: Array[singleton(Riffer::Tool)]
-  #  @rbs return: Riffer::Messages::Assistant::ToolCall
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
   def unwrap_tool_call: (Riffer::Messages::Assistant::ToolCall tool_call, Array[singleton(Riffer::Tool)] deferred_tools) -> Riffer::Messages::Assistant::ToolCall
 
-  # --
-  #  @rbs sink: Riffer::Providers::_EventSink
-  #  @rbs deferred_tools: Array[singleton(Riffer::Tool)]
-  #  @rbs return: Riffer::Providers::_EventSink
+  # @rbs sink: Riffer::Providers::_EventSink
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Riffer::Providers::_EventSink
   def unwrapping_sink: (Riffer::Providers::_EventSink sink, Array[singleton(Riffer::Tool)] deferred_tools) -> Riffer::Providers::_EventSink
 
   private
 
-  # --
-  #  @rbs arguments: String
-  #  @rbs return: [String, String]?
+  # @rbs arguments: String
+  # @rbs return: [String, String]?
   def parse_gateway_arguments: (String arguments) -> [ String, String ]?
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: Array[String]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[String]
   def gateway_call_ids: (Array[Riffer::Messages::Base] messages) -> Array[String]
 
-  # --
-  #  @rbs message: Riffer::Messages::Tool
-  #  @rbs return: Array[Riffer::Messages::Tool::LoadedTool]
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs return: Array[Riffer::Messages::Tool::LoadedTool]
   def loaded_by: (Riffer::Messages::Tool message) -> Array[Riffer::Messages::Tool::LoadedTool]
 
-  # --
-  #  @rbs message: Riffer::Messages::Tool
-  #  @rbs return: bool
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs return: bool
   def refused?: (Riffer::Messages::Tool message) -> bool
 
-  # --
-  #  @rbs message: Riffer::Messages::Assistant
-  #  @rbs call_ids: Array[String]
-  #  @rbs return: Riffer::Messages::Assistant
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs call_ids: Array[String]
+  # @rbs return: Riffer::Messages::Assistant
   def wrap_assistant: (Riffer::Messages::Assistant message, Array[String] call_ids) -> Riffer::Messages::Assistant
 
-  # --
-  #  @rbs tool_call: Riffer::Messages::Assistant::ToolCall
-  #  @rbs call_ids: Array[String]
-  #  @rbs return: Riffer::Messages::Assistant::ToolCall
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs call_ids: Array[String]
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
   def wrap_tool_call: (Riffer::Messages::Assistant::ToolCall tool_call, Array[String] call_ids) -> Riffer::Messages::Assistant::ToolCall
 
-  # --
-  #  @rbs message: Riffer::Messages::Tool
-  #  @rbs call_ids: Array[String]
-  #  @rbs return: Riffer::Messages::Tool
+  # @rbs message: Riffer::Messages::Tool
+  # @rbs call_ids: Array[String]
+  # @rbs return: Riffer::Messages::Tool
   def wrap_tool_result: (Riffer::Messages::Tool message, Array[String] call_ids) -> Riffer::Messages::Tool
 
-  # --
-  #  @rbs loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]
-  #  @rbs return: String
+  # @rbs loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]
+  # @rbs return: String
   def describe_loaded_tools: (Array[Riffer::Messages::Tool::LoadedTool] loaded_tools) -> String
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def loaded_tools_header: () -> String
 end

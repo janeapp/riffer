@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 class Riffer::Messages::Tool < Riffer::Messages::Base
-  #--
   # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Tool
   # @rbs return: Riffer::Messages::Tool
   def self.from_hash(msg)
@@ -32,7 +31,6 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
   attr_reader :loaded_tools #: Array[Riffer::Messages::Tool::LoadedTool] # @dynamic loaded_tools
   attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
-  #--
   # @rbs content: String
   # @rbs tool_call_id: String
   # @rbs name: String
@@ -61,19 +59,16 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
     @token_usage = token_usage
   end
 
-  #--
   # @rbs return: bool
   def error?
     !@error.nil?
   end
 
-  #--
   # @rbs return: Symbol
   def role
     :tool
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content, tool_call_id: tool_call_id, name: name } #: Hash[Symbol, untyped]

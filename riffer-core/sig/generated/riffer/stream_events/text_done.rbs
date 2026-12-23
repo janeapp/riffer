@@ -3,13 +3,11 @@
 class Riffer::StreamEvents::TextDone < Riffer::StreamEvents::Base
   attr_reader content: String
 
-  # --
-  #  @rbs content: String
-  #  @rbs role: Symbol
-  #  @rbs return: void
+  # @rbs content: String
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize: (String content, ?role: Symbol) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

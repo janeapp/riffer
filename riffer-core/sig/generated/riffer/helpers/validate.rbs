@@ -3,15 +3,13 @@
 module Riffer::Helpers::Validate
   # The error names the class, not the value, so a misassigned secret never
   # lands in a log.
-  # --
   # @rbs value: untyped
   # @rbs attribute: String
   # @rbs return: String?
   def optional_string: (untyped value, attribute: String) -> String?
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs attribute: String
-  #  @rbs return: String
+  # @rbs value: untyped
+  # @rbs attribute: String
+  # @rbs return: String
   def model_id: (untyped value, attribute: String) -> String
 end

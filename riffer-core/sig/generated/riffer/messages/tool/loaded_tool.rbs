@@ -7,38 +7,31 @@ class Riffer::Messages::Tool::LoadedTool
 
   attr_reader parameters: Hash[Symbol, untyped]
 
-  # --
-  #  @rbs tool: singleton(Riffer::Tool)
-  #  @rbs return: Riffer::Messages::Tool::LoadedTool
+  # @rbs tool: singleton(Riffer::Tool)
+  # @rbs return: Riffer::Messages::Tool::LoadedTool
   def self.from_tool: (singleton(Riffer::Tool) tool) -> Riffer::Messages::Tool::LoadedTool
 
-  # --
-  #  @rbs loaded_tool: Hash[Symbol, untyped] | Riffer::Messages::Tool::LoadedTool
-  #  @rbs return: Riffer::Messages::Tool::LoadedTool
+  # @rbs loaded_tool: Hash[Symbol, untyped] | Riffer::Messages::Tool::LoadedTool
+  # @rbs return: Riffer::Messages::Tool::LoadedTool
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Tool::LoadedTool loaded_tool) -> Riffer::Messages::Tool::LoadedTool
 
-  # --
-  #  @rbs name: String
-  #  @rbs description: String?
-  #  @rbs parameters: Hash[Symbol, untyped]
-  #  @rbs return: void
+  # @rbs name: String
+  # @rbs description: String?
+  # @rbs parameters: Hash[Symbol, untyped]
+  # @rbs return: void
   def initialize: (name: String, description: String?, parameters: Hash[Symbol, untyped]) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==: (untyped other) -> bool
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?: (untyped other) -> bool
 
-  # --
-  #  @rbs return: Integer
+  # @rbs return: Integer
   def hash: () -> Integer
 end

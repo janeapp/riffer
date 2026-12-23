@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 class Riffer::Messages::User < Riffer::Messages::Base
-  #--
   # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::User
   # @rbs return: Riffer::Messages::User
   def self.from_hash(msg)
@@ -15,7 +14,6 @@ class Riffer::Messages::User < Riffer::Messages::Base
 
   attr_reader :files #: Array[Riffer::Messages::User::FilePart] # @dynamic files
 
-  #--
   # @rbs content: String
   # @rbs id: String?
   # @rbs files: Array[Riffer::Messages::User::FilePart]
@@ -25,20 +23,17 @@ class Riffer::Messages::User < Riffer::Messages::Base
     @files = files
   end
 
-  #--
   # @rbs return: Symbol
   def role
     :user
   end
 
-  #--
   # @rbs other: Riffer::Messages::User
   # @rbs return: Riffer::Messages::User
   def +(other)
     self.class.new("#{content}\n\n#{other.content}", files: files + other.files)
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content } #: Hash[Symbol, untyped]

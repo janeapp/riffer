@@ -1,16 +1,14 @@
 # Generated from lib/riffer/helpers/deep_dup.rb with RBS::Inline
 
 module Riffer::Helpers::DeepDup
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: untyped
+  # @rbs value: untyped
+  # @rbs return: untyped
   def call: (untyped value) -> untyped
 
   private
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs seen: Hash[untyped, untyped]
-  #  @rbs return: untyped
+  # @rbs value: untyped
+  # @rbs seen: Hash[untyped, untyped]
+  # @rbs return: untyped
   def rebuild: (untyped value, Hash[untyped, untyped] seen) -> untyped
 end

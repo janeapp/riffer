@@ -9,13 +9,11 @@ module Riffer::Agent::Serializer
 
   DEFAULT_TOOL_RESOLVER: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
 
-  # --
-  #  @rbs agent: Riffer::Agent
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs agent: Riffer::Agent
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: (agent: Riffer::Agent) -> Hash[Symbol, untyped]
 
   # Raises Riffer::Agent::Serializer::VersionError on an unsupported +schema_version+.
-  # --
   # @rbs hash: Hash[Symbol, untyped]
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
@@ -24,67 +22,57 @@ module Riffer::Agent::Serializer
   # @rbs return: Riffer::Agent
   def from_h: (Hash[Symbol, untyped] hash, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
 
-  # --
-  #  @rbs agent: Riffer::Agent
-  #  @rbs return: String
+  # @rbs agent: Riffer::Agent
+  # @rbs return: String
   def to_json: (agent: Riffer::Agent) -> String
 
-  # --
-  #  @rbs json: String
-  #  @rbs context: Hash[Symbol, untyped]?
-  #  @rbs session: Riffer::Agent::Session?
-  #  @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
-  #  @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
-  #  @rbs return: Riffer::Agent
+  # @rbs json: String
+  # @rbs context: Hash[Symbol, untyped]?
+  # @rbs session: Riffer::Agent::Session?
+  # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
+  # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs return: Riffer::Agent
   def from_json: (String json, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
 
   private
 
-  # --
-  #  @rbs hash: Hash[Symbol, untyped]
-  #  @rbs context: Hash[Symbol, untyped]?
-  #  @rbs session: Riffer::Agent::Session?
-  #  @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
-  #  @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
-  #  @rbs return: Riffer::Agent
+  # @rbs hash: Hash[Symbol, untyped]
+  # @rbs context: Hash[Symbol, untyped]?
+  # @rbs session: Riffer::Agent::Session?
+  # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
+  # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs return: Riffer::Agent
   def decode_v1: (Hash[Symbol, untyped] hash, context: Hash[Symbol, untyped]?, session: Riffer::Agent::Session?, tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
 
-  # --
-  #  @rbs schema: Hash[Symbol, untyped]?
-  #  @rbs return: Riffer::Params?
+  # @rbs schema: Hash[Symbol, untyped]?
+  # @rbs return: Riffer::Params?
   def decode_structured_output: (Hash[Symbol, untyped]? schema) -> Riffer::Params?
 
-  # --
-  #  @rbs value: Numeric?
-  #  @rbs return: Numeric
+  # @rbs value: Numeric?
+  # @rbs return: Numeric
   def encode_max_steps: (Numeric? value) -> Numeric
 
-  # --
-  #  @rbs hash: Hash[Symbol, untyped]
-  #  @rbs return: Numeric?
+  # @rbs hash: Hash[Symbol, untyped]
+  # @rbs return: Numeric?
   def decode_max_steps: (Hash[Symbol, untyped] hash) -> Numeric?
 
-  # --
-  #  @rbs tool_class: singleton(Riffer::Tool)
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs tool_class: singleton(Riffer::Tool)
+  # @rbs return: Hash[Symbol, untyped]
   def tool_descriptor: (singleton(Riffer::Tool) tool_class) -> Hash[Symbol, untyped]
 
   # The strict form of a saved schema, or nil when Riffer::Params can't express
   # it exactly. +from_json_schema+ skips keywords it doesn't know, such as
   # +minimum+, so only a rebuild that renders back the same schema is safe.
-  # --
   # @rbs schema: Hash[Symbol, untyped]?
   # @rbs return: Hash[Symbol, untyped]?
   def strict_tool_schema: (Hash[Symbol, untyped]? schema) -> Hash[Symbol, untyped]?
 
   # Saved schemas key properties by symbol after a JSON round trip; Params renders them as strings.
-  # --
   # @rbs schema: Hash[Symbol, untyped]
   # @rbs return: Hash[String, untyped]
   def plain_json: (Hash[Symbol, untyped] schema) -> Hash[String, untyped]
 
-  # --
-  #  @rbs descriptor: Hash[Symbol, untyped]
-  #  @rbs return: untyped
+  # @rbs descriptor: Hash[Symbol, untyped]
+  # @rbs return: untyped
   def build_tool_shell: (Hash[Symbol, untyped] descriptor) -> untyped
 end

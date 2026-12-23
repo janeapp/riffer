@@ -9,32 +9,28 @@ class Riffer::Evals::Judge
 
   attr_reader structured_output_strategy: Symbol
 
-  # --
-  #  @rbs model: String
-  #  @rbs identifier: String
-  #  @rbs structured_output_strategy: Symbol
-  #  @rbs return: void
+  # @rbs model: String
+  # @rbs identifier: String
+  # @rbs structured_output_strategy: Symbol
+  # @rbs return: void
   def initialize: (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
 
-  # --
-  #  @rbs instructions: String
-  #  @rbs input: String
-  #  @rbs output: String
-  #  @rbs ground_truth: String?
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs instructions: String
+  # @rbs input: String
+  # @rbs output: String
+  # @rbs ground_truth: String?
+  # @rbs return: Hash[Symbol, untyped]
   def evaluate: (instructions: String, input: String, output: String, ?ground_truth: String?) -> Hash[Symbol, untyped]
 
   private
 
-  # --
-  #  @rbs instructions: String
-  #  @rbs return: String
+  # @rbs instructions: String
+  # @rbs return: String
   def build_system_message: (String instructions) -> String
 
-  # --
-  #  @rbs input: String
-  #  @rbs output: String
-  #  @rbs ground_truth: String?
-  #  @rbs return: String
+  # @rbs input: String
+  # @rbs output: String
+  # @rbs ground_truth: String?
+  # @rbs return: String
   def build_user_message: (input: String, output: String, ?ground_truth: String?) -> String
 end

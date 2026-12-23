@@ -1,30 +1,25 @@
 # Generated from lib/riffer/providers/azure.rb with RBS::Inline
 
 class Riffer::Providers::Azure < Riffer::Providers::OpenAI
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def self.semconv_provider_name: () -> String
 
-  # --
-  #  @rbs api_key: String?
-  #  @rbs endpoint: String?
-  #  @rbs client: untyped
-  #  @rbs catalog: Riffer::Catalog?
-  #  @rbs return: void
+  # @rbs api_key: String?
+  # @rbs endpoint: String?
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize: (?api_key: String?, ?endpoint: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
   private
 
-  # --
-  #  @rbs return: Riffer::Config::Azure
+  # @rbs return: Riffer::Config::Azure
   def config_section: () -> Riffer::Config::Azure
 
-  # --
-  #  @rbs return: Riffer::Providers::Azure::Client
+  # @rbs return: Riffer::Providers::Azure::Client
   def build_client: () -> Riffer::Providers::Azure::Client
 
   # Azure resolves and decrypts reasoning items only within the resource that produced them.
-  # --
   # @rbs return: String
   def reasoning_format: () -> String
 end

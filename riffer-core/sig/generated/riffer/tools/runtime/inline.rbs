@@ -1,7 +1,6 @@
 # Generated from lib/riffer/tools/runtime/inline.rb with RBS::Inline
 
 class Riffer::Tools::Runtime::Inline < Riffer::Tools::Runtime
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 end

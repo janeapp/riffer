@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 class Riffer::Tools::Runtime::Fibers < Riffer::Tools::Runtime
-  #--
   # @rbs max_concurrency: Integer?
   # @rbs return: void
   def initialize(max_concurrency: nil)

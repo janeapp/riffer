@@ -1,30 +1,25 @@
 # Generated from lib/riffer/messages/user.rb with RBS::Inline
 
 class Riffer::Messages::User < Riffer::Messages::Base
-  # --
-  #  @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::User
-  #  @rbs return: Riffer::Messages::User
+  # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::User
+  # @rbs return: Riffer::Messages::User
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::User msg) -> Riffer::Messages::User
 
   attr_reader files: Array[Riffer::Messages::User::FilePart]
 
-  # --
-  #  @rbs content: String
-  #  @rbs id: String?
-  #  @rbs files: Array[Riffer::Messages::User::FilePart]
-  #  @rbs return: void
+  # @rbs content: String
+  # @rbs id: String?
+  # @rbs files: Array[Riffer::Messages::User::FilePart]
+  # @rbs return: void
   def initialize: (String content, ?id: String?, ?files: Array[Riffer::Messages::User::FilePart]) -> void
 
-  # --
-  #  @rbs return: Symbol
+  # @rbs return: Symbol
   def role: () -> Symbol
 
-  # --
-  #  @rbs other: Riffer::Messages::User
-  #  @rbs return: Riffer::Messages::User
+  # @rbs other: Riffer::Messages::User
+  # @rbs return: Riffer::Messages::User
   def +: (Riffer::Messages::User other) -> Riffer::Messages::User
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

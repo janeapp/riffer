@@ -7,130 +7,107 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
   private
 
-  # --
-  #  @rbs reasoning: untyped
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs reasoning: untyped
+  # @rbs return: Hash[Symbol, untyped]
   def reasoning_params: (untyped reasoning) -> Hash[Symbol, untyped]
 
   # The spec has no reasoning field, so a vendor that streams reasoning overrides this and +streamed_reasoning+.
   # +accumulated+ starts empty for each stream; return the text fragments to emit as they arrive.
-  # --
   # @rbs (Hash[Symbol, untyped] _delta, Hash[untyped, untyped] _accumulated) -> Array[String]
   def accumulate_reasoning_delta: (Hash[Symbol, untyped] _delta, Hash[untyped, untyped] _accumulated) -> Array[String]
 
-  # --
-  #  @rbs (Hash[untyped, untyped] _accumulated) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs (Hash[untyped, untyped] _accumulated) -> Array[Riffer::Messages::Assistant::ReasoningPart]
   def streamed_reasoning: (Hash[untyped, untyped] _accumulated) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
-  # --
-  #  @rbs (Array[Riffer::Messages::Assistant::ReasoningPart] _reasoning) -> Hash[Symbol, untyped]
+  # @rbs (Array[Riffer::Messages::Assistant::ReasoningPart] _reasoning) -> Hash[Symbol, untyped]
   def reasoning_replay_params: (Array[Riffer::Messages::Assistant::ReasoningPart] _reasoning) -> Hash[Symbol, untyped]
 
   # The upstream model's own finish reason, for a vendor that reports one beside the normalized one.
-  # --
   # @rbs (Hash[Symbol, untyped] _choice) -> String?
   def native_finish_reason: (Hash[Symbol, untyped] _choice) -> String?
 
   # Relative to the client's base URL.
-  # --
   # @rbs (String? _model, stream: bool) -> String
   def chat_completions_path: (String? _model, stream: bool) -> String
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs model: String?
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs model: String?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs usage: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Providers::TokenUsage
+  # @rbs usage: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::TokenUsage
   def build_token_usage: (Hash[Symbol, untyped] usage) -> Riffer::Providers::TokenUsage
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Riffer::Providers::FinishReason?
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
 
-  # --
-  #  @rbs finish_reason: String?
-  #  @rbs native: String?
-  #  @rbs return: Riffer::Providers::FinishReason?
+  # @rbs finish_reason: String?
+  # @rbs native: String?
+  # @rbs return: Riffer::Providers::FinishReason?
   def build_finish_reason: (String? finish_reason, ?native: String?) -> Riffer::Providers::FinishReason?
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: String
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: String
   def extract_content: (Hash[Symbol, untyped] response) -> String
 
-  # --
-  #  @rbs response: Hash[Symbol, untyped]
-  #  @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ToolCall]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
 
-  # --
-  #  @rbs chunk: Hash[Symbol, untyped]
-  #  @rbs state: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs chunk: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_stream_chunk: (Hash[Symbol, untyped] chunk, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
-  # --
-  #  @rbs delta: Hash[Symbol, untyped]
-  #  @rbs state: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs delta: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_text_delta: (Hash[Symbol, untyped] delta, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
-  # --
-  #  @rbs delta: Hash[Symbol, untyped]
-  #  @rbs state: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs delta: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_reasoning_delta: (Hash[Symbol, untyped] delta, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
-  # --
-  #  @rbs delta: Hash[Symbol, untyped]
-  #  @rbs state: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs delta: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def handle_tool_call_deltas: (Hash[Symbol, untyped] delta, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
-  # --
-  #  @rbs state: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def emit_tool_call_done_events: (state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: Array[Hash[Symbol, untyped]]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[Hash[Symbol, untyped]]
   def convert_messages_to_chat_completions_format: (Array[Riffer::Messages::Base] messages) -> Array[Hash[Symbol, untyped]]
 
-  # --
-  #  @rbs message: Riffer::Messages::Assistant
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs message: Riffer::Messages::Assistant
+  # @rbs return: Hash[Symbol, untyped]
   def convert_assistant_to_chat_completions_format: (Riffer::Messages::Assistant message) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs file: Riffer::Messages::User::FilePart
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Hash[Symbol, untyped]
   def convert_file_part_to_chat_completions_format: (Riffer::Messages::User::FilePart file) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs tool: singleton(Riffer::Tool)
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs tool: singleton(Riffer::Tool)
+  # @rbs return: Hash[Symbol, untyped]
   def convert_tool_to_chat_completions_format: (singleton(Riffer::Tool) tool) -> Hash[Symbol, untyped]
 end

@@ -9,16 +9,14 @@ class Riffer::StreamEvents::ToolCallDone < Riffer::StreamEvents::Base
 
   attr_reader arguments: String
 
-  # --
-  #  @rbs item_id: String
-  #  @rbs call_id: String
-  #  @rbs name: String
-  #  @rbs arguments: String
-  #  @rbs role: Symbol
-  #  @rbs return: void
+  # @rbs item_id: String
+  # @rbs call_id: String
+  # @rbs name: String
+  # @rbs arguments: String
+  # @rbs role: Symbol
+  # @rbs return: void
   def initialize: (item_id: String, call_id: String, name: String, arguments: String, ?role: Symbol) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 end

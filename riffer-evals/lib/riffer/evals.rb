@@ -12,13 +12,11 @@ module Riffer::Evals
 
   # @rbs @config: Riffer::Evals::Config?
 
-  #--
   # @rbs return: Riffer::Evals::Config
   def config
     @config ||= Config.new
   end
 
-  #--
   # @rbs &: ?(Riffer::Evals::Config) -> void
   # @rbs return: void
   def configure

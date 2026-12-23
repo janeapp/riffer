@@ -15,64 +15,53 @@ class Riffer::Skills::Context
 
   attr_accessor on_activate: (^(String) -> void)?
 
-  # --
-  #  @rbs backend: Riffer::Skills::Backend
-  #  @rbs skills: Hash[String, Riffer::Skills::Frontmatter]
-  #  @rbs adapter: Riffer::Skills::Adapter
-  #  @rbs return: void
+  # @rbs backend: Riffer::Skills::Backend
+  # @rbs skills: Hash[String, Riffer::Skills::Frontmatter]
+  # @rbs adapter: Riffer::Skills::Adapter
+  # @rbs return: void
   def initialize: (backend: Riffer::Skills::Backend, skills: Hash[String, Riffer::Skills::Frontmatter], adapter: Riffer::Skills::Adapter) -> void
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  # --
   # @rbs name: String
   # @rbs return: String
   def read: (String name) -> String
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  # --
   # @rbs name: String
   # @rbs return: String
   def activate: (String name) -> String
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  # --
   # @rbs name: String
   # @rbs return: String
   def activation_prompt: (String name) -> String
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  # --
   # @rbs name: String
   # @rbs return: void
   def preactivate: (String name) -> void
 
   # Raises Riffer::ArgumentError if the skill is not in the catalog.
-  # --
   # @rbs name: String
   # @rbs return: void
   def deactivate: (String name) -> void
 
-  # --
-  #  @rbs name: String
-  #  @rbs return: bool
+  # @rbs name: String
+  # @rbs return: bool
   def activated?: (String name) -> bool
 
-  # --
-  #  @rbs name: String
-  #  @rbs return: bool
+  # @rbs name: String
+  # @rbs return: bool
   def model_invocable?: (String name) -> bool
 
-  # --
-  #  @rbs return: bool
+  # @rbs return: bool
   def activatable?: () -> bool
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def system_prompt: () -> String
 
   private
 
-  # --
-  #  @rbs return: Array[Riffer::Skills::Frontmatter]
+  # @rbs return: Array[Riffer::Skills::Frontmatter]
   def available_skills: () -> Array[Riffer::Skills::Frontmatter]
 end

@@ -6,7 +6,6 @@ module Riffer::Helpers::Validate
 
   # The error names the class, not the value, so a misassigned secret never
   # lands in a log.
-  #--
   # @rbs value: untyped
   # @rbs attribute: String
   # @rbs return: String?
@@ -16,7 +15,6 @@ module Riffer::Helpers::Validate
     raise Riffer::ArgumentError, "#{attribute} must be a String or nil, got #{value.class}"
   end
 
-  #--
   # @rbs value: untyped
   # @rbs attribute: String
   # @rbs return: String

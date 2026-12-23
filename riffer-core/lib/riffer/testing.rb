@@ -9,7 +9,6 @@ module Riffer::Testing
   CONST_NAME_PATTERN = /\A[A-Z][A-Za-z0-9_]*\z/ #: Regexp
   private_constant :CONST_NAME_PATTERN
 
-  #--
   # @rbs name: (String | Symbol)?
   # @rbs base: singleton(Riffer::Agent)
   # @rbs &body: ?() [self: singleton(Riffer::Agent)] -> void
@@ -18,7 +17,6 @@ module Riffer::Testing
     build_stub(name, base: base, &body) #: singleton(Riffer::Agent)
   end
 
-  #--
   # @rbs name: (String | Symbol)?
   # @rbs base: singleton(Riffer::Tool)
   # @rbs &body: ?() [self: singleton(Riffer::Tool)] -> void
@@ -27,13 +25,11 @@ module Riffer::Testing
     build_stub(name, base: base, &body) #: singleton(Riffer::Tool)
   end
 
-  #--
   # @rbs [T] () { () -> T } -> T
   def allow_deprecations(&)
     Riffer::Deprecation.allow(&)
   end
 
-  #--
   # @rbs return: void
   def reset!
     tracked = Riffer::Testing.registrations
@@ -45,7 +41,6 @@ module Riffer::Testing
     tracked.clear
   end
 
-  #--
   # @rbs return: Array[[Class, String?]]
   def self.registrations # :nodoc:
     # Lives on the module rather than the caller so an including test case and
@@ -56,7 +51,6 @@ module Riffer::Testing
 
   private
 
-  #--
   # @rbs name: (String | Symbol)?
   # @rbs base: Class
   # @rbs &body: ?() [self: untyped] -> void
@@ -82,7 +76,6 @@ module Riffer::Testing
     stub
   end
 
-  #--
   # @rbs name: (String | Symbol)?
   # @rbs return: String?
   def validate_const_name(name)
@@ -101,7 +94,6 @@ module Riffer::Testing
     const_name
   end
 
-  #--
   # @rbs const_name: String
   # @rbs stub: Class
   # @rbs return: void

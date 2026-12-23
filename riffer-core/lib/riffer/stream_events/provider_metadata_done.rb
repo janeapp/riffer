@@ -5,7 +5,6 @@
 class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
   attr_reader :provider_metadata #: Hash[String, String] # @dynamic provider_metadata
 
-  #--
   # @rbs provider_metadata: Hash[String, String]
   # @rbs role: Symbol
   # @rbs return: void
@@ -18,7 +17,6 @@ class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
     @provider_metadata = provider_metadata.to_h { |key, value| [key, value.dup.freeze] }.freeze
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, provider_metadata: @provider_metadata }

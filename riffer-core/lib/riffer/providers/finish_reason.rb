@@ -8,7 +8,6 @@ class Riffer::Providers::FinishReason
 
   attr_reader :raw #: String? # @dynamic raw
 
-  #--
   # @rbs reason: Symbol
   # @rbs raw: String?
   # @rbs return: void

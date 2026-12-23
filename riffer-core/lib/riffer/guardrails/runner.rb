@@ -10,7 +10,6 @@ class Riffer::Guardrails::Runner
 
   attr_reader :tags #: Hash[String, String] # @dynamic tags
 
-  #--
   # @rbs guardrail_configs: Array[Hash[Symbol, untyped]]
   # @rbs phase: Symbol
   # @rbs context: untyped
@@ -23,7 +22,6 @@ class Riffer::Guardrails::Runner
     @tags = tags
   end
 
-  #--
   # @rbs data: untyped
   # @rbs messages: Array[Riffer::Messages::Base]?
   # @rbs return: [untyped, Riffer::Guardrails::Tripwire?, Array[Riffer::Guardrails::Modification]]
@@ -61,7 +59,6 @@ class Riffer::Guardrails::Runner
 
   private
 
-  #--
   # @rbs config: Hash[Symbol, untyped]
   # @rbs return: Riffer::Guardrail
   def instantiate_guardrail(config)
@@ -69,7 +66,6 @@ class Riffer::Guardrails::Runner
     config[:class].new(**options)
   end
 
-  #--
   # @rbs old_data: untyped
   # @rbs new_data: untyped
   # @rbs return: Array[Integer]
@@ -82,7 +78,6 @@ class Riffer::Guardrails::Runner
     end
   end
 
-  #--
   # @rbs guardrail: Riffer::Guardrail
   # @rbs data: untyped
   # @rbs messages: Array[Riffer::Messages::Base]?
@@ -104,7 +99,6 @@ class Riffer::Guardrails::Runner
     end
   end
 
-  #--
   # @rbs guardrail: Riffer::Guardrail
   # @rbs data: untyped
   # @rbs messages: Array[Riffer::Messages::Base]?
@@ -123,7 +117,6 @@ class Riffer::Guardrails::Runner
     end
   end
 
-  #--
   # @rbs guardrail: Riffer::Guardrail
   # @rbs return: Hash[String, untyped]
   def guardrail_span_attributes(guardrail)
@@ -133,7 +126,6 @@ class Riffer::Guardrails::Runner
     }.merge(tags.transform_keys { |key| "riffer.tag.#{key}" })
   end
 
-  #--
   # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
   # @rbs result: Riffer::Guardrails::Result
   # @rbs return: void

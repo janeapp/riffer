@@ -7,14 +7,12 @@ class Riffer::Deprecation::Event
 
   attr_reader location: String?
 
-  # --
-  #  @rbs id: Symbol
-  #  @rbs message: String
-  #  @rbs location: String?
-  #  @rbs return: void
+  # @rbs id: Symbol
+  # @rbs message: String
+  # @rbs location: String?
+  # @rbs return: void
   def initialize: (id: Symbol, message: String, location: String?) -> void
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def to_s: () -> String
 end

@@ -4,7 +4,6 @@
 class Riffer::Runner::Fibers < Riffer::Runner
   # @rbs @max_concurrency: Integer?
 
-  #--
   # @rbs max_concurrency: Integer?
   # @rbs return: void
   def initialize(max_concurrency: nil)
@@ -14,7 +13,6 @@ class Riffer::Runner::Fibers < Riffer::Runner
     @max_concurrency = max_concurrency
   end
 
-  #--
   # @rbs items: Array[untyped]
   # @rbs context: Riffer::Agent::Context?
   # @rbs &block: (untyped) -> untyped
@@ -56,7 +54,6 @@ class Riffer::Runner::Fibers < Riffer::Runner
 
   private
 
-  #--
   # @rbs gem_name: String
   # @rbs return: true
   def depends_on(gem_name)

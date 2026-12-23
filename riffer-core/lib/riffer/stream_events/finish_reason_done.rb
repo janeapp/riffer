@@ -10,7 +10,6 @@ class Riffer::StreamEvents::FinishReasonDone < Riffer::StreamEvents::Base
   # The id the provider reported for the model that answered; nil when it reports none.
   attr_reader :model #: String? # @dynamic model
 
-  #--
   # @rbs finish_reason: Symbol
   # @rbs raw_finish_reason: String?
   # @rbs model: String?
@@ -28,7 +27,6 @@ class Riffer::StreamEvents::FinishReasonDone < Riffer::StreamEvents::Base
     @model = model
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: @role, finish_reason: @finish_reason } #: Hash[Symbol, untyped]

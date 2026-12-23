@@ -15,7 +15,6 @@ class Riffer::Catalog
   # @rbs @models: Hash[String, Hash[Symbol, untyped]]
   # @rbs @aliases: Hash[String, String]
 
-  #--
   # @rbs paths: Array[String]
   # @rbs return: Riffer::Catalog
   def self.load(paths)
@@ -48,7 +47,6 @@ class Riffer::Catalog
     new(models: models, aliases: aliases)
   end
 
-  #--
   # @rbs models: Hash[String, Hash[Symbol, untyped]]
   # @rbs aliases: Hash[String, String]
   # @rbs return: void
@@ -58,7 +56,6 @@ class Riffer::Catalog
     freeze
   end
 
-  #--
   # @rbs key: String
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]?
@@ -66,20 +63,17 @@ class Riffer::Catalog
     entry(key)&.dig(:reasoning, level)
   end
 
-  #--
   # @rbs key: String
   # @rbs return: Riffer::Catalog::Rates?
   def rates_for(key)
     entry(key)&.dig(:pricing)
   end
 
-  #--
   # @rbs return: bool
   def empty?
     @models.empty?
   end
 
-  #--
   # @rbs path: String
   # @rbs return: Hash[String, Hash[Symbol, untyped]]
   def self.parse_file(path)
@@ -116,7 +110,6 @@ class Riffer::Catalog
   end
   private_class_method :parse_file
 
-  #--
   # @rbs path: String
   # @rbs key: String
   # @rbs raw: untyped
@@ -134,7 +127,6 @@ class Riffer::Catalog
   end
   private_class_method :parse_entry
 
-  #--
   # @rbs path: String
   # @rbs key: String
   # @rbs raw: untyped
@@ -147,7 +139,6 @@ class Riffer::Catalog
   end
   private_class_method :parse_aliases
 
-  #--
   # @rbs path: String
   # @rbs key: String
   # @rbs raw: untyped
@@ -175,7 +166,6 @@ class Riffer::Catalog
   end
   private_class_method :parse_pricing
 
-  #--
   # @rbs path: String
   # @rbs key: String
   # @rbs raw: untyped
@@ -196,7 +186,6 @@ class Riffer::Catalog
   end
   private_class_method :parse_reasoning
 
-  #--
   # @rbs path: String
   # @rbs value: untyped
   # @rbs attribute: String
@@ -208,7 +197,6 @@ class Riffer::Catalog
   end
   private_class_method :validate_model_key!
 
-  #--
   # @rbs value: untyped
   # @rbs return: untyped
   def self.symbolize_keys(value)
@@ -220,7 +208,6 @@ class Riffer::Catalog
   end
   private_class_method :symbolize_keys
 
-  #--
   # @rbs path: String
   # @rbs message: String
   # @rbs return: bot
@@ -231,14 +218,12 @@ class Riffer::Catalog
 
   private
 
-  #--
   # @rbs key: String
   # @rbs return: Hash[Symbol, untyped]?
   def entry(key)
     @models[@aliases.fetch(key, key)] || deprecated_azure_entry(key)
   end
 
-  #--
   # @rbs key: String
   # @rbs return: Hash[Symbol, untyped]?
   def deprecated_azure_entry(key)
@@ -255,7 +240,6 @@ class Riffer::Catalog
     @models[target]
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: untyped
   def deep_freeze(value)

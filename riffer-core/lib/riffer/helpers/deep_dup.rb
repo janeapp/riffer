@@ -4,7 +4,6 @@
 module Riffer::Helpers::DeepDup
   extend self
 
-  #--
   # @rbs value: untyped
   # @rbs return: untyped
   def call(value)
@@ -17,7 +16,6 @@ module Riffer::Helpers::DeepDup
 
   private
 
-  #--
   # @rbs value: untyped
   # @rbs seen: Hash[untyped, untyped]
   # @rbs return: untyped

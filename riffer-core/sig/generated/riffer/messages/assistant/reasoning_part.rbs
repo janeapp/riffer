@@ -19,36 +19,30 @@ class Riffer::Messages::Assistant::ReasoningPart
   # formats they recognize, so it is never validated here.
   attr_reader format: String?
 
-  # --
-  #  @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart
-  #  @rbs return: Riffer::Messages::Assistant::ReasoningPart
+  # @rbs part: Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Assistant::ReasoningPart part) -> Riffer::Messages::Assistant::ReasoningPart
 
-  # --
-  #  @rbs type: Symbol
-  #  @rbs text: String?
-  #  @rbs data: String?
-  #  @rbs signature: String?
-  #  @rbs id: String?
-  #  @rbs format: String?
-  #  @rbs return: void
+  # @rbs type: Symbol
+  # @rbs text: String?
+  # @rbs data: String?
+  # @rbs signature: String?
+  # @rbs id: String?
+  # @rbs format: String?
+  # @rbs return: void
   def initialize: (type: Symbol, ?text: String?, ?data: String?, ?signature: String?, ?id: String?, ?format: String?) -> void
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def to_h: () -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def ==: (untyped other) -> bool
 
-  # --
-  #  @rbs other: untyped
-  #  @rbs return: bool
+  # @rbs other: untyped
+  # @rbs return: bool
   def eql?: (untyped other) -> bool
 
-  # --
-  #  @rbs return: Integer
+  # @rbs return: Integer
   def hash: () -> Integer
 end

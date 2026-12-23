@@ -6,7 +6,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
   # @rbs @current_index: Integer
   # @rbs @stubbed_responses: Array[Hash[Symbol, untyped]]
 
-  #--
   # @rbs model: String?
   # @rbs return: singleton(Riffer::Skills::Adapter)
   def self.skills_adapter(model = nil)
@@ -16,7 +15,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     Riffer::Skills::MarkdownAdapter
   end
 
-  #--
   # @rbs return: String
   def self.semconv_provider_name
     "mock"
@@ -24,7 +22,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
 
   attr_reader :calls #: Array[Hash[Symbol, untyped]] # @dynamic calls
 
-  #--
   # @rbs responses: Array[Hash[Symbol, untyped]]
   # @rbs catalog: Riffer::Catalog?
   # @rbs return: void
@@ -36,7 +33,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     @stubbed_responses = []
   end
 
-  #--
   # @rbs content: String
   # @rbs tool_calls: Array[Hash[Symbol, untyped]]
   # @rbs token_usage: Riffer::Providers::TokenUsage?
@@ -55,7 +51,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     )
   end
 
-  #--
   # @rbs return: void
   def clear_stubs
     @stubbed_responses = []
@@ -63,7 +58,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
 
   private
 
-  #--
   # @rbs response: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def normalize_response(response)
@@ -88,13 +82,11 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
   end
 
   # Never raises, so test suites can set +reasoning+ without catalog entries.
-  #--
   # @rbs (Symbol _level) -> Hash[Symbol, untyped]
   def default_reasoning_options(_level)
     {}
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
@@ -107,14 +99,12 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     { response: response }
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
   def execute_generate(params)
     params[:response]
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage(response)
@@ -122,7 +112,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     usage && apply_pricing(usage)
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: Riffer::Providers::FinishReason?
   def extract_finish_reason(response)
@@ -132,35 +121,30 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     reason ? Riffer::Providers::FinishReason.new(reason: reason) : nil
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: String?
   def extract_model(response)
     response[:model]
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning(response)
     response[:reasoning] || []
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: String
   def extract_content(response)
     response.is_a?(Hash) ? (response[:content] || "") : response.content
   end
 
-  #--
   # @rbs response: untyped
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls(response)
     response.is_a?(Hash) ? (response[:tool_calls] || []) : response.tool_calls
   end
 
-  #--
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs return: void
@@ -215,7 +199,6 @@ class Riffer::Providers::Mock < Riffer::Providers::Base
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: apply_pricing(token_usage)) if token_usage
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def next_response
     if @stubbed_responses.any?

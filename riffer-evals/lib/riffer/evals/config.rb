@@ -5,14 +5,12 @@ class Riffer::Evals::Config
   attr_reader :judge_model #: String? # @dynamic judge_model
   attr_accessor :judge_structured_output_strategy #: Symbol # @dynamic judge_structured_output_strategy, judge_structured_output_strategy=
 
-  #--
   # @rbs return: void
   def initialize
     @judge_model = nil
     @judge_structured_output_strategy = :native
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def judge_model=(value)
@@ -21,7 +19,6 @@ class Riffer::Evals::Config
 
   private
 
-  #--
   # @rbs value: untyped
   # @rbs return: String
   def validate_model_id(value)

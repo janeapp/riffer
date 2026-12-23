@@ -5,19 +5,16 @@ class Riffer::Evals::Config
 
   attr_accessor judge_structured_output_strategy: Symbol
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def initialize: () -> void
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: void
+  # @rbs value: untyped
+  # @rbs return: void
   def judge_model=: (untyped value) -> void
 
   private
 
-  # --
-  #  @rbs value: untyped
-  #  @rbs return: String
+  # @rbs value: untyped
+  # @rbs return: String
   def validate_model_id: (untyped value) -> String
 end

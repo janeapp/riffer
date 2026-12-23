@@ -14,7 +14,6 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
   attr_reader :content #: String? # @dynamic content
   attr_reader :tool_calls #: Array[Riffer::Messages::Assistant::ToolCall] # @dynamic tool_calls
 
-  #--
   # @rbs yielder: Enumerator::Yielder
   # @rbs clock: ^() -> Float
   # @rbs return: void
@@ -25,7 +24,6 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
     @tool_calls = [] #: Array[Riffer::Messages::Assistant::ToolCall]
   end
 
-  #--
   # @rbs event: Riffer::StreamEvents::Base
   # @rbs return: self
   def <<(event)
@@ -37,7 +35,6 @@ class Riffer::Tracing::StreamRecorder # :nodoc: all
 
   private
 
-  #--
   # @rbs event: Riffer::StreamEvents::Base
   # @rbs return: void
   def record(event)

@@ -8,7 +8,6 @@ class Riffer::Config::Anthropic
 
   attr_accessor :client #: untyped # @dynamic client, client=
 
-  #--
   # @rbs return: void
   def initialize
     @api_key = nil
@@ -16,14 +15,12 @@ class Riffer::Config::Anthropic
     @client = nil
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def api_key=(value)
     @api_key = Riffer::Helpers::Validate.optional_string(value, attribute: "api_key")
   end
 
-  #--
   # @rbs value: untyped
   # @rbs return: void
   def base_url=(value)

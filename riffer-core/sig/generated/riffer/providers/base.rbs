@@ -17,184 +17,150 @@ class Riffer::Providers::Base
 
   WIRE_SEPARATOR: String
 
-  # --
-  #  @rbs (?String? _model) -> singleton(Riffer::Skills::Adapter)
+  # @rbs (?String? _model) -> singleton(Riffer::Skills::Adapter)
   def self.skills_adapter: (?String? _model) -> singleton(Riffer::Skills::Adapter)
 
-  # --
-  #  @rbs return: String
+  # @rbs return: String
   def self.semconv_provider_name: () -> String
 
-  # --
-  #  @rbs client: untyped
-  #  @rbs catalog: Riffer::Catalog?
-  #  @rbs return: void
+  # @rbs client: untyped
+  # @rbs catalog: Riffer::Catalog?
+  # @rbs return: void
   def initialize: (?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
   # Subclasses hold credentials in ivars, which the default inspect would print.
-  # --
   # @rbs return: String
   def inspect: () -> String
 
-  # --
-  #  @rbs prompt: String?
-  #  @rbs system: String?
-  #  @rbs messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?
-  #  @rbs model: String?
-  #  @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
-  #  @rbs **options: untyped
-  #  @rbs return: Riffer::Messages::Assistant
+  # @rbs prompt: String?
+  # @rbs system: String?
+  # @rbs messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?
+  # @rbs model: String?
+  # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  # @rbs **options: untyped
+  # @rbs return: Riffer::Messages::Assistant
   def generate_text: (?prompt: String?, ?system: String?, ?messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?, ?model: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, **untyped options) -> Riffer::Messages::Assistant
 
-  # --
-  #  @rbs prompt: String?
-  #  @rbs system: String?
-  #  @rbs messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?
-  #  @rbs model: String?
-  #  @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
-  #  @rbs **options: untyped
-  #  @rbs return: Enumerator[Riffer::StreamEvents::Base, void]
+  # @rbs prompt: String?
+  # @rbs system: String?
+  # @rbs messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?
+  # @rbs model: String?
+  # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  # @rbs **options: untyped
+  # @rbs return: Enumerator[Riffer::StreamEvents::Base, void]
   def stream_text: (?prompt: String?, ?system: String?, ?messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?, ?model: String?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?, **untyped options) -> Enumerator[Riffer::StreamEvents::Base, void]
 
-  # --
-  #  @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
+  # @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
   def file_delivery: (Riffer::Messages::User::FilePart _file) -> Symbol
 
   private
 
   # The agent downloads before calling the provider, so a file still missing
   # its data here is the caller's to supply.
-  # --
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: void
   def validate_files!: (Array[Riffer::Messages::Base] messages) -> void
 
-  # --
-  #  @rbs gem_name: String
-  #  @rbs return: true
+  # @rbs gem_name: String
+  # @rbs return: true
   def depends_on: (String gem_name) -> true
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def client: () -> untyped
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def fallback_client: () -> untyped
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def global_client: () -> untyped
 
-  # --
-  #  @rbs return: void
+  # @rbs return: void
   def warn_global_client_override: () -> void
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def config_section: () -> untyped
 
-  # --
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def constructor_settings: () -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs **settings: untyped
-  #  @rbs return: Hash[Symbol, String]
+  # @rbs **settings: untyped
+  # @rbs return: Hash[Symbol, String]
   def string_settings: (**untyped settings) -> Hash[Symbol, String]
 
-  # --
-  #  @rbs name: Symbol
-  #  @rbs env: String?
-  #  @rbs return: untyped
+  # @rbs name: Symbol
+  # @rbs env: String?
+  # @rbs return: untyped
   def resolve_setting: (Symbol name, ?env: String?) -> untyped
 
-  # --
-  #  @rbs return: Riffer::Catalog
+  # @rbs return: Riffer::Catalog
   def model_catalog: () -> Riffer::Catalog
 
-  # --
-  #  @rbs return: untyped
+  # @rbs return: untyped
   def build_client: () -> untyped
 
   # The model calls a loaded deferred tool, and the gateway, by its wire name too.
-  # --
   # @rbs options: Hash[Symbol, untyped]
   # @rbs return: Array[singleton(Riffer::Tool)]
   def decodable_tools: (Hash[Symbol, untyped] options) -> Array[singleton(Riffer::Tool)]
 
-  # --
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: Array[singleton(Riffer::Tool)]
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Array[singleton(Riffer::Tool)]
   def gateway_deferred_tools: (Hash[Symbol, untyped] options) -> Array[singleton(Riffer::Tool)]
 
-  # --
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: bool
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: bool
   def gateway?: (Hash[Symbol, untyped] options) -> bool
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: Array[Riffer::Messages::Base]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Array[Riffer::Messages::Base]
   def gateway_messages: (Array[Riffer::Messages::Base] messages, Hash[Symbol, untyped] options) -> Array[Riffer::Messages::Base]
 
-  # --
-  #  @rbs name: String
-  #  @rbs return: String
+  # @rbs name: String
+  # @rbs return: String
   def encode_tool_name: (String name) -> String
 
-  # --
-  #  @rbs wire_name: String
-  #  @rbs tools: Array[singleton(Riffer::Tool)]
-  #  @rbs return: String
+  # @rbs wire_name: String
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: String
   def decode_tool_name: (String wire_name, tools: Array[singleton(Riffer::Tool)]) -> String
 
-  # --
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: void
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: void
   def reject_native_deferred_tools!: (Hash[Symbol, untyped] options) -> void
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs model: String?
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs model: String?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs return: untyped
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs return: untyped
   def execute_generate: (Hash[Symbol, untyped] params) -> untyped
 
-  # --
-  #  @rbs params: Hash[Symbol, untyped]
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs return: void
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs return: void
   def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: Riffer::Providers::TokenUsage?
+  # @rbs response: untyped
+  # @rbs return: Riffer::Providers::TokenUsage?
   def extract_token_usage: (untyped response) -> Riffer::Providers::TokenUsage?
 
-  # --
-  #  @rbs usage: Riffer::Providers::TokenUsage
-  #  @rbs return: Riffer::Providers::TokenUsage
+  # @rbs usage: Riffer::Providers::TokenUsage
+  # @rbs return: Riffer::Providers::TokenUsage
   def apply_pricing: (Riffer::Providers::TokenUsage usage) -> Riffer::Providers::TokenUsage
 
-  # --
-  #  @rbs return: Riffer::Catalog::Rates?
+  # @rbs return: Riffer::Catalog::Rates?
   def pricing_rates: () -> Riffer::Catalog::Rates?
 
-  # --
-  #  @rbs model: String
-  #  @rbs return: String?
+  # @rbs model: String
+  # @rbs return: String?
   def catalog_key: (String model) -> String?
 
   # A catalog fragment beats the provider default per level; the caller's
   # options are merged over either, so +model_options+ always wins.
-  # --
   # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
@@ -202,32 +168,26 @@ class Riffer::Providers::Base
 
   # Maps a level onto the provider's own reasoning params when the catalog has
   # no entry; +nil+ means riffer raises before the request.
-  # --
   # @rbs (Symbol _level) -> Hash[Symbol, untyped]?
   def default_reasoning_options: (Symbol _level) -> Hash[Symbol, untyped]?
 
-  # --
-  #  @rbs base: Hash[Symbol, untyped]
-  #  @rbs override: Hash[Symbol, untyped]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs base: Hash[Symbol, untyped]
+  # @rbs override: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
   def deep_merge: (Hash[Symbol, untyped] base, Hash[Symbol, untyped] override) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs (untyped _response) -> Riffer::Providers::FinishReason?
+  # @rbs (untyped _response) -> Riffer::Providers::FinishReason?
   def extract_finish_reason: (untyped _response) -> Riffer::Providers::FinishReason?
 
   # For an adapter that knows more about the response than riffer does, such as which upstream
   # served it. +params+ is the request, for an adapter that decides the upstream from it.
-  # --
   # @rbs (untyped _response, Hash[Symbol, untyped] _params) -> Hash[String, String]
   def extract_provider_metadata: (untyped _response, Hash[Symbol, untyped] _params) -> Hash[String, String]
 
-  # --
-  #  @rbs (untyped _response) -> String?
+  # @rbs (untyped _response) -> String?
   def extract_model: (untyped _response) -> String?
 
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
-  # --
   # @rbs response: untyped
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
@@ -235,143 +195,120 @@ class Riffer::Providers::Base
   #    | Riffer::Messages::Assistant::ServerToolPart]
   def extract_parts: (untyped response) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
-  # --
-  #  @rbs (untyped _response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs (untyped _response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
   def extract_reasoning: (untyped _response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: String
+  # @rbs response: untyped
+  # @rbs return: String
   def extract_content: (untyped response) -> String
 
-  # --
-  #  @rbs response: untyped
-  #  @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs response: untyped
+  # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
   def extract_tool_calls: (untyped response) -> Array[Riffer::Messages::Assistant::ToolCall]
 
   # A deliberate whitelist — caller options outside it stay off spans.
   REQUEST_PARAM_ATTRIBUTES: Hash[Symbol, String]
 
-  # --
-  #  @rbs [R] (String? model, Array[Riffer::Messages::Base] messages, Hash[Symbol, untyped] options)
-  #         { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
+  # @rbs [R] (String? model, Array[Riffer::Messages::Base] messages, Hash[Symbol, untyped] options)
+  #        { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
   def in_chat_span: [R] (String? model, Array[Riffer::Messages::Base] messages, Hash[Symbol, untyped] options) { (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span) -> R } -> R
 
-  # --
-  #  @rbs model: String?
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs return: Hash[String, untyped]
+  # @rbs model: String?
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[String, untyped]
   def chat_span_attributes: (String? model, Hash[Symbol, untyped] options) -> Hash[String, untyped]
 
-  # --
-  #  @rbs tags: Hash[String, String]
-  #  @rbs return: Hash[String, String]
+  # @rbs tags: Hash[String, String]
+  # @rbs return: Hash[String, String]
   def tag_attributes: (Hash[String, String] tags) -> Hash[String, String]
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs reason: Symbol?
-  #  @rbs raw: String?
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs reason: Symbol?
+  # @rbs raw: String?
+  # @rbs return: void
   def record_finish_reason: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Symbol? reason, String? raw) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs model: String?
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs model: String?
+  # @rbs return: void
   def record_response_model: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, String? model) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs recorder: Riffer::Tracing::StreamRecorder
-  #  @rbs requested_model: String?
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs recorder: Riffer::Tracing::StreamRecorder
+  # @rbs requested_model: String?
+  # @rbs return: void
   def record_stream_outcome: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Riffer::Tracing::StreamRecorder recorder, String? requested_model) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: void
   def capture_input: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, Array[Riffer::Messages::Base] messages) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs content: String?
-  #  @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
-  #  @rbs finish_reason: Symbol?
-  #  @rbs return: void
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs content: String?
+  # @rbs tool_calls: Array[Riffer::Messages::Assistant::ToolCall]
+  # @rbs finish_reason: Symbol?
+  # @rbs return: void
   def capture_output: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span, content: String?, tool_calls: Array[Riffer::Messages::Assistant::ToolCall], finish_reason: Symbol?) -> void
 
-  # --
-  #  @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
-  #  @rbs return: bool
+  # @rbs span: Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span
+  # @rbs return: bool
   def capture_messages?: (Riffer::Tracing::Otel::Span | Riffer::Tracing::NoOp::Span span) -> bool
 
-  # --
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs text: String
-  #  @rbs return: void
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs text: String
+  # @rbs return: void
   def yield_reasoning_done: (Riffer::Providers::_EventSink yielder, String text) -> void
 
-  # --
-  #  @rbs yielder: Riffer::Providers::_EventSink
-  #  @rbs finish_reason: Riffer::Providers::FinishReason?
-  #  @rbs model: String?
-  #  @rbs return: void
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs finish_reason: Riffer::Providers::FinishReason?
+  # @rbs model: String?
+  # @rbs return: void
   def yield_finish_reason: (Riffer::Providers::_EventSink yielder, Riffer::Providers::FinishReason? finish_reason, ?model: String?) -> void
 
   # The streaming counterpart of +extract_provider_metadata+: a stream has no single response to
   # read it from, so the adapter calls this from +execute_stream+.
-  # --
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs provider_metadata: Hash[String, String]
   # @rbs return: void
   def yield_provider_metadata: (Riffer::Providers::_EventSink yielder, Hash[String, String] provider_metadata) -> void
 
-  # --
-  #  @rbs content: String
-  #  @rbs return: Hash[Symbol, untyped]?
+  # @rbs content: String
+  # @rbs return: Hash[Symbol, untyped]?
   def parse_structured_output: (String content) -> Hash[Symbol, untyped]?
 
-  # --
-  #  @rbs arguments: String
-  #  @rbs return: Hash[String, untyped]
+  # @rbs arguments: String
+  # @rbs return: Hash[String, untyped]
   def parse_tool_arguments: (String arguments) -> Hash[String, untyped]
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs structured_output: Riffer::Agent::StructuredOutput?
-  #  @rbs return: Array[Riffer::Messages::Base]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs structured_output: Riffer::Agent::StructuredOutput?
+  # @rbs return: Array[Riffer::Messages::Base]
   def with_structured_output_prompt: (Array[Riffer::Messages::Base] messages, Riffer::Agent::StructuredOutput? structured_output) -> Array[Riffer::Messages::Base]
 
-  # --
-  #  @rbs options: Hash[Symbol, untyped]
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: Hash[Symbol, untyped]
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Hash[Symbol, untyped]
   def request_options: (Hash[Symbol, untyped] options, Array[Riffer::Messages::Base] messages) -> Hash[Symbol, untyped]
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: Array[Riffer::Messages::Base]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[Riffer::Messages::Base]
   def merge_consecutive_messages: (Array[Riffer::Messages::Base] messages) -> Array[Riffer::Messages::Base]
 
-  # --
-  #  @rbs prompt: String?
-  #  @rbs system: String?
-  #  @rbs messages: Array[Hash[Symbol | String, untyped] | Riffer::Messages::Base]?
-  #  @rbs return: void
+  # @rbs prompt: String?
+  # @rbs system: String?
+  # @rbs messages: Array[Hash[Symbol | String, untyped] | Riffer::Messages::Base]?
+  # @rbs return: void
   def validate_input!: (prompt: String?, system: String?, messages: Array[Hash[Symbol | String, untyped] | Riffer::Messages::Base]?) -> void
 
-  # --
-  #  @rbs prompt: String?
-  #  @rbs system: String?
-  #  @rbs messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?
-  #  @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
-  #  @rbs return: Array[Riffer::Messages::Base]
+  # @rbs prompt: String?
+  # @rbs system: String?
+  # @rbs messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?
+  # @rbs files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?
+  # @rbs return: Array[Riffer::Messages::Base]
   def normalize_messages: (prompt: String?, system: String?, messages: Array[Hash[Symbol, untyped] | Riffer::Messages::Base]?, ?files: Array[Hash[Symbol, untyped] | Riffer::Messages::User::FilePart]?) -> Array[Riffer::Messages::Base]
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: void
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: void
   def validate_normalized_messages!: (Array[Riffer::Messages::Base] messages) -> void
 end

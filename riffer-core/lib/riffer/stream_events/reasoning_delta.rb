@@ -4,7 +4,6 @@
 class Riffer::StreamEvents::ReasoningDelta < Riffer::StreamEvents::Base
   attr_reader :content #: String # @dynamic content
 
-  #--
   # @rbs content: String
   # @rbs role: Symbol
   # @rbs return: void
@@ -13,7 +12,6 @@ class Riffer::StreamEvents::ReasoningDelta < Riffer::StreamEvents::Base
     @content = content
   end
 
-  #--
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     { role: @role, content: @content }

@@ -5,13 +5,11 @@
 module Riffer::Agent::Session::Repair
   ORPHAN_PLACEHOLDER: ^(Riffer::Messages::Assistant::ToolCall) -> Riffer::Tools::Response
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: [Array[Riffer::Messages::Base], Array[String]]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: [Array[Riffer::Messages::Base], Array[String]]
   def fill_orphans: (Array[Riffer::Messages::Base] messages) -> [ Array[Riffer::Messages::Base], Array[String] ]
 
-  # --
-  #  @rbs messages: Array[Riffer::Messages::Base]
-  #  @rbs return: Array[Riffer::Messages::Base]
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs return: Array[Riffer::Messages::Base]
   def prune_orphans: (Array[Riffer::Messages::Base] messages) -> Array[Riffer::Messages::Base]
 end

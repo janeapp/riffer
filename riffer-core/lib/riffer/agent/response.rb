@@ -13,7 +13,6 @@ class Riffer::Agent::Response
   attr_reader :messages #: Array[Riffer::Messages::Base] # @dynamic messages
   attr_reader :model #: String? # @dynamic model
 
-  #--
   # @rbs content: String
   # @rbs outcome: Riffer::Agent::Outcome
   # @rbs tripwire: Riffer::Guardrails::Tripwire?
@@ -49,7 +48,6 @@ class Riffer::Agent::Response
     @model = model
   end
 
-  #--
   # @rbs return: bool
   def modified?
     modifications.any?

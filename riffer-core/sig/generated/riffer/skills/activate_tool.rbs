@@ -1,16 +1,14 @@
 # Generated from lib/riffer/skills/activate_tool.rb with RBS::Inline
 
 class Riffer::Skills::ActivateTool < Riffer::Tool
-  # --
-  #  @rbs context: Riffer::Agent::Context?
-  #  @rbs name: String
-  #  @rbs return: Riffer::Tools::Response
+  # @rbs context: Riffer::Agent::Context?
+  # @rbs name: String
+  # @rbs return: Riffer::Tools::Response
   def call: (context: Riffer::Agent::Context?, name: String) -> Riffer::Tools::Response
 
   private
 
-  # --
-  #  @rbs name: String
-  #  @rbs return: String
+  # @rbs name: String
+  # @rbs return: String
   def already_active_message: (String name) -> String
 end

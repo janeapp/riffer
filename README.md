@@ -67,9 +67,7 @@ Comprehensive guides live at [riffer.ai](https://riffer.ai):
 
 The guide sources are in the [docs](docs/) directory.
 
-### API Reference
-
-The full API reference is published at [riffer.ai/api](https://riffer.ai/api/). Preview the site locally with:
+Preview the site locally with:
 
 ```bash
 bin/rake docs:serve
@@ -96,7 +94,7 @@ instead of typing `bundle exec` yourself:
 | `bin/typecheck` | Run Steep type checker                     |
 | `bin/rbs`       | Generate RBS type signatures               |
 | `bin/rbs-watch` | Watch and regenerate RBS files             |
-| `bin/docs`      | Build the docs site + API reference        |
+| `bin/docs`      | Build the docs site                        |
 | `bin/build`     | Build the gem package                      |
 | `bin/console`   | Interactive console                        |
 

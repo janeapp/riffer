@@ -8,7 +8,6 @@ class Riffer::Deprecation::Event
 
   attr_reader :location #: String? # @dynamic location
 
-  #--
   # @rbs id: Symbol
   # @rbs message: String
   # @rbs location: String?
@@ -19,7 +18,6 @@ class Riffer::Deprecation::Event
     @location = location
   end
 
-  #--
   # @rbs return: String
   def to_s
     text = "riffer: [#{id}] #{message}"

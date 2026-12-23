@@ -6,14 +6,12 @@ class Riffer::Config::Skills
 
   attr_reader :default_backend #: (Riffer::Skills::Backend | Proc)? # @dynamic default_backend
 
-  #--
   # @rbs return: void
   def initialize
     @default_activate_tool = Riffer::Skills::ActivateTool
     @default_backend = nil
   end
 
-  #--
   # @rbs value: singleton(Riffer::Tool)
   # @rbs return: void
   def default_activate_tool=(value)
@@ -25,7 +23,6 @@ class Riffer::Config::Skills
     @default_activate_tool = value
   end
 
-  #--
   # @rbs value: (Riffer::Skills::Backend | Proc)?
   # @rbs return: void
   def default_backend=(value)

@@ -8,7 +8,6 @@ class Riffer::Agent::Session
 
   attr_reader :messages #: Array[Riffer::Messages::Base] # @dynamic messages
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: void
   def initialize(messages: [])
@@ -16,7 +15,6 @@ class Riffer::Agent::Session
     @callbacks = [] #: Array[^(Riffer::Messages::Base) -> void]
   end
 
-  #--
   # @rbs &block: (Riffer::Messages::Base) -> void
   # @rbs return: self
   def on_message(&block)
@@ -26,7 +24,6 @@ class Riffer::Agent::Session
     self
   end
 
-  #--
   # @rbs message: Riffer::Messages::Base
   # @rbs silent: bool
   # @rbs return: Riffer::Messages::Base
@@ -37,7 +34,6 @@ class Riffer::Agent::Session
     message
   end
 
-  #--
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: self
   def set(messages)
@@ -45,14 +41,12 @@ class Riffer::Agent::Session
     self
   end
 
-  #--
   # @rbs return: self
   def unset
     @messages = []
     self
   end
 
-  #--
   # @rbs id: String
   # @rbs return: Riffer::Messages::Base?
   def remove(id:)
@@ -75,7 +69,6 @@ class Riffer::Agent::Session
     target
   end
 
-  #--
   # @rbs id: String?
   # @rbs tool_call_id: String?
   # @rbs **attrs: untyped
@@ -102,7 +95,6 @@ class Riffer::Agent::Session
     replacement
   end
 
-  #--
   # @rbs return: Array[String]
   def orphaned_tool_call_ids
     result_ids = @messages.filter_map { |m| m.tool_call_id if m.is_a?(Riffer::Messages::Tool) }
@@ -113,7 +105,6 @@ class Riffer::Agent::Session
     end
   end
 
-  #--
   # @rbs return: [Riffer::Messages::Assistant?, Array[Riffer::Messages::Assistant::ToolCall]]
   def pending_tool_calls
     last_assistant_idx = @messages.rindex { |m| m.is_a?(Riffer::Messages::Assistant) }
@@ -129,7 +120,6 @@ class Riffer::Agent::Session
     [assistant, assistant.tool_calls.reject { |tc| executed_ids.include?(tc.call_id) }]
   end
 
-  #--
   # @rbs return: Array[String]
   def discard_pending_tool_calls
     messages, filled = Repair.fill_orphans(@messages)
@@ -137,7 +127,6 @@ class Riffer::Agent::Session
     filled
   end
 
-  #--
   # @rbs return: Array[Riffer::Messages::Base]
   def repair
     kept = Repair.prune_orphans(@messages)
@@ -146,7 +135,6 @@ class Riffer::Agent::Session
     removed
   end
 
-  #--
   # @rbs () -> Enumerator[Riffer::Messages::Base, self]
   # @rbs () { (Riffer::Messages::Base) -> void } -> untyped
   def each(&block)
@@ -155,20 +143,17 @@ class Riffer::Agent::Session
     @messages.each(&block)
   end
 
-  #--
   # @rbs return: Integer
   def steps
     @messages.count { |m| m.is_a?(Riffer::Messages::Assistant) }
   end
 
-  #--
   # @rbs return: Integer
   def steps_since_last_user_message
     since_last_user = @messages.reverse_each.take_while { |m| !m.is_a?(Riffer::Messages::User) }
     since_last_user.count { |m| m.is_a?(Riffer::Messages::Assistant) }
   end
 
-  #--
   # @rbs return: Riffer::Messages::Assistant?
   def final_assistant_message
     # TODO: Replace with rfind when minimum Ruby is 4.0+
@@ -179,7 +164,6 @@ class Riffer::Agent::Session
 
   # Providers require tool results to directly follow their tool_use, but a
   # resumed turn appends the new user message before pending calls execute.
-  #--
   # @rbs message: Riffer::Messages::Base
   # @rbs return: Integer
   def insertion_index(message)
@@ -193,7 +177,6 @@ class Riffer::Agent::Session
     parent_idx + 1 + @messages.drop(parent_idx + 1).take_while { |m| m.is_a?(Riffer::Messages::Tool) }.length
   end
 
-  #--
   # @rbs old: Riffer::Messages::Base
   # @rbs replacement: Riffer::Messages::Base
   # @rbs return: void
@@ -207,7 +190,6 @@ class Riffer::Agent::Session
     @messages.reject! { |m| m.is_a?(Riffer::Messages::Tool) && removed_ids.include?(m.tool_call_id) }
   end
 
-  #--
   # @rbs old: Riffer::Messages::Base
   # @rbs attrs: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Base
@@ -242,7 +224,6 @@ class Riffer::Agent::Session
 
   # A +content+, +tool_calls+ or +reasoning+ edit rebuilds the parts in the default order, which
   # drops server tool parts; +parts:+ replaces them as given.
-  #--
   # @rbs old: Riffer::Messages::Assistant
   # @rbs attrs: Hash[Symbol, untyped]
   # @rbs return: Riffer::Messages::Assistant
