@@ -57,20 +57,20 @@ class Riffer::Tool
   def call: (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response
 
   # --
-  # : (untyped) -> Riffer::Tools::Response
-  def text: (untyped) -> Riffer::Tools::Response
+  # : (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  def text: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
 
   # --
-  # : (untyped) -> Riffer::Tools::Response
-  def json: (untyped) -> Riffer::Tools::Response
+  # : (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  def json: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
 
   # --
-  # : (Array[singleton(Riffer::Tool)]) -> Riffer::Tools::Response
-  def load_tools: (Array[singleton(Riffer::Tool)]) -> Riffer::Tools::Response
+  # : (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  def load_tools: (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
   # --
-  # : (String, ?type: Symbol) -> Riffer::Tools::Response
-  def error: (String, ?type: Symbol) -> Riffer::Tools::Response
+  # : (String, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  def error: (String, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
 
   # --
   # : (context: Riffer::Agent::Context?, **untyped) -> Riffer::Tools::Response

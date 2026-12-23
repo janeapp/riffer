@@ -101,6 +101,7 @@ class Riffer::Tools::Runtime
         error: response.error_message,
         error_type: response.error_type,
         duration: Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at,
+        token_usage: response.token_usage,
       ),
     )
     outcome

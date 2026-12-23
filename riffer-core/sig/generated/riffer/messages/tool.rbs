@@ -15,9 +15,11 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
 
   attr_reader loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]
 
+  attr_reader token_usage: Riffer::Providers::TokenUsage?
+
   # --
-  # : (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]) -> void
-  def initialize: (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]) -> void
+  # : (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  def initialize: (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool], ?token_usage: Riffer::Providers::TokenUsage?) -> void
 
   # --
   # : () -> bool

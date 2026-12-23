@@ -300,7 +300,7 @@ Mutators do **not** fire `on_message` — that callback is reserved for messages
 The mutable runtime context. A `Hash` threaded into every Proc-based DSL setting, guardrail, tool runtime, and skills resolution, and shared with every `Riffer::Agent::Run` this agent executes. Carries:
 
 - `context[:skills]` — the resolved `Riffer::Skills::Context` when skills are configured.
-- `context[:token_usage]` — the cumulative `Riffer::Providers::TokenUsage`, mutated by each Run as the loop progresses. Per-run totals are on `response.token_usage`.
+- `context[:token_usage]` — the cumulative `Riffer::Providers::TokenUsage`, mutated by each Run as the loop progresses. It includes usage that [tools report](TOOLS.md#reporting-token-usage). Per-run totals are on `response.token_usage`.
 - any caller-provided keys passed via `Agent.new(context: ...)`.
 
 ```ruby
@@ -326,7 +326,7 @@ agent.context[:skills]        # the Skills::Context, if skills configured
 | `modified?`            | `Boolean`                   | `true` if a guardrail modified the content                                                       |
 | `modifications`        | `Array`                     | List of guardrail modifications applied                                                          |
 | `messages`             | `Array`                     | Full message history from the conversation                                                       |
-| `token_usage`          | `TokenUsage` / `nil`        | Aggregate `Riffer::Providers::TokenUsage` across this run's LLM calls (`nil` when none reported) |
+| `token_usage`          | `TokenUsage` / `nil`        | Aggregate `Riffer::Providers::TokenUsage` across this run's LLM calls and the usage its [tools report](TOOLS.md#reporting-token-usage) (`nil` when none reported) |
 | `steps`                | `Integer`                   | LLM calls made during this run (`0` when a before-guardrail blocks first); not the session's cumulative count |
 
 ### response.outcome

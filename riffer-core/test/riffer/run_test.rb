@@ -995,6 +995,144 @@ describe Riffer::Agent::Run do
     end
   end
 
+  describe "token usage reported by tools" do
+    let(:tool_class) do
+      stub_tool("SummariseTool") do
+        description "Test tool"
+        params { required :tokens, :integer }
+
+        def call(context:, tokens:)
+          text("summary", token_usage: Riffer::Providers::TokenUsage.new(input_tokens: tokens, output_tokens: 1))
+        end
+      end
+    end
+    let(:silent_tool_class) do
+      stub_tool("SilentTool") do
+        description "Test tool"
+
+        def call(context:)
+          text("nothing spent")
+        end
+      end
+    end
+    let(:agent) do
+      tools = [tool_class, silent_tool_class]
+      stub_agent("SummarisingAgent") do
+        model "mock/riffer-1"
+        uses_tools tools
+      end.new
+    end
+    let(:tool_calls) do
+      [
+        { name: "summarise_tool", arguments: '{"tokens":10}' },
+        { name: "silent_tool", arguments: "{}" },
+        { name: "summarise_tool", arguments: '{"tokens":20}' },
+      ]
+    end
+
+    def stub_run(agent, tool_calls)
+      agent.provider.stub_response(
+        "",
+        tool_calls: tool_calls,
+        token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50),
+      )
+      agent.provider.stub_response(
+        "Done!",
+        token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 200, output_tokens: 60),
+      )
+    end
+
+    it "adds it to the response's and the context's usage" do
+      stub_run(agent, tool_calls)
+      response = agent.generate("Summarise")
+
+      expect([response.token_usage.to_h, agent.context.token_usage.to_h]).
+        must_equal [{ input_tokens: 330, output_tokens: 112 }] * 2
+    end
+
+    it "adds it when the provider reports none" do
+      agent.provider.stub_response("", tool_calls: tool_calls)
+      agent.provider.stub_response("Done!")
+
+      expect(agent.generate("Summarise").token_usage.to_h).must_equal({ input_tokens: 30, output_tokens: 2 })
+    end
+
+    it "records it on each tool message" do
+      stub_run(agent, tool_calls)
+      agent.generate("Summarise")
+      usages = agent.session.messages.grep(Riffer::Messages::Tool).map { |message| message.token_usage&.input_tokens }
+
+      expect(usages).must_equal [10, nil, 20]
+    end
+
+    it "carries it on the done events and adds it to the context when streaming" do
+      stub_run(agent, tool_calls)
+      done = agent.stream("Summarise").grep(Riffer::StreamEvents::ToolExecutionDone)
+
+      expect(done.map { |event| event.token_usage&.input_tokens }).must_equal [10, nil, 20]
+      expect(agent.context.token_usage.input_tokens).must_equal 330
+    end
+
+    it "counts it once across an interrupt on a tool message and a resume" do
+      agent.session.on_message { |msg| agent.interrupt!("review") if msg.is_a?(Riffer::Messages::Tool) }
+      stub_run(agent, tool_calls)
+      interrupted = agent.generate("Summarise")
+      resumed = agent.generate
+
+      expect([interrupted, resumed].map { |response| response.token_usage.input_tokens }).must_equal [130, 200]
+      expect(agent.context.token_usage.input_tokens).must_equal 330
+    end
+
+    it "adds it to the run that executes a pending call" do
+      agent.session.on_message { |msg| agent.interrupt! if msg.is_a?(Riffer::Messages::Assistant) }
+      stub_run(agent, tool_calls)
+      interrupted = agent.generate("Summarise")
+      resumed = agent.generate
+
+      expect([interrupted, resumed].map { |response| response.token_usage.input_tokens }).must_equal [100, 230]
+    end
+
+    it "turns a value that isn't a TokenUsage into a tool error instead of failing the run" do
+      careless_tool = stub_tool("CarelessTool") do
+        description "Test tool"
+
+        def call(context:)
+          text("summary", token_usage: { input_tokens: 10, output_tokens: 1 })
+        end
+      end
+      careless_agent = stub_agent("CarelessAgent") do
+        model "mock/riffer-1"
+        uses_tools [careless_tool]
+      end.new
+      stub_run(careless_agent, [{ name: "careless_tool", arguments: "{}" }])
+      response = careless_agent.generate("Summarise")
+      result = careless_agent.session.messages.grep(Riffer::Messages::Tool).first
+
+      expect([result.error_type, response.token_usage.input_tokens]).must_equal [:unhandled_error, 300]
+    end
+
+    it "keeps it when a load is rejected" do
+      loader = stub_tool("LoaderTool") do
+        description "Test tool"
+
+        def call(context:)
+          usage = Riffer::Providers::TokenUsage.new(input_tokens: 10, output_tokens: 1)
+          load_tools([self.class], token_usage: usage)
+        end
+      end
+      loading_agent = stub_agent("LoadingAgent") do
+        model "mock/riffer-1"
+        uses_tools [loader]
+      end.new
+      stub_run(loading_agent, [{ name: "loader_tool", arguments: "{}" }])
+      response = loading_agent.generate("Load")
+      result = loading_agent.session.messages.grep(Riffer::Messages::Tool).first
+
+      expect([result.error_type, result.token_usage.input_tokens]).must_equal [:invalid_tool_load, 10]
+      expect(response.token_usage.input_tokens).must_equal 310
+    end
+  end
+
   describe "step count on the response" do
     it "reports one step for a single-call run" do
       agent = agent_class.new

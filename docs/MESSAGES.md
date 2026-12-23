@@ -93,7 +93,7 @@ tool_call.to_h             # => {call_id: "call_123", name: "weather_tool", argu
 
 The cache buckets are subsets of `input_tokens`, never additions to it — summing `input_tokens + cache_read_tokens` double-counts. `total_tokens` (input + output) matches the totals providers report on their dashboards.
 
-- `cost` — the computed cost of the call, set when a [catalog](CATALOG.md#pricing) prices the model in use; `nil` when the model is unpriced. It's for observability, not billing. Run-level usage sums per-call costs through `TokenUsage#+`, so `response.token_usage.cost` is the total spend across the run — but the sum is `nil` if any call in the run used an unpriced model, rather than silently under-reporting.
+- `cost` — the computed cost of the call, set when a [catalog](CATALOG.md#pricing) prices the model in use; `nil` when the model is unpriced. It's for observability, not billing. Run-level usage sums per-call costs through `TokenUsage#+`, so `response.token_usage.cost` is the total spend across the run, including what [tools report](TOOLS.md#reporting-token-usage) — but the sum is `nil` if any call in the run used an unpriced model, or a tool reported usage without a cost, rather than silently under-reporting.
 
 #### Finish Reasons
 
@@ -351,6 +351,19 @@ msg = Riffer::Messages::Tool.new(
 msg.error?      # => true
 msg.error       # => "API rate limit exceeded"
 msg.error_type  # => :execution_error
+```
+
+A tool that [reports its own token usage](TOOLS.md#reporting-token-usage) has it recorded in `token_usage` (`nil` otherwise). `to_h` includes the key only when it's set, and `from_hash` reads it back, so usage you total from saved messages can include it; releases that predate it ignore the key when loading:
+
+```ruby
+msg = Riffer::Messages::Tool.new(
+  "The report covers Q3 revenue.",
+  tool_call_id: "call_789",
+  name: "summarise_tool",
+  token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50)
+)
+msg.token_usage.total_tokens  # => 150
+msg.to_h[:token_usage]        # => {input_tokens: 100, output_tokens: 50}
 ```
 
 A tool result that [loaded deferred tools](TOOLS.md#loading-deferred-tools-experimental) records each loaded tool in `loaded_tools` (`[]` otherwise) as a `Riffer::Messages::Tool::LoadedTool`: a snapshot of its `name`, `description` and `parameters` (its parameters' JSON Schema) taken when it loaded. The [gateway strategy](TOOLS.md#the-gateway-strategy) describes a load from this snapshot, so a later change to the tool's definition doesn't change what the earlier result says, while new calls run against the current definition; see [History and config](TOOLS.md#history-and-config). `to_h` includes the key only when it isn't empty, and `from_hash` reads it back, so the loaded set and its definitions travel with the history:

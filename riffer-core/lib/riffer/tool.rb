@@ -110,27 +110,27 @@ class Riffer::Tool
   end
 
   #--
-  #: (untyped) -> Riffer::Tools::Response
-  def text(result)
-    Riffer::Tools::Response.text(result)
+  #: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  def text(*results, token_usage: nil, **pairs)
+    Riffer::Tools::Response.text(*results, token_usage: token_usage, **pairs)
   end
 
   #--
-  #: (untyped) -> Riffer::Tools::Response
-  def json(result)
-    Riffer::Tools::Response.json(result)
+  #: (*untyped, ?token_usage: Riffer::Providers::TokenUsage?, **untyped) -> Riffer::Tools::Response
+  def json(*results, token_usage: nil, **pairs)
+    Riffer::Tools::Response.json(*results, token_usage: token_usage, **pairs)
   end
 
   #--
-  #: (Array[singleton(Riffer::Tool)]) -> Riffer::Tools::Response
-  def load_tools(tools)
-    Riffer::Tools::Response.load_tools(tools)
+  #: (Array[singleton(Riffer::Tool)], ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  def load_tools(tools, token_usage: nil)
+    Riffer::Tools::Response.load_tools(tools, token_usage: token_usage)
   end
 
   #--
-  #: (String, ?type: Symbol) -> Riffer::Tools::Response
-  def error(message, type: :execution_error)
-    Riffer::Tools::Response.error(message, type: type)
+  #: (String, ?type: Symbol, ?token_usage: Riffer::Providers::TokenUsage?) -> Riffer::Tools::Response
+  def error(message, type: :execution_error, token_usage: nil)
+    Riffer::Tools::Response.error(message, type: type, token_usage: token_usage)
   end
 
   #--

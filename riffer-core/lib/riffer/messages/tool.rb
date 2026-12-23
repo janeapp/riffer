@@ -20,6 +20,7 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
       error: msg[:error],
       error_type: msg[:error_type]&.to_sym,
       loaded_tools: (msg[:loaded_tools] || []).map { |entry| Riffer::Messages::Tool::LoadedTool.from_hash(entry) },
+      token_usage: msg[:token_usage] && Riffer::Providers::TokenUsage.from_hash(msg[:token_usage]),
     )
   end
 
@@ -28,16 +29,27 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
   attr_reader :error #: String? # @dynamic error
   attr_reader :error_type #: Symbol? # @dynamic error_type
   attr_reader :loaded_tools #: Array[Riffer::Messages::Tool::LoadedTool] # @dynamic loaded_tools
+  attr_reader :token_usage #: Riffer::Providers::TokenUsage? # @dynamic token_usage
 
   #--
-  #: (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool]) -> void
-  def initialize(content, tool_call_id:, name:, id: nil, error: nil, error_type: nil, loaded_tools: [])
+  #: (String, tool_call_id: String, name: String, ?id: String?, ?error: String?, ?error_type: Symbol?, ?loaded_tools: Array[Riffer::Messages::Tool::LoadedTool], ?token_usage: Riffer::Providers::TokenUsage?) -> void
+  def initialize(
+    content,
+    tool_call_id:,
+    name:,
+    id: nil,
+    error: nil,
+    error_type: nil,
+    loaded_tools: [],
+    token_usage: nil
+  )
     super(content, id: id)
     @tool_call_id = tool_call_id
     @name = name
     @error = error
     @error_type = error_type
     @loaded_tools = loaded_tools
+    @token_usage = token_usage
   end
 
   #--
@@ -62,6 +74,7 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
       hash[:error_type] = error_type
     end
     hash[:loaded_tools] = loaded_tools.map(&:to_h) unless loaded_tools.empty?
+    hash[:token_usage] = token_usage.to_h if token_usage
     hash
   end
 end

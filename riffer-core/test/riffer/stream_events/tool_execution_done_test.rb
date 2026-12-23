@@ -12,6 +12,7 @@ describe Riffer::StreamEvents::ToolExecutionDone do
       error: "Unknown city",
       error_type: :execution_error,
       duration: 0.25,
+      token_usage: Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50),
     )
   end
 
@@ -31,6 +32,7 @@ describe Riffer::StreamEvents::ToolExecutionDone do
           error: "Unknown city",
           error_type: :execution_error,
           duration: 0.25,
+          token_usage: { input_tokens: 100, output_tokens: 50 },
         },
       )
     end

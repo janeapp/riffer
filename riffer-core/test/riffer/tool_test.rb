@@ -589,6 +589,15 @@ describe Riffer::Tool do
     end
   end
 
+  describe "a hash passed without braces" do
+    it "is the result for text and json" do
+      tool = simple_tool_class.new
+
+      expect([tool.text(name: "Alice").content, tool.json(name: "Alice").content]).
+        must_equal [{ name: "Alice" }.to_s, '{"name":"Alice"}']
+    end
+  end
+
   describe "#load_tools" do
     it "creates a response that loads the given tools" do
       loadable = stub_tool("LoadableTool") { description "Loadable" }
@@ -613,6 +622,21 @@ describe Riffer::Tool do
       response = tool.error("not found", type: :not_found)
 
       expect(response.error_type).must_equal :not_found
+    end
+  end
+
+  describe "token usage on the response helpers" do
+    it "passes token_usage through every helper" do
+      usage = Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50)
+      tool = simple_tool_class.new
+      responses = [
+        tool.text("hello", token_usage: usage),
+        tool.json({ name: "Alice" }, token_usage: usage),
+        tool.load_tools([], token_usage: usage),
+        tool.error("failed", token_usage: usage),
+      ]
+
+      expect(responses.map(&:token_usage)).must_equal [usage] * 4
     end
   end
 end

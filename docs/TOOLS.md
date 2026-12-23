@@ -222,7 +222,7 @@ MyAgent.new(context: {user_id: 123}).generate("Show my orders")
 Three keys are framework-managed and exposed as typed accessors:
 
 - `context.skills` — the resolved `Riffer::Skills::Context` when the agent has skills configured, otherwise `nil`.
-- `context.token_usage` — the cumulative `Riffer::Providers::TokenUsage` across every run on the agent, or `nil` before the first response.
+- `context.token_usage` — the cumulative `Riffer::Providers::TokenUsage` across every run on the agent, or `nil` before the first response. To add a tool's own usage, [return it on the response](#reporting-token-usage) rather than setting this.
 - `context.deferred_tools` — the agent's [deferred tools](#loading-deferred-tools-experimental), loaded or not (`[]` when it has none).
 
 Riffer reserves these keys: passing `:skills`, `:token_usage` or `:deferred_tools` in `context:` raises `Riffer::ArgumentError`.
@@ -297,6 +297,27 @@ error("Rate limit exceeded", type: :rate_limit)
 
 If no type is specified, it defaults to `:execution_error`. Riffer reserves `:unhandled_error` for unrescued exceptions, and `:invalid_tool_load` and `:tool_not_loaded` for [deferred tools](#loading-deferred-tools-experimental) — don't set them yourself.
 
+### Reporting Token Usage
+
+A tool that calls a model itself, such as one that runs another agent, reports what it spent by passing `token_usage:` to `text`, `json`, `error` or `load_tools`:
+
+```ruby
+class SummariseTool < Riffer::Tool
+  description "Summarises a document"
+  timeout 60
+  params { required :document, :string }
+
+  def call(context:, document:)
+    result = SummaryAgent.new.generate(document)
+    text(result.content, token_usage: result.token_usage)
+  end
+end
+```
+
+It takes a `Riffer::Providers::TokenUsage`, or `nil` when there is nothing to report; anything else raises `Riffer::ArgumentError`. The run adds it to `response.token_usage` and `context.token_usage`, whichever [tool runtime](TOOL_ADVANCED.md#tool-runtime) runs the call, and records it on the [tool message](MESSAGES.md#tool) and the [`ToolExecutionDone`](STREAM_EVENTS.md#toolexecutiondone) event. It is never sent to the model. A hash with a `token_usage` key of its own needs its braces, as in `json({token_usage: 5})`, or the key is taken as the tool's usage.
+
+Usage without a `cost` makes the run's `cost` `nil`, as an unpriced model call does (see [Token Usage Semantics](MESSAGES.md#token-usage-semantics)). A tool that raises or times out reports nothing, so rescue the failure and return `error(message, token_usage: usage)` if you need its usage counted.
+
 ### Using Riffer::Tools::Response Directly
 
 The shorthand methods delegate to `Riffer::Tools::Response`. You can also use the class directly if preferred:
@@ -317,6 +338,7 @@ response.success?       # => true
 response.error?         # => false
 response.error_message  # => nil
 response.error_type     # => nil
+response.token_usage    # => nil (or the usage the tool reported)
 
 error_response = error("failed", type: :not_found)
 error_response.content        # => "failed"
