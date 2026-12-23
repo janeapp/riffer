@@ -100,6 +100,11 @@ class Riffer::Tools::Response
     loaded_tools: [],
     token_usage: nil
   )
+    unless token_usage.nil? || token_usage.is_a?(Riffer::Providers::TokenUsage)
+      raise Riffer::ArgumentError,
+            "token_usage must be a Riffer::Providers::TokenUsage or nil, got #{token_usage.class}"
+    end
+
     @content = content
     @success = success
     @error_message = error_message

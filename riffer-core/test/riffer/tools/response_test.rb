@@ -262,6 +262,11 @@ describe Riffer::Tools::Response do
 
       expect(responses.map(&:token_usage)).must_equal [usage] * 5
     end
+
+    it "raises Riffer::ArgumentError when it isn't a TokenUsage" do
+      expect { Riffer::Tools::Response.text("result", token_usage: { input_tokens: 100, output_tokens: 50 }) }.
+        must_raise Riffer::ArgumentError
+    end
   end
 
   describe "VALID_FORMATS" do

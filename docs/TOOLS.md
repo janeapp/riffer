@@ -314,7 +314,7 @@ class SummariseTool < Riffer::Tool
 end
 ```
 
-It takes a `Riffer::Providers::TokenUsage`, or `nil` when there is nothing to report. The run adds it to `response.token_usage` and `context.token_usage`, whichever [tool runtime](TOOL_ADVANCED.md#tool-runtime) runs the call, and records it on the [tool message](MESSAGES.md#tool) and the [`ToolExecutionDone`](STREAM_EVENTS.md#toolexecutiondone) event. It is never sent to the model. A hash with a `token_usage` key of its own needs its braces, as in `json({token_usage: 5})`, or the key is taken as the tool's usage.
+It takes a `Riffer::Providers::TokenUsage`, or `nil` when there is nothing to report; anything else raises `Riffer::ArgumentError`. The run adds it to `response.token_usage` and `context.token_usage`, whichever [tool runtime](TOOL_ADVANCED.md#tool-runtime) runs the call, and records it on the [tool message](MESSAGES.md#tool) and the [`ToolExecutionDone`](STREAM_EVENTS.md#toolexecutiondone) event. It is never sent to the model. A hash with a `token_usage` key of its own needs its braces, as in `json({token_usage: 5})`, or the key is taken as the tool's usage.
 
 Usage without a `cost` makes the run's `cost` `nil`, as an unpriced model call does (see [Token Usage Semantics](MESSAGES.md#token-usage-semantics)). A tool that raises or times out reports nothing, so rescue the failure and return `error(message, token_usage: usage)` if you need its usage counted.
 

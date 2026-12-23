@@ -1092,6 +1092,25 @@ describe Riffer::Agent::Run do
       expect([interrupted, resumed].map { |response| response.token_usage.input_tokens }).must_equal [100, 230]
     end
 
+    it "turns a value that isn't a TokenUsage into a tool error instead of failing the run" do
+      careless_tool = stub_tool("CarelessTool") do
+        description "Test tool"
+
+        def call(context:)
+          text("summary", token_usage: { input_tokens: 10, output_tokens: 1 })
+        end
+      end
+      careless_agent = stub_agent("CarelessAgent") do
+        model "mock/riffer-1"
+        uses_tools [careless_tool]
+      end.new
+      stub_run(careless_agent, [{ name: "careless_tool", arguments: "{}" }])
+      response = careless_agent.generate("Summarise")
+      result = careless_agent.session.messages.grep(Riffer::Messages::Tool).first
+
+      expect([result.error_type, response.token_usage.input_tokens]).must_equal [:unhandled_error, 300]
+    end
+
     it "keeps it when a load is rejected" do
       loader = stub_tool("LoaderTool") do
         description "Test tool"
