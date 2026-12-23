@@ -40,34 +40,34 @@ class Riffer::HTTP::JSONBody
   # @rbs params: Hash[Symbol, untyped]
   # @rbs return: Riffer::HTTP::JSONBody?
   def self.build(params)
-    token = SecureRandom.hex(16)
+    placeholder = SecureRandom.hex(16)
     strings = [] #: Array[String]
-    skeleton = extract(params, token, strings)
+    skeleton = extract(params, placeholder, strings)
     return if strings.empty?
 
     # Binary, because bytesplice rejects a slice that ends inside a multibyte character.
-    segments = skeleton.to_json.split(token).map(&:b)
+    segments = skeleton.to_json.split(placeholder).map(&:b)
     new(segments.zip(strings).flatten.compact)
   end
 
   # @rbs value: untyped
-  # @rbs token: String
+  # @rbs placeholder: String
   # @rbs strings: Array[String]
   # @rbs return: untyped
-  def self.extract(value, token, strings)
+  def self.extract(value, placeholder, strings)
     case value
-    when Hash then value.transform_values { |item| extract(item, token, strings) }
-    when Array then value.map { |item| extract(item, token, strings) }
+    when Hash then value.transform_values { |item| extract(item, placeholder, strings) }
+    when Array then value.map { |item| extract(item, placeholder, strings) }
     when Riffer::HTTP::DataURI
       return value unless streamable?(value.data)
 
       strings << value.data
-      "#{value.prefix}#{token}"
+      "#{value.prefix}#{placeholder}"
     when String
       return value unless streamable?(value)
 
       strings << value
-      token
+      placeholder
     else value
     end
   end

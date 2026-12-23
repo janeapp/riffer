@@ -30,10 +30,10 @@ class Riffer::HTTP::JSONBody
   def self.build: (Hash[Symbol, untyped] params) -> Riffer::HTTP::JSONBody?
 
   # @rbs value: untyped
-  # @rbs token: String
+  # @rbs placeholder: String
   # @rbs strings: Array[String]
   # @rbs return: untyped
-  def self.extract: (untyped value, String token, Array[String] strings) -> untyped
+  def self.extract: (untyped value, String placeholder, Array[String] strings) -> untyped
 
   # @rbs string: String
   # @rbs return: bool
