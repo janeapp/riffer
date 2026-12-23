@@ -52,51 +52,58 @@ describe Riffer::Providers::Anthropic do
     let(:provider) { Riffer::Providers::Anthropic.new }
 
     it "normalizes end_turn to stop" do
-      expect(provider.send(:extract_finish_reason, { stop_reason: "end_turn" }).reason).must_equal :stop
+      expect(provider.send(:extract_finish_reason, { stop_reason: "end_turn" },
+                           request: provider_request,).reason).must_equal :stop
     end
 
     it "normalizes stop_sequence to stop" do
-      expect(provider.send(:extract_finish_reason, { stop_reason: "stop_sequence" }).reason).must_equal :stop
+      expect(provider.send(:extract_finish_reason, { stop_reason: "stop_sequence" },
+                           request: provider_request,).reason).must_equal :stop
     end
 
     it "normalizes max_tokens to length" do
-      expect(provider.send(:extract_finish_reason, { stop_reason: "max_tokens" }).reason).must_equal :length
+      expect(provider.send(:extract_finish_reason, { stop_reason: "max_tokens" },
+                           request: provider_request,).reason).must_equal :length
     end
 
     it "normalizes tool_use to tool_calls" do
-      expect(provider.send(:extract_finish_reason, { stop_reason: "tool_use" }).reason).must_equal :tool_calls
+      expect(provider.send(:extract_finish_reason, { stop_reason: "tool_use" },
+                           request: provider_request,).reason).must_equal :tool_calls
     end
 
     it "normalizes schema_enforcement_failed to malformed_output" do
-      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "schema_enforcement_failed" })
+      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "schema_enforcement_failed" },
+                                    request: provider_request,)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:malformed_output, "schema_enforcement_failed"]
     end
 
     it "normalizes refusal to content_filter" do
-      expect(provider.send(:extract_finish_reason, { stop_reason: "refusal" }).reason).must_equal :content_filter
+      expect(provider.send(:extract_finish_reason, { stop_reason: "refusal" },
+                           request: provider_request,).reason).must_equal :content_filter
     end
 
     it "normalizes model_context_window_exceeded to context_window" do
-      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "model_context_window_exceeded" })
+      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "model_context_window_exceeded" },
+                                    request: provider_request,)
 
       expect(finish_reason.reason).must_equal :context_window
     end
 
     it "normalizes pause_turn to other and keeps the raw value" do
-      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "pause_turn" })
+      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "pause_turn" }, request: provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:other, "pause_turn"]
     end
 
     it "normalizes unknown values to other and keeps the raw value" do
-      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "mystery" })
+      finish_reason = provider.send(:extract_finish_reason, { stop_reason: "mystery" }, request: provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:other, "mystery"]
     end
 
     it "returns nil without a stop reason" do
-      expect(provider.send(:extract_finish_reason, {})).must_be_nil
+      expect(provider.send(:extract_finish_reason, {}, request: provider_request)).must_be_nil
     end
   end
 
@@ -286,22 +293,24 @@ describe Riffer::Providers::Anthropic do
     it "maps only the reserved user_id to metadata.user_id, dropping all other tags" do
       params = provider.send(
         :build_request_params,
-        messages,
-        model,
-        { tags: { "user_id" => "u_1", "team" => "growth" } },
+        provider_request(
+          messages,
+          model,
+          { tags: { "user_id" => "u_1", "team" => "growth" } },
+        ),
       )
 
       expect(params[:metadata]).must_equal({ user_id: "u_1" })
     end
 
     it "omits metadata when no user_id tag is present" do
-      params = provider.send(:build_request_params, messages, model, { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params, provider_request(messages, model, { tags: { "team" => "growth" } }))
 
       expect(params.key?(:metadata)).must_equal false
     end
 
     it "does not pass tags through to API params" do
-      params = provider.send(:build_request_params, messages, model, { tags: { "user_id" => "u_1" } })
+      params = provider.send(:build_request_params, provider_request(messages, model, { tags: { "user_id" => "u_1" } }))
 
       expect(params.key?(:tags)).must_equal false
     end
@@ -318,9 +327,11 @@ describe Riffer::Providers::Anthropic do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "claude-haiku-4-5-20251001",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "claude-haiku-4-5-20251001",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params[:output_config][:format][:type]).must_equal "json_schema"
@@ -335,9 +346,11 @@ describe Riffer::Providers::Anthropic do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "claude-haiku-4-5-20251001",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "claude-haiku-4-5-20251001",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params[:output_config][:format][:schema][:type]).must_equal "object"
@@ -347,7 +360,7 @@ describe Riffer::Providers::Anthropic do
       provider = Riffer::Providers::Anthropic.new
       messages = [Riffer::Messages::User.new("Hello")]
 
-      params = provider.send(:build_request_params, messages, "claude-haiku-4-5-20251001", {})
+      params = provider.send(:build_request_params, provider_request(messages, "claude-haiku-4-5-20251001", {}))
 
       expect(params.key?(:output_config)).must_equal false
     end
@@ -361,9 +374,11 @@ describe Riffer::Providers::Anthropic do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "claude-haiku-4-5-20251001",
-        { structured_output: structured_output, output_config: { effort: "high" } },
+        provider_request(
+          messages,
+          "claude-haiku-4-5-20251001",
+          { structured_output: structured_output, output_config: { effort: "high" } },
+        ),
       )
 
       expect(params[:output_config][:effort]).must_equal "high"
@@ -379,9 +394,11 @@ describe Riffer::Providers::Anthropic do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "claude-haiku-4-5-20251001",
-        { structured_output: structured_output, output_config: { effort: "low", format: { type: "text" } } },
+        provider_request(
+          messages,
+          "claude-haiku-4-5-20251001",
+          { structured_output: structured_output, output_config: { effort: "low", format: { type: "text" } } },
+        ),
       )
 
       expect(params[:output_config][:format][:type]).must_equal "json_schema"
@@ -394,9 +411,11 @@ describe Riffer::Providers::Anthropic do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "claude-haiku-4-5-20251001",
-        { output_config: { effort: "high" } },
+        provider_request(
+          messages,
+          "claude-haiku-4-5-20251001",
+          { output_config: { effort: "high" } },
+        ),
       )
 
       expect(params[:output_config]).must_equal({ effort: "high" })
@@ -411,9 +430,11 @@ describe Riffer::Providers::Anthropic do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "claude-haiku-4-5-20251001",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "claude-haiku-4-5-20251001",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params.key?(:structured_output)).must_equal false
@@ -508,7 +529,7 @@ describe Riffer::Providers::Anthropic do
     end
 
     def parts_of(content)
-      provider.send(:extract_parts, { content: content })
+      provider.send(:extract_parts, { content: content }, request: provider_request)
     end
 
     let(:paused) do
@@ -784,7 +805,8 @@ describe Riffer::Providers::Anthropic do
       structured_output = Riffer::Agent::StructuredOutput.new(params)
       options = { riffer_reasoning_level: :low, structured_output: structured_output }
       merged = provider.send(:apply_reasoning, "claude-sonnet-4-6", options).except(:riffer_reasoning_level)
-      request = provider.send(:build_request_params, [Riffer::Messages::User.new("Hello")], "claude-sonnet-4-6", merged)
+      request = provider.send(:build_request_params,
+                              provider_request([Riffer::Messages::User.new("Hello")], "claude-sonnet-4-6", merged),)
 
       expect(request[:output_config].keys).must_equal %i[effort format]
       expect(request[:output_config][:effort]).must_equal "low"
@@ -798,9 +820,11 @@ describe Riffer::Providers::Anthropic do
         merged = provider.send(:apply_reasoning, "claude-haiku-4-5-20251001", { riffer_reasoning_level: :low })
         request = provider.send(
           :build_request_params,
-          [Riffer::Messages::User.new(prompt)],
-          "claude-haiku-4-5-20251001",
-          merged.except(:riffer_reasoning_level),
+          provider_request(
+            [Riffer::Messages::User.new(prompt)],
+            "claude-haiku-4-5-20251001",
+            merged.except(:riffer_reasoning_level),
+          ),
         )
 
         expect(request[:thinking]).must_equal({ type: "enabled", budget_tokens: 1024 })
@@ -818,31 +842,32 @@ describe Riffer::Providers::Anthropic do
       end
 
       it "folds cache buckets into input_tokens" do
-        token_usage = provider.send(:extract_token_usage, { usage: cached_usage })
+        token_usage = provider.send(:extract_token_usage, { usage: cached_usage }, request: provider_request)
 
         expect(token_usage.input_tokens).must_equal 112
       end
 
       it "passes cache_write_tokens through" do
-        token_usage = provider.send(:extract_token_usage, { usage: cached_usage })
+        token_usage = provider.send(:extract_token_usage, { usage: cached_usage }, request: provider_request)
 
         expect(token_usage.cache_write_tokens).must_equal 3
       end
 
       it "passes cache_read_tokens through" do
-        token_usage = provider.send(:extract_token_usage, { usage: cached_usage })
+        token_usage = provider.send(:extract_token_usage, { usage: cached_usage }, request: provider_request)
 
         expect(token_usage.cache_read_tokens).must_equal 100
       end
 
       it "treats unreported cache buckets as zero" do
-        token_usage = provider.send(:extract_token_usage, { usage: { input_tokens: 9, output_tokens: 16 } })
+        token_usage = provider.send(:extract_token_usage, { usage: { input_tokens: 9, output_tokens: 16 } },
+                                    request: provider_request,)
 
         expect(token_usage.input_tokens).must_equal 9
       end
 
       it "returns nil without usage" do
-        expect(provider.send(:extract_token_usage, {})).must_be_nil
+        expect(provider.send(:extract_token_usage, {}, request: provider_request)).must_be_nil
       end
     end
   end
@@ -885,7 +910,7 @@ describe Riffer::Providers::Anthropic do
     end
 
     def reasoning_of(response)
-      provider.send(:extract_parts, response).grep(Riffer::Messages::Assistant::ReasoningPart)
+      provider.send(:extract_parts, response, request: provider_request).grep(Riffer::Messages::Assistant::ReasoningPart)
     end
 
     def search_call_block = { type: "server_tool_use", id: "srvtoolu_1", name: "web_search", input: { query: "ruby" } }
@@ -948,9 +973,9 @@ describe Riffer::Providers::Anthropic do
             { type: "tool_use", id: "toolu_1", name: "get_weather", input: {} },
           ],
         )
-        provider.instance_variable_set(:@current_tools, [])
 
-        message = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, response))
+        message = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, response,
+                                                                       request: provider_request,))
 
         expect(message.parts.map { |part| part.class.name.split("::").last }).must_equal %w[
           TextPart ServerToolPart ServerToolPart ReasoningPart TextPart TextPart ToolCall
@@ -959,7 +984,8 @@ describe Riffer::Providers::Anthropic do
       end
 
       it "maps web search blocks onto server tool parts holding the block" do
-        call, result = provider.send(:extract_parts, build_response([search_call_block, search_result_block]))
+        call, result = provider.send(:extract_parts, build_response([search_call_block, search_result_block]),
+                                     request: provider_request,)
 
         expect([call.name, call.kind, call.id,
                 call.format,]).must_equal ["web_search", :call, "srvtoolu_1", "anthropic-messages-v1"]
@@ -969,7 +995,8 @@ describe Riffer::Providers::Anthropic do
 
       it "sends a code execution call back with its result, around the web search it ran" do
         blocks = [code_call_block, search_call_block, search_result_block, code_result_block, text_block("4.0.9")]
-        message = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, build_response(blocks)))
+        message = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, build_response(blocks),
+                                                                       request: provider_request,))
 
         expect(message.parts.grep(Riffer::Messages::Assistant::ServerToolPart).map { |p| [p.name, p.kind] }).
           must_equal [["code_execution", :call], ["web_search", :call], ["web_search", :result],
@@ -984,12 +1011,13 @@ describe Riffer::Providers::Anthropic do
           text_block("done"),
         ]
 
-        expect(provider.send(:extract_parts, build_response(blocks))).
+        expect(provider.send(:extract_parts, build_response(blocks), request: provider_request)).
           must_equal [Riffer::Messages::Assistant::TextPart.new("done")]
       end
 
       it "keeps a text block's citations, and only the text when it has none" do
-        cited, plain = provider.send(:extract_parts, build_response([cited_text_block("4.0.9"), text_block(".")]))
+        cited, plain = provider.send(:extract_parts, build_response([cited_text_block("4.0.9"), text_block(".")]),
+                                     request: provider_request,)
 
         expect(JSON.parse(cited.data, symbolize_names: true)).must_equal cited_text_block("4.0.9")
         expect(cited.format).must_equal "anthropic-messages-v1"
@@ -1104,7 +1132,8 @@ describe Riffer::Providers::Anthropic do
           thinking_block("Think", "sig"),
           cited_text_block("4.0.9"),
         ]
-        message = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, build_response(blocks)))
+        message = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, build_response(blocks),
+                                                                       request: provider_request,))
         json = JSON.generate(message.to_h)
         restored = Riffer::Messages::Base.from_hash(JSON.parse(json, symbolize_names: true))
 
@@ -1126,11 +1155,12 @@ describe Riffer::Providers::Anthropic do
 
       it "sends no whitespace-only text block for the separator added when merging assistant messages" do
         blocks = [text_block("Let me check."), search_call_block, search_result_block]
-        first = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, build_response(blocks)))
+        first = Riffer::Messages::Assistant.new(parts: provider.send(:extract_parts, build_response(blocks),
+                                                                     request: provider_request,))
         merged = first + Riffer::Messages::Assistant.new("Done.")
         messages = [Riffer::Messages::User.new("Hi"), merged]
 
-        params = provider.send(:build_request_params, messages, "claude-haiku-4-5-20251001", {})
+        params = provider.send(:build_request_params, provider_request(messages, "claude-haiku-4-5-20251001", {}))
 
         expect(params[:messages].last[:content]).must_equal [*blocks, text_block("Done.")]
       end

@@ -36,17 +36,19 @@ module Riffer::Providers::OpenAICompatible::Shared
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response)
+  def extract_token_usage(response, request:)
     usage = response[:usage]
     return nil unless usage
 
-    build_token_usage(usage)
+    build_token_usage(usage, request)
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String?
-  def extract_model(response)
+  def extract_model(response, request:)
     response[:model]
   end
 

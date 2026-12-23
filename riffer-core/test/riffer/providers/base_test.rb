@@ -10,11 +10,11 @@ end
 class ChatTracingExplodingProvider < Riffer::Providers::Mock
   private
 
-  def execute_generate(_params)
+  def execute_generate(_params, request:)
     raise Riffer::Error, "generate boom"
   end
 
-  def execute_stream(_params, yielder)
+  def execute_stream(_params, yielder, request:)
     yielder << Riffer::StreamEvents::TextDelta.new("partial")
     raise Riffer::Error, "stream boom"
   end
@@ -23,7 +23,7 @@ end
 class ChatTracingSilentStreamProvider < Riffer::Providers::Mock
   private
 
-  def execute_stream(params, yielder); end
+  def execute_stream(params, yielder, request:); end
 end
 
 class NoDefaultReasoningProvider < Riffer::Providers::Mock
@@ -45,7 +45,7 @@ end
 class RawFinishReasonProvider < Riffer::Providers::Mock
   private
 
-  def extract_finish_reason(_response)
+  def extract_finish_reason(_response, request:)
     Riffer::Providers::FinishReason.new(reason: :length, raw: "max_tokens")
   end
 end
@@ -75,11 +75,11 @@ end
 class ProviderMetadataProvider < Riffer::Providers::Mock
   private
 
-  def build_request_params(messages, model, options)
+  def build_request_params(request)
     super.merge(upstream: "us-east-1")
   end
 
-  def extract_provider_metadata(_response, params)
+  def extract_provider_metadata(_response, params, request:)
     { "upstream" => params.fetch(:upstream) }
   end
 end
@@ -168,6 +168,92 @@ describe Riffer::Providers::Base do
       provider.generate_text(prompt: "Hello", model: "riffer-1", riffer_reasoning_level: :high)
 
       expect(provider.calls.last[:effort]).must_equal "from_catalog"
+    end
+  end
+
+  describe "request passed to the hooks" do
+    let(:lookup) { stub_tool("Lookup") { description "Looks things up" } }
+    let(:deferred) { stub_tool("ListEvents") { description "Lists events" } }
+    let(:requests) { [] }
+    let(:provider) do
+      recorded = requests
+      Riffer::Providers::Mock.new.tap do |mock|
+        mock.define_singleton_method(:build_request_params) { |request| super(request.tap { recorded << request }) }
+      end
+    end
+
+    it "carries the messages, model and options" do
+      provider.generate_text(
+        prompt: "Hi", model: "riffer-1", tools: [lookup], deferred_tools: [deferred], temperature: 0.5,
+      )
+      request = requests.first
+
+      expect(request.messages.map(&:content)).must_equal ["Hi"]
+      expect(request.model).must_equal "riffer-1"
+      expect(request.options).must_equal({ tools: [lookup], deferred_tools: [deferred], temperature: 0.5 })
+    end
+
+    it "can't be changed" do
+      provider.generate_text(prompt: "Hi", model: "riffer-1", tools: [lookup])
+      request = requests.first
+
+      expect([request, *request.to_h.values_at(:messages, :options)].map(&:frozen?)).must_equal [true] * 3
+    end
+
+    it "keeps its tools when the caller changes the lists before reading the stream" do
+      tools = [lookup]
+      deferred_tools = [deferred]
+      stream = provider.stream_text(prompt: "Hi", model: "riffer-1", tools: tools, deferred_tools: deferred_tools)
+      [tools, deferred_tools].each(&:clear)
+      stream.to_a
+
+      expect(requests.first.options.slice(:tools, :deferred_tools)).
+        must_equal({ tools: [lookup], deferred_tools: [deferred] })
+    end
+  end
+
+  describe "sharing one instance" do
+    let(:list_tool) { stub_tool("ListEvents") { identifier "calendar/list" } }
+    let(:client) do
+      Object.new.tap do |client|
+        client.define_singleton_method(:post_stream) do |_path, _body, &block|
+          call = { index: 0, id: "c_1", function: { name: "calendar__list", arguments: "{}" } }
+          chunk = {
+            choices: [{ index: 0, delta: { tool_calls: [call] }, finish_reason: "tool_calls" }],
+            usage: { prompt_tokens: 1_000_000, completion_tokens: 0 },
+          }
+          block.call("data: #{chunk.to_json}\n\n")
+        end
+      end
+    end
+    let(:provider) do
+      models = { "openrouter/cheap" => 1.0, "openrouter/dear" => 5.0 }.transform_values do |input|
+        { pricing: Riffer::Catalog::Rates.new(input: input, output: 0.0) }
+      end
+      Riffer::Providers::OpenRouter.new(client: client, catalog: Riffer::Catalog.new(models: models, aliases: {}))
+    end
+
+    it "decodes and prices each stream from its own request when they overlap" do
+      streams = [
+        provider.stream_text(prompt: "Hi", model: "cheap", tools: [list_tool]),
+        provider.stream_text(prompt: "Hi", model: "dear"),
+      ]
+      results = streams.map do |stream|
+        events = stream.to_a
+        [
+          events.grep(Riffer::StreamEvents::ToolCallDone).first.name,
+          events.grep(Riffer::StreamEvents::TokenUsageDone).first.token_usage.cost,
+        ]
+      end
+
+      expect(results).must_equal [["calendar/list", 1.0], ["calendar__list", 5.0]]
+    end
+
+    it "keeps nothing from a request on the instance" do
+      before = provider.instance_variables
+      provider.stream_text(prompt: "Hi", model: "cheap", tools: [list_tool]).to_a
+
+      expect(provider.instance_variables).must_equal before
     end
   end
 
@@ -447,6 +533,37 @@ describe Riffer::Providers::Base do
       expect(events.grep(Riffer::StreamEvents::ToolCallDelta)).must_be_empty
       expect(events.grep(Riffer::StreamEvents::ToolCallDone).map { |e| [e.call_id, e.name, e.arguments] }).
         must_equal [["c_3", "calendar/list_events", '{"day":1}']]
+    end
+
+    describe "when the model calls a deferred tool directly" do
+      before do
+        provider.stub_response("", tool_calls: [{ name: "calendar__list_events", arguments: "{}", call_id: "c_3" }])
+      end
+
+      it "returns the call under the tool's real name" do
+        expect(generate([question]).tool_calls).must_equal [call("calendar/list_events", "c_3")]
+      end
+
+      it "streams the call's deltas and ToolCallDone under the tool's real name" do
+        events = provider.stream_text(messages: [question], **request_options).to_a
+        named = events.grep(Riffer::StreamEvents::ToolCallDelta) + events.grep(Riffer::StreamEvents::ToolCallDone)
+
+        expect(named.map { |event| [event.class, event.name] }).must_equal [
+          [Riffer::StreamEvents::ToolCallDelta, "calendar/list_events"],
+          [Riffer::StreamEvents::ToolCallDone, "calendar/list_events"],
+        ]
+      end
+
+      it "keeps the call on one of the agent's own tools with the same wire name" do
+        provider.stub_response("", tool_calls: [{ name: "calendar__list_events", arguments: "{}", call_id: "c_4" }])
+        own_tool = stub_tool("OwnListEvents") { identifier "calendar__list_events" }
+        options = { **request_options, tools: [own_tool] }
+        message = provider.generate_text(messages: [question], **options)
+        events = provider.stream_text(messages: [question], **options).to_a
+        named = events.grep(Riffer::StreamEvents::ToolCallDelta) + events.grep(Riffer::StreamEvents::ToolCallDone)
+
+        expect([*message.tool_calls, *named].map(&:name)).must_equal ["calendar__list_events"] * 3
+      end
     end
 
     it "keeps the strategy out of the request params" do

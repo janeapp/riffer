@@ -1,0 +1,18 @@
+# Generated from lib/riffer/providers/request.rb with RBS::Inline
+
+module Riffer::Providers
+  class Request < Data
+    attr_reader messages(): Array[Riffer::Messages::Base]
+
+    attr_reader model(): String?
+
+    attr_reader options(): Hash[Symbol, untyped]
+
+    def self.new: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> instance
+                | (messages: Array[Riffer::Messages::Base], model: String?, options: Hash[Symbol, untyped]) -> instance
+
+    def self.members: () -> [ :messages, :model, :options ]
+
+    def members: () -> [ :messages, :model, :options ]
+  end
+end

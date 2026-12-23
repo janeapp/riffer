@@ -41,11 +41,11 @@ describe Riffer::Providers::OpenAI do
     let(:response) { { status: "completed", output: [], model: "gpt-5.4-mini-2026-03-17" } }
 
     it "reads the model from the response" do
-      expect(provider.send(:extract_model, response)).must_equal "gpt-5.4-mini-2026-03-17"
+      expect(provider.send(:extract_model, response, request: provider_request)).must_equal "gpt-5.4-mini-2026-03-17"
     end
 
     it "reads no model from a response without one, so the requested model stands in" do
-      expect(provider.send(:extract_model, response.except(:model))).must_be_nil
+      expect(provider.send(:extract_model, response.except(:model), request: provider_request)).must_be_nil
     end
 
     it "streams the finished response's model on FinishReasonDone" do
@@ -60,14 +60,14 @@ describe Riffer::Providers::OpenAI do
 
     it "derives stop from a completed response without tool calls" do
       response = { status: "completed", output: [] }
-      finish_reason = provider.send(:build_finish_reason, response)
+      finish_reason = provider.send(:build_finish_reason, response, provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:stop, "completed"]
     end
 
     it "derives length from an incomplete response over max tokens" do
       response = { status: "incomplete", incomplete_details: { reason: "max_output_tokens" } }
-      finish_reason = provider.send(:build_finish_reason, response)
+      finish_reason = provider.send(:build_finish_reason, response, provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:length, "max_output_tokens"]
     end
@@ -75,26 +75,26 @@ describe Riffer::Providers::OpenAI do
     it "derives content_filter from a filtered incomplete response" do
       response = { status: "incomplete", incomplete_details: { reason: "content_filter" } }
 
-      expect(provider.send(:build_finish_reason, response).reason).must_equal :content_filter
+      expect(provider.send(:build_finish_reason, response, provider_request).reason).must_equal :content_filter
     end
 
     it "derives other from an incomplete response without details" do
       response = { status: "incomplete", incomplete_details: nil }
-      finish_reason = provider.send(:build_finish_reason, response)
+      finish_reason = provider.send(:build_finish_reason, response, provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:other, "incomplete"]
     end
 
     it "derives error from a failed response and keeps the error code as raw" do
       response = { status: "failed", error: { code: "rate_limit_exceeded" } }
-      finish_reason = provider.send(:build_finish_reason, response)
+      finish_reason = provider.send(:build_finish_reason, response, provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:error, "rate_limit_exceeded"]
     end
 
     it "falls back to failed as raw when a failed response carries no error code" do
       response = { status: "failed", error: nil }
-      finish_reason = provider.send(:build_finish_reason, response)
+      finish_reason = provider.send(:build_finish_reason, response, provider_request)
 
       expect([finish_reason.reason, finish_reason.raw]).must_equal [:error, "failed"]
     end
@@ -102,13 +102,13 @@ describe Riffer::Providers::OpenAI do
     it "returns nil without a status" do
       response = { status: nil }
 
-      expect(provider.send(:build_finish_reason, response)).must_be_nil
+      expect(provider.send(:build_finish_reason, response, provider_request)).must_be_nil
     end
 
     it "maps each status without a nested detail, keeping the status as raw" do
       derived = %w[completed failed cancelled in_progress queued].to_h do |status|
         response = { status: status, output: [] }
-        finish_reason = provider.send(:build_finish_reason, response)
+        finish_reason = provider.send(:build_finish_reason, response, provider_request)
         [status, [finish_reason.reason, finish_reason.raw]]
       end
 
@@ -343,9 +343,11 @@ describe Riffer::Providers::OpenAI do
     it "maps all tags to metadata" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "gpt-5-mini",
-        { tags: { "team" => "growth", "user_id" => "u_1" } },
+        provider_request(
+          messages,
+          "gpt-5-mini",
+          { tags: { "team" => "growth", "user_id" => "u_1" } },
+        ),
       )
 
       expect(params[:metadata]).must_equal({ "team" => "growth", "user_id" => "u_1" })
@@ -354,28 +356,33 @@ describe Riffer::Providers::OpenAI do
     it "merges tags over metadata set in model_options" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "gpt-5-mini",
-        { metadata: { "env" => "prod", "team" => "ops" }, tags: { "team" => "growth" } },
+        provider_request(
+          messages,
+          "gpt-5-mini",
+          { metadata: { "env" => "prod", "team" => "ops" }, tags: { "team" => "growth" } },
+        ),
       )
 
       expect(params[:metadata]).must_equal({ "env" => "prod", "team" => "growth" })
     end
 
     it "maps the reserved user_id to safety_identifier while keeping it in metadata" do
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { tags: { "user_id" => "u_1" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { tags: { "user_id" => "u_1" } }),)
 
       expect([params[:safety_identifier], params[:metadata]]).must_equal(["u_1", { "user_id" => "u_1" }])
     end
 
     it "omits safety_identifier when no user_id tag is present" do
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { tags: { "team" => "growth" } }),)
 
       expect(params.key?(:safety_identifier)).must_equal false
     end
 
     it "does not pass tags through to API params" do
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { tags: { "team" => "growth" } }),)
 
       expect(params.key?(:tags)).must_equal false
     end
@@ -408,7 +415,7 @@ describe Riffer::Providers::OpenAI do
     end
 
     it "replays tool arguments that aren't a JSON object as {}" do
-      params = provider.send(:build_request_params, malformed_tool_call_history, "gpt-5.4-mini", {})
+      params = provider.send(:build_request_params, provider_request(malformed_tool_call_history, "gpt-5.4-mini", {}))
 
       arguments = params[:input].select { |item| item[:type] == "function_call" }.map { |item| item[:arguments] }
 
@@ -421,7 +428,7 @@ describe Riffer::Providers::OpenAI do
           [reasoning_item(id: "rs_1", summary: %w[One Two], content: ["Think"], encrypted_content: "b3Bh")],
         )
 
-        expect(provider.send(:extract_reasoning, response).map(&:to_h)).must_equal [
+        expect(provider.send(:extract_reasoning, response, request: provider_request).map(&:to_h)).must_equal [
           { type: :summary, text: "One", id: "rs_1", format: "openai-v1" },
           { type: :summary, text: "Two", id: "rs_1", format: "openai-v1" },
           { type: :text, text: "Think", id: "rs_1", format: "openai-v1" },
@@ -432,13 +439,13 @@ describe Riffer::Providers::OpenAI do
       it "keeps an encrypted part carrying the id when the item has no summary or payload" do
         response = response_with([reasoning_item(id: "rs_1")])
 
-        expect(provider.send(:extract_reasoning, response).map(&:to_h)).must_equal [
+        expect(provider.send(:extract_reasoning, response, request: provider_request).map(&:to_h)).must_equal [
           { type: :encrypted, id: "rs_1", format: "openai-v1" },
         ]
       end
 
       it "returns no parts when the response carries no reasoning item" do
-        expect(provider.send(:extract_reasoning, response_with([]))).must_equal []
+        expect(provider.send(:extract_reasoning, response_with([]), request: provider_request)).must_equal []
       end
     end
 
@@ -546,14 +553,14 @@ describe Riffer::Providers::OpenAI do
 
     it "sends effort none for :off" do
       options = provider.send(:apply_reasoning, "gpt-5.1", { riffer_reasoning_level: :off })
-      params = provider.send(:build_request_params, messages, "gpt-5.1",
-                             provider.send(:request_options, options, messages),)
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5.1", provider.send(:request_options, options, messages)),)
 
       expect(params[:reasoning]).must_equal({ effort: "none", summary: "auto" })
     end
 
     it "sends no reasoning without a reasoning level or option" do
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", {})
+      params = provider.send(:build_request_params, provider_request(messages, "gpt-5-mini", {}))
 
       expect(params).wont_include :reasoning
     end
@@ -568,7 +575,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(params)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
 
       expect(params[:text][:format][:type]).must_equal "json_schema"
     end
@@ -580,7 +588,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(params)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
 
       expect(params[:text][:format][:name]).must_equal "response"
     end
@@ -592,7 +601,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(params)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
 
       expect(params[:text][:format][:strict]).must_equal true
     end
@@ -604,7 +614,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(params)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
 
       expect(params[:text][:format][:schema][:type]).must_equal "object"
     end
@@ -613,7 +624,7 @@ describe Riffer::Providers::OpenAI do
       provider = Riffer::Providers::OpenAI.new
       messages = [Riffer::Messages::User.new("Hello")]
 
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", {})
+      params = provider.send(:build_request_params, provider_request(messages, "gpt-5-mini", {}))
 
       expect(params[:text]).must_be_nil
     end
@@ -625,7 +636,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(params)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
 
       expect(params.key?(:structured_output)).must_equal false
     end
@@ -638,7 +650,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(p)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      result = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      result = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
       schema = result[:text][:format][:schema]
 
       expect(schema[:required]).must_equal %w[name age]
@@ -652,7 +665,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(p)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      result = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      result = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
       schema = result[:text][:format][:schema]
 
       expect(schema[:properties]["name"][:type]).must_equal "string"
@@ -680,7 +694,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(p)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      result = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      result = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
       address = result[:text][:format][:schema][:properties]["address"]
 
       expect(address[:required]).must_equal %w[city zip]
@@ -698,7 +713,8 @@ describe Riffer::Providers::OpenAI do
       structured_output = Riffer::Agent::StructuredOutput.new(p)
       messages = [Riffer::Messages::User.new("Analyze")]
 
-      result = provider.send(:build_request_params, messages, "gpt-5-mini", { structured_output: structured_output })
+      result = provider.send(:build_request_params,
+                             provider_request(messages, "gpt-5-mini", { structured_output: structured_output }),)
       items_schema = result[:text][:format][:schema][:properties]["items"][:items]
 
       expect(items_schema[:required]).must_equal %w[sku notes]
@@ -734,7 +750,7 @@ describe Riffer::Providers::OpenAI do
     let(:sources_include) { Riffer::Providers::OpenAI::WEB_SEARCH_SOURCES_INCLUDE }
 
     it "asks for the search sources" do
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", { web_search: true })
+      params = provider.send(:build_request_params, provider_request(messages, "gpt-5-mini", { web_search: true }))
 
       expect(params[:include]).must_equal [sources_include]
     end
@@ -742,9 +758,11 @@ describe Riffer::Providers::OpenAI do
     it "keeps the include entries the caller passed" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "gpt-5-mini",
-        { web_search: true, include: ["reasoning.encrypted_content"] },
+        provider_request(
+          messages,
+          "gpt-5-mini",
+          { web_search: true, include: ["reasoning.encrypted_content"] },
+        ),
       )
 
       expect(params[:include]).must_equal ["reasoning.encrypted_content", sources_include]
@@ -753,9 +771,11 @@ describe Riffer::Providers::OpenAI do
     it "does not repeat a sources include the caller already passed" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "gpt-5-mini",
-        { web_search: true, include: [sources_include] },
+        provider_request(
+          messages,
+          "gpt-5-mini",
+          { web_search: true, include: [sources_include] },
+        ),
       )
 
       expect(params[:include]).must_equal [sources_include]
@@ -764,16 +784,18 @@ describe Riffer::Providers::OpenAI do
     it "does not repeat a sources include the caller passed as a Symbol" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "gpt-5-mini",
-        { web_search: true, include: [sources_include.to_sym] },
+        provider_request(
+          messages,
+          "gpt-5-mini",
+          { web_search: true, include: [sources_include.to_sym] },
+        ),
       )
 
       expect(params[:include]).must_equal [sources_include.to_sym]
     end
 
     it "sends no include without web search" do
-      params = provider.send(:build_request_params, messages, "gpt-5-mini", {})
+      params = provider.send(:build_request_params, provider_request(messages, "gpt-5-mini", {}))
 
       expect(params).wont_include :include
     end
@@ -932,9 +954,11 @@ describe Riffer::Providers::OpenAI do
     def request(messages)
       provider.send(
         :build_request_params,
-        messages,
-        "gpt-5.4-mini",
-        { tools: [connect_calendar, get_weather], deferred_tools: [list_events, create_event] },
+        provider_request(
+          messages,
+          "gpt-5.4-mini",
+          { tools: [connect_calendar, get_weather], deferred_tools: [list_events, create_event] },
+        ),
       )
     end
 
@@ -1103,7 +1127,8 @@ describe Riffer::Providers::OpenAI do
       tool_call = { type: "function_call", arguments: "{}", call_id: "call_1", name: "get_weather" }
       response = { output: [message_with_refusal, tool_call, output_message("The answer is 42.")] }
 
-      expect(provider.send(:extract_content, response)).must_equal "Let me check. The answer is 42."
+      expect(provider.send(:extract_content, response,
+                           request: provider_request,)).must_equal "Let me check. The answer is 42."
     end
 
     it "yields one TextDone joining every streamed output_text part" do

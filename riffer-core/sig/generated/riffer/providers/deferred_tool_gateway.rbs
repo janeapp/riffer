@@ -14,23 +14,38 @@ module Riffer::Providers::DeferredToolGateway
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def unwrap_parts: (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart] parts, Array[singleton(Riffer::Tool)] deferred_tools) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def unwrap_parts: (Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart] parts, Array[singleton(Riffer::Tool)] deferred_tools, ?tools: Array[singleton(Riffer::Tool)]) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
   # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Messages::Assistant::ToolCall
-  def unwrap_tool_call: (Riffer::Messages::Assistant::ToolCall tool_call, Array[singleton(Riffer::Tool)] deferred_tools) -> Riffer::Messages::Assistant::ToolCall
+  def unwrap_tool_call: (Riffer::Messages::Assistant::ToolCall tool_call, Array[singleton(Riffer::Tool)] deferred_tools, ?tools: Array[singleton(Riffer::Tool)]) -> Riffer::Messages::Assistant::ToolCall
+
+  # @rbs wire_name: String
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: String
+  def decode_direct_name: (String wire_name, Array[singleton(Riffer::Tool)] deferred_tools, Array[singleton(Riffer::Tool)] tools) -> String
 
   # @rbs sink: Riffer::Providers::_EventSink
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: Riffer::Providers::_EventSink
-  def unwrapping_sink: (Riffer::Providers::_EventSink sink, Array[singleton(Riffer::Tool)] deferred_tools) -> Riffer::Providers::_EventSink
+  def unwrapping_sink: (Riffer::Providers::_EventSink sink, Array[singleton(Riffer::Tool)] deferred_tools, ?tools: Array[singleton(Riffer::Tool)]) -> Riffer::Providers::_EventSink
 
   private
+
+  # @rbs tool_call: Riffer::Messages::Assistant::ToolCall
+  # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
+  # @rbs return: Riffer::Messages::Assistant::ToolCall
+  def decode_direct_call: (Riffer::Messages::Assistant::ToolCall tool_call, Array[singleton(Riffer::Tool)] deferred_tools, Array[singleton(Riffer::Tool)] tools) -> Riffer::Messages::Assistant::ToolCall
 
   # @rbs arguments: String
   # @rbs return: [String, String]?

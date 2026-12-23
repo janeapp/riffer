@@ -42,16 +42,18 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
   def user_id_params: (String user_id) -> Hash[Symbol, untyped]
 
   # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
 
   # @rbs choice: Hash[Symbol, untyped]
   # @rbs return: String?
   def native_finish_reason: (Hash[Symbol, untyped] choice) -> String?
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # @rbs delta: Hash[Symbol, untyped]
   # @rbs accumulated: Hash[untyped, untyped]

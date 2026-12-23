@@ -86,19 +86,18 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     { thinkingConfig: { thinkingLevel: level.to_s } }
   end
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params(messages, model, options)
+  def build_request_params(request)
+    options = request.options
     reject_native_deferred_tools!(options)
-    partitioned = partition_messages(messages)
+    partitioned = partition_messages(request.messages)
     tools = options[:tools]
     structured_output = options[:structured_output]
     web_search = options[:web_search]
 
     params = {
-      model: model,
+      model: request.model,
       contents: partitioned[:contents],
     } #: Hash[Symbol, untyped]
 
@@ -146,16 +145,18 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params)
+  def execute_generate(params, request:)
     model = params[:model]
     body = params.except(:model)
     client.post(api_path(model, "generateContent"), body)
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String
-  def extract_content(response)
+  def extract_content(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     return "" unless parts
 
@@ -163,8 +164,9 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls(response)
+  def extract_tool_calls(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     return [] unless parts
 
@@ -174,15 +176,16 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
       fc = part[:functionCall]
       Riffer::Messages::Assistant::ToolCall.new(
         call_id: tool_call_id(part),
-        name: decode_tool_name(fc[:name], tools: @current_tools),
+        name: decode_tool_name(fc[:name], tools: decodable_tools(request)),
         arguments: encode_tool_arguments(fc[:args]),
       )
     end
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning(response)
+  def extract_reasoning(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     return [] unless parts
 
@@ -242,25 +245,28 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage(response)
+  def extract_token_usage(response, request:)
     usage = response[:usageMetadata]
     return nil unless usage
 
-    build_token_usage(usage)
+    build_token_usage(usage, request)
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason(response)
+  def extract_finish_reason(response, request:)
     parts = response.dig(:candidates, 0, :content, :parts)
     has_function_call = parts&.any? { |part| part[:functionCall] } || false
     build_finish_reason(response.dig(:candidates, 0, :finishReason), tool_calls: has_function_call)
   end
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String?
-  def extract_model(response)
+  def extract_model(response, request:)
     response[:modelVersion]
   end
 
@@ -278,8 +284,9 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   end
 
   # @rbs usage: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage
-  def build_token_usage(usage)
+  def build_token_usage(usage, request)
     apply_pricing(
       Riffer::Providers::TokenUsage.new(
         input_tokens: usage[:promptTokenCount] || 0,
@@ -287,13 +294,15 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
         output_tokens: (usage[:candidatesTokenCount] || 0) + (usage[:thoughtsTokenCount] || 0),
         cache_read_tokens: usage[:cachedContentTokenCount],
       ),
+      request.model,
     )
   end
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream(params, yielder)
+  def execute_stream(params, yielder, request:)
     model = params[:model]
     body = params.except(:model)
 
@@ -322,7 +331,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
           yielder << Riffer::StreamEvents::ToolCallDone.new(
             item_id: call_id,
             call_id: call_id,
-            name: decode_tool_name(fc[:name], tools: @current_tools),
+            name: decode_tool_name(fc[:name], tools: decodable_tools(request)),
             arguments: arguments,
           )
         elsif part[:toolCall]
@@ -342,14 +351,14 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
       # Every chunk repeats the running totals; the last one holds the final count.
       usage = parsed[:usageMetadata] || usage
-      model_version = extract_model(parsed) || model_version
+      model_version = extract_model(parsed, request: request) || model_version
     end
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"
     client.post_stream(path, body) { |chunk| decoder.feed(chunk) { |data, _event| process_data.call(data) } }
 
     yielder << Riffer::StreamEvents::TextDone.new(full_text) unless full_text.empty?
-    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage)) if usage
+    yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage, request)) if usage
     yield_finish_reason(yielder, build_finish_reason(raw_finish_reason, tool_calls: saw_function_call),
                         model: model_version,)
   end

@@ -242,9 +242,11 @@ describe Riffer::Providers::AmazonBedrock do
     it "maps all tags (including the reserved user_id) to request_metadata" do
       params = provider.send(
         :build_request_params,
-        messages,
-        model,
-        { tags: { "team" => "growth", "user_id" => "u_1" } },
+        provider_request(
+          messages,
+          model,
+          { tags: { "team" => "growth", "user_id" => "u_1" } },
+        ),
       )
 
       expect(params[:request_metadata]).must_equal({ "team" => "growth", "user_id" => "u_1" })
@@ -253,22 +255,24 @@ describe Riffer::Providers::AmazonBedrock do
     it "merges tags over request_metadata set in model_options" do
       params = provider.send(
         :build_request_params,
-        messages,
-        model,
-        { request_metadata: { "env" => "prod", "team" => "ops" }, tags: { "team" => "growth" } },
+        provider_request(
+          messages,
+          model,
+          { request_metadata: { "env" => "prod", "team" => "ops" }, tags: { "team" => "growth" } },
+        ),
       )
 
       expect(params[:request_metadata]).must_equal({ "env" => "prod", "team" => "growth" })
     end
 
     it "omits request_metadata when no tags are given" do
-      params = provider.send(:build_request_params, messages, model, {})
+      params = provider.send(:build_request_params, provider_request(messages, model, {}))
 
       expect(params.key?(:request_metadata)).must_equal false
     end
 
     it "does not pass tags through to API params" do
-      params = provider.send(:build_request_params, messages, model, { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params, provider_request(messages, model, { tags: { "team" => "growth" } }))
 
       expect(params.key?(:tags)).must_equal false
     end
@@ -341,8 +345,7 @@ describe Riffer::Providers::AmazonBedrock do
     end
 
     def extracted_text(response)
-      provider.instance_variable_set(:@current_tools, [])
-      provider.send(:extract_parts, response).grep(Riffer::Messages::Assistant::TextPart).map(&:text).join
+      provider.send(:extract_parts, response, request: provider_request).grep(Riffer::Messages::Assistant::TextPart).map(&:text).join
     end
 
     it "concatenates multiple text blocks in order" do
@@ -718,7 +721,7 @@ describe Riffer::Providers::AmazonBedrock do
     end
 
     def extract_reasoning(response)
-      provider.send(:extract_parts, response).grep(Riffer::Messages::Assistant::ReasoningPart)
+      provider.send(:extract_parts, response, request: provider_request).grep(Riffer::Messages::Assistant::ReasoningPart)
     end
 
     def convert(reasoning, content: "42", tool_calls: [])
@@ -1025,7 +1028,7 @@ describe Riffer::Providers::AmazonBedrock do
             cache_read_input_tokens: 100,
           ),
         )
-        token_usage = provider.send(:extract_token_usage, response)
+        token_usage = provider.send(:extract_token_usage, response, request: provider_request)
 
         expect(token_usage.input_tokens).must_equal 112
       end
@@ -1035,7 +1038,7 @@ describe Riffer::Providers::AmazonBedrock do
         response = Aws::BedrockRuntime::Types::ConverseResponse.new(
           usage: Aws::BedrockRuntime::Types::TokenUsage.new(input_tokens: 9, output_tokens: 16),
         )
-        token_usage = provider.send(:extract_token_usage, response)
+        token_usage = provider.send(:extract_token_usage, response, request: provider_request)
 
         expect(token_usage.input_tokens).must_equal 9
       end
@@ -1053,9 +1056,11 @@ describe Riffer::Providers::AmazonBedrock do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "us.anthropic.claude-haiku-4-5-20251001-v1:0",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params[:output_config][:text_format][:type]).must_equal "json_schema"
@@ -1070,9 +1075,11 @@ describe Riffer::Providers::AmazonBedrock do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "us.anthropic.claude-haiku-4-5-20251001-v1:0",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params[:output_config][:text_format][:structure][:json_schema][:name]).must_equal "response"
@@ -1087,9 +1094,11 @@ describe Riffer::Providers::AmazonBedrock do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "us.anthropic.claude-haiku-4-5-20251001-v1:0",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+          { structured_output: structured_output },
+        ),
       )
 
       schema_json = params[:output_config][:text_format][:structure][:json_schema][:schema]
@@ -1104,7 +1113,8 @@ describe Riffer::Providers::AmazonBedrock do
       provider = Riffer::Providers::AmazonBedrock.new
       messages = [Riffer::Messages::User.new("Hello")]
 
-      params = provider.send(:build_request_params, messages, "us.anthropic.claude-haiku-4-5-20251001-v1:0", {})
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "us.anthropic.claude-haiku-4-5-20251001-v1:0", {}),)
 
       expect(params.key?(:output_config)).must_equal false
     end
@@ -1118,9 +1128,11 @@ describe Riffer::Providers::AmazonBedrock do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        "us.anthropic.claude-haiku-4-5-20251001-v1:0",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(params.key?(:structured_output)).must_equal false
@@ -1156,7 +1168,8 @@ describe Riffer::Providers::AmazonBedrock do
     it "appends a cachePoint after the system array and after the last user text block" do
       messages = [Riffer::Messages::System.new("Be concise"), Riffer::Messages::User.new("Hello")]
 
-      params = provider.send(:build_request_params, messages, model, { cache_control: { type: "ephemeral" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, model, { cache_control: { type: "ephemeral" } }),)
 
       expect(params[:system].last).must_equal cache_point
       expect(params[:messages].last[:content]).must_equal [{ text: "Hello" }, cache_point]
@@ -1172,7 +1185,8 @@ describe Riffer::Providers::AmazonBedrock do
         Riffer::Messages::User.new("Describe", files: [image, document]),
       ]
 
-      params = provider.send(:build_request_params, messages, model, { cache_control: { type: "ephemeral" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, model, { cache_control: { type: "ephemeral" } }),)
       content = params[:messages].last[:content]
 
       expect(content.map(&:keys)).must_equal [[:image], [:document], [:text], [:cache_point]]
@@ -1187,7 +1201,8 @@ describe Riffer::Providers::AmazonBedrock do
         tool_result_message("tooluse_1"),
       ]
 
-      params = provider.send(:build_request_params, messages, model, { cache_control: { type: "ephemeral" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, model, { cache_control: { type: "ephemeral" } }),)
       content = params[:messages].last[:content]
 
       expect(content.map(&:keys)).must_equal [[:tool_result], [:cache_point]]
@@ -1203,7 +1218,8 @@ describe Riffer::Providers::AmazonBedrock do
         tool_result_message("tooluse_2"),
       ]
 
-      params = provider.send(:build_request_params, messages, model, { cache_control: { type: "ephemeral" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, model, { cache_control: { type: "ephemeral" } }),)
       content = params[:messages].last[:content]
 
       expect(content.map(&:keys)).must_equal [[:tool_result], [:tool_result], [:cache_point]]
@@ -1215,9 +1231,11 @@ describe Riffer::Providers::AmazonBedrock do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        model,
-        { cache_control: { type: "ephemeral" }, tools: [cache_tool] },
+        provider_request(
+          messages,
+          model,
+          { cache_control: { type: "ephemeral" }, tools: [cache_tool] },
+        ),
       )
 
       expect(params[:tool_config][:tools].last).must_equal cache_point
@@ -1227,7 +1245,8 @@ describe Riffer::Providers::AmazonBedrock do
     it "only adds the static cachePoint when there are no messages" do
       messages = [Riffer::Messages::System.new("Be concise")]
 
-      params = provider.send(:build_request_params, messages, model, { cache_control: { type: "ephemeral" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, model, { cache_control: { type: "ephemeral" } }),)
 
       expect(params[:system].last).must_equal cache_point
       expect(params[:messages]).must_equal []
@@ -1238,9 +1257,11 @@ describe Riffer::Providers::AmazonBedrock do
 
       params = provider.send(
         :build_request_params,
-        messages,
-        model,
-        { cache_control: { type: "ephemeral", ttl: "1h" } },
+        provider_request(
+          messages,
+          model,
+          { cache_control: { type: "ephemeral", ttl: "1h" } },
+        ),
       )
 
       expect(params[:system].last[:cache_point][:ttl]).must_equal "1h"
@@ -1250,7 +1271,8 @@ describe Riffer::Providers::AmazonBedrock do
     it "does not pass cache_control through as a top-level param" do
       messages = [Riffer::Messages::System.new("Be concise"), Riffer::Messages::User.new("Hello")]
 
-      params = provider.send(:build_request_params, messages, model, { cache_control: { type: "ephemeral" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, model, { cache_control: { type: "ephemeral" } }),)
 
       expect(params.key?(:cache_control)).must_equal false
     end
@@ -1258,7 +1280,7 @@ describe Riffer::Providers::AmazonBedrock do
     it "adds no cachePoint anywhere when caching is not requested" do
       messages = [Riffer::Messages::System.new("Be concise"), Riffer::Messages::User.new("Hello")]
 
-      params = provider.send(:build_request_params, messages, model, {})
+      params = provider.send(:build_request_params, provider_request(messages, model, {}))
 
       expect(params[:system].none? { |block| block.key?(:cache_point) }).must_equal true
       expect(params[:messages].last[:content].none? { |block| block.key?(:cache_point) }).must_equal true
@@ -1268,12 +1290,14 @@ describe Riffer::Providers::AmazonBedrock do
       options = { cache_control: { type: "ephemeral" }, tools: [cache_tool] }
       first_step = [Riffer::Messages::System.new("Be concise"), Riffer::Messages::User.new("Weather?")]
 
-      first = provider.send(:build_request_params, first_step, model, options)
+      first = provider.send(:build_request_params, provider_request(first_step, model, options))
       second = provider.send(
         :build_request_params,
-        [*first_step, tool_call_message("tooluse_1"), tool_result_message("tooluse_1")],
-        model,
-        options,
+        provider_request(
+          [*first_step, tool_call_message("tooluse_1"), tool_result_message("tooluse_1")],
+          model,
+          options,
+        ),
       )
 
       expect(second[:system]).must_equal first[:system]
@@ -1358,7 +1382,8 @@ describe Riffer::Providers::AmazonBedrock do
       end
 
       def document_names(messages)
-        params = provider.send(:build_request_params, messages, "us.anthropic.claude-haiku-4-5-20251001-v1:0", {})
+        params = provider.send(:build_request_params,
+                               provider_request(messages, "us.anthropic.claude-haiku-4-5-20251001-v1:0", {}),)
         params[:messages].flat_map { |message| message[:content] }.filter_map { |block| block.dig(:document, :name) }
       end
 

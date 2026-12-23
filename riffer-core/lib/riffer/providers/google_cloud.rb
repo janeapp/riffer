@@ -26,12 +26,11 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
 
   # Tags go out as request labels, merged over any +labels+ model option.
   #
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params(messages, model, options)
-    params = super(messages, model, options.except(:labels))
+  def build_request_params(request)
+    options = request.options
+    params = super(request.with(options: options.except(:labels)))
     labels = (options[:labels] || {}).transform_keys(&:to_s).merge(tag_labels(options[:tags] || {}))
     params[:labels] = labels unless labels.empty?
     params

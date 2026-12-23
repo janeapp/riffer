@@ -252,6 +252,13 @@ describe Riffer::Providers::DeferredToolGateway do
       expect(gateway.unwrap_tool_call(wrapped.last.tool_calls.first, deferred)).must_equal original
     end
 
+    it "decodes a direct call to a deferred tool" do
+      call = tool_call("calendar__list_events", "c_1", '{"date":"x"}')
+
+      expect(gateway.unwrap_tool_call(call, deferred)).
+        must_equal tool_call("calendar/list_events", "c_1", '{"date":"x"}')
+    end
+
     it "leaves a call to any other tool alone" do
       call = tool_call("get_weather", "c_1")
 
@@ -318,6 +325,18 @@ describe Riffer::Providers::DeferredToolGateway do
       sink << done("c_1", gateway_name, '{"name":"calendar__list_events","arguments":"{\"date\":\"x\"}"}')
 
       expect(events.map(&:to_h)).must_equal [done("c_1", "calendar/list_events", '{"date":"x"}').to_h]
+    end
+
+    it "decodes a direct call to a deferred tool" do
+      sink << delta("c_1", "calendar__list_events", '{"date":')
+      sink << delta("c_1", nil, '"x"}')
+      sink << done("c_1", "calendar__list_events", '{"date":"x"}')
+
+      expect(events.map(&:to_h)).must_equal [
+        delta("c_1", "calendar/list_events", '{"date":').to_h,
+        delta("c_1", nil, '"x"}').to_h,
+        done("c_1", "calendar/list_events", '{"date":"x"}').to_h,
+      ]
     end
 
     it "passes on a malformed gateway call and every other event as they are" do

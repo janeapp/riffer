@@ -235,9 +235,11 @@ describe Riffer::Providers::Gemini do
 
       result = provider.send(
         :build_request_params,
-        messages,
-        "gemini-3.5-flash-lite",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "gemini-3.5-flash-lite",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(result[:generationConfig]).must_equal(
@@ -257,9 +259,11 @@ describe Riffer::Providers::Gemini do
 
       schema = provider.send(
         :build_request_params,
-        messages,
-        "gemini-3.5-flash-lite",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "gemini-3.5-flash-lite",
+          { structured_output: structured_output },
+        ),
       ).dig(:generationConfig, :responseFormat, :text, :schema)
 
       expect(schema[:required]).must_equal %w[name postal_code]
@@ -275,7 +279,7 @@ describe Riffer::Providers::Gemini do
       options = { structured_output: structured_output }
 
       expect do
-        provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", options)
+        provider.send(:build_request_params, provider_request(messages, "gemini-3.5-flash-lite", options))
       end.must_raise Riffer::ArgumentError
     end
 
@@ -283,7 +287,7 @@ describe Riffer::Providers::Gemini do
       provider = Riffer::Providers::Gemini.new
       messages = [Riffer::Messages::User.new("Hello")]
 
-      result = provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", {})
+      result = provider.send(:build_request_params, provider_request(messages, "gemini-3.5-flash-lite", {}))
 
       expect(result.key?(:generationConfig)).must_equal false
     end
@@ -297,9 +301,11 @@ describe Riffer::Providers::Gemini do
 
       result = provider.send(
         :build_request_params,
-        messages,
-        "gemini-3.5-flash-lite",
-        { structured_output: structured_output },
+        provider_request(
+          messages,
+          "gemini-3.5-flash-lite",
+          { structured_output: structured_output },
+        ),
       )
 
       expect(result.key?(:structured_output)).must_equal false
@@ -311,13 +317,15 @@ describe Riffer::Providers::Gemini do
     let(:messages) { [Riffer::Messages::User.new("Hello")] }
 
     it "does not add a labels field (the Developer API has none)" do
-      params = provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gemini-3.5-flash-lite", { tags: { "team" => "growth" } }),)
 
       expect(params.key?(:labels)).must_equal false
     end
 
     it "does not pass tags through to API params" do
-      params = provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", { tags: { "team" => "growth" } })
+      params = provider.send(:build_request_params,
+                             provider_request(messages, "gemini-3.5-flash-lite", { tags: { "team" => "growth" } }),)
 
       expect(params.key?(:tags)).must_equal false
     end
@@ -325,9 +333,11 @@ describe Riffer::Providers::Gemini do
     it "never leaks tags into generationConfig" do
       params = provider.send(
         :build_request_params,
-        messages,
-        "gemini-3.5-flash-lite",
-        { temperature: 0.5, tags: { "team" => "growth" } },
+        provider_request(
+          messages,
+          "gemini-3.5-flash-lite",
+          { temperature: 0.5, tags: { "team" => "growth" } },
+        ),
       )
 
       expect(params[:generationConfig].key?(:tags)).must_equal false
@@ -348,7 +358,8 @@ describe Riffer::Providers::Gemini do
       provider = Riffer::Providers::Gemini.new
       messages = [Riffer::Messages::User.new("Hello")]
 
-      result = provider.send(:build_request_params, messages, "gemini-3.5-flash-lite", { tools: [weather_tool] })
+      result = provider.send(:build_request_params,
+                             provider_request(messages, "gemini-3.5-flash-lite", { tools: [weather_tool] }),)
 
       expect(result[:tools]).must_equal [{
         functionDeclarations: [{
@@ -377,7 +388,7 @@ describe Riffer::Providers::Gemini do
       it "declares the tool under its wire name" do
         messages = [Riffer::Messages::User.new("Hi")]
 
-        result = provider.send(:build_request_params, messages, model, { tools: [list_events] })
+        result = provider.send(:build_request_params, provider_request(messages, model, { tools: [list_events] }))
 
         declarations = result[:tools].first[:functionDeclarations]
 
@@ -434,8 +445,6 @@ describe Riffer::Providers::Gemini do
         { candidates: [{ content: { parts: parts } }] }
       end
 
-      before { provider.instance_variable_set(:@current_tools, []) }
-
       def tool_result(tool_call)
         Riffer::Messages::Tool.new(
           "15 degrees Celsius and sunny.",
@@ -445,8 +454,8 @@ describe Riffer::Providers::Gemini do
       end
 
       it "keeps each signature as an encrypted part tied to its tool call" do
-        tool_calls = provider.send(:extract_tool_calls, signed_response)
-        parts = provider.send(:extract_reasoning, signed_response)
+        tool_calls = provider.send(:extract_tool_calls, signed_response, request: provider_request)
+        parts = provider.send(:extract_reasoning, signed_response, request: provider_request)
 
         expect(parts.map(&:to_h)).must_equal [
           { type: :encrypted, data: "text-sig", format: format },
@@ -455,7 +464,7 @@ describe Riffer::Providers::Gemini do
       end
 
       it "makes its own call ids and keeps Gemini's on the end" do
-        call_ids = provider.send(:extract_tool_calls, signed_response).map(&:call_id)
+        call_ids = provider.send(:extract_tool_calls, signed_response, request: provider_request).map(&:call_id)
 
         expect(call_ids[0]).must_match(/\Agemini_call_\h{24}_call_1\z/)
         expect(call_ids[1]).must_match(/\Agemini_call_\h{24}_call_2\z/)
@@ -464,13 +473,13 @@ describe Riffer::Providers::Gemini do
       it "makes its own call id when Gemini sends none" do
         response = { candidates: [{ content: { parts: [{ functionCall: { name: "get_weather", args: {} } }] } }] }
 
-        call_id = provider.send(:extract_tool_calls, response).first.call_id
+        call_id = provider.send(:extract_tool_calls, response, request: provider_request).first.call_id
 
         expect(call_id).must_match(/\Agemini_call_\h{24}\z/)
       end
 
       it "sends Gemini's call id back on each function response" do
-        tool_calls = provider.send(:extract_tool_calls, signed_response)
+        tool_calls = provider.send(:extract_tool_calls, signed_response, request: provider_request)
 
         contents = provider.send(:partition_messages, tool_calls.map { |tc| tool_result(tc) })[:contents]
 
@@ -517,8 +526,8 @@ describe Riffer::Providers::Gemini do
         )
         message = Riffer::Messages::Assistant.new(
           "Checking.",
-          tool_calls: provider.send(:extract_tool_calls, signed_response),
-          reasoning: provider.send(:extract_reasoning, signed_response) + [foreign],
+          tool_calls: provider.send(:extract_tool_calls, signed_response, request: provider_request),
+          reasoning: provider.send(:extract_reasoning, signed_response, request: provider_request) + [foreign],
         )
 
         result = provider.send(:convert_assistant_to_gemini_format, message)
@@ -567,7 +576,7 @@ describe Riffer::Providers::Gemini do
     end
 
     it "sends the googleSearch tool with server-side invocations on" do
-      result = provider.send(:build_request_params, messages, model, { web_search: true })
+      result = provider.send(:build_request_params, provider_request(messages, model, { web_search: true }))
 
       expect(result[:tools]).must_equal [{ googleSearch: {} }]
       expect(result[:toolConfig]).must_equal({ includeServerSideToolInvocations: true })
@@ -577,13 +586,15 @@ describe Riffer::Providers::Gemini do
     it "merges a web_search hash into the googleSearch tool" do
       time_range = { startTime: "2026-01-01T00:00:00Z", endTime: "2026-10-22T00:00:00Z" }
 
-      result = provider.send(:build_request_params, messages, model, { web_search: { timeRangeFilter: time_range } })
+      result = provider.send(:build_request_params,
+                             provider_request(messages, model, { web_search: { timeRangeFilter: time_range } }),)
 
       expect(result[:tools]).must_equal [{ googleSearch: { timeRangeFilter: time_range } }]
     end
 
     it "sends googleSearch after the function declarations" do
-      result = provider.send(:build_request_params, messages, model, { tools: [weather_tool], web_search: true })
+      result = provider.send(:build_request_params,
+                             provider_request(messages, model, { tools: [weather_tool], web_search: true }),)
 
       expect(result[:tools].map(&:keys)).must_equal [[:functionDeclarations], [:googleSearch]]
     end
@@ -597,7 +608,7 @@ describe Riffer::Providers::Gemini do
       ]
       response = { candidates: [{ content: { parts: parts } }] }
 
-      expect(provider.send(:extract_reasoning, response).map(&:data)).must_equal ["text-sig"]
+      expect(provider.send(:extract_reasoning, response, request: provider_request).map(&:data)).must_equal ["text-sig"]
     end
 
     it "streams no reasoning for search toolCall and toolResponse parts" do
@@ -652,7 +663,8 @@ describe Riffer::Providers::Gemini do
 
   describe "response model" do
     it "reads modelVersion from the response" do
-      model = Riffer::Providers::Gemini.new.send(:extract_model, { modelVersion: "gemini-3.5-flash-lite-001" })
+      model = Riffer::Providers::Gemini.new.send(:extract_model, { modelVersion: "gemini-3.5-flash-lite-001" },
+                                                 request: provider_request,)
 
       expect(model).must_equal "gemini-3.5-flash-lite-001"
     end
@@ -699,6 +711,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20, cachedContentTokenCount: 80 } },
+          request: provider_request,
         )
 
         expect(usage.cache_read_tokens).must_equal 80
@@ -709,6 +722,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20 } },
+          request: provider_request,
         )
 
         expect(usage.cache_read_tokens).must_be_nil
@@ -721,6 +735,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20, thoughtsTokenCount: 30 } },
+          request: provider_request,
         )
 
         expect(usage.output_tokens).must_equal 50
@@ -731,6 +746,7 @@ describe Riffer::Providers::Gemini do
         usage = provider.send(
           :extract_token_usage,
           { usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 20 } },
+          request: provider_request,
         )
 
         expect(usage.output_tokens).must_equal 20

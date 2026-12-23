@@ -23,12 +23,14 @@ module Riffer::Providers::OpenAICompatible::Shared
   def apply_tags!: (Hash[Symbol, untyped] params, Hash[String, untyped] tags) -> void
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage: (Hash[Symbol, untyped] response) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Riffer::Providers::TokenUsage?
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String?
-  def extract_model: (Hash[Symbol, untyped] response) -> String?
+  def extract_model: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> String?
 
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]

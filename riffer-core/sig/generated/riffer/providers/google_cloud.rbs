@@ -24,11 +24,9 @@ class Riffer::Providers::GoogleCloud < Riffer::Providers::Gemini
 
   # Tags go out as request labels, merged over any +labels+ model option.
   #
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+  def build_request_params: (Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # Rewrites tags into valid labels (downcased, invalid characters replaced by
   # an underscore, cut to 63 characters) and drops keys that don't start with

@@ -920,8 +920,8 @@ describe Riffer::Agent do
         unwired = Class.new(Riffer::Providers::Mock) do
           private
 
-          def build_request_params(messages, model, options)
-            reject_native_deferred_tools!(options)
+          def build_request_params(request)
+            reject_native_deferred_tools!(request.options)
             super
           end
         end

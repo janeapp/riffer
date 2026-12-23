@@ -5,18 +5,25 @@ class Riffer::Providers::DeferredToolGateway::Sink
 
   @deferred_tools: Array[singleton(Riffer::Tool)]
 
+  @tools: Array[singleton(Riffer::Tool)]
+
   @gateway_item_ids: Array[String]
 
   # @rbs sink: Riffer::Providers::_EventSink
   # @rbs deferred_tools: Array[singleton(Riffer::Tool)]
+  # @rbs tools: Array[singleton(Riffer::Tool)]
   # @rbs return: void
-  def initialize: (Riffer::Providers::_EventSink sink, deferred_tools: Array[singleton(Riffer::Tool)]) -> void
+  def initialize: (Riffer::Providers::_EventSink sink, deferred_tools: Array[singleton(Riffer::Tool)], tools: Array[singleton(Riffer::Tool)]) -> void
 
   # @rbs event: Riffer::StreamEvents::Base
   # @rbs return: self
   def <<: (Riffer::StreamEvents::Base event) -> self
 
   private
+
+  # @rbs event: Riffer::StreamEvents::ToolCallDelta
+  # @rbs return: Riffer::StreamEvents::ToolCallDelta
+  def decode: (Riffer::StreamEvents::ToolCallDelta event) -> Riffer::StreamEvents::ToolCallDelta
 
   # @rbs event: Riffer::StreamEvents::ToolCallDone
   # @rbs return: Riffer::StreamEvents::ToolCallDone

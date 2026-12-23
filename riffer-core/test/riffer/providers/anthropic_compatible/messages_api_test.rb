@@ -136,8 +136,9 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     end
 
     def request(messages, deferred_tools: [list_events, send_invoice], **options)
-      provider.send(:build_request_params, messages, "claude-x",
-                    { tools: [find_tools], deferred_tools: deferred_tools, **options })
+      provider.send(:build_request_params,
+                    provider_request(messages, "claude-x",
+                                     { tools: [find_tools], deferred_tools: deferred_tools, **options }),)
     end
 
     it "sends every deferred tool after the other tools with defer_loading, and no deferred_tools key" do
@@ -264,7 +265,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     let(:ephemeral) { { type: "ephemeral" } }
 
     def request(messages, **options)
-      provider.send(:build_request_params, messages, "claude-x", options)
+      provider.send(:build_request_params, provider_request(messages, "claude-x", options))
     end
 
     def conversation(*system_prompts)

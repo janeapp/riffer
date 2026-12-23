@@ -11,10 +11,6 @@ class Riffer::Providers::Base
 
   @client: untyped
 
-  @current_model: String?
-
-  @current_tools: Array[singleton(Riffer::Tool)]
-
   WIRE_SEPARATOR: String
 
   # @rbs (?String? _model) -> singleton(Riffer::Skills::Adapter)
@@ -100,11 +96,19 @@ class Riffer::Providers::Base
   # @rbs return: untyped
   def build_client: () -> untyped
 
-  # The model calls a loaded deferred tool, and the gateway, by its wire name too.
-  #
+  # @rbs messages: Array[Riffer::Messages::Base]
+  # @rbs model: String?
   # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Riffer::Providers::Request
+  def build_request: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Riffer::Providers::Request
+
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: Hash[Symbol, untyped]
+  def copy_tool_lists: (Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[singleton(Riffer::Tool)]
-  def decodable_tools: (Hash[Symbol, untyped] options) -> Array[singleton(Riffer::Tool)]
+  def decodable_tools: (Riffer::Providers::Request request) -> Array[singleton(Riffer::Tool)]
 
   # @rbs options: Hash[Symbol, untyped]
   # @rbs return: Array[singleton(Riffer::Tool)]
@@ -132,31 +136,34 @@ class Riffer::Providers::Base
   # @rbs return: void
   def reject_native_deferred_tools!: (Hash[Symbol, untyped] options) -> void
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+  def build_request_params: (Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: untyped
-  def execute_generate: (Hash[Symbol, untyped] params) -> untyped
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> untyped
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) -> void
 
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage: (untyped response) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (untyped response, request: Riffer::Providers::Request) -> Riffer::Providers::TokenUsage?
 
   # @rbs usage: Riffer::Providers::TokenUsage
+  # @rbs model: String?
   # @rbs return: Riffer::Providers::TokenUsage
-  def apply_pricing: (Riffer::Providers::TokenUsage usage) -> Riffer::Providers::TokenUsage
+  def apply_pricing: (Riffer::Providers::TokenUsage usage, String? model) -> Riffer::Providers::TokenUsage
 
+  # @rbs model: String?
   # @rbs return: Riffer::Catalog::Rates?
-  def pricing_rates: () -> Riffer::Catalog::Rates?
+  def pricing_rates: (String? model) -> Riffer::Catalog::Rates?
 
   # @rbs model: String
   # @rbs return: String?
@@ -181,37 +188,40 @@ class Riffer::Providers::Base
   # @rbs return: Hash[Symbol, untyped]
   def deep_merge: (Hash[Symbol, untyped] base, Hash[Symbol, untyped] override) -> Hash[Symbol, untyped]
 
-  # @rbs (untyped _response) -> Riffer::Providers::FinishReason?
-  def extract_finish_reason: (untyped _response) -> Riffer::Providers::FinishReason?
+  # @rbs (untyped _response, request: Riffer::Providers::Request) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason: (untyped _response, request: Riffer::Providers::Request) -> Riffer::Providers::FinishReason?
 
   # For an adapter that knows more about the response than riffer does, such as which upstream
-  # served it. +params+ is the request, for an adapter that decides the upstream from it.
+  # served it. +params+ is the request as sent, for an adapter that decides the upstream from it.
   #
-  # @rbs (untyped _response, Hash[Symbol, untyped] _params) -> Hash[String, String]
-  def extract_provider_metadata: (untyped _response, Hash[Symbol, untyped] _params) -> Hash[String, String]
+  # @rbs (untyped _response, Hash[Symbol, untyped] _params, request: Riffer::Providers::Request) -> Hash[String, String]
+  def extract_provider_metadata: (untyped _response, Hash[Symbol, untyped] _params, request: Riffer::Providers::Request) -> Hash[String, String]
 
-  # @rbs (untyped _response) -> String?
-  def extract_model: (untyped _response) -> String?
+  # @rbs (untyped _response, request: Riffer::Providers::Request) -> String?
+  def extract_model: (untyped _response, request: Riffer::Providers::Request) -> String?
 
   # Override when the provider interleaves blocks in one turn and needs them back in that order.
   #
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::TextPart
   #    | Riffer::Messages::Assistant::ReasoningPart
   #    | Riffer::Messages::Assistant::ToolCall
   #    | Riffer::Messages::Assistant::ServerToolPart]
-  def extract_parts: (untyped response) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
+  def extract_parts: (untyped response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::TextPart | Riffer::Messages::Assistant::ReasoningPart | Riffer::Messages::Assistant::ToolCall | Riffer::Messages::Assistant::ServerToolPart]
 
-  # @rbs (untyped _response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (untyped _response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs (untyped _response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (untyped _response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String
-  def extract_content: (untyped response) -> String
+  def extract_content: (untyped response, request: Riffer::Providers::Request) -> String
 
   # @rbs response: untyped
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (untyped response) -> Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls: (untyped response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ToolCall]
 
   # A deliberate whitelist — caller options outside it stay off spans.
   REQUEST_PARAM_ATTRIBUTES: Hash[Symbol, String]

@@ -33,27 +33,29 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs (String? _model, stream: bool) -> String
   def responses_path: (String? _model, stream: bool) -> String
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+  def build_request_params: (Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
 
   # @rbs usage: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage
-  def build_token_usage: (Hash[Symbol, untyped] usage) -> Riffer::Providers::TokenUsage
+  def build_token_usage: (Hash[Symbol, untyped] usage, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Riffer::Providers::FinishReason?
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::FinishReason?
-  def build_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
+  def build_finish_reason: (Hash[Symbol, untyped] response, Riffer::Providers::Request request) -> Riffer::Providers::FinishReason?
 
   # @rbs response: Hash[Symbol, untyped]
   # @rbs status: String
@@ -65,16 +67,19 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   def output_items: (Hash[Symbol, untyped] response) -> Array[Hash[Symbol, untyped]]
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String
-  def extract_content: (Hash[Symbol, untyped] response) -> String
+  def extract_content: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> String
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ToolCall]
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # The trailing +:encrypted+ part is always present, even without a payload, so the item's id
   # survives for replay: with +store+ on, OpenAI resolves the item from the id alone.
@@ -92,19 +97,22 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) -> void
 
   # @rbs event: Hash[Symbol, untyped]
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_stream_event: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_stream_event: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink, request: Riffer::Providers::Request) -> void
 
   # @rbs event: Hash[Symbol, untyped]
   # @rbs state: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_output_item_added_function_call: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped]) -> void
+  def handle_output_item_added_function_call: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], request: Riffer::Providers::Request) -> void
 
   # @rbs event: Hash[Symbol, untyped]
   # @rbs state: Hash[Symbol, untyped]
@@ -120,22 +128,25 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # @rbs item: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_output_item_done: (Hash[Symbol, untyped] item, yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done: (Hash[Symbol, untyped] item, yielder: Riffer::Providers::_EventSink, request: Riffer::Providers::Request) -> void
 
   # Emitted from the finished item rather than function_call_arguments.done, because only the
   # item's status marks a call cut off by max_output_tokens, whose arguments can't be run.
   #
   # @rbs item: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_output_item_done_function_call: (Hash[Symbol, untyped] item, yielder: Riffer::Providers::_EventSink) -> void
+  def handle_output_item_done_function_call: (Hash[Symbol, untyped] item, yielder: Riffer::Providers::_EventSink, request: Riffer::Providers::Request) -> void
 
   # @rbs event: Hash[Symbol, untyped]
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def handle_response_finished: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink) -> void
+  def handle_response_finished: (Hash[Symbol, untyped] event, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink, request: Riffer::Providers::Request) -> void
 
   # @rbs item: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink

@@ -40,11 +40,9 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options: (Symbol level) -> Hash[Symbol, untyped]
 
-  # @rbs messages: Array[Riffer::Messages::Base]
-  # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def build_request_params: (Array[Riffer::Messages::Base] messages, String? model, Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+  def build_request_params: (Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # @rbs web_search: true | Hash[Symbol, untyped]
   # @rbs return: Hash[Symbol, untyped]
@@ -58,20 +56,24 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   def structured_output_config: (Hash[Symbol, untyped] json_schema) -> Hash[Symbol, untyped]
 
   # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params) -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String
-  def extract_content: (Hash[Symbol, untyped] response) -> String
+  def extract_content: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> String
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ToolCall]
-  def extract_tool_calls: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ToolCall]
+  def extract_tool_calls: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ToolCall]
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
-  def extract_reasoning: (Hash[Symbol, untyped] response) -> Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Array[Riffer::Messages::Assistant::ReasoningPart]
 
   # Gemini 3 needs each thoughtSignature back on the part it came on, and
   # rejects a function call in the current turn that lost it. The reasoning
@@ -104,16 +106,19 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   def gemini_call_id: (String call_id) -> String?
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage?
-  def extract_token_usage: (Hash[Symbol, untyped] response) -> Riffer::Providers::TokenUsage?
+  def extract_token_usage: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Riffer::Providers::TokenUsage?
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::FinishReason?
-  def extract_finish_reason: (Hash[Symbol, untyped] response) -> Riffer::Providers::FinishReason?
+  def extract_finish_reason: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> Riffer::Providers::FinishReason?
 
   # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: String?
-  def extract_model: (Hash[Symbol, untyped] response) -> String?
+  def extract_model: (Hash[Symbol, untyped] response, request: Riffer::Providers::Request) -> String?
 
   # @rbs raw_reason: String?
   # @rbs tool_calls: bool
@@ -121,13 +126,15 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   def build_finish_reason: (String? raw_reason, tool_calls: bool) -> Riffer::Providers::FinishReason?
 
   # @rbs usage: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: Riffer::Providers::TokenUsage
-  def build_token_usage: (Hash[Symbol, untyped] usage) -> Riffer::Providers::TokenUsage
+  def build_token_usage: (Hash[Symbol, untyped] usage, Riffer::Providers::Request request) -> Riffer::Providers::TokenUsage
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) -> void
 
   # @rbs tool_call: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
