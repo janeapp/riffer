@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -223,6 +222,7 @@
 <p>Credentials are resolved in order:</p>
 
 <ol>
+  <li><a href="/guides/configuration/#provider-constructor-arguments">Constructor arguments</a> (<code>Riffer::Providers::Azure.new(api_key:, endpoint:)</code>)</li>
   <li>Global config (<code>Riffer.config.azure.api_key</code> / <code>.endpoint</code>)</li>
   <li>Environment variables (<code>AZURE_OPENAI_API_KEY</code> / <code>AZURE_OPENAI_ENDPOINT</code>)</li>
 </ol>

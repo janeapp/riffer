@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -241,7 +240,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p><code>region</code> resolves in order: <code>Riffer.config.amazon_bedrock.region</code> → the AWS SDK’s own resolution (<code>AWS_REGION</code>, <code>AWS_DEFAULT_REGION</code>, shared config). Leaving it unset in riffer defers to the SDK rather than failing.</p>
+<p><code>region</code> resolves in order: the <code>region:</code> <a href="/guides/configuration/#provider-constructor-arguments">constructor argument</a> → <code>Riffer.config.amazon_bedrock.region</code> → the AWS SDK’s own resolution (<code>AWS_REGION</code>, <code>AWS_DEFAULT_REGION</code>, shared config). Leaving it unset in riffer defers to the SDK rather than failing.</p>
 
 <h3 id="bearer-token-authentication">Bearer Token Authentication</h3>
 

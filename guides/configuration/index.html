@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -230,7 +229,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>Providers take no constructor arguments — these settings are the only way to give a provider its credentials.</p>
+<p>These settings apply to every instance of a provider. To give one instance its own, pass them to its <a href="#provider-constructor-arguments">constructor</a>.</p>
 
 <p>Credential and endpoint settings — <code>amazon_bedrock.api_token</code> / <code>.region</code>, <code>anthropic.api_key</code> / <code>.base_url</code>, <code>azure.api_key</code> / <code>.endpoint</code>, <code>gemini.api_key</code> / <code>.base_url</code>, <code>google_cloud.project_id</code> / <code>.location</code>, <code>openai.api_key</code> / <code>.base_url</code> / <code>.organization</code> / <code>.project</code>, <code>openrouter.api_key</code> — accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. <code>client</code> is not validated (see <a href="#provider-clients">Provider Clients</a>).</p>
 
@@ -254,7 +253,7 @@
 
 <h3 id="provider-clients">Provider Clients</h3>
 
-<p>Out of the box, each provider builds a default SDK client from its configured credentials. For anything beyond credentials — timeouts, retries, proxies, gateways — assign your own client to <code>config.&lt;provider&gt;.client</code>:</p>
+<p>Out of the box, each provider builds a default SDK client from its configured credentials. For anything beyond credentials — timeouts, retries, proxies, gateways — assign your own client to <code>config.&lt;provider&gt;.client</code>, or pass it to one provider as <a href="#provider-constructor-arguments"><code>client:</code></a>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
@@ -337,7 +336,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>Because the Proc receives no arguments, it can only vary the client by process-wide state — it cannot route per agent or per request. Client selection is a global concern; to talk to different accounts or endpoints from different agents, register a provider subclass with its own config (see <a href="#multiple-configurations">Multiple Configurations</a>).</p>
+<p>Because the Proc receives no arguments, it can only vary the client by process-wide state — it cannot route per agent or per request. To use a different account or endpoint, pass <a href="#provider-constructor-arguments">constructor arguments</a> to the provider; for agents, see <a href="#choosing-a-provider-per-agent">Choosing a provider per agent</a>.</p>
 
 <p>A configured client always wins over configured credentials: once <code>config.&lt;provider&gt;.client</code> is set, the credential members are unused, since riffer no longer builds the client.</p>
 
@@ -377,6 +376,33 @@
 <p>Retrying a streaming request is only safe before any data has arrived. If a retry restarts a stream that already yielded chunks, riffer raises <code>Riffer::Error</code> rather than yield them twice.</p>
 
 <p>Streaming is tested with the default <code>net_http</code> adapter.</p>
+
+<h4 id="streaming-request-bodies-experimental">Streaming request bodies (experimental)</h4>
+
+<p>By default riffer serializes each request body into one String, which stays in memory until the request ends. For a file sent as base64, that String holds another copy of the file. With <code>stream_request_bodies</code>, riffer sends large strings straight from the params that already hold them, so it doesn’t make that copy:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
+  <span class="n">config</span><span class="p">.</span><span class="nf">stream_request_bodies</span> <span class="o">=</span> <span class="kp">true</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>It accepts booleans or <code>'true'</code>/<code>'false'</code>/<code>'1'</code>/<code>'0'</code>, and defaults to <code>false</code>. The request carries the same JSON, with a <code>content-length</code>. A body is streamed when it holds a string of at least 64 KB made of printable ASCII without <code>"</code> or <code>\</code>, such as unwrapped base64. Any other body is sent as a String.</p>
+
+<p>How much memory this saves depends on the adapter: <code>net_http</code> and <code>net_http_persistent</code> read the body in slices, while some adapters read all of it first.</p>
+
+<p>What changes for your connection:</p>
+
+<ul>
+  <li>Middleware that reads the request body sees an object that responds to <code>read</code>, <code>rewind</code>, <code>size</code> and <code>to_s</code>, not a String.</li>
+  <li>Riffer adds a small middleware, which gives each attempt its own reader of the body, to the connection you pass. It adds it when the client is built, whether or not the setting is on.</li>
+  <li>Bodies are streamed only while that middleware is the last one. Adding middleware after the client is built turns streaming off for that client, and so does using the connection before any client is built on it.</li>
+  <li>On a connection with Faraday’s <code>:json</code> request middleware, riffer sends Strings, since that middleware would encode the object itself.</li>
+  <li>An adapter that resends refused requests by itself may not resend a streamed body, so the request fails with a Faraday error instead.</li>
+</ul>
+
+<p>The setting has no effect on Amazon Bedrock, whose request bodies the AWS SDK builds.</p>
+
+<p>The feature is <strong>experimental</strong>: it can change in any minor release (see <a href="/guides/stability/#experimental-features">Stability</a>).</p>
 
 <h4 id="errors">Errors</h4>
 
@@ -913,7 +939,7 @@
 
 <h2 id="multiple-configurations">Multiple Configurations</h2>
 
-<p>Provider credentials and clients are <strong>global</strong>, resolved per process. For different environments, branch at boot:</p>
+<p><code>Riffer.config</code> holds one set of credentials per provider. For different environments, branch at boot:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="p">.</span><span class="nf">configure</span> <span class="k">do</span> <span class="o">|</span><span class="n">config</span><span class="o">|</span>
   <span class="n">config</span><span class="p">.</span><span class="nf">openai</span><span class="p">.</span><span class="nf">client</span> <span class="o">=</span> <span class="k">if</span> <span class="no">Rails</span><span class="p">.</span><span class="nf">env</span><span class="p">.</span><span class="nf">production?</span>
@@ -927,30 +953,83 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>When a single process has to reach two different accounts or endpoints, give the second one its own provider class and config, then register it under its own identifier:</p>
+<h3 id="provider-constructor-arguments">Provider constructor arguments</h3>
+
+<p>To reach a second account, endpoint or region from the same process, pass the settings to the provider:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">provider</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Anthropic</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="n">tenant</span><span class="p">.</span><span class="nf">api_key</span><span class="p">,</span> <span class="ss">base_url: </span><span class="s1">'https://gateway.example'</span><span class="p">)</span>
+<span class="n">provider</span><span class="p">.</span><span class="nf">generate_text</span><span class="p">(</span><span class="ss">prompt: </span><span class="s1">'Hello!'</span><span class="p">,</span> <span class="ss">model: </span><span class="s1">'claude-haiku-4-5-20251001'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Provider</th>
+      <th>Settings</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>OpenAI</code></td>
+      <td><code>api_key</code>, <code>base_url</code>, <code>organization</code>, <code>project</code></td>
+    </tr>
+    <tr>
+      <td><code>Azure</code></td>
+      <td><code>api_key</code>, <code>endpoint</code></td>
+    </tr>
+    <tr>
+      <td><code>Anthropic</code>, <code>Gemini</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+    </tr>
+    <tr>
+      <td><code>AmazonBedrock</code></td>
+      <td><code>api_token</code>, <code>region</code></td>
+    </tr>
+    <tr>
+      <td><code>GoogleCloud</code>, <code>AnthropicVertex</code></td>
+      <td><code>project_id</code>, <code>location</code>, <code>credentials</code></td>
+    </tr>
+    <tr>
+      <td><code>OpenRouter</code></td>
+      <td><code>api_key</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Each setting you leave out, or pass as <code>nil</code>, falls back to <code>Riffer.config</code> and then to the provider’s environment variables. That applies to each setting on its own: an <code>OpenAI</code> provider given only an <code>api_key</code> still sends a configured <code>organization</code>, so pass everything that differs between the accounts.</p>
+
+<p>A built-in provider keeps nothing from one call to the next, so several threads can share an instance. The exception is <code>Mock</code>, which hands out its stubbed responses in order.</p>
+
+<p>Every built-in provider also takes:</p>
+
+<ul>
+  <li><code>client:</code>, a <a href="#provider-clients">client</a> or a no-argument <code>Proc</code> returning one, resolved on every LLM call. It carries its own credentials, so any settings passed with it are ignored. <code>Mock</code> doesn’t take one.</li>
+  <li><code>catalog:</code>, a <code>Riffer::Catalog</code> to read <a href="/guides/catalog/">pricing and reasoning</a> from instead of <code>config.catalog_files</code>. Build one with <code>Riffer::Catalog.load(["config/riffer/tenant_models.json"])</code>.</li>
+</ul>
+
+<p>The provider picks its client in this order:</p>
+
+<ol>
+  <li><code>client:</code>.</li>
+  <li>A client built from the settings, when you pass any. <code>config.&lt;provider&gt;.client</code> is skipped, because it would send the request under its own credentials.</li>
+  <li><code>config.&lt;provider&gt;.client</code>.</li>
+  <li>A client built from <code>Riffer.config</code> and the environment.</li>
+</ol>
+
+<h3 id="choosing-a-provider-per-agent">Choosing a provider per agent</h3>
+
+<p>An agent builds its provider from its model prefix, without arguments. To give some agents another account, set the arguments in a subclass and register it under its own identifier:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">InternalOpenAI</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span>
-  <span class="no">InternalConfig</span> <span class="o">=</span> <span class="no">Struct</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">:api_key</span><span class="p">,</span> <span class="ss">:base_url</span><span class="p">,</span> <span class="ss">:client</span><span class="p">)</span>
-
-  <span class="k">def</span> <span class="nc">self</span><span class="o">.</span><span class="nf">config</span>
-    <span class="vi">@config</span> <span class="o">||=</span> <span class="no">InternalConfig</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_OPENAI_KEY'</span><span class="p">),</span> <span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_GATEWAY'</span><span class="p">))</span>
-  <span class="k">end</span>
-
-  <span class="kp">private</span>
-
-  <span class="k">def</span> <span class="nf">global_client</span>
-    <span class="nb">self</span><span class="p">.</span><span class="nf">class</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">client</span>
-  <span class="k">end</span>
-
-  <span class="k">def</span> <span class="nf">build_client</span>
-    <span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="nb">self</span><span class="p">.</span><span class="nf">class</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">api_key</span><span class="p">,</span> <span class="ss">base_url: </span><span class="nb">self</span><span class="p">.</span><span class="nf">class</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">base_url</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_OPENAI_KEY'</span><span class="p">),</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_GATEWAY'</span><span class="p">),</span> <span class="o">**</span><span class="p">)</span>
+    <span class="k">super</span>
   <span class="k">end</span>
 <span class="k">end</span>
 
 <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">register</span><span class="p">(</span><span class="ss">:internal_openai</span><span class="p">)</span> <span class="p">{</span> <span class="no">InternalOpenAI</span> <span class="p">}</span>
 </code></pre></div></div>
 
-<p>Agents then select it by model prefix (<code>model 'internal_openai/gpt-5-mini'</code>), and the two accounts never interfere. What <em>can</em> vary per agent is the model and the generation parameters:</p>
+<p>Agents then select it by model prefix (<code>model 'internal_openai/gpt-5-mini'</code>). The model and the generation parameters can also vary per agent:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ProductionAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
   <span class="n">model</span> <span class="s1">'openai/gpt-5-mini'</span>

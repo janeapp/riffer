@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -234,6 +233,7 @@
   <li><code>catalog_files</code> takes an Array of paths (Strings or Pathnames). Files load in the order listed.</li>
   <li><code>Riffer.configure</code> builds the catalog at the end of the block, so a missing file or invalid data raises <code>Riffer::ArgumentError</code> at boot.</li>
   <li>Calling <code>configure</code> again rebuilds the catalog from scratch.</li>
+  <li>To give one provider its own catalog, pass <code>catalog:</code> to its <a href="/guides/configuration/#provider-constructor-arguments">constructor</a>.</li>
   <li>Files load at boot only. There is no API to add entries at runtime. The built catalog is frozen.</li>
 </ul>
 

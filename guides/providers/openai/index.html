@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -244,7 +243,7 @@
 
 <h2 id="http-client">HTTP Client</h2>
 
-<p>The provider needs no OpenAI gem. Riffer ships its own Responses API transport, <code>Riffer::Providers::OpenAI::Client</code>, built on <code>Riffer::HTTP::Client</code>, and the provider builds one from the configured credentials by default. When <code>config.openai.api_key</code> is unset it reads <code>OPENAI_API_KEY</code>, and with neither set it raises <code>Riffer::ArgumentError</code>. <code>config.openai.base_url</code> falls back to <code>OPENAI_BASE_URL</code>, then <code>https://api.openai.com/v1</code>. <code>config.openai.organization</code> and <code>config.openai.project</code> fall back to <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code>, and whichever is set is sent as the <code>OpenAI-Organization</code> or <code>OpenAI-Project</code> header. No other <code>OPENAI_*</code> variables are read; custom headers go in the client’s <code>headers:</code>.</p>
+<p>The provider needs no OpenAI gem. Riffer ships its own Responses API transport, <code>Riffer::Providers::OpenAI::Client</code>, built on <code>Riffer::HTTP::Client</code>, and the provider builds one from the configured credentials by default. When <code>config.openai.api_key</code> is unset it reads <code>OPENAI_API_KEY</code>, and with neither set, and no <code>api_key:</code> passed to the <a href="/guides/configuration/#provider-constructor-arguments">constructor</a>, it raises <code>Riffer::ArgumentError</code>. <code>config.openai.base_url</code> falls back to <code>OPENAI_BASE_URL</code>, then <code>https://api.openai.com/v1</code>. <code>config.openai.organization</code> and <code>config.openai.project</code> fall back to <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code>, and whichever is set is sent as the <code>OpenAI-Organization</code> or <code>OpenAI-Project</code> header. No other <code>OPENAI_*</code> variables are read; custom headers go in the client’s <code>headers:</code>.</p>
 
 <p>To change timeouts, add retries or go through a proxy, build your own client and assign it to <code>config.openai.client</code>:</p>
 

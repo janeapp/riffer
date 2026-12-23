@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -297,7 +296,7 @@
 
 <h2 id="credentials-and-clients">Credentials and Clients</h2>
 
-<p>Every credential comes from configuration: <code>Riffer::Providers::OpenAI.new</code> takes no arguments.</p>
+<p>By default, credentials come from configuration, so <code>Riffer::Providers::OpenAI.new</code> needs no arguments.</p>
 
 <table>
   <thead>
@@ -339,6 +338,8 @@
 </table>
 
 <p>Out of the box, each provider builds an SDK client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a <code>Proc</code> resolved on every LLM call) to <code>Riffer.config.&lt;provider&gt;.client</code>. See <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
+
+<p>To use other credentials for one provider instance, pass them to its constructor, e.g. <code>Riffer::Providers::OpenAI.new(api_key: key)</code>. See <a href="/guides/configuration/#provider-constructor-arguments">Configuration → Provider constructor arguments</a>.</p>
 
 <h2 id="provider-interface">Provider Interface</h2>
 

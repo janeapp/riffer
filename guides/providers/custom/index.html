@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -206,12 +205,14 @@
             <span class="toc-label">On this page</span>
             <ul>
               <li><a href="#basic-structure">Basic Structure</a></li>
+              <li><a href="#the-request">The Request</a></li>
               <li><a href="#client-resolution">Client resolution</a></li>
               <li><a href="#using-depends_on">Using depends_on</a></li>
               <li><a href="#registering-your-provider">Registering Your Provider</a></li>
               <li><a href="#using-your-provider">Using Your Provider</a></li>
               <li><a href="#anthropic-compatible-endpoints">Anthropic-Compatible Endpoints</a></li>
               <li><a href="#openai-compatible-endpoints">OpenAI-Compatible Endpoints</a></li>
+              <li><a href="#streaming-request-bodies-experimental">Streaming Request Bodies (experimental)</a></li>
               <li><a href="#overriding-the-compatible-bases">Overriding the Compatible Bases</a></li>
               <li><a href="#tool-support">Tool Support</a></li>
               <li><a href="#stream-events">Stream Events</a></li>
@@ -246,13 +247,13 @@
 
   <span class="c1"># Hook methods (matching base.rb order)</span>
 
-  <span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
-    <span class="n">tools</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span>
+  <span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+    <span class="n">tools</span> <span class="o">=</span> <span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span>
 
     <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-      <span class="ss">model: </span><span class="n">model</span><span class="p">,</span>
-      <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">messages</span><span class="p">),</span>
-      <span class="o">**</span><span class="n">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:tags</span><span class="p">)</span>
+      <span class="ss">model: </span><span class="n">request</span><span class="p">.</span><span class="nf">model</span><span class="p">,</span>
+      <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="nf">messages</span><span class="p">),</span>
+      <span class="o">**</span><span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:tags</span><span class="p">)</span>
     <span class="p">}</span>
 
     <span class="k">if</span> <span class="n">tools</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="n">tools</span><span class="p">.</span><span class="nf">empty?</span>
@@ -262,11 +263,11 @@
     <span class="n">params</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">execute_generate</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">execute_generate</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">client</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">execute_stream</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">yielder</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">execute_stream</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">yielder</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">client</span><span class="p">.</span><span class="nf">stream</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">chunk</span><span class="o">|</span>
       <span class="k">case</span> <span class="n">chunk</span><span class="p">.</span><span class="nf">type</span>
       <span class="k">when</span> <span class="ss">:text</span>
@@ -284,7 +285,7 @@
     <span class="k">end</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_token_usage</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_token_usage</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">usage</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">usage</span>
     <span class="k">return</span> <span class="kp">nil</span> <span class="k">unless</span> <span class="n">usage</span>
 
@@ -294,11 +295,11 @@
     <span class="p">)</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_content</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_content</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">response</span><span class="p">.</span><span class="nf">text</span> <span class="o">||</span> <span class="s2">""</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="k">return</span> <span class="p">[]</span> <span class="k">unless</span> <span class="n">response</span><span class="p">.</span><span class="nf">tool_calls</span>
 
     <span class="n">response</span><span class="p">.</span><span class="nf">tool_calls</span><span class="p">.</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">tc</span><span class="o">|</span>
@@ -343,25 +344,65 @@
 
 <p>The base class builds the assistant message from the response: <code>extract_content</code> returns its text, <code>extract_tool_calls</code> its tool calls, and <code>extract_token_usage</code> its token usage. Optional hooks fill in the rest: <a href="#finish-reasons">finish reason</a>, <a href="#reasoning">reasoning</a>, <a href="#response-model">response model</a> and <a href="#provider-metadata">provider metadata</a>. To return the response’s blocks in the order they came, override <a href="#ordered-parts"><code>extract_parts</code></a> instead of <code>extract_content</code> and <code>extract_tool_calls</code>.</p>
 
+<h2 id="the-request">The Request</h2>
+
+<p>Every hook above except <code>build_client</code> gets the call it is running for as a <code>Riffer::Providers::Request</code>: <code>build_request_params</code> as its only argument, the others as the <code>request:</code> keyword. It can’t be changed; <code>request.with(options: ...)</code> returns a copy, which is how an override passes a changed request to <code>super</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>What it holds</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>messages</code></td>
+      <td>The messages to send, as <code>Riffer::Messages</code> objects.</td>
+    </tr>
+    <tr>
+      <td><code>model</code></td>
+      <td>The model name, without the provider prefix.</td>
+    </tr>
+    <tr>
+      <td><code>options</code></td>
+      <td>The caller’s options, such as <code>:temperature</code>, with the tools to send under <code>:tools</code> and the call’s <a href="#tags">tags</a> under <code>:tags</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Read what a hook needs from the request, not from instance variables you set in another hook. One provider instance can run several calls at once, and a stream is read after <code>stream_text</code> returns, so an instance variable may already belong to another call.</p>
+
+<p>Hooks with the arguments they had before riffer 0.70 still work and report the <code>provider_hook_arguments</code> deprecation; the <a href="https://github.com/janeapp/riffer/blob/main/UPGRADING.md#provider-hooks-receive-the-request">upgrade guide</a> covers moving off them.</p>
+
 <h2 id="client-resolution">Client resolution</h2>
 
-<p>Riffer constructs providers with <code>provider_class.new</code>, so <code>initialize</code> takes no arguments; read credentials from configuration inside <code>build_client</code>. <code>Riffer::Providers::Base</code> provides a private <code>client</code> method for your <code>execute_generate</code>/<code>execute_stream</code> to call. It resolves, in order:</p>
+<p>An agent builds its provider with <code>provider_class.new</code>, so every argument your <code>initialize</code> takes needs a default. <code>Riffer::Providers::Base</code> accepts <code>client:</code> and <code>catalog:</code> (see <a href="/guides/configuration/#provider-constructor-arguments">Provider constructor arguments</a>) and provides a private <code>client</code> method for your <code>execute_generate</code>/<code>execute_stream</code> to call. It resolves, in order:</p>
 
 <ol>
-  <li><strong>A configured client</strong> — whatever <code>global_client</code> returns: a client instance, or a no-argument <code>Proc</code> resolved on <strong>every</strong> call. Override that hook to read the client off your own configuration; it defaults to <code>nil</code>.</li>
-  <li><strong>A memoized client</strong> from <code>build_client</code> — implement this hook to build your SDK client from configured credentials.</li>
+  <li><strong>The <code>client:</code> argument</strong> — a client instance, or a no-argument <code>Proc</code> resolved on <strong>every</strong> call.</li>
+  <li><strong>A memoized client</strong> from <code>build_client</code> — implement this hook to build your SDK client from your own configuration or environment.</li>
 </ol>
+
+<p>To read a client off your own configuration, make it the default for <code>client:</code>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Riffer::Providers::MyProvider</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Base</span>
+  <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="ss">client: </span><span class="no">MyProviderConfig</span><span class="p">.</span><span class="nf">client</span><span class="p">,</span> <span class="o">**</span><span class="p">)</span>
+    <span class="k">super</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre></div></div>
 
 <p>This gives your provider the same “works out of the box, bring your own client in production” behavior as the built-ins. See <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
 
-<p>Client and credential setup is changing. A coming breaking release builds providers from constructor arguments instead, and <code>build_client</code> and <code>global_client</code> change with it (<a href="https://github.com/janeapp/riffer/issues/532">#532</a>). Its upgrade guide covers updating a custom provider.</p>
+<p>Overriding the <code>global_client</code> hook is deprecated: it still works, below <code>client:</code>, and reports <code>provider_global_client</code>. A coming breaking release removes it and changes <code>build_client</code> (<a href="https://github.com/janeapp/riffer/issues/532">#532</a>). Its upgrade guide covers updating a custom provider.</p>
 
 <h2 id="using-depends_on">Using depends_on</h2>
 
 <p>For lazy loading of external gems:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Riffer::Providers::MyProvider</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Base</span>
-  <span class="k">def</span> <span class="nf">initialize</span>
+  <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="ss">client: </span><span class="kp">nil</span><span class="p">,</span> <span class="ss">catalog: </span><span class="kp">nil</span><span class="p">)</span>
     <span class="k">super</span>
     <span class="n">depends_on</span> <span class="s2">"my_provider_gem"</span>  <span class="c1"># Only loaded when provider is used</span>
   <span class="k">end</span>
@@ -539,7 +580,7 @@
       <td>also send it in a vendor field (OpenRouter: <code>user</code>)</td>
     </tr>
     <tr>
-      <td><code>extract_reasoning(response)</code></td>
+      <td><code>extract_reasoning(response, request:)</code></td>
       <td><code>[]</code></td>
       <td>return the reasoning parts a response carries</td>
     </tr>
@@ -568,11 +609,17 @@
 
 <p>The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor’s own fields are there to read:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_reasoning</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_reasoning</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
   <span class="n">text</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">dig</span><span class="p">(</span><span class="ss">:choices</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="ss">:message</span><span class="p">,</span> <span class="ss">:reasoning_content</span><span class="p">)</span>
   <span class="n">text</span> <span class="p">?</span> <span class="p">[</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ReasoningPart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">type: :text</span><span class="p">,</span> <span class="ss">text: </span><span class="n">text</span><span class="p">)]</span> <span class="p">:</span> <span class="p">[]</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<h2 id="streaming-request-bodies-experimental">Streaming Request Bodies (experimental)</h2>
+
+<p>With <a href="/guides/configuration/#streaming-request-bodies-experimental"><code>stream_request_bodies</code></a> on, the OpenAI-compatible bases put an object that responds to <code>to_s</code> and <code>to_json</code>, not a String, in the <code>file_data</code> and <code>image_url</code> params of a file sent as base64. Call <code>to_s</code> if your <code>request_body</code> or client needs the String.</p>
+
+<p>Clients built on <code>Riffer::HTTP::Client</code> stream large strings with no changes of their own.</p>
 
 <h2 id="overriding-the-compatible-bases">Overriding the Compatible Bases</h2>
 
@@ -590,12 +637,12 @@
 
 <p>Tools are converted in <code>build_request_params</code> and passed through to both <code>execute_generate</code> and <code>execute_stream</code>:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
-  <span class="n">tools</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+  <span class="n">tools</span> <span class="o">=</span> <span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span>
 
   <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="ss">model: </span><span class="n">model</span><span class="p">,</span>
-    <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
+    <span class="ss">model: </span><span class="n">request</span><span class="p">.</span><span class="nf">model</span><span class="p">,</span>
+    <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="nf">messages</span><span class="p">)</span>
   <span class="p">}</span>
 
   <span class="k">if</span> <span class="n">tools</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="n">tools</span><span class="p">.</span><span class="nf">empty?</span>
@@ -618,14 +665,14 @@
 
 <p>With an agent’s default <code>:native</code> <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a>, <code>build_request_params</code> receives <code>options[:deferred_tools]</code>, every one of the agent’s <a href="/guides/agents/#deferred_tools-experimental">deferred tools</a> whether loaded or not, next to <code>options[:tools]</code>. A provider whose API loads tools on demand sends them that way and works out what each tool result loaded from the names in its <code>loaded_tools</code>. A provider without native loading calls <code>reject_native_deferred_tools!(options)</code> first, which raises <code>Riffer::ArgumentError</code> pointing the caller at <code>strategy: :gateway</code> when the request carries deferred tools. Either way, keep <code>:deferred_tools</code> out of anything you splat into your SDK request.</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
-  <span class="n">reject_native_deferred_tools!</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+  <span class="n">reject_native_deferred_tools!</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">)</span>
 
   <span class="p">{</span>
-    <span class="ss">model: </span><span class="n">model</span><span class="p">,</span>
-    <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">messages</span><span class="p">),</span>
-    <span class="ss">tools: </span><span class="p">(</span><span class="n">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span> <span class="o">||</span> <span class="p">[]).</span><span class="nf">map</span> <span class="p">{</span> <span class="o">|</span><span class="n">t</span><span class="o">|</span> <span class="n">convert_tool</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="p">},</span>
-    <span class="o">**</span><span class="n">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:deferred_tools</span><span class="p">)</span>
+    <span class="ss">model: </span><span class="n">request</span><span class="p">.</span><span class="nf">model</span><span class="p">,</span>
+    <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="nf">messages</span><span class="p">),</span>
+    <span class="ss">tools: </span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span> <span class="o">||</span> <span class="p">[]).</span><span class="nf">map</span> <span class="p">{</span> <span class="o">|</span><span class="n">t</span><span class="o">|</span> <span class="n">convert_tool</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="p">},</span>
+    <span class="o">**</span><span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:deferred_tools</span><span class="p">)</span>
   <span class="p">}</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -703,7 +750,7 @@
 
 <p><code>Riffer::Providers::FinishReason</code> is the same kind of normalized contract — map your provider’s raw finish/stop value into the vocabulary defined in <a href="/guides/messages/#finish-reasons">Messages — Finish Reasons</a> (<code>:stop</code>, <code>:length</code>, <code>:tool_calls</code>, <code>:content_filter</code>, <code>:context_window</code>, <code>:malformed_output</code>, <code>:error</code>, <code>:other</code>), keeping the raw wire value alongside:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_finish_reason</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_finish_reason</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
   <span class="n">raw</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">stop_reason</span>
   <span class="k">return</span> <span class="kp">nil</span> <span class="k">unless</span> <span class="n">raw</span>
 
@@ -725,9 +772,9 @@
 
 <h2 id="provider-metadata">Provider Metadata</h2>
 
-<p><code>extract_provider_metadata</code> is the optional hook for <a href="/guides/messages/#provider-metadata">provider metadata</a>: string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. It receives the response and the request params <code>build_request_params</code> returned, so the value can come from either. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns <code>{}</code>.</p>
+<p><code>extract_provider_metadata</code> is the optional hook for <a href="/guides/messages/#provider-metadata">provider metadata</a>: string pairs your adapter knows about a response that riffer has no field for, such as which upstream service answered. It receives the response, the params <code>build_request_params</code> returned and <a href="#the-request">the request</a>, so the value can come from any of them. Riffer puts the result on the assistant message, saves it with the history and never sends it to a model API. The base class returns <code>{}</code>.</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_provider_metadata</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_provider_metadata</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
   <span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="n">response</span><span class="p">.</span><span class="nf">headers</span><span class="p">[</span><span class="s2">"x-upstream"</span><span class="p">]}.</span><span class="nf">compact</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -739,11 +786,11 @@
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ProxiedAnthropic</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Anthropic</span>
   <span class="kp">private</span>
 
-  <span class="k">def</span> <span class="nf">extract_provider_metadata</span><span class="p">(</span><span class="n">_response</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_provider_metadata</span><span class="p">(</span><span class="n">_response</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="n">upstream_for</span><span class="p">(</span><span class="n">params</span><span class="p">)}</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">execute_stream</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">yielder</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">execute_stream</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">yielder</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="k">super</span>
     <span class="n">yield_provider_metadata</span><span class="p">(</span><span class="n">yielder</span><span class="p">,</span> <span class="p">{</span><span class="s2">"upstream"</span> <span class="o">=&gt;</span> <span class="n">upstream_for</span><span class="p">(</span><span class="n">params</span><span class="p">)})</span>
   <span class="k">end</span>
@@ -752,8 +799,8 @@
 
 <p>The value comes back with the history, so an adapter can keep a session on the same upstream by reading it in <code>build_request_params</code>:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
-  <span class="n">last</span> <span class="o">=</span> <span class="n">messages</span><span class="p">.</span><span class="nf">grep</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="p">).</span><span class="nf">last</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+  <span class="n">last</span> <span class="o">=</span> <span class="n">request</span><span class="p">.</span><span class="nf">messages</span><span class="p">.</span><span class="nf">grep</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="p">).</span><span class="nf">last</span>
   <span class="n">upstream</span> <span class="o">=</span> <span class="n">last</span><span class="p">.</span><span class="nf">provider_metadata</span><span class="p">[</span><span class="s2">"upstream"</span><span class="p">]</span> <span class="k">if</span> <span class="n">last</span>
   <span class="c1"># ...</span>
 <span class="k">end</span>
@@ -761,9 +808,9 @@
 
 <h2 id="response-model">Response Model</h2>
 
-<p><code>extract_model</code> is the optional hook for the id your provider reports for the <a href="/guides/messages/#response-model">model that answered</a>. Read it from the response rather than from instance state:</p>
+<p><code>extract_model</code> is the optional hook for the id your provider reports for the <a href="/guides/messages/#response-model">model that answered</a>. Read it from the response:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_model</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_model</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
   <span class="n">response</span><span class="p">.</span><span class="nf">model</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -774,7 +821,7 @@
 
 <p><code>extract_reasoning</code> is the optional hook for reasoning models — return the response’s thinking blocks as <a href="/guides/messages/#reasoning"><code>Riffer::Messages::Assistant::ReasoningPart</code>s</a> and the base class attaches them to the assistant message, where your application can persist them and hand them back on the next turn:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_reasoning</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_reasoning</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
   <span class="n">response</span><span class="p">.</span><span class="nf">thinking_blocks</span><span class="p">.</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span>
     <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ReasoningPart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
       <span class="ss">type: :encrypted</span><span class="p">,</span>
@@ -804,7 +851,7 @@
 
 <p>By default the base class builds the assistant message’s <a href="/guides/messages/#parts">parts</a> from <code>extract_reasoning</code>, <code>extract_content</code> and <code>extract_tool_calls</code>, in that order. If your provider interleaves blocks in one turn and needs them back in that order, override <code>extract_parts</code> instead and return every block as a part, in response order:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_parts</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_parts</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
   <span class="n">response</span><span class="p">.</span><span class="nf">blocks</span><span class="p">.</span><span class="nf">filter_map</span> <span class="k">do</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span>
     <span class="k">case</span> <span class="n">block</span><span class="p">.</span><span class="nf">type</span>
     <span class="k">when</span> <span class="s2">"text"</span> <span class="k">then</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">TextPart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="n">block</span><span class="p">.</span><span class="nf">text</span><span class="p">)</span>
@@ -837,15 +884,15 @@
 
 <p>Every agent call passes a <code>:tags</code> option: a flat <code>String =&gt; String</code> hash of the caller’s <a href="/guides/agents/#per-call-tags">per-call tags</a> plus the <a href="/guides/agents/#default-tags">default tags</a>. <code>kind</code> (<code>"agent"</code>, or <code>"judge"</code> for <a href="/guides/evals/">evals</a> judge calls) and <code>agent</code> (the agent or evaluator identifier) tell you who the call is on behalf of:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
-  <span class="n">tags</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="ss">:tags</span><span class="p">]</span> <span class="o">||</span> <span class="p">{}</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+  <span class="n">tags</span> <span class="o">=</span> <span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">[</span><span class="ss">:tags</span><span class="p">]</span> <span class="o">||</span> <span class="p">{}</span>
 
   <span class="p">{</span>
     <span class="ss">agent: </span><span class="n">tags</span><span class="p">[</span><span class="s2">"agent"</span><span class="p">],</span>
     <span class="ss">user: </span><span class="n">tags</span><span class="p">[</span><span class="s2">"user_id"</span><span class="p">],</span>
-    <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">messages</span><span class="p">),</span>
-    <span class="ss">model: </span><span class="n">model</span><span class="p">,</span>
-    <span class="o">**</span><span class="n">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:tags</span><span class="p">),</span>
+    <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="nf">messages</span><span class="p">),</span>
+    <span class="ss">model: </span><span class="n">request</span><span class="p">.</span><span class="nf">model</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:tags</span><span class="p">),</span>
   <span class="p">}</span>
 <span class="k">end</span>
 </code></pre></div></div>
@@ -865,7 +912,7 @@
 
 <p>Turn your SDK’s errors into Riffer errors, so callers rescue the same classes whatever the provider. An API failure becomes a <code>Riffer::APIError</code> carrying the HTTP status and body, like the built-in providers raise:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">execute_generate</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">execute_generate</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
   <span class="n">client</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
 <span class="k">rescue</span> <span class="no">MyProviderGem</span><span class="o">::</span><span class="no">APIError</span> <span class="o">=&gt;</span> <span class="n">e</span>
   <span class="k">raise</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">APIError</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"MyProvider API error (</span><span class="si">#{</span><span class="n">e</span><span class="p">.</span><span class="nf">status</span><span class="si">}</span><span class="s2">): </span><span class="si">#{</span><span class="n">e</span><span class="p">.</span><span class="nf">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="ss">status: </span><span class="n">e</span><span class="p">.</span><span class="nf">status</span><span class="p">,</span> <span class="ss">body: </span><span class="n">e</span><span class="p">.</span><span class="nf">body</span><span class="p">)</span>
@@ -879,7 +926,7 @@
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># lib/riffer/providers/my_provider.rb</span>
 
 <span class="k">class</span> <span class="nc">Riffer::Providers::MyProvider</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Base</span>
-  <span class="k">def</span> <span class="nf">initialize</span>
+  <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="ss">client: </span><span class="kp">nil</span><span class="p">,</span> <span class="ss">catalog: </span><span class="kp">nil</span><span class="p">)</span>
     <span class="k">super</span>
     <span class="n">depends_on</span> <span class="s2">"my_provider_gem"</span>
   <span class="k">end</span>
@@ -892,17 +939,17 @@
     <span class="o">::</span><span class="no">MyProviderGem</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">[</span><span class="s2">"MY_PROVIDER_API_KEY"</span><span class="p">])</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
-    <span class="n">system_message</span> <span class="o">=</span> <span class="n">extract_system</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
-    <span class="n">conversation</span> <span class="o">=</span> <span class="n">messages</span><span class="p">.</span><span class="nf">reject</span> <span class="p">{</span> <span class="o">|</span><span class="n">m</span><span class="o">|</span> <span class="n">m</span><span class="p">.</span><span class="nf">is_a?</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">System</span><span class="p">)</span> <span class="p">}</span>
-    <span class="n">tools</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span>
+  <span class="k">def</span> <span class="nf">build_request_params</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+    <span class="n">system_message</span> <span class="o">=</span> <span class="n">extract_system</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="nf">messages</span><span class="p">)</span>
+    <span class="n">conversation</span> <span class="o">=</span> <span class="n">request</span><span class="p">.</span><span class="nf">messages</span><span class="p">.</span><span class="nf">reject</span> <span class="p">{</span> <span class="o">|</span><span class="n">m</span><span class="o">|</span> <span class="n">m</span><span class="p">.</span><span class="nf">is_a?</span><span class="p">(</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">System</span><span class="p">)</span> <span class="p">}</span>
+    <span class="n">tools</span> <span class="o">=</span> <span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">[</span><span class="ss">:tools</span><span class="p">]</span>
 
     <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-      <span class="ss">model: </span><span class="n">model</span><span class="p">,</span>
+      <span class="ss">model: </span><span class="n">request</span><span class="p">.</span><span class="nf">model</span><span class="p">,</span>
       <span class="ss">messages: </span><span class="n">convert_messages</span><span class="p">(</span><span class="n">conversation</span><span class="p">),</span>
       <span class="ss">system: </span><span class="n">system_message</span><span class="p">,</span>
-      <span class="ss">max_tokens: </span><span class="n">options</span><span class="p">[</span><span class="ss">:max_tokens</span><span class="p">]</span> <span class="o">||</span> <span class="mi">4096</span><span class="p">,</span>
-      <span class="o">**</span><span class="n">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:max_tokens</span><span class="p">,</span> <span class="ss">:tags</span><span class="p">)</span>
+      <span class="ss">max_tokens: </span><span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">[</span><span class="ss">:max_tokens</span><span class="p">]</span> <span class="o">||</span> <span class="mi">4096</span><span class="p">,</span>
+      <span class="o">**</span><span class="n">request</span><span class="p">.</span><span class="nf">options</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:tools</span><span class="p">,</span> <span class="ss">:max_tokens</span><span class="p">,</span> <span class="ss">:tags</span><span class="p">)</span>
     <span class="p">}</span>
 
     <span class="k">if</span> <span class="n">tools</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="n">tools</span><span class="p">.</span><span class="nf">empty?</span>
@@ -912,11 +959,11 @@
     <span class="n">params</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">execute_generate</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">execute_generate</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">client</span><span class="p">.</span><span class="nf">create</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">execute_stream</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">yielder</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">execute_stream</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">yielder</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">accumulated_text</span> <span class="o">=</span> <span class="s2">""</span>
 
     <span class="n">client</span><span class="p">.</span><span class="nf">stream</span><span class="p">(</span><span class="o">**</span><span class="n">params</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span><span class="n">event</span><span class="o">|</span>
@@ -937,7 +984,7 @@
     <span class="k">end</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_token_usage</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_token_usage</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">usage</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">usage</span>
     <span class="k">return</span> <span class="kp">nil</span> <span class="k">unless</span> <span class="n">usage</span>
 
@@ -947,11 +994,11 @@
     <span class="p">)</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_content</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_content</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">response</span><span class="p">.</span><span class="nf">content</span><span class="p">.</span><span class="nf">select</span> <span class="p">{</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span> <span class="n">block</span><span class="p">.</span><span class="nf">type</span> <span class="o">==</span> <span class="s2">"text"</span> <span class="p">}.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:text</span><span class="p">).</span><span class="nf">join</span>
   <span class="k">end</span>
 
-  <span class="k">def</span> <span class="nf">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">extract_tool_calls</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
     <span class="n">response</span><span class="p">.</span><span class="nf">content</span><span class="p">.</span><span class="nf">select</span> <span class="p">{</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span> <span class="n">block</span><span class="p">.</span><span class="nf">type</span> <span class="o">==</span> <span class="s2">"tool_use"</span> <span class="p">}.</span><span class="nf">map</span> <span class="k">do</span> <span class="o">|</span><span class="n">block</span><span class="o">|</span>
       <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ToolCall</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
         <span class="ss">call_id: </span><span class="n">block</span><span class="p">.</span><span class="nf">id</span><span class="p">,</span>

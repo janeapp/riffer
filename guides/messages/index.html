@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -308,7 +307,7 @@
 <p>The cache buckets are subsets of <code>input_tokens</code>, never additions to it — summing <code>input_tokens + cache_read_tokens</code> double-counts. <code>total_tokens</code> (input + output) matches the totals providers report on their dashboards.</p>
 
 <ul>
-  <li><code>cost</code> — the computed cost of the call, set when a <a href="/guides/catalog/#pricing">catalog</a> prices the model in use; <code>nil</code> when the model is unpriced. It’s for observability, not billing. Run-level usage sums per-call costs through <code>TokenUsage#+</code>, so <code>response.token_usage.cost</code> is the total spend across the run — but the sum is <code>nil</code> if any call in the run used an unpriced model, rather than silently under-reporting.</li>
+  <li><code>cost</code> — the computed cost of the call, set when a <a href="/guides/catalog/#pricing">catalog</a> prices the model in use; <code>nil</code> when the model is unpriced. It’s for observability, not billing. Run-level usage sums per-call costs through <code>TokenUsage#+</code>, so <code>response.token_usage.cost</code> is the total spend across the run, including what <a href="/guides/tools/#reporting-token-usage">tools report</a> — but the sum is <code>nil</code> if any call in the run used an unpriced model, or a tool reported usage without a cost, rather than silently under-reporting.</li>
 </ul>
 
 <h4 id="finish-reasons">Finish Reasons</h4>
@@ -345,7 +344,7 @@
     </tr>
     <tr>
       <td><code>:malformed_output</code></td>
-      <td>The model emitted output the provider could not parse, such as an invalid tool call; retry or nudge rather than backing off.</td>
+      <td>The model’s output was invalid, such as a broken tool call or a schema mismatch; retry or nudge rather than backing off.</td>
     </tr>
     <tr>
       <td><code>:error</code></td>
@@ -358,11 +357,25 @@
   </tbody>
 </table>
 
-<p><code>finish_reason</code> is <code>nil</code> when the provider doesn’t report one. The provider’s raw wire value travels alongside as <code>finish_reason_raw</code> on the message (round-tripped through <code>to_h</code> / <code>from_hash</code>), on the <code>FinishReasonDone</code> stream event, and as the <code>riffer.finish_reason.raw</code> trace attribute — for OpenRouter that is the upstream model’s <code>native_finish_reason</code>, and for a failed OpenAI response it is the error code. Use <code>finish_reason</code> to detect truncation without parsing provider responses:</p>
+<p><code>finish_reason</code> is <code>nil</code> when the provider doesn’t report one. The provider’s raw wire value travels alongside as <code>finish_reason_raw</code> on the message (round-tripped through <code>to_h</code> / <code>from_hash</code>), on the <code>FinishReasonDone</code> stream event, and as the <code>riffer.finish_reason.raw</code> trace attribute — for OpenRouter that is the upstream model’s <code>native_finish_reason</code>, and for a failed OpenAI response it is the error code. The run’s <a href="/guides/agent-lifecycle/#responseoutcome">outcome</a> carries the same value, so you can detect truncation without parsing provider responses:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">response</span> <span class="o">=</span> <span class="n">agent</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="s2">"Summarize this document"</span><span class="p">)</span>
-<span class="n">retry_with_higher_limit</span> <span class="k">if</span> <span class="n">agent</span><span class="p">.</span><span class="nf">session</span><span class="p">.</span><span class="nf">messages</span><span class="p">.</span><span class="nf">last</span><span class="p">.</span><span class="nf">finish_reason</span> <span class="o">==</span> <span class="ss">:length</span>
+<span class="n">retry_with_higher_limit</span> <span class="k">if</span> <span class="n">response</span><span class="p">.</span><span class="nf">outcome</span><span class="p">.</span><span class="nf">reason</span> <span class="o">==</span> <span class="ss">:length</span>
 </code></pre></div></div>
+
+<h5 id="rejected-responses">Rejected responses</h5>
+
+<p>When a response finishes as <code>:content_filter</code> or <code>:malformed_output</code>, it may be cut short, so the agent:</p>
+
+<ul>
+  <li>doesn’t run its tool calls.</li>
+  <li>doesn’t save it to the session or pass it to <code>on_message</code>. Its text and reasoning are on the returned <a href="/guides/agent-lifecycle/#response-attributes">response</a>.</li>
+  <li>ends the run with that reason as its <a href="/guides/agent-lifecycle/#responseoutcome">outcome</a>.</li>
+</ul>
+
+<p>The user message stays in the session, so calling <code>generate</code> without a prompt tries again. A provider may keep refusing while a declined request is in the history; remove it with <a href="/guides/agent-lifecycle/#mutating-history"><code>session.remove</code></a> to carry on without it.</p>
+
+<p>When streaming, the events for the rejected response, including <code>ToolCallDone</code>, may already have been emitted.</p>
 
 <h4 id="provider-metadata">Provider Metadata</h4>
 
@@ -720,6 +733,18 @@
 <span class="n">msg</span><span class="p">.</span><span class="nf">error?</span>      <span class="c1"># =&gt; true</span>
 <span class="n">msg</span><span class="p">.</span><span class="nf">error</span>       <span class="c1"># =&gt; "API rate limit exceeded"</span>
 <span class="n">msg</span><span class="p">.</span><span class="nf">error_type</span>  <span class="c1"># =&gt; :execution_error</span>
+</code></pre></div></div>
+
+<p>A tool that <a href="/guides/tools/#reporting-token-usage">reports its own token usage</a> has it recorded in <code>token_usage</code> (<code>nil</code> otherwise). <code>to_h</code> includes the key only when it’s set, and <code>from_hash</code> reads it back, so usage you total from saved messages can include it; releases that predate it ignore the key when loading:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">msg</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Tool</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+  <span class="s2">"The report covers Q3 revenue."</span><span class="p">,</span>
+  <span class="ss">tool_call_id: </span><span class="s2">"call_789"</span><span class="p">,</span>
+  <span class="ss">name: </span><span class="s2">"summarise_tool"</span><span class="p">,</span>
+  <span class="ss">token_usage: </span><span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">TokenUsage</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">input_tokens: </span><span class="mi">100</span><span class="p">,</span> <span class="ss">output_tokens: </span><span class="mi">50</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">msg</span><span class="p">.</span><span class="nf">token_usage</span><span class="p">.</span><span class="nf">total_tokens</span>  <span class="c1"># =&gt; 150</span>
+<span class="n">msg</span><span class="p">.</span><span class="nf">to_h</span><span class="p">[</span><span class="ss">:token_usage</span><span class="p">]</span>        <span class="c1"># =&gt; {input_tokens: 100, output_tokens: 50}</span>
 </code></pre></div></div>
 
 <p>A tool result that <a href="/guides/tools/#loading-deferred-tools-experimental">loaded deferred tools</a> records each loaded tool in <code>loaded_tools</code> (<code>[]</code> otherwise) as a <code>Riffer::Messages::Tool::LoadedTool</code>: a snapshot of its <code>name</code>, <code>description</code> and <code>parameters</code> (its parameters’ JSON Schema) taken when it loaded. The <a href="/guides/tools/#the-gateway-strategy">gateway strategy</a> describes a load from this snapshot, so a later change to the tool’s definition doesn’t change what the earlier result says, while new calls run against the current definition; see <a href="/guides/tools/#history-and-config">History and config</a>. <code>to_h</code> includes the key only when it isn’t empty, and <code>from_hash</code> reads it back, so the loaded set and its definitions travel with the history:</p>

@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -238,7 +237,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>The <code>api_key</code> resolves in order: <code>Riffer.config.openrouter.api_key</code> → <code>ENV['OPENROUTER_API_KEY']</code>.</p>
+<p>The <code>api_key</code> resolves in order: the <code>api_key:</code> <a href="/guides/configuration/#provider-constructor-arguments">constructor argument</a> → <code>Riffer.config.openrouter.api_key</code> → <code>ENV['OPENROUTER_API_KEY']</code>.</p>
 
 <h2 id="http-client">HTTP Client</h2>
 

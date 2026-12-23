@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -335,15 +334,16 @@
   <span class="ss">error_type: </span><span class="kp">nil</span><span class="p">,</span>
   <span class="ss">duration: </span><span class="mf">0.84</span>
 <span class="p">)</span>
-<span class="n">event</span><span class="p">.</span><span class="nf">role</span>        <span class="c1"># =&gt; :tool</span>
-<span class="n">event</span><span class="p">.</span><span class="nf">call_id</span>     <span class="c1"># =&gt; "call_456"</span>
-<span class="n">event</span><span class="p">.</span><span class="nf">content</span>     <span class="c1"># =&gt; "Sunny, 22°C" (what the tool returned)</span>
-<span class="n">event</span><span class="p">.</span><span class="nf">error</span>       <span class="c1"># =&gt; nil (the error message when the call failed)</span>
-<span class="n">event</span><span class="p">.</span><span class="nf">error_type</span>  <span class="c1"># =&gt; nil (the error type when the call failed, e.g. :timeout_error)</span>
-<span class="n">event</span><span class="p">.</span><span class="nf">duration</span>    <span class="c1"># =&gt; 0.84 (seconds)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">role</span>         <span class="c1"># =&gt; :tool</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">call_id</span>      <span class="c1"># =&gt; "call_456"</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">content</span>      <span class="c1"># =&gt; "Sunny, 22°C" (what the tool returned)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">error</span>        <span class="c1"># =&gt; nil (the error message when the call failed)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">error_type</span>   <span class="c1"># =&gt; nil (the error type when the call failed, e.g. :timeout_error)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">duration</span>     <span class="c1"># =&gt; 0.84 (seconds)</span>
+<span class="n">event</span><span class="p">.</span><span class="nf">token_usage</span>  <span class="c1"># =&gt; nil (or the usage the tool reported)</span>
 </code></pre></div></div>
 
-<p>Every call gets one <code>ToolExecutionStart</code> and one <code>ToolExecutionDone</code>, matched by <code>call_id</code>, including calls riffer refuses itself: an unknown tool comes back with <code>error_type: :unknown_tool</code> and a deferred tool that hasn’t been loaded with <code>:tool_not_loaded</code> (see <a href="/guides/advanced-tools/#error-handling">Tools — Error Handling</a>). <code>duration</code> measures the call in the <a href="/guides/advanced-tools/#tool-runtime">tool runtime</a>, including any <code>around_tool_call</code> hook.</p>
+<p>Every call gets one <code>ToolExecutionStart</code> and one <code>ToolExecutionDone</code>, matched by <code>call_id</code>, including calls riffer refuses itself: an unknown tool comes back with <code>error_type: :unknown_tool</code> and a deferred tool that hasn’t been loaded with <code>:tool_not_loaded</code> (see <a href="/guides/advanced-tools/#error-handling">Tools — Error Handling</a>). <code>duration</code> measures the call in the <a href="/guides/advanced-tools/#tool-runtime">tool runtime</a>, including any <code>around_tool_call</code> hook. <code>token_usage</code> is a <code>Riffer::Providers::TokenUsage</code> when the tool <a href="/guides/tools/#reporting-token-usage">reported its own usage</a>.</p>
 
 <p>With the <code>Threaded</code> or <code>Fibers</code> runtime the calls in a batch run concurrently, so their events interleave and each <code>ToolExecutionDone</code> arrives when that call finishes: a fast call’s done event comes before a slow call’s, whatever order the model made them in. With <code>Inline</code>, each call’s pair arrives before the next call starts.</p>
 

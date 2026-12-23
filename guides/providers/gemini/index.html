@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -225,7 +224,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>When <code>config.gemini.api_key</code> is unset, the provider reads <code>GEMINI_API_KEY</code>; with neither set it raises <code>Riffer::ArgumentError</code>. Set <code>config.gemini.base_url</code> to send requests somewhere other than <code>https://generativelanguage.googleapis.com</code> (proxies, regional mirrors).</p>
+<p>When <code>config.gemini.api_key</code> is unset, the provider reads <code>GEMINI_API_KEY</code>; with neither set, and no <code>api_key:</code> passed to the <a href="/guides/configuration/#provider-constructor-arguments">constructor</a>, it raises <code>Riffer::ArgumentError</code>. Set <code>config.gemini.base_url</code> to send requests somewhere other than <code>https://generativelanguage.googleapis.com</code> (proxies, regional mirrors).</p>
 
 <h2 id="http-client">HTTP Client</h2>
 

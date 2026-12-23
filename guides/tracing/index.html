@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -361,27 +360,27 @@
     <tr>
       <td><code>gen_ai.usage.input_tokens</code></td>
       <td>int</td>
-      <td>When the run made an LLM call that reported usage</td>
+      <td>When an LLM call or a tool in the run reported usage</td>
     </tr>
     <tr>
       <td><code>gen_ai.usage.output_tokens</code></td>
       <td>int</td>
-      <td>When the run made an LLM call that reported usage</td>
+      <td>When an LLM call or a tool in the run reported usage</td>
     </tr>
     <tr>
       <td><code>gen_ai.usage.cache_read.input_tokens</code></td>
       <td>int</td>
-      <td>When the provider reported cache reads</td>
+      <td>When an LLM call or a tool reported cache reads</td>
     </tr>
     <tr>
       <td><code>gen_ai.usage.cache_creation.input_tokens</code></td>
       <td>int</td>
-      <td>When the provider reported cache writes</td>
+      <td>When an LLM call or a tool reported cache writes</td>
     </tr>
     <tr>
       <td><code>riffer.cost</code></td>
       <td>float</td>
-      <td>When every call in the run was priced</td>
+      <td>When every LLM call and all tool-reported usage was priced</td>
     </tr>
     <tr>
       <td><code>riffer.outcome.reason</code></td>
@@ -423,7 +422,7 @@
 
 <p>The <code>riffer.tripwire.*</code> attributes are the run-level summary of the guardrail that halted the run; <code>riffer.tripwire.guardrail</code> carries the same name value as the blocking <a href="#execute_guardrail-name--the-guardrail-span"><code>execute_guardrail</code></a> span’s <code>riffer.guardrail.name</code>, so the two join on a single key.</p>
 
-<p>Usage on this span is the run total, aggregated across every step. See <a href="#token-usage-and-cost">Token usage</a> for the trap this creates.</p>
+<p>Usage on this span is the run total, aggregated across every step and including usage that <a href="/guides/tools/#reporting-token-usage">tools report</a>. See <a href="#token-usage-and-cost">Token usage</a> for the trap this creates.</p>
 
 <h2 id="chat-model--the-llm-call-span"><code>chat {model}</code> — the LLM call span</h2>
 
@@ -751,7 +750,7 @@ cache_read.input_tokens      =  800   → 800 of the 1000 were cache hits
 
 <p>Riffer normalizes this across providers, so the number may differ from a provider’s native API field. Anthropic’s raw <code>input_tokens</code> <em>excludes</em> the cache buckets — Riffer folds them in. OpenAI’s already includes them. Either way the span value means the same thing.</p>
 
-<p><strong>Don’t double-count across spans.</strong> Usage on a <code>chat</code> span is per-call; usage on the enclosing <code>invoke_agent</code> span is the run total already summed across every <code>chat</code>. Aggregate one level or the other, never both.</p>
+<p><strong>Don’t double-count across spans.</strong> Usage on a <code>chat</code> span is per-call; usage on the enclosing <code>invoke_agent</code> span is the run total already summed across every <code>chat</code>, plus any usage its <a href="/guides/tools/#reporting-token-usage">tools reported</a>. Aggregate one level or the other, never both. Summing <code>chat</code> spans leaves out usage from a tool that calls a model outside Riffer, because <code>execute_tool</code> spans carry no usage; the <code>invoke_agent</code> total includes it when the tool reports it. A tool that runs another agent and reports its usage counts it on both agents’ <code>invoke_agent</code> spans, so when adding up runs, skip any <code>invoke_agent</code> span whose usage a tool reported to an enclosing one.</p>
 
 <h3 id="cost">Cost</h3>
 
@@ -759,7 +758,7 @@ cache_read.input_tokens      =  800   → 800 of the 1000 were cache hits
 
 <p>The value is <strong>unitless on the wire</strong> — Riffer attaches no currency. It is the sum of the per-token rates you configured, in whatever currency you expressed them, so a <code>riffer.cost</code> of <code>0.0123</code> means 0.0123 of that unit. The raw float is emitted unrounded; round for display in your backend, not before.</p>
 
-<p><strong>Run cost is all-or-nothing.</strong> The <code>riffer.cost</code> on an <code>invoke_agent</code> span is the sum of its per-call costs, present only when <strong>every</strong> call in the run was priced. A single unpriced call makes the run-level <code>riffer.cost</code> absent — costs sum with nil as absorbing, so Riffer reports no run total rather than a partial one that silently under-reports spend. The priced <code>chat</code> spans still each carry their own <code>riffer.cost</code>; sum those yourself if a partial is what you want.</p>
+<p><strong>Run cost is all-or-nothing.</strong> The <code>riffer.cost</code> on an <code>invoke_agent</code> span is the sum of its per-call costs and the costs its tools reported, present only when <strong>every</strong> one of them was priced. A single unpriced call makes the run-level <code>riffer.cost</code> absent — costs sum with nil as absorbing, so Riffer reports no run total rather than a partial one that silently under-reports spend. The priced <code>chat</code> spans still each carry their own <code>riffer.cost</code>; sum those yourself if a partial is what you want.</p>
 
 <h2 id="message-content-capture">Message content capture</h2>
 

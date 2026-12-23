@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -289,7 +288,7 @@
   </tbody>
 </table>
 
-<p><code>project_id</code> and <code>location</code> accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. Setting <code>location</code> to <code>nil</code> restores <code>"global"</code>. Without a <code>project_id</code> (and no <code>client</code>), the first request raises <code>Riffer::ArgumentError</code>.</p>
+<p><code>project_id</code> and <code>location</code> accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. Setting <code>location</code> to <code>nil</code> restores <code>"global"</code>. Without a <code>project_id</code> here or in the <a href="/guides/configuration/#provider-constructor-arguments">constructor</a> (and no <code>client</code>), the first request raises <code>Riffer::ArgumentError</code>.</p>
 
 <h3 id="credentials">Credentials</h3>
 
@@ -359,27 +358,18 @@
 
 <h3 id="one-provider-per-location">One provider per location</h3>
 
-<p>To route different agents to different locations, register a provider subclass per location. Riffer constructs providers with no arguments, so the location lives on the class:</p>
+<p>To route different agents to different locations, register a provider subclass per location. An agent builds its provider with no arguments, so the subclass passes the location:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">GoogleCloudEurope</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">GoogleCloud</span>
-  <span class="kp">private</span>
-
-  <span class="c1"># Ignore config.google_cloud.client, so this class always uses its own location.</span>
-  <span class="k">def</span> <span class="nf">global_client</span> <span class="o">=</span> <span class="kp">nil</span>
-
-  <span class="k">def</span> <span class="nf">build_client</span>
-    <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">GoogleCloud</span><span class="o">::</span><span class="no">Client</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
-      <span class="ss">project_id: </span><span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">google_cloud</span><span class="p">.</span><span class="nf">project_id</span><span class="p">,</span>
-      <span class="ss">location: </span><span class="s1">'europe-west4'</span><span class="p">,</span>
-      <span class="ss">credentials: </span><span class="no">Riffer</span><span class="p">.</span><span class="nf">config</span><span class="p">.</span><span class="nf">google_cloud</span><span class="p">.</span><span class="nf">credentials</span>
-    <span class="p">)</span>
+  <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="o">**</span><span class="p">)</span>
+    <span class="k">super</span><span class="p">(</span><span class="o">**</span><span class="p">,</span> <span class="ss">location: </span><span class="s1">'europe-west4'</span><span class="p">)</span>
   <span class="k">end</span>
 <span class="k">end</span>
 
 <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">register</span><span class="p">(</span><span class="ss">:google_cloud_eu</span><span class="p">)</span> <span class="p">{</span> <span class="no">GoogleCloudEurope</span> <span class="p">}</span>
 </code></pre></div></div>
 
-<p>A subclass of <code>Riffer::Providers::AnthropicVertex</code> binds a location for Claude models the same way.</p>
+<p><code>project_id</code> and <code>credentials</code> still come from <code>config.google_cloud</code>, and <code>config.google_cloud.client</code> is ignored, so agents using this class always use its location. Only a <code>client:</code> passed to its constructor overrides that, because a client carries its own location. A subclass of <code>Riffer::Providers::AnthropicVertex</code> binds a location for Claude models the same way.</p>
 
 <p>Agents then pick the location by model prefix (<code>model 'google_cloud_eu/gemini-3.5-flash-lite'</code>). Register each subclass once, at boot, and return the same class from the block every time: riffer maps a provider class back to its registry key, and the <a href="/guides/catalog/">catalog</a> looks up pricing and reasoning entries under that key (<code>google_cloud_eu/gemini-3.5-flash-lite</code>).</p>
 

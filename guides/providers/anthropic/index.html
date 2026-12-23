@@ -21,9 +21,8 @@
           <a class="wordmark" href="/">riffer<span class="gem">◆</span></a>
           <div class="links">
             <a href="/guides/overview/">Guides</a>
-            <a href="/api/">API Reference</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.69.0</span>
+            <span class="version">v0.70.0</span>
           </div>
         </nav>
       </div>
@@ -231,7 +230,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>When <code>config.anthropic.api_key</code> is unset, the provider reads <code>ANTHROPIC_API_KEY</code>; with neither set it raises <code>Riffer::ArgumentError</code>. Set <code>config.anthropic.base_url</code> (or <code>ANTHROPIC_BASE_URL</code>) to send requests somewhere other than <code>https://api.anthropic.com</code>, such as a gateway or proxy.</p>
+<p>When <code>config.anthropic.api_key</code> is unset, the provider reads <code>ANTHROPIC_API_KEY</code>; with neither set, and no <code>api_key:</code> passed to the <a href="/guides/configuration/#provider-constructor-arguments">constructor</a>, it raises <code>Riffer::ArgumentError</code>. Set <code>config.anthropic.base_url</code> (or <code>ANTHROPIC_BASE_URL</code>) to send requests somewhere other than <code>https://api.anthropic.com</code>, such as a gateway or proxy.</p>
 
 <p>Riffer reads no other <code>ANTHROPIC_*</code> variables. The anthropic gem also read <code>ANTHROPIC_AUTH_TOKEN</code> and <code>ANTHROPIC_CUSTOM_HEADERS</code>; riffer does not. The key is already sent as <code>Authorization: Bearer</code>, and custom headers go in the client’s <code>headers:</code> (see <a href="#http-client">HTTP Client</a>).</p>
 
