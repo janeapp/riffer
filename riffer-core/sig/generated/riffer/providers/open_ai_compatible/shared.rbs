@@ -11,6 +11,9 @@ module Riffer::Providers::OpenAICompatible::Shared : Riffer::Providers::Base
   # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params: (String _user_id) -> Hash[Symbol, untyped]
 
+  # @rbs return: singleton(Riffer::Providers::OpenAI::Client)
+  def client_class: () -> singleton(Riffer::Providers::OpenAI::Client)
+
   # @rbs params: Hash[Symbol, untyped]
   # @rbs stream: bool
   # @rbs return: Hash[Symbol, untyped]

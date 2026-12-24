@@ -218,7 +218,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream do
     event = { type: "error", error: { type: "overloaded_error", message: "Overloaded" } }
     error = expect { stream.handle(event, []) }.must_raise Riffer::APIError
 
-    expect(error.message).must_equal "Anthropic stream error (overloaded_error): Overloaded"
+    expect(error.message).must_equal "Messages stream error (overloaded_error): Overloaded"
     expect([error.status, error.body]).must_equal [nil, event.to_json]
   end
 

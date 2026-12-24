@@ -18,20 +18,13 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # @rbs return: String
   def self.semconv_provider_name: () -> String
 
-  # @rbs api_key: String?
-  # @rbs base_url: String?
-  # @rbs client: untyped
-  # @rbs catalog: Riffer::Catalog?
-  # @rbs return: void
-  def initialize: (?api_key: String?, ?base_url: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
-
   # @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
   def file_delivery: (Riffer::Messages::User::FilePart _file) -> Symbol
 
   private
 
-  # @rbs return: Riffer::Config::Gemini
-  def config_section: () -> Riffer::Config::Gemini
+  # @rbs return: Riffer::Config::Provider
+  def config_section: () -> Riffer::Config::Provider
 
   # @rbs return: untyped
   def build_client: () -> untyped

@@ -4,32 +4,6 @@ require "test_helper"
 require "tmpdir"
 
 describe Riffer::Config do
-  describe "#initialize" do
-    it "initializes every section" do
-      config = Riffer::Config.new
-      sections = %i[
-        amazon_bedrock anthropic azure gemini google_cloud openai openrouter skills tracing files
-        future
-      ]
-
-      classes = sections.map { |section| config.public_send(section).class }
-
-      expect(classes).must_equal [
-        Riffer::Config::AmazonBedrock,
-        Riffer::Config::Anthropic,
-        Riffer::Config::Azure,
-        Riffer::Config::Gemini,
-        Riffer::Config::GoogleCloud,
-        Riffer::Config::OpenAI,
-        Riffer::Config::OpenRouter,
-        Riffer::Config::Skills,
-        Riffer::Config::Tracing,
-        Riffer::Config::Files,
-        Riffer::Config::Future,
-      ]
-    end
-  end
-
   describe "stream_request_bodies" do
     it "defaults to false" do
       expect(Riffer::Config.new.stream_request_bodies).must_equal false

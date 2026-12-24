@@ -8,11 +8,11 @@ class Riffer::Config
 
   attr_reader :amazon_bedrock #: Riffer::Config::AmazonBedrock # @dynamic amazon_bedrock
 
-  attr_reader :anthropic #: Riffer::Config::Anthropic # @dynamic anthropic
+  attr_reader :anthropic #: Riffer::Config::Provider # @dynamic anthropic
 
   attr_reader :azure #: Riffer::Config::Azure # @dynamic azure
 
-  attr_reader :gemini #: Riffer::Config::Gemini # @dynamic gemini
+  attr_reader :gemini #: Riffer::Config::Provider # @dynamic gemini
 
   attr_reader :google_cloud #: Riffer::Config::GoogleCloud # @dynamic google_cloud
 
@@ -114,9 +114,9 @@ class Riffer::Config
   # @rbs return: void
   def initialize
     @amazon_bedrock = AmazonBedrock.new
-    @anthropic = Anthropic.new
+    @anthropic = Provider.new
     @azure = Azure.new
-    @gemini = Gemini.new
+    @gemini = Provider.new
     @google_cloud = GoogleCloud.new
     @openai = OpenAI.new
     @openrouter = OpenRouter.new

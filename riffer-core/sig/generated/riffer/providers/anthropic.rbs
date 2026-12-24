@@ -4,20 +4,13 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
   # @rbs return: String
   def self.semconv_provider_name: () -> String
 
-  # @rbs api_key: String?
-  # @rbs base_url: String?
-  # @rbs client: untyped
-  # @rbs catalog: Riffer::Catalog?
-  # @rbs return: void
-  def initialize: (?api_key: String?, ?base_url: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
-
   private
 
   # @rbs return: untyped
   def client: () -> untyped
 
-  # @rbs return: Riffer::Config::Anthropic
-  def config_section: () -> Riffer::Config::Anthropic
+  # @rbs return: Riffer::Config::Provider
+  def config_section: () -> Riffer::Config::Provider
 
   # @rbs return: Riffer::Providers::Anthropic::Client
   def build_client: () -> Riffer::Providers::Anthropic::Client

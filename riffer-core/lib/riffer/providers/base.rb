@@ -28,12 +28,15 @@ class Riffer::Providers::Base
     @semconv_provider_name ||= Riffer::Helpers::Identifier.derive(class_name.split("::").last)
   end
 
+  # @rbs api_key: String?
+  # @rbs base_url: String?
   # @rbs client: untyped
   # @rbs catalog: Riffer::Catalog?
   # @rbs return: void
-  def initialize(client: nil, catalog: nil)
+  def initialize(api_key: nil, base_url: nil, client: nil, catalog: nil)
     @constructor_client = client
     @constructor_catalog = catalog
+    @constructor_settings = string_settings(api_key: api_key, base_url: base_url)
   end
 
   # Subclasses hold credentials in ivars, which the default inspect would print.
@@ -181,9 +184,15 @@ class Riffer::Providers::Base
     config_section&.client if constructor_settings.empty?
   end
 
+  # @rbs return: Symbol?
+  def config_key
+    nil
+  end
+
   # @rbs return: untyped
   def config_section
-    nil
+    key = config_key
+    Riffer.config.public_send(key) if key
   end
 
   # @rbs return: Hash[Symbol, untyped]
@@ -201,7 +210,7 @@ class Riffer::Providers::Base
   # @rbs env: String?
   # @rbs return: untyped
   def resolve_setting(name, env: nil)
-    constructor_settings[name] || config_section.public_send(name) || (env && ENV.fetch(env, nil))
+    constructor_settings[name] || config_section&.public_send(name) || (env && ENV.fetch(env, nil))
   end
 
   # @rbs return: Riffer::Catalog
@@ -209,9 +218,43 @@ class Riffer::Providers::Base
     @constructor_catalog || Riffer.config.catalog
   end
 
+  # @rbs return: String
+  def label
+    raise NotImplementedError, "Subclasses must implement #build_client, or #label"
+  end
+
+  # @rbs return: String
+  def default_base_url
+    raise NotImplementedError, "Subclasses must implement #build_client, or #default_base_url"
+  end
+
+  # @rbs return: untyped
+  def client_class
+    raise NotImplementedError, "Subclasses must implement #build_client, or #client_class"
+  end
+
+  # @rbs return: String?
+  def api_key_env
+    key = config_key
+    "#{key.upcase}_API_KEY" if key
+  end
+
+  # @rbs return: Array[String]
+  def api_key_sources
+    [
+      "pass api_key:",
+      ("set config.#{config_key}.api_key" if config_key),
+      ("set #{api_key_env}" if api_key_env),
+    ].compact
+  end
+
   # @rbs return: untyped
   def build_client
-    raise NotImplementedError, "Subclasses must implement #build_client"
+    api_key = resolve_setting(:api_key, env: api_key_env)
+    raise Riffer::ArgumentError, "#{label} requires an API key: #{api_key_sources.join(', or ')}" unless api_key
+
+    base_url = resolve_setting(:base_url) || default_base_url
+    client_class.new(api_key: api_key, base_url: base_url, label: label)
   end
 
   # @rbs messages: Array[Riffer::Messages::Base]

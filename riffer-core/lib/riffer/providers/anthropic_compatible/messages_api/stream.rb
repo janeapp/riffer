@@ -80,7 +80,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   #
   # @rbs return: Hash[Symbol, untyped]
   def finish!
-    raise Riffer::IncompleteStreamError, "Anthropic stream ended without a message_stop event" unless @completed
+    raise Riffer::IncompleteStreamError, "Messages stream ended without a message_stop event" unless @completed
 
     @message
   end
@@ -192,7 +192,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   # @rbs return: void
   def raise_stream_error(event)
     error = event[:error] || {}
-    raise Riffer::APIError.new("Anthropic stream error (#{error[:type]}): #{error[:message]}", body: event.to_json)
+    raise Riffer::APIError.new("Messages stream error (#{error[:type]}): #{error[:message]}", body: event.to_json)
   end
 
   # A response cut off by max_tokens can end a block mid-input, leaving JSON

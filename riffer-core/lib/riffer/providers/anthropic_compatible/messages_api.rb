@@ -46,6 +46,11 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   private
 
+  # @rbs return: singleton(Riffer::Providers::Anthropic::Client)
+  def client_class
+    Riffer::Providers::Anthropic::Client
+  end
+
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]
   def default_reasoning_options(level)

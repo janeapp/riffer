@@ -191,7 +191,7 @@ For a service that speaks the Anthropic Messages API, subclass `Riffer::Provider
 
 Requests send `max_tokens: 16000` unless the caller sets it. Set it explicitly for a model with a lower output limit.
 
-An endpoint that takes a bearer key can use `Riffer::Providers::Anthropic::Client` with its own `base_url`. For other auth, subclass `Riffer::HTTP::Client`:
+An endpoint that takes a bearer key can use `Riffer::Providers::Anthropic::Client` with its own `base_url`, and a `label` so its errors name the vendor. For other auth, subclass `Riffer::HTTP::Client`:
 
 ```ruby
 class AcmeClaude < Riffer::Providers::AnthropicCompatible::MessagesAPI

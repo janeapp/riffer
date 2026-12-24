@@ -16,6 +16,11 @@ module Riffer::Providers::OpenAICompatible::Shared
     {}
   end
 
+  # @rbs return: singleton(Riffer::Providers::OpenAI::Client)
+  def client_class
+    Riffer::Providers::OpenAI::Client
+  end
+
   # @rbs params: Hash[Symbol, untyped]
   # @rbs stream: bool
   # @rbs return: Hash[Symbol, untyped]
