@@ -168,7 +168,7 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
       it "replays #{field} unchanged under the same field" do
         reasoning = [reasoning_part(" Think\n", format: "acme-v1:#{field}")]
 
-        expect(convert(vendor, reasoning)).must_equal(role: "assistant", content: "Hello", field => " Think\n")
+        expect(convert(vendor, reasoning)).must_equal({ role: "assistant", content: "Hello", field => " Think\n" })
       end
     end
 
@@ -203,7 +203,7 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     it "never replays another vendor's reasoning" do
       reasoning = [reasoning_part("Think", format: "other-v1:reasoning"), reasoning_part("Think")]
 
-      expect(convert(vendor, reasoning)).must_equal(role: "assistant", content: "Hello")
+      expect(convert(vendor, reasoning)).must_equal({ role: "assistant", content: "Hello" })
     end
 
     it "captures but never replays reasoning without a reasoning format" do
@@ -212,7 +212,7 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
       turn = provider.generate_text(prompt: "Hi", model: "vendor-model")
 
       expect(turn.reasoning).must_equal [reasoning_part("Think")]
-      expect(convert(provider, turn.reasoning)).must_equal(role: "assistant", content: "Hello")
+      expect(convert(provider, turn.reasoning)).must_equal({ role: "assistant", content: "Hello" })
     end
   end
 
