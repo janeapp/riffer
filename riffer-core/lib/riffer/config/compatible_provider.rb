@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-class Riffer::Config::CompatibleVendor
+class Riffer::Config::CompatibleProvider
   attr_reader :api_key #: String? # @dynamic api_key
 
   attr_reader :base_url #: String? # @dynamic base_url

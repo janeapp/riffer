@@ -2,7 +2,7 @@
 # rbs_inline: enabled
 
 # @rbs module-self Riffer::Providers::Base
-module Riffer::Providers::CompatibleVendor
+module Riffer::Providers::CompatibleProvider
   # @rbs @constructor_settings: Hash[Symbol, untyped]?
 
   # @rbs api_key: String?
@@ -17,16 +17,16 @@ module Riffer::Providers::CompatibleVendor
 
   private
 
-  # Both the model prefix and the name of the vendor's config section.
+  # Both the model prefix and the name of the provider's config section.
   #
   # @rbs return: Symbol
-  def vendor_key
-    raise NotImplementedError, "Subclasses must implement #vendor_key"
+  def provider_key
+    raise NotImplementedError, "Subclasses must implement #provider_key"
   end
 
   # @rbs return: String
-  def vendor_name
-    raise NotImplementedError, "Subclasses must implement #vendor_name"
+  def label
+    raise NotImplementedError, "Subclasses must implement #label"
   end
 
   # @rbs return: String
@@ -36,12 +36,12 @@ module Riffer::Providers::CompatibleVendor
 
   # @rbs return: String
   def api_key_env
-    "#{vendor_key.upcase}_API_KEY"
+    "#{provider_key.upcase}_API_KEY"
   end
 
-  # @rbs return: Riffer::Config::CompatibleVendor
+  # @rbs return: Riffer::Config::CompatibleProvider
   def config_section
-    Riffer.config.public_send(vendor_key)
+    Riffer.config.public_send(provider_key)
   end
 
   # @rbs return: Riffer::Providers::OpenAI::Client | Riffer::Providers::Anthropic::Client
@@ -49,11 +49,11 @@ module Riffer::Providers::CompatibleVendor
     api_key = resolve_setting(:api_key, env: api_key_env)
     unless api_key
       raise Riffer::ArgumentError,
-            "#{vendor_name} requires an API key: pass api_key:, or set config.#{vendor_key}.api_key or #{api_key_env}"
+            "#{label} requires an API key: pass api_key:, or set config.#{provider_key}.api_key or #{api_key_env}"
     end
 
     base_url = resolve_setting(:base_url) || default_base_url
-    client_class.new(api_key: api_key, base_url: base_url, label: vendor_name)
+    client_class.new(api_key: api_key, base_url: base_url, label: label)
   end
 
   # @rbs return: singleton(Riffer::Providers::OpenAI::Client) | singleton(Riffer::Providers::Anthropic::Client)
@@ -67,6 +67,6 @@ module Riffer::Providers::CompatibleVendor
 
   # @rbs return: String
   def reasoning_format
-    "#{vendor_key}-v1"
+    "#{provider_key}-v1"
   end
 end

@@ -1,6 +1,6 @@
-# Generated from lib/riffer/config/compatible_vendor.rb with RBS::Inline
+# Generated from lib/riffer/config/compatible_provider.rb with RBS::Inline
 
-class Riffer::Config::CompatibleVendor
+class Riffer::Config::CompatibleProvider
   attr_reader api_key: String?
 
   attr_reader base_url: String?

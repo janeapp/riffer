@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-describe Riffer::Providers::CompatibleVendor do
+describe Riffer::Providers::CompatibleProvider do
   sse = ->(events) { events.map { |event| "event: #{event[:type]}\ndata: #{event.to_json}\n\n" }.join }
 
   apis = {
@@ -70,13 +70,13 @@ describe Riffer::Providers::CompatibleVendor do
     example_messages: Riffer::Providers::AnthropicCompatible::MessagesAPI,
   }.to_h do |key, base|
     provider_class = Class.new(base) do
-      include Riffer::Providers::CompatibleVendor
+      include Riffer::Providers::CompatibleProvider
 
       private
 
-      define_method(:vendor_key) { key }
+      define_method(:provider_key) { key }
 
-      def vendor_name = "Example"
+      def label = "Example"
 
       def default_base_url = "https://llm.example.test/api"
     end
@@ -84,12 +84,12 @@ describe Riffer::Providers::CompatibleVendor do
   end
 
   built_in = Riffer::Providers::Repository::REPO.transform_values(&:call).select do |_key, provider_class|
-    provider_class.include?(Riffer::Providers::CompatibleVendor)
+    provider_class.include?(Riffer::Providers::CompatibleProvider)
   end
 
   before do
     examples.each do |key, provider_class|
-      section = Riffer::Config::CompatibleVendor.new
+      section = Riffer::Config::CompatibleProvider.new
       Riffer.config.define_singleton_method(key) { section }
       Riffer::Providers::Repository.register(key) { provider_class }
     end
@@ -105,7 +105,7 @@ describe Riffer::Providers::CompatibleVendor do
 
     describe "#{key} provider" do
       let(:config) { Riffer.config.public_send(key) }
-      let(:vendor_name) { provider_class.new.send(:vendor_name) }
+      let(:label) { provider_class.new.send(:label) }
       let(:api_key_env) { provider_class.new.send(:api_key_env) }
       let(:url) { "#{provider_class.new.send(:default_base_url)}/#{api[:path]}" }
       let(:agent) { Class.new(Riffer::Agent) { model "#{key}/vendor-model" }.new }
@@ -174,37 +174,37 @@ describe Riffer::Providers::CompatibleVendor do
         expect(provider_class.new.send(:client)).must_be_same_as config.client
       end
 
-      it "names its own settings when it has no API key, whatever other vendors' keys are set" do
+      it "names its own settings when it has no API key, whatever other providers' keys are set" do
         with_env(api_key_env => nil, "OPENAI_API_KEY" => "openai_key", "ANTHROPIC_API_KEY" => "anthropic_key") do
           error = expect { agent.generate("Hi") }.must_raise Riffer::ArgumentError
 
           expect(error.message).must_equal(
-            "#{vendor_name} requires an API key: pass api_key:, or set config.#{key}.api_key or #{api_key_env}",
+            "#{label} requires an API key: pass api_key:, or set config.#{key}.api_key or #{api_key_env}",
           )
         end
       end
 
-      it "names the vendor in API errors" do
+      it "names the provider in API errors" do
         config.api_key = "config_key"
         stub_request(:post, url).to_return(status: 401, body: '{"error":{"message":"Invalid key"}}')
         error = expect { agent.generate("Hi") }.must_raise Riffer::APIError
 
-        expect(error.message).must_equal "#{vendor_name} API error (401): Invalid key"
+        expect(error.message).must_equal "#{label} API error (401): Invalid key"
       end
     end
   end
 
-  it "tags reasoning as the vendor's own" do
+  it "tags reasoning as the provider's own" do
     item = { type: "reasoning", id: "rs_1", summary: [], encrypted_content: "enc" }
     parts = examples[:example_responses].new.send(:build_reasoning_parts, item)
 
     expect(parts.map(&:format)).must_equal ["example_responses-v1"]
   end
 
-  %i[vendor_key vendor_name default_base_url].each do |hook|
+  %i[provider_key label default_base_url].each do |hook|
     it "requires a provider to define ##{hook}" do
       bare = Class.new(Riffer::Providers::OpenAICompatible::ChatCompletionsAPI) do
-        include Riffer::Providers::CompatibleVendor
+        include Riffer::Providers::CompatibleProvider
       end
 
       expect { bare.new.send(hook) }.must_raise NotImplementedError
