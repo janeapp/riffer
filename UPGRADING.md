@@ -2,6 +2,20 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.72.0
+
+### HTTP client bodies need braces
+
+This only affects you if you call `post` or `post_stream` on one of riffer's HTTP clients yourself. Both now take an `on_response_headers:` keyword, so Ruby no longer turns `key: value` pairs into the body, and a call without braces raises `ArgumentError`. Put braces around the body:
+
+```ruby
+# Before
+client.post("v1/messages", model: "claude-haiku-4-5", messages: messages)
+
+# After
+client.post("v1/messages", { model: "claude-haiku-4-5", messages: messages })
+```
+
 ## 0.71.0
 
 ### Deprecated provider APIs are removed
