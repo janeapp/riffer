@@ -567,9 +567,9 @@ It runs once for each HTTP response, and header lookups are case-insensitive. Af
 | A stream fails partway                  | The same event, emitted before the failure                                        |
 | `generate_text` fails                   | Nowhere, as there is no message. Read [`APIError#headers`][errors] instead.       |
 
-When a hook and `extract_provider_metadata` return the same key, `extract_provider_metadata` wins. The hook doesn't run if a stream's connection drops before the first byte of the body arrives. What it returns is saved with the history, so don't return sensitive headers.
+When the hook and `extract_provider_metadata` return the same key, `extract_provider_metadata` wins. The hook doesn't run if a stream's connection drops before the first byte of the body arrives. What it returns is saved with the history, so don't return sensitive headers.
 
-Every built-in provider that calls a model API supports the hook, except [Amazon Bedrock](AMAZON_BEDROCK.md#response-headers). A custom client's method has to name the [`on_response_headers:` keyword](GEMINI.md#configuration), or the hook doesn't run. A wrapper that forwards with `...`, `**options` or `SimpleDelegator` doesn't name it.
+Every built-in provider that calls a model API supports the hook, except [Amazon Bedrock](AMAZON_BEDROCK.md#response-headers). If you replaced Riffer's HTTP client, see [Your own HTTP client](#your-own-http-client).
 
 In a provider you write from `Riffer::Providers::Base`, `execute_generate` and `execute_stream` receive a block. Call it with each response's headers, before yielding any stream event:
 
@@ -580,6 +580,28 @@ def execute_generate(params, request:)
   response
 end
 ```
+
+#### Your own HTTP client
+
+The HTTP client is what receives the headers, so a client you write has to pass them on. Riffer gives it a callable as `on_response_headers:`. Call it once per request with the response headers, before yielding the first chunk and before raising `Riffer::APIError`. A client that wraps one of Riffer's only has to forward it:
+
+```ruby
+class InstrumentedClient
+  def initialize(client)
+    @client = client
+  end
+
+  def post(path, body, on_response_headers: nil)
+    @client.post(path, body, on_response_headers: on_response_headers)
+  end
+
+  def post_stream(path, body, on_response_headers: nil, &block)
+    @client.post_stream(path, body, on_response_headers: on_response_headers, &block)
+  end
+end
+```
+
+Write the keyword out in both methods, as above. Riffer passes it only to a method that names it, so one that takes `...` or `**options`, or a `SimpleDelegator`, still works but the hook doesn't run.
 
 [errors]: ../CONFIGURATION.md#errors
 
