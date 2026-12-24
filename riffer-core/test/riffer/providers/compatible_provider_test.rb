@@ -98,15 +98,49 @@ describe "compatible providers" do
     reset_riffer_config!
   end
 
-  { **examples, **built_in }.each do |key, provider_class|
+  shared_setup = { **examples, **built_in }.to_h do |key, provider_class|
+    provider = provider_class.new
+    label = provider.send(:label)
+    api_key_env = provider.send(:api_key_env)
+    settings = {
+      provider_class: provider_class,
+      label: label,
+      api_key_env: api_key_env,
+      base_url: provider.send(:default_base_url),
+      base_url_setting: :base_url,
+      required_config: {},
+      missing_key_error: "#{label} requires an API key: pass api_key:, or set config.#{key}.api_key, " \
+                         "or set #{api_key_env}",
+    }
+    [key, settings]
+  end
+
+  azure_endpoint = "https://acme.openai.azure.com/openai/v1"
+  azure = {
+    provider_class: Riffer::Providers::Azure,
+    label: "Azure",
+    api_key_env: "AZURE_OPENAI_API_KEY",
+    base_url: azure_endpoint,
+    base_url_setting: :endpoint,
+    required_config: { endpoint: azure_endpoint },
+    missing_key_error: "Azure requires an API key and endpoint: pass api_key: and endpoint:, or set " \
+                       "config.azure.api_key and config.azure.endpoint, or AZURE_OPENAI_API_KEY and " \
+                       "AZURE_OPENAI_ENDPOINT",
+  }
+
+  { **shared_setup, azure: azure }.each do |key, settings|
+    provider_class, label, api_key_env, base_url_setting =
+      settings.values_at(:provider_class, :label, :api_key_env, :base_url_setting)
     api = apis.find { |base, _| provider_class < base }.last
+    url = "#{settings[:base_url]}/#{api[:path]}"
 
     describe "#{key} provider" do
       let(:config) { Riffer.config.public_send(key) }
-      let(:label) { provider_class.new.send(:label) }
-      let(:api_key_env) { provider_class.new.send(:api_key_env) }
-      let(:url) { "#{provider_class.new.send(:default_base_url)}/#{api[:path]}" }
       let(:agent) { Class.new(Riffer::Agent) { model "#{key}/vendor-model" }.new }
+
+      before do
+        settings[:required_config].each { |name, value| config.public_send(:"#{name}=", value) }
+      end
 
       def stub_api(url, body, api_key: "config_key")
         stub_request(:post, url).
@@ -148,9 +182,9 @@ describe "compatible providers" do
         with_env(api_key_env => "env_key") { expect(agent.generate("Hi").content).must_equal "Hello" }
       end
 
-      it "sends requests to a configured base_url" do
+      it "sends requests to a configured #{base_url_setting}" do
         config.api_key = "config_key"
-        config.base_url = "https://eu.example.test"
+        config.public_send(:"#{base_url_setting}=", "https://eu.example.test")
         stub_api("https://eu.example.test/#{api[:path]}", api[:text])
 
         expect(agent.generate("Hi").content).must_equal "Hello"
@@ -158,10 +192,10 @@ describe "compatible providers" do
 
       it "uses constructor settings over configured ones" do
         config.api_key = "config_key"
-        config.base_url = "https://eu.example.test"
+        config.public_send(:"#{base_url_setting}=", "https://eu.example.test")
         config.client = Object.new
         stub_api("https://own.example.test/#{api[:path]}", api[:text], api_key: "own_key")
-        provider = provider_class.new(api_key: "own_key", base_url: "https://own.example.test")
+        provider = provider_class.new(api_key: "own_key", base_url_setting => "https://own.example.test")
 
         expect(provider.generate_text(prompt: "Hi", model: "vendor-model").content).must_equal "Hello"
       end
@@ -176,9 +210,7 @@ describe "compatible providers" do
         with_env(api_key_env => nil, "OPENAI_API_KEY" => "openai_key", "ANTHROPIC_API_KEY" => "anthropic_key") do
           error = expect { agent.generate("Hi") }.must_raise Riffer::ArgumentError
 
-          expect(error.message).must_equal(
-            "#{label} requires an API key: pass api_key:, or set config.#{key}.api_key, or set #{api_key_env}",
-          )
+          expect(error.message).must_equal settings[:missing_key_error]
         end
       end
 

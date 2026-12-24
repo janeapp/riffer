@@ -52,8 +52,6 @@ VCR.configure do |config|
   config.filter_sensitive_data("<ANTHROPIC_API_KEY>") { ENV.fetch("ANTHROPIC_API_KEY", "test_api_key") }
   config.filter_sensitive_data("<AWS_BEDROCK_API_TOKEN>") { ENV.fetch("AWS_BEDROCK_API_TOKEN", "test_api_token") }
   config.filter_sensitive_data("<OPENAI_API_KEY>") { ENV.fetch("OPENAI_API_KEY", "test_api_key") }
-  config.filter_sensitive_data("<AZURE_OPENAI_API_KEY>") { ENV.fetch("AZURE_OPENAI_API_KEY", "test_api_key") }
-  config.filter_sensitive_data("<AZURE_OPENAI_ENDPOINT>") { ENV.fetch("AZURE_OPENAI_ENDPOINT", "https://test.openai.azure.com/") }
   config.filter_sensitive_data("<GEMINI_API_KEY>") { ENV.fetch("GEMINI_API_KEY", "test_api_key") }
   config.filter_sensitive_data("<GOOGLE_CLOUD_ACCESS_TOKEN>") do
     ENV.fetch("GOOGLE_CLOUD_ACCESS_TOKEN", "test_access_token")
@@ -66,8 +64,6 @@ VCR.configure do |config|
     # Replay matches on method, URI and body only, so no recording needs them.
     interaction.request.headers.delete("Authorization")
     interaction.request.headers.delete("X-Amz-Security-Token")
-    # Azure puts the resource name in Host; the URI already carries it as a placeholder.
-    interaction.request.headers.delete("Host")
     interaction.request.headers.reject! { |name, _| name.match?(ACCOUNT_HEADERS) }
     interaction.response.headers.reject! { |name, _| name.match?(ACCOUNT_HEADERS) }
     # OpenRouter error bodies name the recording account.
