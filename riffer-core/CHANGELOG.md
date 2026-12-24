@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.71.0](https://github.com/janeapp/riffer/compare/riffer/v0.70.0...riffer/v0.71.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **providers:** Riffer::Providers::AzureOpenAI, config.azure_openai, the azure_openai/ model prefix and catalog ids, the global_client provider hook, provider hooks that don't take the request, and config.future.openai_http_client and openrouter_http_client are removed. Agents saved with an azure_openai/ model no longer load until the model is rewritten to azure/. See UPGRADING.md.
+
+### Features
+
+* **agent:** set a provider per agent ([#720](https://github.com/janeapp/riffer/issues/720)) ([f92a87f](https://github.com/janeapp/riffer/commit/f92a87fab67029a5f005d1b5184fad3d9ab8ad6c)), refs [#697](https://github.com/janeapp/riffer/issues/697)
+* **providers:** remove the deprecated provider APIs ([#719](https://github.com/janeapp/riffer/issues/719)) ([7834a86](https://github.com/janeapp/riffer/commit/7834a8624625407c179fde6f8202866b78eea07e))
+
 ## [0.70.0](https://github.com/janeapp/riffer/compare/riffer/v0.69.0...riffer/v0.70.0) (2026-12-23)
 
 
