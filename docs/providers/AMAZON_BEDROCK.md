@@ -249,7 +249,7 @@ puts response.content
 
 ## Response Headers
 
-The [`provider_metadata_from_headers`](CUSTOM_PROVIDERS.md#from-response-headers) hook doesn't run for Bedrock. For `generate_text`, a subclass can read the headers from the SDK response:
+Bedrock uses the AWS SDK rather than riffer's HTTP client, so the client's [`provider_metadata`](CUSTOM_PROVIDERS.md#from-response-headers) hook doesn't apply. For `generate_text`, a subclass can read the headers from the SDK response:
 
 ```ruby
 class MyBedrock < Riffer::Providers::AmazonBedrock

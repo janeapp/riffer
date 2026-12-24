@@ -9,6 +9,9 @@ class Riffer::HTTP::Client
 
   DEFAULT_READ_TIMEOUT: Integer
 
+  # Sits among the API's own fields in a response, so the name has to be one no API uses.
+  PROVIDER_METADATA_KEY: Symbol
+
   # +headers+ are sent on every request and win over the subclass's auth and
   # version headers, as do headers set on the +connection+.
   #
@@ -22,15 +25,14 @@ class Riffer::HTTP::Client
   # @rbs return: String
   def inspect: () -> String
 
-  # Raises Riffer::APIError on a non-success status, otherwise yields the response headers.
+  # Raises Riffer::APIError on a non-success status.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
-  # @rbs &: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def post: (String path, Hash[Symbol, untyped] body) ?{ (Hash[String, String]) -> void } -> Hash[Symbol, untyped]
+  def post: (String path, Hash[Symbol, untyped] body) -> Hash[Symbol, untyped]
 
-  # Yields the response headers with the first chunk, and nil with the rest.
+  # Yields the provider metadata with the first chunk, and nil with the rest.
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
   #
   # @rbs path: String
@@ -40,6 +42,12 @@ class Riffer::HTTP::Client
   def post_stream: (String path, Hash[Symbol, untyped] body) { (String, Hash[String, String]?) -> void } -> void
 
   private
+
+  # Override to put values from a successful response's headers on the assistant
+  # message, where they are saved with the history.
+  #
+  # @rbs (Hash[String, String] _headers) -> Hash[String, String]
+  def provider_metadata: (Hash[String, String] _headers) -> Hash[String, String]
 
   # @rbs path: String
   # @rbs return: String

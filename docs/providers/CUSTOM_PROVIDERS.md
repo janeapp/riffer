@@ -362,7 +362,7 @@ The request and response hooks of the three compatible bases are [public API](..
 - `OpenAICompatible::ResponsesAPI`: `responses_path`, `request_body`, `reasoning_format` and the hooks in [its table](#responses-api).
 - `OpenAICompatible::ChatCompletionsAPI`: `chat_completions_path`, `request_body` and the hooks in [its table](#chat-completions-api).
 
-[`unsupported_options` and `file_delivery`](#unsupported-options) work on all three. The hooks every provider has, documented on the rest of this page, apply as well, such as [`extract_provider_metadata`](#provider-metadata), [`provider_metadata_from_headers`](#from-response-headers) and [`default_reasoning_options`](#reasoning-level). Everything else in a base is internal, even though a subclass can reach it.
+[`unsupported_options` and `file_delivery`](#unsupported-options) work on all three. The hooks every provider has, documented on the rest of this page, apply as well, such as [`extract_provider_metadata`](#provider-metadata) and [`default_reasoning_options`](#reasoning-level). Everything else in a base is internal, even though a subclass can reach it.
 
 ## Tool Support
 
@@ -514,7 +514,7 @@ def extract_provider_metadata(response, params, request:)
 end
 ```
 
-A stream has no single response to read it from, so riffer doesn't call `extract_provider_metadata` when streaming. Call `yield_provider_metadata` from `execute_stream` instead. It emits a `ProviderMetadataDone` event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.
+A stream has no single response to read it from, so riffer doesn't call the hook when streaming. Call `yield_provider_metadata` from `execute_stream` instead. It emits a `ProviderMetadataDone` event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.
 
 For example, a subclass of a built-in adapter that picks the upstream from the request can report it on both paths, letting the parent do the rest. `upstream_for` stands for your own code:
 
@@ -545,19 +545,26 @@ end
 
 ### From Response Headers
 
-`provider_metadata_from_headers` is the optional hook for values a response reports in its HTTP headers, such as which upstream a gateway used. The base class returns `{}`.
+A response can also report these values in its HTTP headers, such as which upstream a gateway used. The HTTP client is what sees the headers, so the hook for them is on the client: override `provider_metadata`, and give the provider your client.
 
 ```ruby
-class ProxiedAnthropic < Riffer::Providers::Anthropic
+class GatewayClient < Riffer::Providers::Anthropic::Client
   private
 
-  def provider_metadata_from_headers(headers, request:)
+  def provider_metadata(headers)
     {"upstream" => headers["x-upstream"]}.compact
   end
 end
+
+Riffer.configure do |config|
+  config.anthropic.client = GatewayClient.new(
+    api_key: ENV["GATEWAY_API_KEY"],
+    base_url: "https://gateway.example.com"
+  )
+end
 ```
 
-It runs once for each successful HTTP response, and header lookups are case-insensitive. A paused Anthropic turn takes several responses, and a later value wins on a shared key.
+It works on any client built on `Riffer::HTTP::Client`, so for every built-in provider that calls a model API except [Amazon Bedrock](AMAZON_BEDROCK.md#response-headers). Riffer calls it once for each successful HTTP response, and header lookups are case-insensitive. A paused Anthropic turn takes several responses, and a later value wins on a shared key.
 
 | Call                   | Where the value goes                                                              |
 | ---------------------- | --------------------------------------------------------------------------------- |
@@ -566,45 +573,9 @@ It runs once for each successful HTTP response, and header lookups are case-inse
 | A stream fails partway | The same event, emitted before the failure                                        |
 | A non-success status   | Nowhere, as the hook doesn't run. Read [`APIError#headers`][errors] instead.      |
 
-When the hook and `extract_provider_metadata` return the same key, `extract_provider_metadata` wins. A stream passes its headers on with the first part of the body, so the hook doesn't run for a stream that ends before sending any. What it returns is saved with the history, so don't return sensitive headers.
+When the client and `extract_provider_metadata` report the same key, `extract_provider_metadata` wins. A stream passes the values on with the first part of the body, so they are missing when a stream ends before sending any. They are also missing when one fails partway on a Faraday adapter that doesn't pass the response to its streaming callback, such as `httpx` or `typhoeus`, because riffer then holds the body until the response is complete. What the hook returns is saved with the history, so don't return sensitive headers.
 
-Every built-in provider that calls a model API supports the hook, except [Amazon Bedrock](AMAZON_BEDROCK.md#response-headers). If you replaced Riffer's HTTP client, see [Your own HTTP client](#your-own-http-client).
-
-In a provider you write from `Riffer::Providers::Base`, yield the headers from `execute_generate`, and pass them to `yield_header_metadata` in `execute_stream` before emitting any other event:
-
-```ruby
-def execute_generate(params, request:)
-  response = client.generate(**params)
-  yield response.headers
-  response
-end
-
-def execute_stream(params, yielder, request:)
-  stream = client.stream(**params)
-  yield_header_metadata(yielder, stream.headers, request: request)
-  # ...
-end
-```
-
-#### Your own HTTP client
-
-The HTTP client is what receives the headers, so a client you write has to pass them on. Yield them from `post`, and as a second value with the first chunk from `post_stream`. A client that doesn't still works, but the hook doesn't run. A client that wraps one of Riffer's only has to forward the block:
-
-```ruby
-class InstrumentedClient
-  def initialize(client)
-    @client = client
-  end
-
-  def post(path, body, &block)
-    @client.post(path, body, &block)
-  end
-
-  def post_stream(path, body, &block)
-    @client.post_stream(path, body, &block)
-  end
-end
-```
+A client that isn't built on `Riffer::HTTP::Client` can report values too. Add them to the hash `post` returns under `:riffer_provider_metadata`, and yield them from `post_stream` as a second value with the first chunk.
 
 [errors]: ../CONFIGURATION.md#errors
 

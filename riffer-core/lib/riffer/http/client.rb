@@ -11,6 +11,9 @@ class Riffer::HTTP::Client
   DEFAULT_OPEN_TIMEOUT = 10 #: Integer
   DEFAULT_READ_TIMEOUT = 600 #: Integer
 
+  # Sits among the API's own fields in a response, so the name has to be one no API uses.
+  PROVIDER_METADATA_KEY = :riffer_provider_metadata #: Symbol
+
   # +headers+ are sent on every request and win over the subclass's auth and
   # version headers, as do headers set on the +connection+.
   #
@@ -35,20 +38,20 @@ class Riffer::HTTP::Client
     "#<#{self.class.name}>"
   end
 
-  # Raises Riffer::APIError on a non-success status, otherwise yields the response headers.
+  # Raises Riffer::APIError on a non-success status.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
-  # @rbs &: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
   def post(path, body)
     response = request(path, body)
     raise_api_error!(response) unless response.success?
-    yield response.headers if block_given?
-    JSON.parse(response.body, symbolize_names: true)
+    parsed = JSON.parse(response.body, symbolize_names: true)
+    metadata = provider_metadata(response.headers)
+    metadata.empty? ? parsed : parsed.merge(PROVIDER_METADATA_KEY => metadata)
   end
 
-  # Yields the response headers with the first chunk, and nil with the rest.
+  # Yields the provider metadata with the first chunk, and nil with the rest.
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
   #
   # @rbs path: String
@@ -76,9 +79,9 @@ class Riffer::HTTP::Client
 
       if env&.success?
         unless chunk.empty?
-          response_headers = env.response_headers unless yielded
+          metadata = provider_metadata(env.response_headers) unless yielded
           yielded = true
-          yield(chunk, response_headers)
+          yield(chunk, metadata)
         end
       else
         held << chunk
@@ -88,10 +91,18 @@ class Riffer::HTTP::Client
     response = request(path, body, on_data: on_data)
     unyielded = streamed ? held : response.body
     raise_api_error!(response, unyielded) unless response.success?
-    yield(unyielded, response.headers) unless unyielded.empty?
+    yield(unyielded, provider_metadata(response.headers)) unless unyielded.empty?
   end
 
   private
+
+  # Override to put values from a successful response's headers on the assistant
+  # message, where they are saved with the history.
+  #
+  # @rbs (Hash[String, String] _headers) -> Hash[String, String]
+  def provider_metadata(_headers)
+    {}
+  end
 
   # @rbs path: String
   # @rbs return: String

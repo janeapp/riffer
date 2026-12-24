@@ -46,9 +46,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) ?{ (Hash[String, String]) -> void } -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
 
   # The done events cover the whole turn, so they wait until every paused
   # response has been continued.

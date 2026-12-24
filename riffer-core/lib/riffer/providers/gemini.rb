@@ -136,12 +136,11 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_response_headers)
+  def execute_generate(params, request:)
     model = params[:model]
     body = params.except(:model)
-    client.post(api_path(model, "generateContent"), body, &on_response_headers)
+    client.post(api_path(model, "generateContent"), body)
   end
 
   # @rbs response: Hash[Symbol, untyped]
@@ -349,8 +348,8 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"
-    client.post_stream(path, body) do |chunk, headers|
-      yield_header_metadata(yielder, headers, request: request)
+    client.post_stream(path, body) do |chunk, metadata|
+      yield_provider_metadata(yielder, metadata) if metadata
       decoder.feed(chunk) { |data, _event| process_data.call(data) }
     end
 

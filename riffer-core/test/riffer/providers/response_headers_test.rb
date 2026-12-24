@@ -8,24 +8,18 @@ require "socket"
 module UpstreamMetadata
   private
 
-  def provider_metadata_from_headers(headers, request:)
-    { "upstream" => headers["X-UPSTREAM"] }.compact
-  end
+  def provider_metadata(headers) = { "upstream" => headers["X-UPSTREAM"] }.compact
 end
 
-class UpstreamAnthropic < Riffer::Providers::Anthropic
+class UpstreamAnthropicClient < Riffer::Providers::Anthropic::Client
   include UpstreamMetadata
 end
 
-class UpstreamOpenAI < Riffer::Providers::OpenAI
+class UpstreamOpenAIClient < Riffer::Providers::OpenAI::Client
   include UpstreamMetadata
 end
 
-class UpstreamOpenRouter < Riffer::Providers::OpenRouter
-  include UpstreamMetadata
-end
-
-class UpstreamGemini < Riffer::Providers::Gemini
+class UpstreamGeminiClient < Riffer::Providers::Gemini::Client
   include UpstreamMetadata
 end
 
@@ -75,7 +69,8 @@ describe "provider metadata from response headers" do
 
   {
     "Anthropic" => {
-      provider: UpstreamAnthropic,
+      provider: Riffer::Providers::Anthropic,
+      client: UpstreamAnthropicClient,
       model: "claude-haiku-4-5",
       generate: { content: [{ type: "text", text: "hi" }], stop_reason: "end_turn" },
       partial: [
@@ -87,7 +82,8 @@ describe "provider metadata from response headers" do
       error: { type: "error", error: { type: "overloaded_error", message: "busy" } },
     },
     "OpenAI" => {
-      provider: UpstreamOpenAI,
+      provider: Riffer::Providers::OpenAI,
+      client: UpstreamOpenAIClient,
       model: "gpt-5-mini",
       generate: { status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: "hi" }] }] },
       partial: [{ type: "response.output_text.delta", delta: "hi" }],
@@ -96,7 +92,7 @@ describe "provider metadata from response headers" do
     },
   }.each do |name, wire|
     describe name do
-      let(:provider) { wire[:provider].new(api_key: "k") }
+      let(:provider) { wire[:provider].new(client: wire[:client].new(api_key: "k")) }
       let(:url) { %r{\Ahttps://api\.(anthropic|openai)\.com/} }
 
       def generate(wire, provider) = provider.generate_text(prompt: "Hi", model: wire[:model])
@@ -149,7 +145,8 @@ describe "provider metadata from response headers" do
 
       it "delivers the header value before a dropped connection" do
         serve_dropped(sse(wire[:partial])) do |base_url|
-          events, error = drain(stream(wire, wire[:provider].new(api_key: "k", base_url: base_url)))
+          client = wire[:client].new(api_key: "k", base_url: base_url)
+          events, error = drain(stream(wire, wire[:provider].new(client: client)))
 
           expect(metadata(events)).must_equal [{ "upstream" => "a" }]
           expect(events.grep(Riffer::StreamEvents::TextDelta).map(&:content)).must_equal ["hi"]
@@ -168,13 +165,16 @@ describe "provider metadata from response headers" do
 
         expect(firsts.map(&:provider_metadata)).must_equal [{ "upstream" => "one" }, { "upstream" => "two" }]
         expect(metadata(rest.flatten)).must_be_empty
-        expect(provider.instance_variables - before - [:@client]).must_be_empty
+        expect(provider.instance_variables).must_equal before
       end
     end
   end
 
   describe "OpenRouter" do
-    let(:provider) { UpstreamOpenRouter.new(api_key: "k") }
+    let(:provider) do
+      client = UpstreamOpenAIClient.new(api_key: "k", base_url: Riffer::Providers::OpenRouter::BASE_URL)
+      Riffer::Providers::OpenRouter.new(client: client)
+    end
     let(:url) { %r{\Ahttps://openrouter\.ai/} }
     let(:chunk) { { choices: [{ delta: { content: "hi" }, finish_reason: "stop" }] } }
 
@@ -203,7 +203,7 @@ describe "provider metadata from response headers" do
   end
 
   describe "Gemini" do
-    let(:provider) { UpstreamGemini.new(api_key: "k") }
+    let(:provider) { Riffer::Providers::Gemini.new(client: UpstreamGeminiClient.new(api_key: "k")) }
     let(:url) { %r{\Ahttps://generativelanguage\.googleapis\.com/} }
     let(:body) { { candidates: [{ content: { parts: [{ text: "hi" }] }, finishReason: "STOP" }] } }
 
@@ -223,7 +223,7 @@ describe "provider metadata from response headers" do
   end
 
   describe "a paused turn" do
-    let(:provider) { UpstreamAnthropic.new(api_key: "k") }
+    let(:provider) { Riffer::Providers::Anthropic.new(client: UpstreamAnthropicClient.new(api_key: "k")) }
     let(:paused) { { content: [], stop_reason: "pause_turn" }.to_json }
     let(:ended) { { content: [], stop_reason: "end_turn" }.to_json }
 
@@ -236,7 +236,7 @@ describe "provider metadata from response headers" do
   end
 
   describe "a paused streamed turn" do
-    let(:provider) { UpstreamAnthropic.new(api_key: "k") }
+    let(:provider) { Riffer::Providers::Anthropic.new(client: UpstreamAnthropicClient.new(api_key: "k")) }
 
     def turn(text, stop_reason)
       sse([
@@ -266,11 +266,12 @@ describe "provider metadata from response headers" do
 
   describe "a hook that requires a header the failed response lacks" do
     let(:provider) do
-      Class.new(Riffer::Providers::Anthropic) do
+      client_class = Class.new(Riffer::Providers::Anthropic::Client) do
         private
 
-        def provider_metadata_from_headers(headers, request:) = { "upstream" => headers.fetch("x-upstream") }
-      end.new(api_key: "k")
+        def provider_metadata(headers) = { "upstream" => headers.fetch("x-upstream") }
+      end
+      Riffer::Providers::Anthropic.new(client: client_class.new(api_key: "k"))
     end
 
     before { stub_request(:post, /anthropic/).to_return(status: 502, body: "bad gateway") }
@@ -290,7 +291,7 @@ describe "provider metadata from response headers" do
 
   describe "merging with extract_provider_metadata" do
     let(:provider_class) do
-      Class.new(UpstreamAnthropic) do
+      Class.new(Riffer::Providers::Anthropic) do
         private
 
         def extract_provider_metadata(_response, _params, request:) = { "upstream" => "body", "extra" => "1" }
@@ -299,86 +300,74 @@ describe "provider metadata from response headers" do
 
     it "lets extract_provider_metadata win on a shared key" do
       stub_request(:post, /anthropic/).to_return(respond({ content: [] }.to_json))
-      message = provider_class.new(api_key: "k").generate_text(prompt: "Hi", model: "claude-haiku-4-5")
+      provider = provider_class.new(client: UpstreamAnthropicClient.new(api_key: "k"))
+      message = provider.generate_text(prompt: "Hi", model: "claude-haiku-4-5")
 
       expect(message.provider_metadata).must_equal({ "upstream" => "body", "extra" => "1" })
     end
   end
 
+  describe "an API field named like the metadata" do
+    it "is not taken for the client's" do
+      stub_request(:post, /anthropic/).to_return(respond({ content: [], provider_metadata: { a: { b: 1 } } }.to_json))
+      message = Riffer::Providers::Anthropic.new(api_key: "k").generate_text(prompt: "Hi", model: "claude-haiku-4-5")
+
+      expect(message.provider_metadata).must_equal({})
+    end
+  end
+
   describe "configured clients" do
-    let(:response) { { content: [] } }
-    let(:inner) { Riffer::Providers::Anthropic::Client.new(api_key: "k") }
+    let(:events) { sse([{ type: "message_stop" }]) }
 
     def generate(client)
-      UpstreamAnthropic.new(client: client).generate_text(prompt: "Hi", model: "claude-haiku-4-5")
+      Riffer::Providers::Anthropic.new(client: client).generate_text(prompt: "Hi", model: "claude-haiku-4-5")
     end
 
     def stream(client)
-      metadata(UpstreamAnthropic.new(client: client).stream_text(prompt: "Hi", model: "claude-haiku-4-5"))
+      metadata(Riffer::Providers::Anthropic.new(client: client).stream_text(prompt: "Hi", model: "claude-haiku-4-5"))
     end
 
-    def expect_headers_through(client)
-      stub_request(:post, /anthropic/).
-        to_return(respond(response.to_json), respond(sse([{ type: "message_stop" }]), upstream: "b"))
-
-      expect(generate(client).provider_metadata).must_equal({ "upstream" => "a" })
-      expect(stream(client)).must_equal [{ "upstream" => "b" }]
-    end
-
-    it "calls a client that yields no headers" do
-      body = response
-      chunk = sse([{ type: "message_stop" }])
+    it "work without metadata" do
+      chunk = events
       client = Object.new
-      client.define_singleton_method(:post) { |_path, _body| body }
+      client.define_singleton_method(:post) { |_path, _body| { content: [] } }
       client.define_singleton_method(:post_stream) { |_path, _body, &block| block.call(chunk) }
 
       expect(generate(client).provider_metadata).must_equal({})
       expect(stream(client)).must_be_empty
     end
 
-    it "reads the headers through a delegator" do
-      expect_headers_through(SimpleDelegator.new(inner))
+    it "can report metadata without building on riffer's client" do
+      chunk = events
+      client = Object.new
+      client.define_singleton_method(:post) do |_path, _body|
+        { content: [], riffer_provider_metadata: { "upstream" => "own" } }
+      end
+      client.define_singleton_method(:post_stream) { |_path, _body, &block| block.call(chunk, { "upstream" => "own" }) }
+
+      expect(generate(client).provider_metadata).must_equal({ "upstream" => "own" })
+      expect(stream(client)).must_equal [{ "upstream" => "own" }]
     end
 
-    it "reads the headers through a wrapper that forwards the block" do
-      wrapper = Class.new do
-        def initialize(inner) = @inner = inner
+    it "keep the metadata of a riffer client they delegate to" do
+      stub_request(:post, /anthropic/).to_return(respond({ content: [] }.to_json), respond(events, upstream: "b"))
+      client = SimpleDelegator.new(UpstreamAnthropicClient.new(api_key: "k"))
 
-        def post(path, body, &) = @inner.post(path, body, &)
-
-        def post_stream(path, body, &) = @inner.post_stream(path, body, &)
-      end
-
-      expect_headers_through(wrapper.new(inner))
-    end
-
-    it "reads the headers through a BasicObject proxy" do
-      proxy = Class.new(BasicObject) do
-        def initialize(inner) = @inner = inner
-
-        def respond_to_missing?(...) = true
-
-        def method_missing(name, *args, &) = @inner.public_send(name, *args, &)
-      end
-
-      expect_headers_through(proxy.new(inner))
+      expect(generate(client).provider_metadata).must_equal({ "upstream" => "a" })
+      expect(stream(client)).must_equal [{ "upstream" => "b" }]
     end
   end
 
   describe "a streamed agent run" do
-    before { Riffer::Providers::Repository.register(:upstream_anthropic) { UpstreamAnthropic } }
+    before { Riffer.config.anthropic.client = UpstreamAnthropicClient.new(api_key: "k") }
 
-    after do
-      Riffer::Providers::Repository.unregister(:upstream_anthropic)
-      Riffer.config.anthropic.api_key = nil
-    end
+    after { Riffer.config.anthropic.client = nil }
 
     let(:agent_class) do
-      Class.new(Riffer::Agent) { model "upstream_anthropic/claude-haiku-4-5" }
+      Class.new(Riffer::Agent) { model "anthropic/claude-haiku-4-5" }
     end
 
     it "puts the header value on the assistant message" do
-      Riffer.config.anthropic.api_key = "k"
       events = [
         { type: "message_start", message: { id: "msg_1", content: [] } },
         { type: "message_delta", delta: { stop_reason: "end_turn" } },
@@ -403,7 +392,7 @@ describe "provider metadata from response headers" do
 
     it "leaves headers off the span of a failed call" do
       stub_request(:post, /anthropic/).to_return(respond("{}", status: 429, upstream: "s3cret"))
-      provider = UpstreamAnthropic.new(api_key: "k")
+      provider = Riffer::Providers::Anthropic.new(client: UpstreamAnthropicClient.new(api_key: "k"))
 
       expect { provider.generate_text(prompt: "Hi", model: "claude-haiku-4-5") }.must_raise Riffer::APIError
       span = @exporter.finished_spans.first

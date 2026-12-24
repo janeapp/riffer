@@ -131,7 +131,7 @@ When streaming, the events for the rejected response, including `ToolCallDone`, 
 
 #### Provider Metadata
 
-`provider_metadata` is a `Hash[String, String]` the provider adapter fills in and riffer never reads. It is for facts only the adapter knows, such as which upstream service answered when the adapter proxies to another service or picks a region. The built-in providers leave it empty.
+`provider_metadata` is a `Hash[String, String]` the provider adapter fills in and riffer never reads. It is for facts only the adapter knows, such as which upstream service answered when the adapter proxies to another service or picks a region. The built-in providers leave it empty unless their HTTP client [reports values from the response headers](providers/CUSTOM_PROVIDERS.md#from-response-headers).
 
 ```ruby
 msg = Riffer::Messages::Assistant.new("Hi", provider_metadata: {"upstream" => "us-east-1"})

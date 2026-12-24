@@ -107,11 +107,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_response_headers)
-    path = responses_path(params[:model], stream: false)
-    client.post(path, request_body(params, stream: false), &on_response_headers)
+  def execute_generate(params, request:)
+    client.post(responses_path(params[:model], stream: false), request_body(params, stream: false))
   end
 
   # @rbs usage: Hash[Symbol, untyped]
@@ -237,8 +235,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
     decoder = Riffer::Wire::SSE.new
 
     path = responses_path(params[:model], stream: true)
-    client.post_stream(path, request_body(params, stream: true)) do |chunk, headers|
-      yield_header_metadata(yielder, headers, request: request)
+    client.post_stream(path, request_body(params, stream: true)) do |chunk, metadata|
+      yield_provider_metadata(yielder, metadata) if metadata
       decoder.feed(chunk) do |data, _event|
         # Some Responses-compatible gateways end the stream with a non-JSON [DONE] sentinel.
         next if data.start_with?("[DONE]")

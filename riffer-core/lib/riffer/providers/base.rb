@@ -65,10 +65,10 @@ class Riffer::Providers::Base
     params = build_request_params(request)
 
     in_chat_span(model, messages, options) do |span|
-      header_metadata = {} #: Hash[String, String]
-      response = execute_generate(params, request: request) do |headers|
-        header_metadata.merge!(provider_metadata_from_headers(headers, request: request))
-      end
+      response = execute_generate(params, request: request)
+      provider_metadata = client_metadata(response).merge(
+        extract_provider_metadata(response, params, request: request),
+      )
 
       parts = Riffer::Providers::DeferredToolGateway.unwrap_parts(
         extract_parts(response, request: request), gateway_tools, tools: decodable_tools(request),
@@ -91,7 +91,7 @@ class Riffer::Providers::Base
         structured_output: structured_output,
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
-        provider_metadata: header_metadata.merge(extract_provider_metadata(response, params, request: request)),
+        provider_metadata: provider_metadata,
         model: response_model,
       )
     end
@@ -359,11 +359,8 @@ class Riffer::Providers::Base
     raise NotImplementedError, "Subclasses must implement #build_request_params"
   end
 
-  # Yield the response headers to support +provider_metadata_from_headers+.
-  #
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &: ?(Hash[String, String]) -> void
   # @rbs return: untyped
   def execute_generate(params, request:)
     raise NotImplementedError, "Subclasses must implement #execute_generate"
@@ -483,12 +480,13 @@ class Riffer::Providers::Base
     {}
   end
 
-  # The pairs returned are saved on the assistant message with the history, and
-  # +extract_provider_metadata+ wins on a shared key.
-  #
-  # @rbs (Hash[String, String] _headers, request: Riffer::Providers::Request) -> Hash[String, String]
-  def provider_metadata_from_headers(_headers, request:)
-    {}
+  # @rbs response: untyped
+  # @rbs return: Hash[String, String]
+  def client_metadata(response)
+    # A provider that calls an SDK returns the SDK's own object.
+    return {} unless response.is_a?(Hash)
+
+    response[Riffer::HTTP::Client::PROVIDER_METADATA_KEY] || {}
   end
 
   # @rbs (untyped _response, request: Riffer::Providers::Request) -> String?
@@ -696,16 +694,6 @@ class Riffer::Providers::Base
     return if provider_metadata.empty?
 
     yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: provider_metadata)
-  end
-
-  # @rbs yielder: Riffer::Providers::_EventSink
-  # @rbs headers: Hash[String, String]?
-  # @rbs request: Riffer::Providers::Request
-  # @rbs return: void
-  def yield_header_metadata(yielder, headers, request:)
-    return unless headers
-
-    yield_provider_metadata(yielder, provider_metadata_from_headers(headers, request: request))
   end
 
   # @rbs content: String

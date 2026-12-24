@@ -75,12 +75,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_response_headers)
+  def execute_generate(params, request:)
     continue_paused_turn(params) do |turn_params|
-      path = messages_path(turn_params[:model], stream: false)
-      client.post(path, request_body(turn_params, stream: false), &on_response_headers)
+      client.post(messages_path(turn_params[:model], stream: false), request_body(turn_params, stream: false))
     end
   end
 
@@ -111,8 +109,8 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
     decoder = Riffer::Wire::SSE.new
 
     path = messages_path(params[:model], stream: true)
-    client.post_stream(path, request_body(params, stream: true)) do |chunk, headers|
-      yield_header_metadata(yielder, headers, request: request)
+    client.post_stream(path, request_body(params, stream: true)) do |chunk, metadata|
+      yield_provider_metadata(yielder, metadata) if metadata
       decoder.feed(chunk) { |data, _event| stream.handle(JSON.parse(data, symbolize_names: true), yielder) }
     end
 

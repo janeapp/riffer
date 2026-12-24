@@ -6,7 +6,7 @@ Each breaking release has an upgrade guide below. See the [stability policy](htt
 
 ### `post_stream` yields two values
 
-This only affects you if you call `post_stream` on one of riffer's HTTP clients yourself and pass it a lambda or a method object. It now yields a second value, the response headers. One that takes a single argument raises `ArgumentError`, and one that takes more, such as `io.method(:write)`, receives the headers too. Use a block, which ignores the extra value:
+This only affects you if you call `post_stream` on one of riffer's HTTP clients yourself and pass it a lambda or a method object. It now yields a second value, the [metadata](https://riffer.ai/guides/providers/custom/#from-response-headers) your client reports, or `nil`. One that takes a single argument raises `ArgumentError`, and one that takes more, such as `io.method(:write)`, receives that value too. Use a block, which ignores the extra value:
 
 ```ruby
 # Before

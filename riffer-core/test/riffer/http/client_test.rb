@@ -426,12 +426,21 @@ describe Riffer::HTTP::Client do
   end
 
   describe "response headers" do
-    let(:seen) { [] }
+    let(:metadata_class) do
+      Class.new(client_class) do
+        private
 
-    def post(client) = client.post("v1/messages", {}) { |headers| seen << headers["X-UPSTREAM"] }
+        def provider_metadata(headers) = { "upstream" => headers["X-UPSTREAM"] }.compact
+      end
+    end
+    let(:client) { metadata_class.new }
+
+    def metadata(response) = response[:riffer_provider_metadata]
+
+    def post(client) = client.post("v1/messages", {})
 
     def post_stream(client)
-      client.post_stream("v1/messages", {}) { |chunk, headers| seen << [chunk, headers && headers["X-UPSTREAM"]] }
+      [].tap { |yielded| client.post_stream("v1/messages", {}) { |*values| yielded << values } }
     end
 
     def retrying_client
@@ -442,32 +451,36 @@ describe Riffer::HTTP::Client do
       retry_overloaded = Class.new(repeat_middleware) do
         def repeat?(response) = response.status == 529
       end
-      client_class.new(connection: Faraday.new { |f| f.use retry_overloaded })
+      metadata_class.new(connection: Faraday.new { |f| f.use retry_overloaded })
     end
 
     def env_less_client(status)
       adapter = Class.new(two_arg_adapter) do
         def save_response(env, status, body) = super(env, status, body, { "X-Upstream" => "noenv" })
       end
-      client_class.new(connection: Faraday.new(headers: { "x-status" => status }) { |f| f.adapter adapter })
+      metadata_class.new(connection: Faraday.new(headers: { "x-status" => status }) { |f| f.adapter adapter })
     end
 
-    it "are yielded by post" do
-      stub_request(:post, url).to_return(status: 200, headers: { "x-upstream" => "a" }, body: "{}")
-      post(client)
+    it "add the hook's metadata to the response of post" do
+      stub_request(:post, url).to_return(status: 200, headers: { "x-upstream" => "a" }, body: '{"id":"1"}')
 
-      expect(seen).must_equal ["a"]
+      expect(post(client)).must_equal({ id: "1", riffer_provider_metadata: { "upstream" => "a" } })
     end
 
-    it "are on the error, and not yielded, when post gets a failing status" do
+    it "leave the response of post alone when the hook returns nothing" do
+      stub_request(:post, url).to_return(status: 200, body: '{"id":"1"}')
+
+      expect(post(client)).must_equal({ id: "1" })
+    end
+
+    it "are on the error when post gets a failing status" do
       stub_request(:post, url).to_return(status: 429, headers: { "x-upstream" => "a" }, body: "{}")
       error = expect { post(client) }.must_raise Riffer::APIError
 
-      expect(seen).must_be_empty
       expect(error.headers["X-UPSTREAM"]).must_equal "a"
     end
 
-    it "are yielded by post_stream with the first chunk only" do
+    it "yield the hook's metadata with the first chunk only" do
       adapter = Class.new(Faraday::Adapter) do
         def call(env)
           super
@@ -480,23 +493,20 @@ describe Riffer::HTTP::Client do
           @app.call(env)
         end
       end
-      post_stream(client_class.new(connection: Faraday.new { |f| f.adapter adapter }))
+      yielded = post_stream(metadata_class.new(connection: Faraday.new { |f| f.adapter adapter }))
 
-      expect(seen).must_equal [%w[one a], ["two", nil]]
+      expect(yielded).must_equal [["one", { "upstream" => "a" }], ["two", nil]]
     end
 
-    it "are on the error, and not yielded, when post_stream gets a failing status" do
+    it "are on the error when post_stream gets a failing status" do
       stub_request(:post, url).to_return(status: 500, headers: { "x-upstream" => "a" }, body: "{}")
       error = expect { post_stream(client) }.must_raise Riffer::APIError
 
-      expect(seen).must_be_empty
       expect(error.headers["x-Upstream"]).must_equal "a"
     end
 
-    it "are yielded with the held body when the adapter passes no env" do
-      post_stream(env_less_client("200"))
-
-      expect(seen.map(&:last)).must_equal ["noenv"]
+    it "yield the hook's metadata with the held body when the adapter passes no env" do
+      expect(post_stream(env_less_client("200")).map(&:last)).must_equal [{ "upstream" => "noenv" }]
     end
 
     it "are on the error when the adapter passes no env" do
@@ -506,20 +516,16 @@ describe Riffer::HTTP::Client do
     end
 
     it "come from the final attempt of a retried post" do
-      post(retrying_client)
-
-      expect(seen).must_equal ["second"]
+      expect(metadata(post(retrying_client))).must_equal({ "upstream" => "second" })
     end
 
     it "come from the final attempt of a retried post_stream" do
-      post_stream(retrying_client)
-
-      expect(seen).must_equal [["{}", "second"]]
+      expect(post_stream(retrying_client)).must_equal [["{}", { "upstream" => "second" }]]
     end
 
     it "keeps header values out of the error's message and inspect" do
       stub_request(:post, url).to_return(status: 500, headers: { "x-upstream" => "s3cret" }, body: "{}")
-      error = expect { client.post("v1/messages", {}) }.must_raise Riffer::APIError
+      error = expect { post(client) }.must_raise Riffer::APIError
 
       expect([error.message, error.inspect, error.full_message].join).wont_include "s3cret"
     end

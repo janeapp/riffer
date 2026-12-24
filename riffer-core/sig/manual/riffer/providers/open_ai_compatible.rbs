@@ -1,7 +1,7 @@
 module Riffer::Providers::OpenAICompatible
   # What the OpenAI-compatible base classes call on their client.
   interface _Transport
-    def post: (String, Hash[Symbol, untyped]) ?{ (Hash[String, String]) -> void } -> Hash[Symbol, untyped]
+    def post: (String, Hash[Symbol, untyped]) -> Hash[Symbol, untyped]
 
     def post_stream: (String, Hash[Symbol, untyped]) { (String, Hash[String, String]?) -> void } -> void
   end

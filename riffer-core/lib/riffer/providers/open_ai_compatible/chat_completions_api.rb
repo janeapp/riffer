@@ -147,11 +147,9 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_response_headers)
-    path = chat_completions_path(params[:model], stream: false)
-    client.post(path, request_body(params, stream: false), &on_response_headers)
+  def execute_generate(params, request:)
+    client.post(chat_completions_path(params[:model], stream: false), request_body(params, stream: false))
   end
 
   # @rbs usage: Hash[Symbol, untyped]
@@ -231,8 +229,8 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     decoder = Riffer::Wire::SSE.new
 
     path = chat_completions_path(params[:model], stream: true)
-    client.post_stream(path, request_body(stream_params, stream: true)) do |chunk, headers|
-      yield_header_metadata(yielder, headers, request: request)
+    client.post_stream(path, request_body(stream_params, stream: true)) do |chunk, metadata|
+      yield_provider_metadata(yielder, metadata) if metadata
       decoder.feed(chunk) do |data, _event|
         # Chat Completions ends the stream with a non-JSON [DONE] sentinel.
         if data.start_with?("[DONE]")
