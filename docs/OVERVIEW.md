@@ -62,13 +62,22 @@ See the [structured output section in Agents](AGENTS.md#structured_output) for d
 
 ### Provider
 
-Providers are adapters that connect to LLM services. Riffer supports:
+Providers are adapters that connect to LLM services. They're grouped into [tiers](STABILITY.md#provider-tiers) by how they're tested.
+
+Tier 1 providers are tested against the provider's API:
 
 - **OpenAI** - GPT models via the OpenAI API
-- **Azure** - OpenAI and other models hosted on Azure ([Tier 2](STABILITY.md#tier-2): not tested against Azure's API)
 - **Amazon Bedrock** - Claude and other models via AWS Bedrock
 - **Anthropic** - Claude models via the Anthropic API
-- **Mock** - Mock provider for testing
+- **Gemini** - Gemini models via the Gemini API
+- **Google Cloud** - Gemini and Claude models on Agent Platform
+- **OpenRouter** - Models from many vendors via one API
+
+Tier 2 providers are **not tested against the vendor's API**. They're included because the vendor says it's compatible with an API spec Riffer supports:
+
+- **Azure** - OpenAI and other models hosted on Azure
+
+There's also a **Mock** provider for your tests, and you can [write your own](providers/CUSTOM_PROVIDERS.md) (Tier 3).
 
 See [Providers](providers/PROVIDERS.md) for details.
 
