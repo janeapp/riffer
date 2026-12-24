@@ -85,6 +85,28 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
     expect(error.message).must_match "does not load deferred tools natively"
   end
 
+  describe "unsupported options" do
+    let(:provider) do
+      Class.new(provider_class) do
+        private
+
+        def unsupported_options = %i[metadata include truncation]
+        def web_search_tool(_web_search) = { type: "vendor_search" }
+      end.new
+    end
+
+    it "leaves out the fields riffer adds itself" do
+      params = request(tags: { "team" => "growth" }, web_search: true)
+
+      expect(params.except(:input, :model)).must_equal(tools: [{ type: "vendor_search" }])
+    end
+
+    it "raises when the caller asks for one" do
+      error = expect { request(truncation: "auto") }.must_raise Riffer::ArgumentError
+      expect(error.message).must_match(/does not support truncation\z/)
+    end
+  end
+
   it "tags captured reasoning with the subclass's format" do
     item = { type: "reasoning", id: "rs_1", summary: [], encrypted_content: "enc" }
 

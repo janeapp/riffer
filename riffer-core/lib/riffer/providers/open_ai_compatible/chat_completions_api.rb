@@ -59,6 +59,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   # @rbs return: Hash[Symbol, untyped]
   def build_request_params(request)
     options = request.options
+    reject_unsupported_options!(options)
     reject_native_deferred_tools!(options)
     reasoning = options[:reasoning]
     tools = options[:tools]
@@ -161,7 +162,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   def execute_stream(params, yielder, request:)
     # Chat Completions omits usage from streams unless explicitly opted in.
     stream_options = (params[:stream_options] || {}).merge(include_usage: true)
-    stream_params = params.merge(stream_options: stream_options)
+    stream_params = supports_option?(:stream_options) ? params.merge(stream_options: stream_options) : params
 
     state = {
       text: +"",

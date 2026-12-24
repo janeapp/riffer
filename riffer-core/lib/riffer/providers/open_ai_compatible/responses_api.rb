@@ -60,6 +60,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs return: Hash[Symbol, untyped]
   def build_request_params(request)
     options = request.options
+    reject_unsupported_options!(options)
     reject_native_deferred_tools!(options) unless native_deferred_tools?
     reasoning = options[:reasoning]
     tools = options[:tools]
@@ -81,7 +82,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
     if web_search
       openai_tools << web_search_tool(web_search)
-      params[:include] = [*params[:include], WEB_SEARCH_SOURCES_INCLUDE].uniq(&:to_s)
+      params[:include] = [*params[:include], WEB_SEARCH_SOURCES_INCLUDE].uniq(&:to_s) if supports_option?(:include)
     end
 
     if structured_output

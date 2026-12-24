@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+# @rbs module-self Riffer::Providers::Base
 module Riffer::Providers::OpenAICompatible::Shared
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Symbol
@@ -10,8 +11,6 @@ module Riffer::Providers::OpenAICompatible::Shared
 
   private
 
-  # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
-  #
   # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params(_user_id)
     {}
@@ -30,7 +29,7 @@ module Riffer::Providers::OpenAICompatible::Shared
   def apply_tags!(params, tags)
     return if tags.empty?
 
-    params[:metadata] = (params[:metadata] || {}).merge(tags)
+    params[:metadata] = (params[:metadata] || {}).merge(tags) if supports_option?(:metadata)
     user_id = tags["user_id"]
     params.merge!(user_id_params(user_id)) if user_id
   end
