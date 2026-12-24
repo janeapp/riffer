@@ -137,6 +137,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
       request[:container] = container_id if container_id
       continuation = yield request
       response = response.merge(continuation).merge(
+        Riffer::HTTP::Client::PROVIDER_METADATA_KEY => client_metadata(response).merge(client_metadata(continuation)),
         content: content_blocks(response) + content_blocks(continuation),
         usage: merge_usage(response[:usage], continuation[:usage]),
       )

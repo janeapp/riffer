@@ -223,15 +223,24 @@ describe "provider metadata from response headers" do
   end
 
   describe "a paused turn" do
-    let(:provider) { Riffer::Providers::Anthropic.new(client: UpstreamAnthropicClient.new(api_key: "k")) }
+    let(:provider) do
+      client_class = Class.new(Riffer::Providers::Anthropic::Client) do
+        private
+
+        def provider_metadata(headers) = { "upstream" => headers["x-upstream"], "cache" => headers["x-cache"] }.compact
+      end
+      Riffer::Providers::Anthropic.new(client: client_class.new(api_key: "k"))
+    end
     let(:paused) { { content: [], stop_reason: "pause_turn" }.to_json }
     let(:ended) { { content: [], stop_reason: "end_turn" }.to_json }
 
-    it "keeps the later response's value" do
-      stub_request(:post, /anthropic/).to_return(respond(paused, upstream: "one"), respond(ended, upstream: "two"))
+    it "merges the responses' values, the later one winning on a shared key" do
+      stub_request(:post, /anthropic/).to_return(
+        { headers: { "x-upstream" => "one", "x-cache" => "hit" }, body: paused }, respond(ended, upstream: "two"),
+      )
       message = provider.generate_text(prompt: "Hi", model: "claude-haiku-4-5")
 
-      expect(message.provider_metadata).must_equal({ "upstream" => "two" })
+      expect(message.provider_metadata).must_equal({ "upstream" => "two", "cache" => "hit" })
     end
   end
 
