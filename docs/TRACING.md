@@ -283,7 +283,31 @@ When enabled, content is serialized as GenAI-semconv JSON strings. File attachme
 
 ## Provider names
 
-`gen_ai.provider.name` carries a GenAI-semconv well-known value where one exists: `openai`, `anthropic`, `aws.bedrock`, `azure.ai.openai`, `gcp.gemini`, `gcp.vertex_ai`, `mistral_ai`, `openrouter`. A custom provider that doesn't override the value defaults to the snake_cased form of its class name, so enabling tracing never breaks an otherwise-working provider.
+`gen_ai.provider.name` carries a GenAI-semconv well-known value where one exists, and the provider's identifier otherwise:
+
+| Provider              | `gen_ai.provider.name` |
+| --------------------- | ---------------------- |
+| OpenAI                | `openai`               |
+| Amazon Bedrock        | `aws.bedrock`          |
+| Anthropic             | `anthropic`            |
+| Gemini                | `gcp.gemini`           |
+| Google Cloud (Gemini) | `gcp.vertex_ai`        |
+| Google Cloud (Claude) | `gcp.vertex_ai`        |
+| OpenRouter            | `openrouter`           |
+| Alibaba Cloud         | `alibaba`              |
+| Azure                 | `azure.ai.openai`      |
+| DeepSeek              | `deepseek`             |
+| Hugging Face          | `hugging_face`         |
+| MiniMax               | `minimax`              |
+| Mistral               | `mistral_ai`           |
+| Moonshot AI           | `moonshot_ai`          |
+| Ollama                | `ollama`               |
+| Vercel AI Gateway     | `vercel`               |
+| xAI                   | `x_ai`                 |
+| Z.ai                  | `zai`                  |
+| Mock                  | `mock`                 |
+
+A custom provider that doesn't override the value defaults to the snake_cased form of its class name, so enabling tracing never breaks an otherwise-working provider.
 
 ## Stability
 

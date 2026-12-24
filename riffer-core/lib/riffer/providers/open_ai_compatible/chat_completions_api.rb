@@ -13,6 +13,10 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     "function_call" => :tool_calls,
     "content_filter" => :content_filter,
     "error" => :error,
+    "eos" => :stop,
+    "sensitive" => :content_filter,
+    "model_context_window_exceeded" => :context_window,
+    "network_error" => :error,
   }.freeze #: Hash[String, Symbol]
 
   # The spec has no reasoning field; vendors return the text in one of these, and some pick it per model.
@@ -269,7 +273,8 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   def handle_stream_chunk(chunk, state:, yielder:, request:)
     error = chunk[:error]
     if error
-      raise Riffer::APIError.new("Chat Completions stream error (#{error[:code]}): #{error[:message]}",
+      code, message = error.is_a?(Hash) ? error.values_at(:code, :message) : [nil, error]
+      raise Riffer::APIError.new("Chat Completions stream error#{" (#{code})" if code}: #{message}",
                                  body: chunk.to_json,)
     end
 
@@ -328,12 +333,12 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
     tool_calls.each do |tc|
       entry = state[:tool_calls][tc[:index]] ||= { id: nil, name: nil, arguments: +"" }
-      entry[:id] = tc[:id] if tc[:id]
+      entry[:id] = tc[:id] unless tc[:id].to_s.empty?
 
       fn = tc[:function]
       next unless fn
 
-      entry[:name] = decode_tool_name(fn[:name], tools: decodable_tools(request)) if fn[:name]
+      entry[:name] = decode_tool_name(fn[:name], tools: decodable_tools(request)) unless fn[:name].to_s.empty?
 
       args_delta = fn[:arguments]
       next if args_delta.nil? || args_delta.empty?

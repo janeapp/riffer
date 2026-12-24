@@ -102,6 +102,48 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     end
   end
 
+  { "eos" => :stop, "sensitive" => :content_filter, "network_error" => :error,
+    "model_context_window_exceeded" => :context_window, }.each do |raw, reason|
+      it "reads a vendor's #{raw} finish_reason as #{reason}" do
+        stub_request(:post, "https://llm.example.test/v1/chat/completions").
+          to_return(status: 200, body: { choices: [{ finish_reason: raw, message: { content: "Hi" } }] }.to_json)
+
+        expect(provider.generate_text(prompt: "Hi", model: "vendor-model").finish_reason).must_equal reason
+      end
+    end
+
+  {
+    { code: 429, message: "Slow down" } => "Chat Completions stream error (429): Slow down",
+    { message: "Slow down" } => "Chat Completions stream error: Slow down",
+    "Slow down" => "Chat Completions stream error: Slow down",
+  }.each do |stream_error, message|
+    it "raises the stream error #{stream_error.inspect}" do
+      stub_request(:post, "https://llm.example.test/v1/chat/completions").
+        to_return(status: 200, body: "data: #{{ error: stream_error }.to_json}\n\n")
+      error = expect { provider.stream_text(prompt: "Hi", model: "vendor-model").to_a }.must_raise Riffer::APIError
+
+      expect(error.message).must_equal message
+    end
+  end
+
+  it "keeps a streamed tool call's id and name when later chunks send them empty" do
+    deltas = [
+      { index: 0, id: "call_1", function: { name: "get_weather", arguments: '{"city":' } },
+      { index: 0, id: "", function: { name: "", arguments: '"Toronto"}' } },
+    ]
+    chunks = deltas.map { |tool_call| { choices: [{ index: 0, delta: { tool_calls: [tool_call] } }] } }
+    chunks << { choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] }
+    stub_request(:post, "https://llm.example.test/v1/chat/completions").
+      to_return(status: 200, body: chunks.map { |chunk| "data: #{chunk.to_json}\n\n" }.join)
+
+    events = provider.stream_text(prompt: "Hi", model: "vendor-model").to_a
+    deltas_seen = events.grep(Riffer::StreamEvents::ToolCallDelta).map { |event| [event.item_id, event.name] }
+    done = events.grep(Riffer::StreamEvents::ToolCallDone).map { |event| [event.call_id, event.name, event.arguments] }
+
+    expect(deltas_seen).must_equal [%w[call_1 get_weather], %w[call_1 get_weather]]
+    expect(done).must_equal [["call_1", "get_weather", '{"city":"Toronto"}']]
+  end
+
   it "sends tags only as metadata" do
     params = request(tags: { "team" => "growth", "user_id" => "u_1" })
 

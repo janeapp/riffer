@@ -1,0 +1,7 @@
+# Generated from lib/riffer/providers/open_ai_compatible/images_only.rb with RBS::Inline
+
+module Riffer::Providers::OpenAICompatible::ImagesOnly
+  # @rbs file: Riffer::Messages::User::FilePart
+  # @rbs return: Symbol
+  def file_delivery: (Riffer::Messages::User::FilePart file) -> Symbol
+end

@@ -15,6 +15,8 @@ loader.inflector.inflect(
   "open_ai_compatible" => "OpenAICompatible",
   "responses_api" => "ResponsesAPI",
   "chat_completions_api" => "ChatCompletionsAPI",
+  "xai" => "XAI",
+  "zai" => "ZAI",
 )
 # Test-framework wiring a consumer requires by hand; neither file defines the
 # constant its path implies, and both reference framework constants riffer

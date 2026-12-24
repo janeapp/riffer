@@ -23,7 +23,7 @@ Riffer.configure do |config|
 end
 ```
 
-Each falls back to `OPENAI_ORG_ID` / `OPENAI_PROJECT_ID`, and with neither set no header is sent. The settings apply to the OpenAI provider only; Azure doesn't read them.
+Each falls back to `OPENAI_ORG_ID` / `OPENAI_PROJECT_ID`, and with neither set no header is sent. The settings apply to the OpenAI provider only.
 
 ## HTTP Client
 

@@ -8,15 +8,24 @@ module Riffer::Providers::Repository
   # @rbs @key_for: Hash[singleton(Riffer::Providers::Base), Symbol]?
 
   REPO = {
+    alibaba: -> { Riffer::Providers::Alibaba },
     amazon_bedrock: -> { Riffer::Providers::AmazonBedrock },
     anthropic: -> { Riffer::Providers::Anthropic },
     anthropic_vertex: -> { Riffer::Providers::AnthropicVertex },
     azure: -> { Riffer::Providers::Azure },
+    deepseek: -> { Riffer::Providers::DeepSeek },
     gemini: -> { Riffer::Providers::Gemini },
     google_cloud: -> { Riffer::Providers::GoogleCloud },
+    hugging_face: -> { Riffer::Providers::HuggingFace },
+    minimax: -> { Riffer::Providers::MiniMax },
     mistral: -> { Riffer::Providers::Mistral },
+    moonshot: -> { Riffer::Providers::Moonshot },
+    ollama: -> { Riffer::Providers::Ollama },
     openai: -> { Riffer::Providers::OpenAI },
     openrouter: -> { Riffer::Providers::OpenRouter },
+    vercel: -> { Riffer::Providers::Vercel },
+    xai: -> { Riffer::Providers::XAI },
+    zai: -> { Riffer::Providers::ZAI },
     mock: -> { Riffer::Providers::Mock },
   }.freeze #: Hash[Symbol, ^() -> singleton(Riffer::Providers::Base)]
 

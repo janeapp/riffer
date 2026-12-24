@@ -184,7 +184,7 @@ A tool can't be both: one that's in `uses_tools` (or comes from skills) and in `
 
 Any tool loads deferred tools by returning `load_tools(...)`; see [Tools → Loading deferred tools](TOOLS.md#loading-deferred-tools-experimental). Riffer records each load in the conversation, so a loaded tool stays loaded for the rest of it, including after the agent and its session are [serialized](SERIALIZATION.md) and restored. A call to a deferred tool that hasn't been loaded is refused.
 
-By default deferred tools load natively. `anthropic` and `anthropic_vertex` (see [Anthropic → Deferred Tools](providers/ANTHROPIC.md#deferred-tools)), [OpenAI](providers/OPENAI.md#deferred-tools-experimental) and Azure load them natively, and the [Mock provider](providers/MOCK_PROVIDER.md) does too, for tests. The agent builds on any provider, but on one without native loading in riffer, each `generate` or `stream` raises `Riffer::ArgumentError` before sending a request, pointing at the [gateway strategy](#deferred-tools-strategy-experimental); a [custom provider](providers/CUSTOM_PROVIDERS.md#deferred-tools-experimental) decides for itself. Native loading is per model, and riffer doesn't check which models support it, so an unsupported model on one of those providers gets the provider's own error.
+By default deferred tools load natively. `anthropic` and `anthropic_vertex` (see [Anthropic → Deferred Tools](providers/ANTHROPIC.md#deferred-tools)) and [OpenAI](providers/OPENAI.md#deferred-tools-experimental) load them natively, the [Tier 2 table](providers/PROVIDERS.md#tier-2-providers) shows which Tier 2 providers do, and the [Mock provider](providers/MOCK_PROVIDER.md) does too, for tests. The agent builds on any provider, but on one without native loading in riffer, each `generate` or `stream` raises `Riffer::ArgumentError` before sending a request, pointing at the [gateway strategy](#deferred-tools-strategy-experimental); a [custom provider](providers/CUSTOM_PROVIDERS.md#deferred-tools-experimental) decides for itself. Native loading is per model, and riffer doesn't check which models support it, so an unsupported model on one of those providers gets the provider's own error.
 
 Only one of the agent's own tools can load a deferred tool, so an agent with deferred tools and no tool in `uses_tools` or from skills raises `Riffer::InvalidToolsError` when it's built. Web search and the [gateway](#deferred-tools-strategy-experimental) don't count: neither loads tools.
 
@@ -647,16 +647,16 @@ A tag you pass with the same key wins, which is how [evals](EVALS.md) judge call
 
 ### Provider mapping
 
-| Provider              | Native request field           | `user_id` handling                      |
-| --------------------- | ------------------------------ | --------------------------------------- |
-| Amazon Bedrock        | `request_metadata` (all tags)  | Ordinary entry; no dedicated user field |
-| OpenAI / Azure        | `metadata` (all tags)          | Also mapped to `safety_identifier`      |
-| OpenRouter            | `metadata` (all tags)          | Also mapped to `user`                   |
-| Mistral               | `metadata` (all tags)          | Ordinary entry; no dedicated user field |
-| Anthropic             | `metadata.user_id` **only**    | The only tag forwarded                  |
-| Gemini                | _(none — observability only)_  | Tag only; no request field              |
-| Google Cloud (Gemini) | `labels` (all tags, rewritten) | Ordinary entry; no dedicated user field |
-| Google Cloud (Claude) | `metadata.user_id` **only**    | The only tag forwarded                  |
+| Provider                                                    | Native request field           | `user_id` handling                      |
+| ----------------------------------------------------------- | ------------------------------ | --------------------------------------- |
+| Amazon Bedrock                                              | `request_metadata` (all tags)  | Ordinary entry; no dedicated user field |
+| OpenAI                                                      | `metadata` (all tags)          | Also mapped to `safety_identifier`      |
+| OpenRouter                                                  | `metadata` (all tags)          | Also mapped to `user`                   |
+| Anthropic                                                   | `metadata.user_id` **only**    | The only tag forwarded                  |
+| Gemini                                                      | _(none — observability only)_  | Tag only; no request field              |
+| Google Cloud (Gemini)                                       | `labels` (all tags, rewritten) | Ordinary entry; no dedicated user field |
+| Google Cloud (Claude)                                       | `metadata.user_id` **only**    | The only tag forwarded                  |
+| [Tier 2 providers](providers/PROVIDERS.md#tier-2-providers) | Depends on the provider        | Depends on the provider                 |
 
 If `model_options` already sets the native field (`metadata`, `request_metadata` or `labels`), the tags are merged into it; a tag wins on a shared key.
 
