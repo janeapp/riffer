@@ -201,7 +201,7 @@ class Riffer::Providers::Base
   # @rbs env: String?
   # @rbs return: untyped
   def resolve_setting(name, env: nil)
-    constructor_settings[name] || config_section.public_send(name) || (env && ENV.fetch(env, nil))
+    constructor_settings[name] || config_section&.public_send(name) || (env && ENV.fetch(env, nil))
   end
 
   # @rbs return: Riffer::Catalog

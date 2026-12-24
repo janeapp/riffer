@@ -70,8 +70,6 @@ describe Riffer::Providers::CompatibleProvider do
     example_messages: Riffer::Providers::AnthropicCompatible::MessagesAPI,
   }.to_h do |key, base|
     provider_class = Class.new(base) do
-      include Riffer::Providers::CompatibleProvider
-
       private
 
       define_method(:provider_key) { key }
@@ -84,7 +82,7 @@ describe Riffer::Providers::CompatibleProvider do
   end
 
   built_in = Riffer::Providers::Repository::REPO.transform_values(&:call).select do |_key, provider_class|
-    provider_class.include?(Riffer::Providers::CompatibleProvider)
+    provider_class < Riffer::Providers::CompatibleProvider && provider_class.new.send(:provider_key)
   end
 
   before do
@@ -179,7 +177,7 @@ describe Riffer::Providers::CompatibleProvider do
           error = expect { agent.generate("Hi") }.must_raise Riffer::ArgumentError
 
           expect(error.message).must_equal(
-            "#{label} requires an API key: pass api_key:, or set config.#{key}.api_key or #{api_key_env}",
+            "#{label} requires an API key: pass api_key:, or set config.#{key}.api_key, or set #{api_key_env}",
           )
         end
       end
@@ -201,11 +199,45 @@ describe Riffer::Providers::CompatibleProvider do
     expect(parts.map(&:format)).must_equal ["example_responses-v1"]
   end
 
-  %i[provider_key label default_base_url].each do |hook|
-    it "requires a provider to define ##{hook}" do
-      bare = Class.new(Riffer::Providers::OpenAICompatible::ChatCompletionsAPI) do
-        include Riffer::Providers::CompatibleProvider
+  describe "a custom provider without a provider_key" do
+    let(:provider_class) do
+      Class.new(Riffer::Providers::OpenAICompatible::ChatCompletionsAPI) do
+        private
+
+        def label = "Custom"
+
+        def default_base_url = "https://llm.example.test/api"
       end
+    end
+
+    it "sends requests with the API key passed in" do
+      stub = stub_request(:post, "https://llm.example.test/api/chat/completions").
+        with(headers: { "authorization" => "Bearer own_key" }).
+        to_return(status: 200, body: "{}")
+
+      provider_class.new(api_key: "own_key").generate_text(prompt: "Hi", model: "vendor-model")
+
+      assert_requested stub
+    end
+
+    it "names only api_key: when it has no API key" do
+      error = expect { provider_class.new.send(:client) }.must_raise Riffer::ArgumentError
+
+      expect(error.message).must_equal "Custom requires an API key: pass api_key:"
+    end
+
+    it "reads its API key from an environment variable it names" do
+      provider_class.define_method(:api_key_env) { "CUSTOM_LLM_KEY" }
+
+      with_env("CUSTOM_LLM_KEY" => "env_key") do
+        expect(provider_class.new.send(:client)).must_be_instance_of Riffer::Providers::OpenAI::Client
+      end
+    end
+  end
+
+  %i[label default_base_url].each do |hook|
+    it "requires a provider without its own client to define ##{hook}" do
+      bare = Class.new(Riffer::Providers::OpenAICompatible::ChatCompletionsAPI)
 
       expect { bare.new.send(hook) }.must_raise NotImplementedError
     end

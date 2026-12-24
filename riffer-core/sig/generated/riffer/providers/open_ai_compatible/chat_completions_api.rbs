@@ -1,6 +1,8 @@
 # Generated from lib/riffer/providers/open_ai_compatible/chat_completions_api.rb with RBS::Inline
 
 class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Providers::Base
+  include Riffer::Providers::CompatibleProvider
+
   include Riffer::Providers::OpenAICompatible::Shared
 
   FINISH_REASONS: Hash[String, Symbol]

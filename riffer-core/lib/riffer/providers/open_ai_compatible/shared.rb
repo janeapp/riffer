@@ -11,6 +11,11 @@ module Riffer::Providers::OpenAICompatible::Shared
 
   private
 
+  # @rbs return: singleton(Riffer::Providers::OpenAI::Client)
+  def client_class
+    Riffer::Providers::OpenAI::Client
+  end
+
   # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params(_user_id)
     {}

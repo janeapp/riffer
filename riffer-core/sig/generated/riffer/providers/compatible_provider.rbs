@@ -13,10 +13,11 @@ module Riffer::Providers::CompatibleProvider : Riffer::Providers::Base
 
   private
 
-  # Both the model prefix and the name of the provider's config section.
+  # Both the model prefix and the name of the provider's config section. A custom provider has no section, so it has
+  # no key.
   #
-  # @rbs return: Symbol
-  def provider_key: () -> Symbol
+  # @rbs return: Symbol?
+  def provider_key: () -> Symbol?
 
   # @rbs return: String
   def label: () -> String
@@ -24,18 +25,15 @@ module Riffer::Providers::CompatibleProvider : Riffer::Providers::Base
   # @rbs return: String
   def default_base_url: () -> String
 
-  # @rbs return: String
-  def api_key_env: () -> String
+  # @rbs return: String?
+  def api_key_env: () -> String?
 
-  # @rbs return: Riffer::Config::CompatibleProvider
-  def config_section: () -> Riffer::Config::CompatibleProvider
+  # @rbs return: untyped
+  def config_section: () -> untyped
 
   # @rbs return: Riffer::Providers::OpenAI::Client | Riffer::Providers::Anthropic::Client
   def build_client: () -> (Riffer::Providers::OpenAI::Client | Riffer::Providers::Anthropic::Client)
 
-  # @rbs return: singleton(Riffer::Providers::OpenAI::Client) | singleton(Riffer::Providers::Anthropic::Client)
-  def client_class: () -> (singleton(Riffer::Providers::OpenAI::Client) | singleton(Riffer::Providers::Anthropic::Client))
-
-  # @rbs return: String
-  def reasoning_format: () -> String
+  # @rbs return: Array[String]
+  def api_key_sources: () -> Array[String]
 end

@@ -1,0 +1,6 @@
+module Riffer::Providers::CompatibleProvider
+  private
+
+  # Each API needs its own transport, so every class that includes this defines its own.
+  def client_class: () -> (singleton(Riffer::Providers::OpenAI::Client) | singleton(Riffer::Providers::Anthropic::Client))
+end

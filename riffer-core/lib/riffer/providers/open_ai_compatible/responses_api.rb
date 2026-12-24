@@ -4,6 +4,7 @@
 require "json"
 
 class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Base
+  include Riffer::Providers::CompatibleProvider
   include Riffer::Providers::OpenAICompatible::Shared
 
   # Without this include, a web_search_call's search action carries no sources.
@@ -30,6 +31,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   #
   # @rbs return: String
   def reasoning_format
+    return "#{provider_key}-v1" if provider_key
+
     raise NotImplementedError, "Subclasses must implement #reasoning_format"
   end
 

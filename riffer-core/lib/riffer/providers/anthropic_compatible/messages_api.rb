@@ -4,6 +4,8 @@
 require "base64"
 
 class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::Base
+  include Riffer::Providers::CompatibleProvider
+
   WEB_SEARCH_TOOL_TYPE = "web_search_20250305" #: String
 
   # Thinking counts toward the limit, and newer Claude models always think.
@@ -45,6 +47,11 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   end
 
   private
+
+  # @rbs return: singleton(Riffer::Providers::Anthropic::Client)
+  def client_class
+    Riffer::Providers::Anthropic::Client
+  end
 
   # @rbs level: Symbol
   # @rbs return: Hash[Symbol, untyped]

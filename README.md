@@ -149,15 +149,13 @@ VCR records the HTTP interactions to `riffer-core/test/fixtures/vcr_cassettes/` 
 
 ### Adding a Compatible Provider
 
-A vendor that takes a bearer key and says it supports the OpenAI Responses, OpenAI Chat Completions or Anthropic Messages API needs only a small class in `riffer-core/lib/riffer/providers/`. Subclass that API's base class and include `CompatibleProvider`:
+A vendor that takes a bearer key and says it supports the OpenAI Responses, OpenAI Chat Completions or Anthropic Messages API needs only a small class in `riffer-core/lib/riffer/providers/`. Subclass that API's base class:
 
 ```ruby
 # frozen_string_literal: true
 # rbs_inline: enabled
 
 class Riffer::Providers::Acme < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
-  include Riffer::Providers::CompatibleProvider
-
   private
 
   # @rbs return: Symbol

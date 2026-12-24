@@ -4,6 +4,7 @@
 require "json"
 
 class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Providers::Base
+  include Riffer::Providers::CompatibleProvider
   include Riffer::Providers::OpenAICompatible::Shared
 
   FINISH_REASONS = {
