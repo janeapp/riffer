@@ -128,7 +128,7 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     it "leaves the user_id tag out" do
       params = request(tags: { "user_id" => "u_1" })
 
-      expect(params.except(:messages, :model)).must_equal(max_tokens: 16_000)
+      expect(params.except(:messages, :model)).must_equal({ max_tokens: 16_000 })
     end
 
     it "raises when the caller asks for one" do

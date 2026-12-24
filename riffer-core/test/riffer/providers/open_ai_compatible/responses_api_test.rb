@@ -66,11 +66,11 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
   it "sends tags only as metadata" do
     params = request(tags: { "team" => "growth", "user_id" => "u_1" })
 
-    expect(params.except(:input, :model)).must_equal(metadata: { "team" => "growth", "user_id" => "u_1" })
+    expect(params.except(:input, :model)).must_equal({ metadata: { "team" => "growth", "user_id" => "u_1" } })
   end
 
   it "sends the reasoning effort with an automatic summary" do
-    expect(request(reasoning: "low")[:reasoning]).must_equal(effort: "low", summary: "auto")
+    expect(request(reasoning: "low")[:reasoning]).must_equal({ effort: "low", summary: "auto" })
   end
 
   it "rejects web search" do
@@ -98,7 +98,7 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
     it "leaves out the fields riffer adds itself" do
       params = request(tags: { "team" => "growth" }, web_search: true)
 
-      expect(params.except(:input, :model)).must_equal(tools: [{ type: "vendor_search" }])
+      expect(params.except(:input, :model)).must_equal({ tools: [{ type: "vendor_search" }] })
     end
 
     it "raises when the caller asks for one" do

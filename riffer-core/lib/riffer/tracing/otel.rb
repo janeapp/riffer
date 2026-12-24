@@ -117,9 +117,9 @@ class Riffer::Tracing::Otel
   end
 
   # @rbs [R] (untyped context) { () -> R } -> R
-  def with_context(context, &)
+  def with_context(context)
     return yield if context.nil?
 
-    ::OpenTelemetry::Context.with_current(context, &)
+    ::OpenTelemetry::Context.with_current(context) { |_context| yield }
   end
 end

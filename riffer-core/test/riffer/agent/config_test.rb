@@ -59,7 +59,7 @@ describe Riffer::Agent::Config do
     end
 
     it "starts with guardrails {before: [], after: []}" do
-      expect(config.guardrails).must_equal(before: [], after: [])
+      expect(config.guardrails).must_equal({ before: [], after: [] })
     end
   end
 
@@ -387,7 +387,7 @@ describe Riffer::Agent::Config do
       config = Riffer::Agent::Config.new
       config.add_guardrail(:before, klass: guardrail_class, options: { threshold: 0.5 })
 
-      expect(config.guardrails_for(:before).first).must_equal(class: guardrail_class, options: { threshold: 0.5 })
+      expect(config.guardrails_for(:before).first).must_equal({ class: guardrail_class, options: { threshold: 0.5 } })
     end
 
     it "raises on an invalid phase" do

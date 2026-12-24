@@ -113,11 +113,13 @@ describe Riffer::Providers::OpenAI do
       end
 
       expect(derived).must_equal(
-        "completed" => [:stop, "completed"],
-        "failed" => [:error, "failed"],
-        "cancelled" => [:other, "cancelled"],
-        "in_progress" => [:other, "in_progress"],
-        "queued" => [:other, "queued"],
+        {
+          "completed" => [:stop, "completed"],
+          "failed" => [:error, "failed"],
+          "cancelled" => [:other, "cancelled"],
+          "in_progress" => [:other, "in_progress"],
+          "queued" => [:other, "queued"],
+        },
       )
     end
   end

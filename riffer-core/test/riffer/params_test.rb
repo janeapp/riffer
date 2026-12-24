@@ -665,7 +665,7 @@ describe Riffer::Params do
       params.required(:applies_when, :object, description: "Conditions")
 
       expect(params.to_json_schema[:properties]["applies_when"]).must_equal(
-        type: "object", description: "Conditions",
+        { type: "object", description: "Conditions" },
       )
     end
 
@@ -677,10 +677,12 @@ describe Riffer::Params do
       address = params.to_json_schema(strict: true)[:properties]["address"]
 
       expect(address).must_equal(
-        type: "object",
-        properties: { "city" => { type: "string" } },
-        required: ["city"],
-        additionalProperties: false,
+        {
+          type: "object",
+          properties: { "city" => { type: "string" } },
+          required: ["city"],
+          additionalProperties: false,
+        },
       )
     end
 
@@ -698,7 +700,7 @@ describe Riffer::Params do
       params = Riffer::Params.new
       params.required(:tags, :array)
 
-      expect(params.to_json_schema[:properties]["tags"]).must_equal(type: "array")
+      expect(params.to_json_schema[:properties]["tags"]).must_equal({ type: "array" })
     end
 
     it "raises ArgumentError for a Hash param without a block nested inside a block" do
@@ -1151,21 +1153,23 @@ describe Riffer::Params do
 
     it "renders one object schema per variant" do
       expect(params.to_json_schema[:properties]["result"]).must_equal(
-        anyOf: [
-          {
-            type: "object",
-            properties: { "name" => { type: "string" }, "note" => { type: "string" } },
-            required: ["name"],
-            additionalProperties: false,
-          },
-          {
-            type: "object",
-            properties: { "error_code" => { type: "string", enum: %w[non_english unsupported] } },
-            required: ["error_code"],
-            additionalProperties: false,
-          },
-        ],
-        description: "A rule or an error",
+        {
+          anyOf: [
+            {
+              type: "object",
+              properties: { "name" => { type: "string" }, "note" => { type: "string" } },
+              required: ["name"],
+              additionalProperties: false,
+            },
+            {
+              type: "object",
+              properties: { "error_code" => { type: "string", enum: %w[non_english unsupported] } },
+              required: ["error_code"],
+              additionalProperties: false,
+            },
+          ],
+          description: "A rule or an error",
+        },
       )
     end
 
@@ -1186,7 +1190,7 @@ describe Riffer::Params do
       result = params.to_json_schema(strict: true)[:properties]["result"]
 
       expect(result[:anyOf].length).must_equal 3
-      expect(result[:anyOf].last).must_equal(type: "null")
+      expect(result[:anyOf].last).must_equal({ type: "null" })
     end
 
     it "adds no null branch when optional in non-strict mode" do
@@ -1458,20 +1462,25 @@ describe Riffer::Params do
 
     it "renders one branch per variant" do
       expect(params.to_json_schema[:properties]).must_equal(
-        "quantity" => { anyOf: [{ type: "integer" }, { type: "string" }], description: "A count or a word" },
-        "due" => {
-          anyOf: [{ type: "string", description: "The due date", format: "date" }, { type: "string", enum: ["none"] }],
+        {
+          "quantity" => { anyOf: [{ type: "integer" }, { type: "string" }], description: "A count or a word" },
+          "due" => {
+            anyOf: [{ type: "string", description: "The due date", format: "date" },
+                    { type: "string", enum: ["none"] },],
+          },
         },
       )
     end
 
     it "adds a single null branch to an optional field in strict mode" do
       expect(params.to_json_schema(strict: true)[:properties]["due"]).must_equal(
-        anyOf: [
-          { type: "string", description: "The due date", format: "date" },
-          { type: "string", enum: ["none"] },
-          { type: "null" },
-        ],
+        {
+          anyOf: [
+            { type: "string", description: "The due date", format: "date" },
+            { type: "string", enum: ["none"] },
+            { type: "null" },
+          ],
+        },
       )
     end
 
@@ -1634,29 +1643,31 @@ describe Riffer::Params do
 
     it "renders the variants as the items' anyOf" do
       expect(params.to_json_schema[:properties]["shapes"]).must_equal(
-        type: "array",
-        description: "Shapes to draw",
-        items: {
-          anyOf: [
-            {
-              type: "object",
-              properties: {
-                "kind" => { type: "string", enum: ["circle"] }, "radius" => { type: "number" },
+        {
+          type: "array",
+          description: "Shapes to draw",
+          items: {
+            anyOf: [
+              {
+                type: "object",
+                properties: {
+                  "kind" => { type: "string", enum: ["circle"] }, "radius" => { type: "number" },
+                },
+                required: %w[kind radius],
+                additionalProperties: false,
               },
-              required: %w[kind radius],
-              additionalProperties: false,
-            },
-            {
-              type: "object",
-              properties: {
-                "kind" => { type: "string", enum: ["rectangle"] },
-                "width" => { type: "number" },
-                "height" => { type: "number", default: 1.0 },
+              {
+                type: "object",
+                properties: {
+                  "kind" => { type: "string", enum: ["rectangle"] },
+                  "width" => { type: "number" },
+                  "height" => { type: "number", default: 1.0 },
+                },
+                required: %w[kind width],
+                additionalProperties: false,
               },
-              required: %w[kind width],
-              additionalProperties: false,
-            },
-          ],
+            ],
+          },
         },
       )
     end
@@ -1672,14 +1683,14 @@ describe Riffer::Params do
       expect(shapes[:type]).must_equal %w[array null]
       expect(shapes[:items][:anyOf].length).must_equal 2
       expect(shapes[:items][:anyOf].first[:properties]["radius"][:type]).must_equal %w[number null]
-      expect(shapes[:items][:anyOf].last).must_equal(type: "string")
+      expect(shapes[:items][:anyOf].last).must_equal({ type: "string" })
     end
 
     it "accepts items matching any variant, with each variant's coerced values and defaults" do
       result = params.validate({ shapes: [{ kind: "circle", radius: 2 }, { kind: "rectangle", width: 3 }] })
 
       expect(result).must_equal(
-        shapes: [{ kind: "circle", radius: 2.0 }, { kind: "rectangle", width: 3.0, height: 1.0 }],
+        { shapes: [{ kind: "circle", radius: 2.0 }, { kind: "rectangle", width: 3.0, height: 1.0 }] },
       )
     end
 
@@ -1706,7 +1717,7 @@ describe Riffer::Params do
         variant :string, enum: %w[some many]
       end
 
-      expect(params.validate({ quantities: [1, "some"] })).must_equal(quantities: [1, "some"])
+      expect(params.validate({ quantities: [1, "some"] })).must_equal({ quantities: [1, "some"] })
 
       error = expect { params.validate({ quantities: [1.5, "few"] }) }.must_raise(Riffer::ValidationError)
       expect(error.message).must_equal(
@@ -1789,7 +1800,7 @@ describe Riffer::Params do
 
     it "renders the enum on the items" do
       expect(params.to_json_schema[:properties]["tags"]).must_equal(
-        type: "array", items: { type: "string", enum: %w[urgent billing follow_up] },
+        { type: "array", items: { type: "string", enum: %w[urgent billing follow_up] } },
       )
     end
 
@@ -1798,7 +1809,7 @@ describe Riffer::Params do
       params.optional(:days, :array, of: :integer, enum: [1, 2, 3])
 
       expect(params.to_json_schema(strict: true)[:properties]["days"]).must_equal(
-        type: %w[array null], items: { type: "integer", enum: [1, 2, 3] },
+        { type: %w[array null], items: { type: "integer", enum: [1, 2, 3] } },
       )
     end
 
@@ -1876,7 +1887,7 @@ describe Riffer::Params do
       )
 
       expect(rebuilt.to_json_schema[:properties]["tags"]).must_equal(
-        type: "array", items: { type: "string", enum: %w[urgent billing] },
+        { type: "array", items: { type: "string", enum: %w[urgent billing] } },
       )
     end
   end
@@ -1951,15 +1962,17 @@ describe Riffer::Params do
 
     it "renders the format on the field and on typed array items" do
       expect(params.to_json_schema[:properties]).must_equal(
-        "born_on" => { type: "string", format: "date" },
-        "email" => { type: "string", format: "email" },
-        "visit_ids" => { type: "array", items: { type: "string", format: "uuid" } },
+        {
+          "born_on" => { type: "string", format: "date" },
+          "email" => { type: "string", format: "email" },
+          "visit_ids" => { type: "array", items: { type: "string", format: "uuid" } },
+        },
       )
     end
 
     it "keeps the format next to the nullable type when optional in strict mode" do
       expect(params.to_json_schema(strict: true)[:properties]["email"]).must_equal(
-        type: %w[string null], format: "email",
+        { type: %w[string null], format: "email" },
       )
     end
 
@@ -2075,20 +2088,24 @@ describe Riffer::Params do
 
     it "renders one items level per array, with the enum on the innermost items" do
       expect(params.to_json_schema[:properties]).must_equal(
-        "grid" => {
-          type: "array", description: "Rows of cells", items: { type: "array", items: { type: "integer" } },
-        },
-        "moves" => {
-          type: "array",
-          items: { type: "array", items: { type: "array", items: { type: "string", enum: %w[x o] } } },
+        {
+          "grid" => {
+            type: "array", description: "Rows of cells", items: { type: "array", items: { type: "integer" } },
+          },
+          "moves" => {
+            type: "array",
+            items: { type: "array", items: { type: "array", items: { type: "string", enum: %w[x o] } } },
+          },
         },
       )
     end
 
     it "makes only the field nullable when optional in strict mode" do
       expect(params.to_json_schema(strict: true)[:properties]["moves"]).must_equal(
-        type: %w[array null],
-        items: { type: "array", items: { type: "array", items: { type: "string", enum: %w[x o] } } },
+        {
+          type: %w[array null],
+          items: { type: "array", items: { type: "array", items: { type: "string", enum: %w[x o] } } },
+        },
       )
     end
 
@@ -2097,7 +2114,7 @@ describe Riffer::Params do
       params.required(:visit_ids, :array, of: [:string], format: "uuid")
 
       expect(params.to_json_schema[:properties]["visit_ids"]).must_equal(
-        type: "array", items: { type: "array", items: { type: "string", format: "uuid" } },
+        { type: "array", items: { type: "array", items: { type: "string", format: "uuid" } } },
       )
     end
 
@@ -2123,7 +2140,8 @@ describe Riffer::Params do
       params = Riffer::Params.new
       params.required(:checks, :array, of: [:boolean])
 
-      expect(params.to_json_schema[:properties]["checks"][:items]).must_equal(type: "array", items: { type: "boolean" })
+      expect(params.to_json_schema[:properties]["checks"][:items]).must_equal({ type: "array",
+                                                                                items: { type: "boolean" }, })
       expect(params.validate({ checks: [[true, false]] })).must_equal({ checks: [[true, false]] })
       error = expect { params.validate({ checks: [[1]] }) }.must_raise(Riffer::ValidationError)
       expect(error.message).must_equal "checks[0][0] must be a boolean"
