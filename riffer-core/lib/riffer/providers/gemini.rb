@@ -308,6 +308,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
     full_text = +""
     raw_finish_reason = nil #: String?
+    block_reason = nil #: String?
     usage = nil #: Hash[Symbol, untyped]?
     model_version = nil #: String?
     saw_function_call = false
@@ -348,6 +349,8 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
       yield_web_search_done(grounding, yielder) if grounding
 
       raw_finish_reason = parsed.dig(:candidates, 0, :finishReason) || raw_finish_reason
+      # A blocked prompt gets no candidates, so no finishReason either.
+      block_reason = parsed.dig(:promptFeedback, :blockReason) || block_reason
 
       # Every chunk repeats the running totals; the last one holds the final count.
       usage = parsed[:usageMetadata] || usage
@@ -356,6 +359,10 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"
     client.post_stream(path, body) { |chunk| decoder.feed(chunk) { |data, _event| process_data.call(data) } }
+
+    unless raw_finish_reason || block_reason
+      raise Riffer::IncompleteStreamError, "Gemini stream ended without a finishReason"
+    end
 
     yielder << Riffer::StreamEvents::TextDone.new(full_text) unless full_text.empty?
     yielder << Riffer::StreamEvents::TokenUsageDone.new(token_usage: build_token_usage(usage, request)) if usage

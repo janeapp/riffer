@@ -61,6 +61,47 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     expect(stream_events.grep(Riffer::StreamEvents::FinishReasonDone).map(&:raw_finish_reason)).must_equal ["stop"]
   end
 
+  describe "when the stream has no [DONE] sentinel" do
+    def stream_choice(choice)
+      stub_request(:post, "https://llm.example.test/v1/chat/completions").
+        to_return(status: 200, body: "data: #{{ choices: [choice] }.to_json}\n\n")
+      provider.stream_text(prompt: "Hi", model: "vendor-model")
+    end
+
+    it "raises IncompleteStreamError after the text already streamed" do
+      stream = stream_choice({ index: 0, delta: { content: "Hel" } })
+      received = []
+
+      expect { stream.each { |event| received << event } }.must_raise Riffer::IncompleteStreamError
+      expect(received.map(&:class)).must_equal [Riffer::StreamEvents::TextDelta]
+    end
+
+    it "raises IncompleteStreamError instead of finishing a partial tool call" do
+      tool_call = { index: 0, id: "call_1", function: { name: "get_weather", arguments: '{"ci' } }
+      stream = stream_choice({ index: 0, delta: { tool_calls: [tool_call] } })
+      received = []
+
+      expect { stream.each { |event| received << event } }.must_raise Riffer::IncompleteStreamError
+      expect(received.map(&:class)).must_equal [Riffer::StreamEvents::ToolCallDelta]
+    end
+
+    it "raises IncompleteStreamError when the finish_reason is an empty string" do
+      stream = stream_choice({ index: 0, delta: { content: "Hel" }, finish_reason: "" })
+
+      expect { stream.to_a }.must_raise Riffer::IncompleteStreamError
+    end
+
+    it "completes on a finish_reason" do
+      stream = stream_choice({ index: 0, delta: { content: "Hello" }, finish_reason: "stop" })
+
+      expect(stream.map(&:class)).must_equal [
+        Riffer::StreamEvents::TextDelta,
+        Riffer::StreamEvents::TextDone,
+        Riffer::StreamEvents::FinishReasonDone,
+      ]
+    end
+  end
+
   it "sends tags only as metadata" do
     params = request(tags: { "team" => "growth", "user_id" => "u_1" })
 

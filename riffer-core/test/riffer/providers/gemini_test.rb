@@ -618,7 +618,8 @@ describe Riffer::Providers::Gemini do
         { toolResponse: search.merge(response: {}), thoughtSignature: "response-sig" },
         { text: "Ruby 4.0.", thoughtSignature: "text-sig" },
       ]
-      chunks = parts.map { |part| "data: #{{ candidates: [{ content: { parts: [part] } }] }.to_json}\n\n" }
+      candidates = [*parts.map { |part| { content: { parts: [part] } } }, { finishReason: "STOP" }]
+      chunks = candidates.map { |candidate| "data: #{{ candidates: [candidate] }.to_json}\n\n" }
       client = Object.new
       client.define_singleton_method(:post_stream) { |_path, _body, &block| chunks.each(&block) }
       Riffer.config.gemini.client = client
@@ -661,6 +662,29 @@ describe Riffer::Providers::Gemini do
     end
   end
 
+  describe "when the stream has no finishReason" do
+    def stream_chunk(chunk)
+      client = Object.new
+      client.define_singleton_method(:post_stream) { |_path, _body, &block| block.call("data: #{chunk.to_json}\n\n") }
+      Riffer.config.gemini.client = client
+      Riffer::Providers::Gemini.new.stream_text(prompt: "Hi", model: "gemini-3.5-flash-lite")
+    end
+
+    it "raises IncompleteStreamError after the text already streamed" do
+      stream = stream_chunk({ candidates: [{ content: { parts: [{ text: "Hel" }] } }] })
+      received = []
+
+      expect { stream.each { |event| received << event } }.must_raise Riffer::IncompleteStreamError
+      expect(received.map(&:class)).must_equal [Riffer::StreamEvents::TextDelta]
+    end
+
+    it "completes when the prompt was blocked" do
+      stream = stream_chunk({ promptFeedback: { blockReason: "SAFETY" }, usageMetadata: { promptTokenCount: 4 } })
+
+      expect(stream.map(&:class)).must_equal [Riffer::StreamEvents::TokenUsageDone]
+    end
+  end
+
   describe "response model" do
     it "reads modelVersion from the response" do
       model = Riffer::Providers::Gemini.new.send(:extract_model, { modelVersion: "gemini-3.5-flash-lite-001" },
@@ -687,9 +711,9 @@ describe Riffer::Providers::Gemini do
 
   describe "usage" do
     it "streams one TokenUsageDone with the final counts" do
-      chunks = [[2, "Hello"], [20, " there"]].map do |count, text|
+      chunks = [[2, "Hello", nil], [20, " there", "STOP"]].map do |count, text, finish_reason|
         chunk = {
-          candidates: [{ content: { parts: [{ text: text }] } }],
+          candidates: [{ content: { parts: [{ text: text }] }, finishReason: finish_reason }.compact],
           usageMetadata: { promptTokenCount: 14, candidatesTokenCount: count },
         }
         "data: #{chunk.to_json}\n\n"
