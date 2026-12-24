@@ -7,9 +7,13 @@ class Riffer::Evals::Evaluator
 
   self.@judge_model: String?
 
+  self.@judge_provider: (Riffer::Providers::Base | Proc)?
+
   self.@judge_structured_output_strategy: Symbol?
 
   self.@identifier: String?
+
+  @provider: (Riffer::Providers::Base | Proc)?
 
   @judge: Riffer::Evals::Judge?
 
@@ -27,6 +31,10 @@ class Riffer::Evals::Evaluator
   # @rbs return: String?
   def self.judge_model: (?String? value) -> String?
 
+  # @rbs value: (Riffer::Providers::Base | Proc)?
+  # @rbs return: (Riffer::Providers::Base | Proc)?
+  def self.judge_provider: (?(Riffer::Providers::Base | Proc)? value) -> (Riffer::Providers::Base | Proc)?
+
   # @rbs value: Symbol?
   # @rbs return: Symbol?
   def self.judge_structured_output_strategy: (?Symbol? value) -> Symbol?
@@ -37,6 +45,10 @@ class Riffer::Evals::Evaluator
 
   # @rbs return: String
   private def self.derived_identifier: () -> String
+
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
+  # @rbs return: void
+  def initialize: (?provider: (Riffer::Providers::Base | Proc)?) -> void
 
   # @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
   # @rbs output: String

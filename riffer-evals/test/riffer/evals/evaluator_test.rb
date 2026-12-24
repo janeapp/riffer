@@ -61,6 +61,19 @@ describe Riffer::Evals::Evaluator do
     end
   end
 
+  describe ".judge_provider" do
+    it "returns the set provider" do
+      provider = Riffer::Providers::Mock.new
+      klass = evaluator_subclass { judge_provider provider }
+
+      expect(klass.judge_provider).must_be_same_as provider
+    end
+
+    it "returns nil when not set" do
+      expect(evaluator_class.judge_provider).must_be_nil
+    end
+  end
+
   describe ".judge_structured_output_strategy" do
     it "returns the set strategy" do
       klass = evaluator_subclass { judge_structured_output_strategy :prompted }
@@ -196,6 +209,32 @@ describe Riffer::Evals::Evaluator do
       end
 
       expect(klass.new.send(:judge).structured_output_strategy).must_equal :prompted
+    end
+
+    it "has no provider when none is set" do
+      klass = evaluator_subclass { judge_model JUDGE_MODEL }
+
+      expect(klass.new.send(:judge).provider).must_be_nil
+    end
+
+    it "uses the provider set on the class" do
+      class_provider = Riffer::Providers::Mock.new
+      klass = evaluator_subclass do
+        judge_model JUDGE_MODEL
+        judge_provider class_provider
+      end
+
+      expect(klass.new.send(:judge).provider).must_be_same_as class_provider
+    end
+
+    it "prefers the constructor's provider over the class's" do
+      provider = Riffer::Providers::Mock.new
+      klass = evaluator_subclass do
+        judge_model JUDGE_MODEL
+        judge_provider Riffer::Providers::Mock.new
+      end
+
+      expect(klass.new(provider: provider).send(:judge).provider).must_be_same_as provider
     end
 
     it "raises Riffer::ArgumentError when no judge model is configured" do

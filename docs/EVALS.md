@@ -77,6 +77,32 @@ end
 
 `judge_structured_output_strategy` is `:native` by default, and evaluators can override it. An unknown strategy raises `Riffer::ArgumentError` when the judge runs.
 
+### Judge provider
+
+The judge gets its provider from the judge model's prefix and the global config. To use a different account, set `judge_provider` on the evaluator. The runner uses it too:
+
+```ruby
+class SupportQualityEvaluator < Riffer::Evals::Evaluator
+  judge_model "anthropic/claude-opus-4-5-20251101"
+  judge_provider Riffer::Providers::Anthropic.new(api_key: ENV.fetch("EVALS_ANTHROPIC_KEY"))
+  instructions "Assess how well the response answers a support question."
+end
+```
+
+It takes a provider instance or a lambda that returns one. The lambda is called on every judge call, and riffer raises `Riffer::ArgumentError` if it returns anything but a provider.
+
+To set the provider for one instance, pass `provider:` to the constructor. It overrides the class's, so a test can judge with the [Mock provider](providers/MOCK_PROVIDER.md):
+
+```ruby
+provider = Riffer::Providers::Mock.new
+provider.stub_response('{"score": 0.9, "reason": "Answers the question."}')
+
+evaluator = SupportQualityEvaluator.new(provider: provider)
+evaluator.evaluate(input: "How do I reset my password?", output: "Go to Settings > Security.").score # => 0.9
+```
+
+The judge model is still required, and names the model the provider is asked for. See the agent's [`provider`](AGENTS.md#provider) setting for how the two combine.
+
 ## Example Evaluators
 
 Ready-to-use evaluator implementations are available in [`riffer-evals/examples/evaluators/`](https://github.com/janeapp/riffer/tree/main/riffer-evals/examples/evaluators). Copy them into your project and customize as needed.
@@ -217,11 +243,13 @@ Class methods:
 - `instructions(value)` - Evaluation criteria and scoring rubric (enables default `evaluate`)
 - `higher_is_better(value)` - Whether higher scores are better (default: true)
 - `judge_model(value)` - Override `Riffer::Evals.config.judge_model`
+- `judge_provider(value)` - [Provider](#judge-provider) for judge calls, as an instance or a lambda (default: built from the judge model's prefix)
 - `judge_structured_output_strategy(value)` - Override `Riffer::Evals.config.judge_structured_output_strategy` (`:native` or `:prompted`)
 - `identifier(value)` - Override the identifier sent with judge calls (default: the snake_cased class name, or `riffer/judge` for an anonymous class)
 
 Instance methods:
 
+- `initialize(provider:)` - Overrides the class's `judge_provider` for this instance
 - `evaluate(input:, output:, ground_truth:, messages:)` - Override for custom logic; default calls judge with `instructions`
 - `judge` - Returns a Judge instance for LLM-as-judge calls. Each call runs a `Riffer::Agent` with [structured output](AGENTS.md#structured_output) and carries the [tags](AGENTS.md#default-tags) `kind: "judge"` and `agent: <identifier>`
 - `result(score:, reason:, metadata:, token_usage:)` - Helper to build Result objects

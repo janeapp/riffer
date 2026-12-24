@@ -5,8 +5,10 @@ class Riffer::Evals::Evaluator
   # @rbs self.@instructions: String?
   # @rbs self.@higher_is_better: bool?
   # @rbs self.@judge_model: String?
+  # @rbs self.@judge_provider: (Riffer::Providers::Base | Proc)?
   # @rbs self.@judge_structured_output_strategy: Symbol?
   # @rbs self.@identifier: String?
+  # @rbs @provider: (Riffer::Providers::Base | Proc)?
   # @rbs @judge: Riffer::Evals::Judge?
 
   DEFAULT_IDENTIFIER = "riffer/judge" #: String
@@ -40,6 +42,14 @@ class Riffer::Evals::Evaluator
       @judge_model = value.to_s
     end
 
+    # @rbs value: (Riffer::Providers::Base | Proc)?
+    # @rbs return: (Riffer::Providers::Base | Proc)?
+    def judge_provider(value = nil)
+      return @judge_provider if value.nil?
+
+      @judge_provider = value
+    end
+
     # @rbs value: Symbol?
     # @rbs return: Symbol?
     def judge_structured_output_strategy(value = nil)
@@ -71,6 +81,12 @@ class Riffer::Evals::Evaluator
         gsub(/([a-z\d])([A-Z])/, '\1_\2').
         downcase
     end
+  end
+
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
+  # @rbs return: void
+  def initialize(provider: nil)
+    @provider = provider
   end
 
   # @rbs input: String | Array[Hash[Symbol, untyped] | Riffer::Messages::Base]
@@ -128,6 +144,7 @@ class Riffer::Evals::Evaluator
         identifier: self.class.identifier,
         structured_output_strategy: self.class.judge_structured_output_strategy ||
           Riffer::Evals.config.judge_structured_output_strategy,
+        provider: @provider || self.class.judge_provider,
       )
     end
   end
