@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.72.0](https://github.com/janeapp/riffer/compare/riffer/v0.71.0...riffer/v0.72.0) (2026-12-24)
+
+
+### Features
+
+* **providers:** add a shared setup for Tier 2 providers ([#735](https://github.com/janeapp/riffer/issues/735)) ([9b9abe8](https://github.com/janeapp/riffer/commit/9b9abe8ff670ce8b1927a77bc7ddffa9cc20b5d1))
+* **providers:** add Mistral ([#738](https://github.com/janeapp/riffer/issues/738)) ([1d13463](https://github.com/janeapp/riffer/commit/1d134633c99a861c8e8ae5a82a26160326a2ebfc))
+* **providers:** add nine more Tier 2 providers ([#745](https://github.com/janeapp/riffer/issues/745)) ([c58a741](https://github.com/janeapp/riffer/commit/c58a7418f02c2ab18a52c6a48542d1ef06ad458a))
+* **providers:** add TokenUsage.sum ([#742](https://github.com/janeapp/riffer/issues/742)) ([725d157](https://github.com/janeapp/riffer/commit/725d157a7410d779b6f2ac0fcf635fe879508fb9))
+* **providers:** let compatible providers leave out unsupported options ([#734](https://github.com/janeapp/riffer/issues/734)) ([d58654c](https://github.com/janeapp/riffer/commit/d58654cdc1f17dfb5715a34f97bd7e1ba5293c3d))
+* **providers:** support plain-text reasoning in the compatible bases ([#733](https://github.com/janeapp/riffer/issues/733)) ([97083cf](https://github.com/janeapp/riffer/commit/97083cf8fb047acfc4754fe7374d1606822f531a)), refs [#726](https://github.com/janeapp/riffer/issues/726)
+
+
+### Bug Fixes
+
+* **agent:** copy the messages array given to a session ([#741](https://github.com/janeapp/riffer/issues/741)) ([97acf4d](https://github.com/janeapp/riffer/commit/97acf4dfb44ce5a3c8230ae46d62938965ec288a))
+* **providers:** raise when a Chat Completions or Gemini stream ends early ([#732](https://github.com/janeapp/riffer/issues/732)) ([12fada8](https://github.com/janeapp/riffer/commit/12fada8ea8f94e5c846a1118da032e626302521c))
+
 ## [0.71.0](https://github.com/janeapp/riffer/compare/riffer/v0.70.0...riffer/v0.71.0) (2026-12-24)
 
 

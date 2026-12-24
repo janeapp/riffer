@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.72.0](https://github.com/janeapp/riffer/compare/riffer-evals/v0.71.0...riffer-evals/v0.72.0) (2026-12-24)
+
+
+### Features
+
+* **providers:** add TokenUsage.sum ([#742](https://github.com/janeapp/riffer/issues/742)) ([725d157](https://github.com/janeapp/riffer/commit/725d157a7410d779b6f2ac0fcf635fe879508fb9))
+
 ## [0.71.0](https://github.com/janeapp/riffer/compare/riffer-evals/v0.70.0...riffer-evals/v0.71.0) (2026-12-24)
 
 
