@@ -1,6 +1,6 @@
 # Stability
 
-This page covers which parts of Riffer you can depend on, how changes to them are announced, how breaking releases work, and which gems this repo maintains. Riffer is not at 1.0 yet; the [roadmap](https://github.com/janeapp/riffer/issues/528) tracks the path there.
+This page covers which parts of Riffer you can depend on, how changes to them are announced, how breaking releases work, what each provider tier promises, and which gems this repo maintains. Riffer is not at 1.0 yet; the [roadmap](https://github.com/janeapp/riffer/issues/528) tracks the path there.
 
 ## Public API
 
@@ -30,6 +30,28 @@ Saved formats are the data Riffer produces for you to store and load later, such
 - Anything saved by a 1.x release loads in every later 1.x release.
 
 See [Serialization → Versioning](SERIALIZATION.md#versioning) for how agent data records its format version.
+
+## Provider tiers
+
+Every [provider](providers/PROVIDERS.md#provider-tiers) belongs to one of three tiers, which set what we promise for it.
+
+### Tier 1
+
+Tier 1 providers are actively maintained and tested against the provider's API. Riffer's acceptance tests run each feature a provider supports against responses recorded from its real API.
+
+### Tier 2
+
+Tier 2 providers are **not tested against the vendor's API**. We include them because the vendor says it's compatible with an API spec Riffer supports: OpenAI Responses, OpenAI Chat Completions or Anthropic Messages. We build them from the vendor's docs, so some features may not work.
+
+- Class names, model prefixes and config keys are public API, and change only in the ways this page describes.
+- What Riffer sends to the vendor can change in any minor release, even after 1.0.
+- We may remove a provider in any minor release if its vendor shuts down, even after 1.0.
+
+If something doesn't work, please [open an issue](https://github.com/janeapp/riffer/issues) with the request and response, leaving out any keys or private data.
+
+### Tier 3
+
+Tier 3 providers aren't included in Riffer. You [write and test your own](providers/CUSTOM_PROVIDERS.md), most likely on top of one of the [compatible base classes](providers/CUSTOM_PROVIDERS.md#overriding-the-compatible-bases).
 
 ## Packages
 

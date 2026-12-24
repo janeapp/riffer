@@ -1,6 +1,6 @@
 # Creating Custom Providers
 
-You can create custom providers to connect Riffer to other LLM services.
+You can create custom providers to connect Riffer to other LLM services. These are [Tier 3](../STABILITY.md#tier-3) providers: you maintain and test them yourself.
 
 ## Basic Structure
 

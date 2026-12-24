@@ -1,5 +1,7 @@
 # Azure Provider
 
+> **Azure is a [Tier 2](../STABILITY.md#tier-2) provider, so it is not tested against Azure's API.** Riffer includes it because Microsoft says Azure supports the OpenAI Responses API.
+
 The Azure provider connects to models hosted on Azure: OpenAI models, and models from other vendors that Azure serves through the same Responses API. It is a thin subclass of the OpenAI provider that configures the Azure-specific endpoint and API key — all request building, streaming, and extraction logic is inherited.
 
 ## Configuration
@@ -68,12 +70,12 @@ Controls randomness (0.0-2.0):
 model_options temperature: 0.7
 ```
 
-### max_tokens
+### max_output_tokens
 
 Maximum tokens in response:
 
 ```ruby
-model_options max_tokens: 4096
+model_options max_output_tokens: 4096
 ```
 
 ### reasoning
