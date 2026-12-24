@@ -18,7 +18,7 @@ end
 
 These settings apply to every instance of a provider. To give one instance its own, pass them to its [constructor](#provider-constructor-arguments).
 
-Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
+Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `mistral.api_key` / `.base_url`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
 
 ## Accessing Configuration
 
@@ -67,6 +67,7 @@ Every provider accepts a client instance or a `Proc` returning one:
 | Gemini         | `config.gemini.client`         | `Riffer::Providers::Gemini::Client` (riffer-owned, see below)                                  |
 | Google Cloud   | `config.google_cloud.client`   | `Riffer::Providers::GoogleCloud::Client` (riffer-owned, see below)                             |
 | OpenRouter     | `config.openrouter.client`     | `Riffer::Providers::OpenAI::Client` (riffer-owned, with the OpenRouter endpoint as `base_url`) |
+| Mistral        | `config.mistral.client`        | `Riffer::Providers::OpenAI::Client` (riffer-owned, with the Mistral endpoint as `base_url`)    |
 
 A `Proc` takes **no arguments** and is resolved on **every LLM call**, never cached by riffer — memoize inside the Proc when construction is expensive. This makes the Proc the right tool for:
 
@@ -98,6 +99,8 @@ A credential you leave unset in riffer is omitted from the default client rather
 The OpenAI and Azure providers use no vendor SDK. Riffer reads `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_ORG_ID` and `OPENAI_PROJECT_ID` itself for the OpenAI provider when the matching `config.openai` setting is unset, and only `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` for Azure, raising `Riffer::ArgumentError` when a required one is missing. Their clients, `Riffer::Providers::OpenAI::Client` and `Riffer::Providers::Azure::Client`, take `headers:` and a `connection:` (see [Connections](#connections), [OpenAI](providers/OPENAI.md) and [Azure](providers/AZURE.md)).
 
 The OpenRouter provider uses no vendor SDK. Riffer reads `OPENROUTER_API_KEY` itself when `config.openrouter.api_key` is unset, and raises `Riffer::ArgumentError` when neither is set. It builds a `Riffer::Providers::OpenAI::Client` pointed at OpenRouter, which takes `headers:` and a `connection:` (see [Connections](#connections) and [OpenRouter](providers/OPENROUTER.md)).
+
+The Mistral provider uses no vendor SDK. Riffer reads `MISTRAL_API_KEY` itself when `config.mistral.api_key` is unset, and raises `Riffer::ArgumentError` when neither is set. It builds a `Riffer::Providers::OpenAI::Client` pointed at Mistral's Responses API, which takes `headers:` and a `connection:` (see [Connections](#connections)).
 
 The Anthropic provider uses no vendor SDK. Riffer reads `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` itself when `config.anthropic.api_key` / `.base_url` are unset, and raises `Riffer::ArgumentError` when no key is found. Its client, `Riffer::Providers::Anthropic::Client`, takes `headers:` and a `connection:` (see [Connections](#connections) and [Anthropic](providers/ANTHROPIC.md)).
 
@@ -555,7 +558,7 @@ provider.generate_text(prompt: 'Hello!', model: 'claude-haiku-4-5-20251001')
 | -------------------------------- | ------------------------------------------------ |
 | `OpenAI`                         | `api_key`, `base_url`, `organization`, `project` |
 | `Azure`                          | `api_key`, `endpoint`                            |
-| `Anthropic`, `Gemini`            | `api_key`, `base_url`                            |
+| `Anthropic`, `Gemini`, `Mistral` | `api_key`, `base_url`                            |
 | `AmazonBedrock`                  | `api_token`, `region`                            |
 | `GoogleCloud`, `AnthropicVertex` | `project_id`, `location`, `credentials`          |
 | `OpenRouter`                     | `api_key`                                        |

@@ -16,6 +16,8 @@ class Riffer::Config
 
   attr_reader :google_cloud #: Riffer::Config::GoogleCloud # @dynamic google_cloud
 
+  attr_reader :mistral #: Riffer::Config::Provider # @dynamic mistral
+
   attr_reader :openai #: Riffer::Config::OpenAI # @dynamic openai
 
   attr_reader :openrouter #: Riffer::Config::OpenRouter # @dynamic openrouter
@@ -118,6 +120,7 @@ class Riffer::Config
     @azure = Azure.new
     @gemini = Provider.new
     @google_cloud = GoogleCloud.new
+    @mistral = Provider.new
     @openai = OpenAI.new
     @openrouter = OpenRouter.new
     @tool_runtime = Riffer::Tools::Runtime::Inline.new

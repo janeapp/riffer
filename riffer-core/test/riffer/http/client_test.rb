@@ -177,6 +177,21 @@ describe Riffer::HTTP::Client do
       expect(error.message).must_equal "Example API error (404): not found"
     end
 
+    it "uses a top-level detail" do
+      stub_request(:post, url).to_return(status: 401, body: '{"detail":"Missing credentials"}')
+      error = expect { client.post("v1/messages", {}) }.must_raise Riffer::APIError
+
+      expect(error.message).must_equal "Example API error (401): Missing credentials"
+    end
+
+    it "uses the raw body when the detail is not a string" do
+      body = '{"detail":[{"loc":["body","model"],"msg":"Field required"}]}'
+      stub_request(:post, url).to_return(status: 422, body: body)
+      error = expect { client.post("v1/messages", {}) }.must_raise Riffer::APIError
+
+      expect(error.message).must_equal "Example API error (422): #{body}"
+    end
+
     it "uses an error given as a string" do
       stub_request(:post, url).to_return(status: 404, body: '{"error":"Not Found"}')
       error = expect { client.post("v1/messages", {}) }.must_raise Riffer::APIError

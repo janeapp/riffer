@@ -14,6 +14,7 @@ module Riffer::Providers::Repository
     azure: -> { Riffer::Providers::Azure },
     gemini: -> { Riffer::Providers::Gemini },
     google_cloud: -> { Riffer::Providers::GoogleCloud },
+    mistral: -> { Riffer::Providers::Mistral },
     openai: -> { Riffer::Providers::OpenAI },
     openrouter: -> { Riffer::Providers::OpenRouter },
     mock: -> { Riffer::Providers::Mock },
