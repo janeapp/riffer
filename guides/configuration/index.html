@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.70.0</span>
+            <span class="version">v0.71.0</span>
           </div>
         </nav>
       </div>
@@ -715,27 +715,7 @@
   <li><strong>Removed.</strong> A release later the flag is gone, and setting it raises <code>NoMethodError</code>.</li>
 </ol>
 
-<table>
-  <thead>
-    <tr>
-      <th>Flag</th>
-      <th>Stage</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>openai_http_client</code></td>
-      <td>Default</td>
-      <td>OpenAI and Azure send requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openai/#http-client">OpenAI → HTTP Client</a>.</td>
-    </tr>
-    <tr>
-      <td><code>openrouter_http_client</code></td>
-      <td>Default</td>
-      <td>OpenRouter sends requests through riffer’s own client instead of the openai gem. See <a href="/guides/providers/openrouter/#http-client">OpenRouter → HTTP Client</a>.</td>
-    </tr>
-  </tbody>
-</table>
+<p>Riffer has no future flags right now.</p>
 
 <h3 id="message-id-strategy">Message ID Strategy</h3>
 
@@ -1018,7 +998,28 @@
 
 <h3 id="choosing-a-provider-per-agent">Choosing a provider per agent</h3>
 
-<p>An agent builds its provider from its model prefix, without arguments. To give some agents another account, set the arguments in a subclass and register it under its own identifier:</p>
+<p>An agent builds its provider from its model prefix, without arguments. To give an agent another account, set its <a href="/guides/agents/#provider"><code>provider</code></a>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">InternalAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
+  <span class="n">model</span> <span class="s1">'openai/gpt-5-mini'</span>
+  <span class="n">provider</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>
+    <span class="ss">api_key: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_OPENAI_KEY'</span><span class="p">),</span>
+    <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_GATEWAY'</span><span class="p">)</span>
+  <span class="p">)</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>It also takes a lambda, which receives the agent’s context, so each tenant can have its own account:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">SupportAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
+  <span class="n">model</span> <span class="s1">'anthropic/claude-sonnet-5-6'</span>
+  <span class="n">provider</span> <span class="o">-&gt;</span><span class="p">(</span><span class="n">context</span><span class="p">)</span> <span class="p">{</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Anthropic</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">TENANT_KEYS</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="n">context</span><span class="p">[</span><span class="ss">:tenant</span><span class="p">]))</span> <span class="p">}</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>Read the key in a way that raises when it’s missing, as <code>fetch</code> does here: a <code>nil</code> setting falls back to <code>Riffer.config</code>, so the agent would run on the shared account.</p>
+
+<p>To select the account by model prefix instead, set the arguments in a subclass and register it under its own identifier:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">InternalOpenAI</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAI</span>
   <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_OPENAI_KEY'</span><span class="p">),</span> <span class="ss">base_url: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s1">'INTERNAL_GATEWAY'</span><span class="p">),</span> <span class="o">**</span><span class="p">)</span>

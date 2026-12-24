@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.70.0</span>
+            <span class="version">v0.71.0</span>
           </div>
         </nav>
       </div>
@@ -293,6 +293,30 @@
 
 <p><code>judge_structured_output_strategy</code> is <code>:native</code> by default, and evaluators can override it. An unknown strategy raises <code>Riffer::ArgumentError</code> when the judge runs.</p>
 
+<h3 id="judge-provider">Judge provider</h3>
+
+<p>The judge gets its provider from the judge model’s prefix and the global config. To use a different account, set <code>judge_provider</code> on the evaluator. The runner uses it too:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">SupportQualityEvaluator</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Evals</span><span class="o">::</span><span class="no">Evaluator</span>
+  <span class="n">judge_model</span> <span class="s2">"anthropic/claude-opus-4-5-20251101"</span>
+  <span class="n">judge_provider</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Anthropic</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">api_key: </span><span class="no">ENV</span><span class="p">.</span><span class="nf">fetch</span><span class="p">(</span><span class="s2">"EVALS_ANTHROPIC_KEY"</span><span class="p">))</span>
+  <span class="n">instructions</span> <span class="s2">"Assess how well the response answers a support question."</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>It takes a provider instance or a lambda that returns one. The lambda is called on every judge call, and riffer raises <code>Riffer::ArgumentError</code> if it returns anything but a provider.</p>
+
+<p>To set the provider for one instance, pass <code>provider:</code> to the constructor. It overrides the class’s, so a test can judge with the <a href="/guides/providers/mock/">Mock provider</a>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">provider</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Mock</span><span class="p">.</span><span class="nf">new</span>
+<span class="n">provider</span><span class="p">.</span><span class="nf">stub_response</span><span class="p">(</span><span class="s1">'{"score": 0.9, "reason": "Answers the question."}'</span><span class="p">)</span>
+
+<span class="n">evaluator</span> <span class="o">=</span> <span class="no">SupportQualityEvaluator</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">provider: </span><span class="n">provider</span><span class="p">)</span>
+<span class="n">evaluator</span><span class="p">.</span><span class="nf">evaluate</span><span class="p">(</span><span class="ss">input: </span><span class="s2">"How do I reset my password?"</span><span class="p">,</span> <span class="ss">output: </span><span class="s2">"Go to Settings &gt; Security."</span><span class="p">).</span><span class="nf">score</span> <span class="c1"># =&gt; 0.9</span>
+</code></pre></div></div>
+
+<p>The judge model is still required, and names the model the provider is asked for. See the agent’s <a href="/guides/agents/#provider"><code>provider</code></a> setting for how the two combine.</p>
+
 <h2 id="example-evaluators">Example Evaluators</h2>
 
 <p>Ready-to-use evaluator implementations are available in <a href="https://github.com/janeapp/riffer/tree/main/riffer-evals/examples/evaluators"><code>riffer-evals/examples/evaluators/</code></a>. Copy them into your project and customize as needed.</p>
@@ -429,6 +453,7 @@
   <li><code>instructions(value)</code> - Evaluation criteria and scoring rubric (enables default <code>evaluate</code>)</li>
   <li><code>higher_is_better(value)</code> - Whether higher scores are better (default: true)</li>
   <li><code>judge_model(value)</code> - Override <code>Riffer::Evals.config.judge_model</code></li>
+  <li><code>judge_provider(value)</code> - <a href="#judge-provider">Provider</a> for judge calls, as an instance or a lambda (default: built from the judge model’s prefix)</li>
   <li><code>judge_structured_output_strategy(value)</code> - Override <code>Riffer::Evals.config.judge_structured_output_strategy</code> (<code>:native</code> or <code>:prompted</code>)</li>
   <li><code>identifier(value)</code> - Override the identifier sent with judge calls (default: the snake_cased class name, or <code>riffer/judge</code> for an anonymous class)</li>
 </ul>
@@ -436,6 +461,7 @@
 <p>Instance methods:</p>
 
 <ul>
+  <li><code>initialize(provider:)</code> - Overrides the class’s <code>judge_provider</code> for this instance</li>
   <li><code>evaluate(input:, output:, ground_truth:, messages:)</code> - Override for custom logic; default calls judge with <code>instructions</code></li>
   <li><code>judge</code> - Returns a Judge instance for LLM-as-judge calls. Each call runs a <code>Riffer::Agent</code> with <a href="/guides/agents/#structured_output">structured output</a> and carries the <a href="/guides/agents/#default-tags">tags</a> <code>kind: "judge"</code> and <code>agent: &lt;identifier&gt;</code></li>
   <li><code>result(score:, reason:, metadata:, token_usage:)</code> - Helper to build Result objects</li>

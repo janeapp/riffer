@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.70.0</span>
+            <span class="version">v0.71.0</span>
           </div>
         </nav>
       </div>
@@ -224,22 +224,34 @@
 
 <h2 id="usage">Usage</h2>
 
-<p>No additional gems required. Use the <code>mock</code> provider identifier:</p>
+<p>No additional gems required. Pass an instance as the agent’s <a href="/guides/agents/#provider"><code>provider</code></a>, so the agent keeps the model it uses in production:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">TestableAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
-  <span class="n">model</span> <span class="s1">'mock/any'</span>  <span class="c1"># The model name doesn't matter for mock provider</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">SupportAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
+  <span class="n">model</span> <span class="s1">'openai/gpt-5-mini'</span>
   <span class="n">instructions</span> <span class="s1">'You are helpful.'</span>
   <span class="n">uses_tools</span> <span class="p">[</span><span class="no">MyTool</span><span class="p">]</span>
 <span class="k">end</span>
+
+<span class="n">provider</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Mock</span><span class="p">.</span><span class="nf">new</span>
+<span class="n">agent</span> <span class="o">=</span> <span class="no">SupportAgent</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">provider: </span><span class="n">provider</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Or use the <code>mock</code> provider identifier, for an agent that only exists in tests:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">TestableAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
+  <span class="n">model</span> <span class="s1">'mock/any'</span>  <span class="c1"># The model name doesn't matter for mock provider</span>
+<span class="k">end</span>
+
+<span class="n">agent</span> <span class="o">=</span> <span class="no">TestableAgent</span><span class="p">.</span><span class="nf">new</span>
+<span class="n">provider</span> <span class="o">=</span> <span class="n">agent</span><span class="p">.</span><span class="nf">provider</span>
 </code></pre></div></div>
 
 <h2 id="stubbing-responses">Stubbing Responses</h2>
 
 <p>Use <code>stub_response</code> to queue responses:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Get the provider instance from the agent</span>
-<span class="n">agent</span> <span class="o">=</span> <span class="no">TestableAgent</span><span class="p">.</span><span class="nf">new</span>
-<span class="n">provider</span> <span class="o">=</span> <span class="n">agent</span><span class="p">.</span><span class="nf">provider</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">provider</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Mock</span><span class="p">.</span><span class="nf">new</span>
+<span class="n">agent</span> <span class="o">=</span> <span class="no">SupportAgent</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">provider: </span><span class="n">provider</span><span class="p">)</span>
 
 <span class="c1"># Stub a simple text response</span>
 <span class="n">provider</span><span class="p">.</span><span class="nf">stub_response</span><span class="p">(</span><span class="s2">"Hello, I'm here to help!"</span><span class="p">)</span>
@@ -339,8 +351,8 @@
 
 <span class="k">class</span> <span class="nc">MyAgentTest</span> <span class="o">&lt;</span> <span class="no">Minitest</span><span class="o">::</span><span class="no">Test</span>
   <span class="k">def</span> <span class="nf">setup</span>
-    <span class="vi">@agent</span> <span class="o">=</span> <span class="no">TestableAgent</span><span class="p">.</span><span class="nf">new</span>
-    <span class="vi">@provider</span> <span class="o">=</span> <span class="vi">@agent</span><span class="p">.</span><span class="nf">provider</span>
+    <span class="vi">@provider</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Mock</span><span class="p">.</span><span class="nf">new</span>
+    <span class="vi">@agent</span> <span class="o">=</span> <span class="no">SupportAgent</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">provider: </span><span class="vi">@provider</span><span class="p">)</span>
   <span class="k">end</span>
 
   <span class="k">def</span> <span class="nf">test_generates_response</span>
@@ -369,7 +381,7 @@
     <span class="p">])</span>
     <span class="vi">@provider</span><span class="p">.</span><span class="nf">stub_response</span><span class="p">(</span><span class="s2">"Done."</span><span class="p">)</span>
 
-    <span class="n">agent</span> <span class="o">=</span> <span class="no">TestableAgent</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">context: </span><span class="p">{</span><span class="ss">user_id: </span><span class="mi">123</span><span class="p">})</span>
+    <span class="n">agent</span> <span class="o">=</span> <span class="no">SupportAgent</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">context: </span><span class="p">{</span><span class="ss">user_id: </span><span class="mi">123</span><span class="p">},</span> <span class="ss">provider: </span><span class="vi">@provider</span><span class="p">)</span>
     <span class="n">agent</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="s2">"Do something"</span><span class="p">)</span>
 
     <span class="c1"># Tool receives the context</span>

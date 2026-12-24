@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.70.0</span>
+            <span class="version">v0.71.0</span>
           </div>
         </nav>
       </div>
@@ -244,6 +244,15 @@
 
 <p>The session is used <strong>as-is</strong>: the rebuilt agent does not prepend anything to it, so the caller owns its full contents — <strong>including the system instruction message</strong>. Omit <code>session:</code> and the rebuilt agent builds a fresh session, seeded with the hash’s <code>instructions</code> and an empty history. Because a supplied session is authoritative, the hash’s <code>instructions</code> are not re-injected into it — make sure your persisted session already contains the system message.</p>
 
+<h3 id="provider">Provider</h3>
+
+<p>The hash carries the model string, not a <a href="/guides/agents/#provider"><code>provider</code></a> set on the agent. The rebuilt agent gets its provider from the model prefix, so pass <code>provider:</code> when the original had its own:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rebuilt</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span><span class="p">.</span><span class="nf">from_h</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="ss">provider: </span><span class="no">Tenants</span><span class="p">.</span><span class="nf">provider_for</span><span class="p">(</span><span class="s2">"acme"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>It takes what <code>Agent.new(provider:)</code> takes. A lambda receives the <code>context:</code> you pass to <code>from_h</code>.</p>
+
 <h2 id="what-the-hash-carries">What the hash carries</h2>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span>
@@ -324,13 +333,14 @@
 
 <h2 id="secrets">Secrets</h2>
 
-<p><code>model_options</code> <strong>rides on the wire as plain data</strong> — it is part of the hash and <em>will</em> transfer. Keep sensitive values out of it; credentials live in global provider configuration and never serialize.</p>
+<p><code>model_options</code> <strong>rides on the wire as plain data</strong> — it is part of the hash and <em>will</em> transfer. Keep sensitive values out of it; credentials live in the provider or its global configuration, and never serialize.</p>
 
-<p>The hash describes the agent, not how to authenticate as one. The destination process configures the provider itself — <code>config.&lt;provider&gt;.client</code>, or the credentials riffer builds a default client from. Clients resolve lazily on the first LLM call, so <code>from_h</code> succeeds in a process with no provider configuration; the <code>generate</code> is what fails. See <a href="/guides/configuration/">Configuration</a>.</p>
+<p>The hash describes the agent, not how to authenticate as one. The destination process configures the provider itself — a <a href="#provider"><code>provider:</code></a> passed to <code>from_h</code>, <code>config.&lt;provider&gt;.client</code>, or the credentials riffer builds a default client from. Clients resolve lazily on the first LLM call, so <code>from_h</code> succeeds in a process with no provider configuration; the <code>generate</code> is what fails. See <a href="/guides/configuration/">Configuration</a>.</p>
 
 <h2 id="what-does-not-transfer">What does <strong>not</strong> transfer</h2>
 
 <ul>
+  <li><strong>The provider</strong> — pass it to <code>from_h</code> again (see <a href="#provider">Provider</a>).</li>
   <li><strong>Guardrails and skills</strong> are <strong>not supported yet</strong> — neither is serialized, so a rebuilt agent enforces no guardrails and has no skills catalog. (As a stopgap, a skills-enabled agent’s <code>skill_activate</code> tool still crosses as an ordinary tool descriptor.) Both are expected to be revisited.</li>
 </ul>
 
