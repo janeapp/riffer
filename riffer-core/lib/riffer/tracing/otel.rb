@@ -120,7 +120,6 @@ class Riffer::Tracing::Otel
   def with_context(context)
     return yield if context.nil?
 
-    # with_current yields the context, so Steep rejects forwarding a block that takes none.
-    ::OpenTelemetry::Context.with_current(context) { yield } # rubocop:disable Style/ExplicitBlockArgument
+    ::OpenTelemetry::Context.with_current(context) { |_context| yield }
   end
 end
