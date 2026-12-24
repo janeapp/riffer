@@ -112,6 +112,38 @@ describe Riffer::Providers::AnthropicCompatible::MessagesAPI do
     expect(Riffer::Providers::Repository.key_for(Riffer::Providers::AnthropicCompatible::MessagesAPI)).must_be_nil
   end
 
+  describe "unsupported options" do
+    let(:provider) do
+      Class.new(provider_class) do
+        private
+
+        def unsupported_options = %i[metadata web_search deferred_tools]
+      end.new
+    end
+
+    def request(options)
+      provider.send(:build_request_params, provider_request([Riffer::Messages::User.new("Hi")], "claude-x", options))
+    end
+
+    it "leaves the user_id tag out" do
+      params = request(tags: { "user_id" => "u_1" })
+
+      expect(params.except(:messages, :model)).must_equal(max_tokens: 16_000)
+    end
+
+    it "raises when the caller asks for one" do
+      error = expect { request(web_search: true) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_match(/does not support web_search\z/)
+    end
+
+    it "points deferred tools at the gateway strategy" do
+      tool = stub_tool("ListEvents") { description "Lists calendar events" }
+
+      error = expect { request(deferred_tools: [tool]) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_match "strategy: :gateway"
+    end
+  end
+
   describe "deferred tools" do
     let(:find_tools) { stub_tool("FindTools") { description "Find more tools" } }
     let(:list_events) do

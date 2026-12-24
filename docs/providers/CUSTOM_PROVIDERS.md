@@ -309,6 +309,35 @@ def extract_reasoning(response, request:)
 end
 ```
 
+## Unsupported Options
+
+A vendor with a compatible API rarely takes every option the API defines. On any of the three compatible bases, override the private `unsupported_options` to list the [model options](../AGENTS.md#model_options) your vendor doesn't support:
+
+```ruby
+class AcmeChat < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
+  private
+
+  def unsupported_options = %i[metadata stream_options structured_output seed]
+end
+```
+
+- **Fields riffer adds itself are left out.** These are `metadata` on every base, which riffer fills from [tags](#tags), `stream_options` on Chat Completions and `include` on Responses. Tags still go on spans. Without `stream_options`, a stream reports token usage only if the vendor sends it unasked.
+- **An option the caller passes raises `Riffer::ArgumentError`** before the request is sent, e.g. `AcmeChat does not support seed`. That includes `metadata` or `stream_options` set in `model_options`. `nil` and `[]` don't count as passing it.
+
+List option names, not the fields they turn into. Besides the vendor API's own fields, these riffer options can be listed:
+
+| Option              | Asked for by                                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `structured_output` | an agent's [`structured_output`](../AGENTS.md#structured_output) with the `:native` strategy; the error suggests `:prompted`, which still works                                            |
+| `tools`             | an agent with tools, skills, or deferred tools using the gateway                                                                                                                           |
+| `deferred_tools`    | deferred tools with the `:native` strategy; the error suggests `:gateway`. Only needed on `MessagesAPI`, since the OpenAI-compatible bases reject them unless the vendor supports them     |
+| `web_search`        | the `web_search` option. Not needed on `ResponsesAPI`, which rejects it unless you override `web_search_tool`                                                                              |
+| `reasoning`         | the `reasoning` option on the OpenAI-compatible bases, and an agent's [reasoning level](#reasoning-level) there. List `reasoning_effort` too if the vendor has no such field               |
+
+On `MessagesAPI`, a reasoning level turns into the `thinking` and `output_config` options, so list those instead of `reasoning`.
+
+For a vendor that doesn't take files, or only some types, override the public `file_delivery(file)` to return `:unsupported` for them, which raises `Riffer::FileUnsupportedError`. Call `super` for the rest.
+
 ## Streaming Request Bodies (experimental)
 
 With [`stream_request_bodies`](../CONFIGURATION.md#streaming-request-bodies-experimental) on, the OpenAI-compatible bases put an object that responds to `to_s` and `to_json`, not a String, in the `file_data` and `image_url` params of a file sent as base64. Call `to_s` if your `request_body` or client needs the String.
@@ -323,7 +352,7 @@ The request and response hooks of the three compatible bases are [public API](..
 - `OpenAICompatible::ResponsesAPI`: `responses_path`, `request_body`, `reasoning_format` and the hooks in [its table](#responses-api).
 - `OpenAICompatible::ChatCompletionsAPI`: `chat_completions_path`, `request_body` and the hooks in [its table](#chat-completions-api).
 
-The hooks every provider has, documented on the rest of this page, apply to all three as well, such as [`extract_provider_metadata`](#provider-metadata) and [`default_reasoning_options`](#reasoning-level). Everything else in a base is internal, even though a subclass can reach it.
+[`unsupported_options` and `file_delivery`](#unsupported-options) work on all three. The hooks every provider has, documented on the rest of this page, apply as well, such as [`extract_provider_metadata`](#provider-metadata) and [`default_reasoning_options`](#reasoning-level). Everything else in a base is internal, even though a subclass can reach it.
 
 ## Tool Support
 

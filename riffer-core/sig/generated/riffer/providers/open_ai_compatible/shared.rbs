@@ -1,14 +1,13 @@
 # Generated from lib/riffer/providers/open_ai_compatible/shared.rb with RBS::Inline
 
-module Riffer::Providers::OpenAICompatible::Shared
+# @rbs module-self Riffer::Providers::Base
+module Riffer::Providers::OpenAICompatible::Shared : Riffer::Providers::Base
   # @rbs file: Riffer::Messages::User::FilePart
   # @rbs return: Symbol
   def file_delivery: (Riffer::Messages::User::FilePart file) -> Symbol
 
   private
 
-  # The reserved user_id tag always goes in metadata; this adds the vendor's own field for it.
-  #
   # @rbs (String _user_id) -> Hash[Symbol, untyped]
   def user_id_params: (String _user_id) -> Hash[Symbol, untyped]
 

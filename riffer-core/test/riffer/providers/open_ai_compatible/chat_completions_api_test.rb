@@ -127,6 +127,87 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     expect(converted).must_equal [{ role: "assistant", content: "Hello" }]
   end
 
+  describe "unsupported options" do
+    let(:unsupported_class) do
+      Class.new(provider_class) do
+        private
+
+        def unsupported_options = %i[metadata stream_options structured_output reasoning tools seed web_search]
+      end
+    end
+    let(:provider) { unsupported_class.new }
+    let(:structured_output) { Riffer::Agent::StructuredOutput.new(Riffer::Params.new) }
+
+    it "leaves tags and the usage opt-in out of a streamed request" do
+      chunk = { choices: [{ index: 0, delta: { content: "Hello" }, finish_reason: "stop" }] }
+      stub = stub_request(:post, "https://llm.example.test/v1/chat/completions").
+        with(body: '{"model":"vendor-model","messages":[{"role":"user","content":"Hi"}],"stream":true}').
+        to_return(status: 200, body: "data: #{chunk.to_json}\n\ndata: [DONE]\n\n")
+
+      provider.stream_text(prompt: "Hi", model: "vendor-model", tools: [], tags: { "team" => "growth" }).to_a
+
+      assert_requested stub
+    end
+
+    it "still sends the vendor's own field for the user_id tag" do
+      unsupported_class.define_method(:user_id_params) { |user_id| { user: user_id } }
+
+      expect(request(tags: { "user_id" => "u_1" }).except(:messages, :model)).must_equal(user: "u_1")
+    end
+
+    {
+      metadata: { "team" => "growth" },
+      stream_options: { include_usage: true },
+      reasoning: "low",
+      seed: 1,
+      web_search: true,
+    }.each do |name, value|
+      it "raises when the caller asks for #{name}" do
+        error = expect { request(name => value) }.must_raise Riffer::ArgumentError
+        expect(error.message).must_match(/does not support #{name}\z/)
+      end
+    end
+
+    it "raises when the caller passes tools" do
+      tool = stub_tool("ListEvents") { description "Lists calendar events" }
+
+      error = expect { request(tools: [tool]) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_match(/does not support tools\z/)
+    end
+
+    it "names every unsupported option in one error" do
+      error = expect { request(seed: 1, web_search: true) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_match(/does not support seed, web_search\z/)
+    end
+
+    it "raises before the stream is read" do
+      expect { provider.stream_text(prompt: "Hi", model: "vendor-model", seed: 1) }.must_raise Riffer::ArgumentError
+    end
+
+    it "raises for an agent's reasoning level" do
+      error = expect do
+        provider.generate_text(prompt: "Hi", model: "vendor-model", riffer_reasoning_level: :low)
+      end.must_raise Riffer::ArgumentError
+      expect(error.message).must_match(/does not support reasoning\z/)
+    end
+
+    it "points native structured output at the prompted strategy" do
+      error = expect { request(structured_output: structured_output) }.must_raise Riffer::ArgumentError
+      expect(error.message).must_match(/does not support structured_output; use .*strategy: :prompted/)
+    end
+
+    it "allows prompted structured output" do
+      prompted = Riffer::Agent::StructuredOutput.new(Riffer::Params.new, strategy: :prompted)
+      stub = stub_request(:post, "https://llm.example.test/v1/chat/completions").
+        with { |sent| !JSON.parse(sent.body).key?("response_format") }.
+        to_return(status: 200, body: '{"choices":[{"message":{"content":"{}"},"finish_reason":"stop"}]}')
+
+      provider.generate_text(prompt: "Hi", model: "vendor-model", structured_output: prompted)
+
+      assert_requested stub
+    end
+  end
+
   describe "file data with stream_request_bodies" do
     after { Riffer.config.stream_request_bodies = false }
 

@@ -236,6 +236,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs return: Hash[Symbol, untyped]
   def build_request_params(request)
     options = request.options
+    reject_unsupported_options!(options)
     tools = options[:tools]
     deferred_tools = options[:deferred_tools] || []
     partitioned_messages = partition_messages(request.messages, deferred_tools)
@@ -254,7 +255,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
     params[:system] = partitioned_messages[:system] if partitioned_messages[:system]
 
-    metadata = request_metadata(tags)
+    metadata = request_metadata(tags) if supports_option?(:metadata)
     params[:metadata] = metadata if metadata
 
     client_tools = (tools || []).map { |t| convert_tool(t) }

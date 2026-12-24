@@ -281,6 +281,33 @@ class Riffer::Providers::Base
           "use deferred_tools(..., strategy: :gateway) to load them through a gateway tool"
   end
 
+  # @rbs return: Array[Symbol]
+  def unsupported_options
+    []
+  end
+
+  # @rbs name: Symbol
+  # @rbs return: bool
+  def supports_option?(name)
+    !unsupported_options.include?(name)
+  end
+
+  # @rbs options: Hash[Symbol, untyped]
+  # @rbs return: void
+  def reject_unsupported_options!(options)
+    reject_native_deferred_tools!(options) unless supports_option?(:deferred_tools)
+
+    # An agent passes +tools+ on every request, as an empty list when it has none.
+    requested = unsupported_options.reject do |name|
+      value = options[name]
+      value.nil? || (value.is_a?(Array) && value.empty?)
+    end
+    return if requested.empty?
+
+    hint = "; use structured_output strategy: :prompted instead" if requested.include?(:structured_output)
+    raise Riffer::ArgumentError, "#{self.class} does not support #{requested.join(', ')}#{hint}"
+  end
+
   # @rbs request: Riffer::Providers::Request
   # @rbs return: Hash[Symbol, untyped]
   def build_request_params(request)
