@@ -14,21 +14,11 @@ class Riffer::Config
 
   attr_reader :azure #: Riffer::Config::Azure # @dynamic azure
 
-  attr_reader :baseten #: Riffer::Config::Provider # @dynamic baseten
-
-  attr_reader :cerebras #: Riffer::Config::Provider # @dynamic cerebras
-
-  attr_reader :deepinfra #: Riffer::Config::Provider # @dynamic deepinfra
-
   attr_reader :deepseek #: Riffer::Config::Provider # @dynamic deepseek
-
-  attr_reader :fireworks #: Riffer::Config::Provider # @dynamic fireworks
 
   attr_reader :gemini #: Riffer::Config::Provider # @dynamic gemini
 
   attr_reader :google_cloud #: Riffer::Config::GoogleCloud # @dynamic google_cloud
-
-  attr_reader :groq #: Riffer::Config::Provider # @dynamic groq
 
   attr_reader :hugging_face #: Riffer::Config::Provider # @dynamic hugging_face
 
@@ -38,21 +28,11 @@ class Riffer::Config
 
   attr_reader :moonshot #: Riffer::Config::Provider # @dynamic moonshot
 
-  attr_reader :nebius #: Riffer::Config::Provider # @dynamic nebius
-
-  attr_reader :novita #: Riffer::Config::Provider # @dynamic novita
-
   attr_reader :ollama #: Riffer::Config::Provider # @dynamic ollama
 
   attr_reader :openai #: Riffer::Config::OpenAI # @dynamic openai
 
   attr_reader :openrouter #: Riffer::Config::OpenRouter # @dynamic openrouter
-
-  attr_reader :perplexity #: Riffer::Config::Provider # @dynamic perplexity
-
-  attr_reader :sambanova #: Riffer::Config::Provider # @dynamic sambanova
-
-  attr_reader :together #: Riffer::Config::Provider # @dynamic together
 
   attr_reader :vercel #: Riffer::Config::Provider # @dynamic vercel
 
@@ -157,26 +137,16 @@ class Riffer::Config
     @amazon_bedrock = AmazonBedrock.new
     @anthropic = Provider.new
     @azure = Azure.new
-    @baseten = Provider.new
-    @cerebras = Provider.new
-    @deepinfra = Provider.new
     @deepseek = Provider.new
-    @fireworks = Provider.new
     @gemini = Provider.new
     @google_cloud = GoogleCloud.new
-    @groq = Provider.new
     @hugging_face = Provider.new
     @minimax = Provider.new
     @mistral = Provider.new
     @moonshot = Provider.new
-    @nebius = Provider.new
-    @novita = Provider.new
     @ollama = Provider.new
     @openai = OpenAI.new
     @openrouter = OpenRouter.new
-    @perplexity = Provider.new
-    @sambanova = Provider.new
-    @together = Provider.new
     @vercel = Provider.new
     @xai = Provider.new
     @zai = Provider.new

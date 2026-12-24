@@ -15,22 +15,12 @@ Providers are adapters that connect Riffer to LLM services. They implement a com
 | OpenRouter            | `openrouter`       | Tier 1               | None                     |
 | Alibaba Cloud         | `alibaba`          | Tier 2               | None                     |
 | Azure                 | `azure`            | Tier 2               | None                     |
-| Baseten               | `baseten`          | Tier 2               | None                     |
-| Cerebras              | `cerebras`         | Tier 2               | None                     |
-| DeepInfra             | `deepinfra`        | Tier 2               | None                     |
 | DeepSeek              | `deepseek`         | Tier 2               | None                     |
-| Fireworks AI          | `fireworks`        | Tier 2               | None                     |
-| Groq                  | `groq`             | Tier 2               | None                     |
 | Hugging Face          | `hugging_face`     | Tier 2               | None                     |
 | MiniMax               | `minimax`          | Tier 2               | None                     |
 | Mistral               | `mistral`          | Tier 2               | None                     |
 | Moonshot AI           | `moonshot`         | Tier 2               | None                     |
-| Nebius                | `nebius`           | Tier 2               | None                     |
-| Novita AI             | `novita`           | Tier 2               | None                     |
 | Ollama                | `ollama`           | Tier 2               | None                     |
-| Perplexity            | `perplexity`       | Tier 2               | None                     |
-| SambaNova             | `sambanova`        | Tier 2               | None                     |
-| Together AI           | `together`         | Tier 2               | None                     |
 | Vercel AI Gateway     | `vercel`           | Tier 2               | None                     |
 | xAI                   | `xai`              | Tier 2               | None                     |
 | Z.ai                  | `zai`              | Tier 2               | None                     |
@@ -40,11 +30,11 @@ Providers are adapters that connect Riffer to LLM services. They implement a com
 
 A provider's tier tells you how much testing is behind it:
 
-| Tier   | What it means                                                                                   | Providers                                                                                                                                                                                                                              |
-| ------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tier 1 | Actively maintained, and tested against the provider's API                                      | `openai`, `anthropic`, `gemini`, `amazon_bedrock`, `openrouter`, `anthropic_vertex`, `google_cloud`                                                                                                                                    |
-| Tier 2 | **Not tested against the vendor's API.** Included because the vendor says its API is compatible | `alibaba`, `azure`, `baseten`, `cerebras`, `deepinfra`, `deepseek`, `fireworks`, `groq`, `hugging_face`, `minimax`, `mistral`, `moonshot`, `nebius`, `novita`, `ollama`, `perplexity`, `sambanova`, `together`, `vercel`, `xai`, `zai` |
-| Tier 3 | Not included in Riffer. You write it yourself                                                   | Your own [custom providers](CUSTOM_PROVIDERS.md)                                                                                                                                                                                       |
+| Tier   | What it means                                                                                   | Providers                                                                                                          |
+| ------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Tier 1 | Actively maintained, and tested against the provider's API                                      | `openai`, `anthropic`, `gemini`, `amazon_bedrock`, `openrouter`, `anthropic_vertex`, `google_cloud`                |
+| Tier 2 | **Not tested against the vendor's API.** Included because the vendor says its API is compatible | `alibaba`, `azure`, `deepseek`, `hugging_face`, `minimax`, `mistral`, `moonshot`, `ollama`, `vercel`, `xai`, `zai` |
+| Tier 3 | Not included in Riffer. You write it yourself                                                   | Your own [custom providers](CUSTOM_PROVIDERS.md)                                                                   |
 
 Try a Tier 2 provider with your own models and features before you rely on it. See [Stability → Provider tiers](../STABILITY.md#provider-tiers) for what each tier promises.
 
@@ -52,29 +42,19 @@ Try a Tier 2 provider with your own models and features before you rely on it. S
 
 Set a provider's settings on `config.<identifier>`, or use its environment variables, and put its identifier in front of the model:
 
-| Provider          | Settings              | Environment variables                           | API                     | Example model                                    |
-| ----------------- | --------------------- | ----------------------------------------------- | ----------------------- | ------------------------------------------------ |
-| Alibaba Cloud     | `api_key`, `base_url` | `DASHSCOPE_API_KEY`                             | OpenAI Chat Completions | `alibaba/qwen4-max`                              |
-| Azure             | `api_key`, `endpoint` | `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT` | OpenAI Responses        | `azure/gpt-5-mini`                               |
-| Baseten           | `api_key`, `base_url` | `BASETEN_API_KEY`                               | OpenAI Chat Completions | `baseten/zai-org/GLM-5.4`                        |
-| Cerebras          | `api_key`, `base_url` | `CEREBRAS_API_KEY`                              | OpenAI Chat Completions | `cerebras/gpt-oss-120b`                          |
-| DeepInfra         | `api_key`, `base_url` | `DEEPINFRA_API_KEY`                             | OpenAI Responses        | `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017` |
-| DeepSeek          | `api_key`, `base_url` | `DEEPSEEK_API_KEY`                              | OpenAI Responses        | `deepseek/deepseek-flash`                        |
-| Fireworks AI      | `api_key`, `base_url` | `FIREWORKS_API_KEY`                             | OpenAI Chat Completions | `fireworks/accounts/fireworks/models/kimi-k3`    |
-| Groq              | `api_key`, `base_url` | `GROQ_API_KEY`                                  | OpenAI Chat Completions | `groq/openai/gpt-oss-120b`                       |
-| Hugging Face      | `api_key`, `base_url` | `HF_TOKEN`                                      | OpenAI Chat Completions | `hugging_face/deepseek-ai/DeepSeek-V4.1-Flash`   |
-| MiniMax           | `api_key`, `base_url` | `MINIMAX_API_KEY`                               | OpenAI Chat Completions | `minimax/MiniMax-M4`                             |
-| Mistral           | `api_key`, `base_url` | `MISTRAL_API_KEY`                               | OpenAI Responses        | `mistral/mistral-5-nano`                         |
-| Moonshot AI       | `api_key`, `base_url` | `MOONSHOT_API_KEY`                              | OpenAI Chat Completions | `moonshot/kimi-k3.1-pro`                         |
-| Nebius            | `api_key`, `base_url` | `NEBIUS_API_KEY`                                | OpenAI Chat Completions | `nebius/zai-org/GLM-5.4`                         |
-| Novita AI         | `api_key`, `base_url` | `NOVITA_API_KEY`                                | OpenAI Chat Completions | `novita/deepseek/deepseek-v4.1-flash-1017`       |
-| Ollama            | `api_key`, `base_url` | `OLLAMA_API_KEY`                                | OpenAI Chat Completions | `ollama/gemma4:31b`                              |
-| Perplexity        | `api_key`, `base_url` | `PERPLEXITY_API_KEY`                            | OpenAI Chat Completions | `perplexity/openai/gpt-6-luna`                   |
-| SambaNova         | `api_key`, `base_url` | `SAMBANOVA_API_KEY`                             | OpenAI Chat Completions | `sambanova/gpt-oss-120b`                         |
-| Together AI       | `api_key`, `base_url` | `TOGETHER_API_KEY`                              | OpenAI Chat Completions | `together/zai-org/GLM-5.3-Flash`                 |
-| Vercel AI Gateway | `api_key`, `base_url` | `AI_GATEWAY_API_KEY`                            | OpenAI Chat Completions | `vercel/anthropic/claude-sonnet-5`               |
-| xAI               | `api_key`, `base_url` | `XAI_API_KEY`                                   | OpenAI Responses        | `xai/grok-4.7`                                   |
-| Z.ai              | `api_key`, `base_url` | `ZAI_API_KEY`                                   | OpenAI Chat Completions | `zai/glm-5.4`                                    |
+| Provider          | Settings              | Environment variables                           | API                     | Example model                                  |
+| ----------------- | --------------------- | ----------------------------------------------- | ----------------------- | ---------------------------------------------- |
+| Alibaba Cloud     | `api_key`, `base_url` | `DASHSCOPE_API_KEY`                             | OpenAI Chat Completions | `alibaba/qwen4-max`                            |
+| Azure             | `api_key`, `endpoint` | `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT` | OpenAI Responses        | `azure/gpt-5-mini`                             |
+| DeepSeek          | `api_key`, `base_url` | `DEEPSEEK_API_KEY`                              | OpenAI Responses        | `deepseek/deepseek-flash`                      |
+| Hugging Face      | `api_key`, `base_url` | `HF_TOKEN`                                      | OpenAI Chat Completions | `hugging_face/deepseek-ai/DeepSeek-V4.1-Flash` |
+| MiniMax           | `api_key`, `base_url` | `MINIMAX_API_KEY`                               | OpenAI Chat Completions | `minimax/MiniMax-M4`                           |
+| Mistral           | `api_key`, `base_url` | `MISTRAL_API_KEY`                               | OpenAI Responses        | `mistral/mistral-5-nano`                       |
+| Moonshot AI       | `api_key`, `base_url` | `MOONSHOT_API_KEY`                              | OpenAI Chat Completions | `moonshot/kimi-k3.1-pro`                       |
+| Ollama            | `api_key`, `base_url` | `OLLAMA_API_KEY`                                | OpenAI Chat Completions | `ollama/gemma4:31b`                            |
+| Vercel AI Gateway | `api_key`, `base_url` | `AI_GATEWAY_API_KEY`                            | OpenAI Chat Completions | `vercel/anthropic/claude-sonnet-5`             |
+| xAI               | `api_key`, `base_url` | `XAI_API_KEY`                                   | OpenAI Responses        | `xai/grok-4.7`                                 |
+| Z.ai              | `api_key`, `base_url` | `ZAI_API_KEY`                                   | OpenAI Chat Completions | `zai/glm-5.4`                                  |
 
 `api_key` and `endpoint` are required. `base_url` is optional: set it to use another of the vendor's endpoints, such as a regional one.
 
@@ -84,22 +64,12 @@ We built these from the vendors' docs in December 2026, and they don't all suppo
 | ----------------- | ------------- | --------- | ----------------- | ---------------- | ------------------------------- | --------------------- |
 | Alibaba Cloud     | URL or base64 | No        | Yes               | Yes              | Spans only                      | No                    |
 | Azure             | URL or base64 | Yes       | Yes               | Yes              | `metadata`, `safety_identifier` | Yes                   |
-| Baseten           | URL or base64 | No        | Yes               | Yes              | Spans only                      | No                    |
-| Cerebras          | Base64 only   | No        | Yes               | Yes              | Spans only                      | No                    |
-| DeepInfra         | URL or base64 | No        | Yes               | Yes              | `metadata`                      | No                    |
 | DeepSeek          | URL or base64 | No        | Yes               | Yes              | Spans only                      | No                    |
-| Fireworks AI      | URL or base64 | No        | Yes               | Yes              | `metadata`                      | No                    |
-| Groq              | URL or base64 | No        | Yes               | No               | Spans only                      | No                    |
 | Hugging Face      | URL or base64 | No        | Yes               | No               | Spans only                      | No                    |
 | MiniMax           | URL or base64 | No        | No                | Yes              | Spans only                      | No                    |
 | Mistral           | URL or base64 | Yes       | Yes               | Yes              | `metadata`                      | No                    |
 | Moonshot AI       | Base64 only   | No        | Yes               | Yes              | Spans only                      | No                    |
-| Nebius            | URL or base64 | No        | Yes               | Yes              | Spans only                      | No                    |
-| Novita AI         | URL or base64 | No        | Yes               | No               | Spans only                      | No                    |
 | Ollama            | Base64 only   | No        | No                | No               | Spans only                      | No                    |
-| Perplexity        | URL or base64 | Yes       | Yes               | Yes              | Spans only                      | No                    |
-| SambaNova         | Base64 only   | No        | Yes               | No               | Spans only                      | No                    |
-| Together AI       | URL or base64 | No        | Yes               | Yes              | Spans only                      | No                    |
 | Vercel AI Gateway | URL or base64 | Yes       | Yes               | No               | Spans only                      | No                    |
 | xAI               | URL or base64 | No        | Yes               | Yes              | Spans only                      | No                    |
 | Z.ai              | URL or base64 | Yes       | No                | Yes              | Spans only                      | No                    |
@@ -115,10 +85,7 @@ Some vendors also have quirks of their own:
 
 - **Alibaba Cloud** keys work in one region only. The default endpoint is Singapore.
 - **Azure** takes the name of your deployment as the model, and the same [model options](OPENAI.md#model-options) as the OpenAI provider.
-- **Baseten** stops after 4,096 tokens, including reasoning, unless you set `max_tokens`.
-- **Groq** can't combine structured output with tools or streaming.
 - **Ollama** means Ollama's cloud. A local Ollama server is self-hosted, so it's [Tier 3](../STABILITY.md#tier-3).
-- **Perplexity** gives you the models without web search.
 
 ## Model String Format
 

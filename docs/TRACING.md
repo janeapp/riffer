@@ -296,22 +296,12 @@ When enabled, content is serialized as GenAI-semconv JSON strings. File attachme
 | OpenRouter            | `openrouter`           |
 | Alibaba Cloud         | `alibaba`              |
 | Azure                 | `azure.ai.openai`      |
-| Baseten               | `baseten`              |
-| Cerebras              | `cerebras`             |
-| DeepInfra             | `deepinfra`            |
 | DeepSeek              | `deepseek`             |
-| Fireworks AI          | `fireworks`            |
-| Groq                  | `groq`                 |
 | Hugging Face          | `hugging_face`         |
 | MiniMax               | `minimax`              |
 | Mistral               | `mistral_ai`           |
 | Moonshot AI           | `moonshot_ai`          |
-| Nebius                | `nebius`               |
-| Novita AI             | `novita`               |
 | Ollama                | `ollama`               |
-| Perplexity            | `perplexity`           |
-| SambaNova             | `sambanova`            |
-| Together AI           | `together`             |
 | Vercel AI Gateway     | `vercel`               |
 | xAI                   | `x_ai`                 |
 | Z.ai                  | `zai`                  |

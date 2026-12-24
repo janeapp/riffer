@@ -49,6 +49,15 @@ Tier 2 providers are **not tested against the vendor's API**. We include them be
 
 If something doesn't work, please [open an issue](https://github.com/janeapp/riffer/issues) with the request and response, leaving out any keys or private data.
 
+#### Adding a Tier 2 provider
+
+A vendor joins Tier 2 when it says it's compatible with one of those API specs, and at least one of these holds:
+
+- Its API mainly serves models the vendor makes itself.
+- Someone has asked for it. To ask for one, [open an issue](https://github.com/janeapp/riffer/issues).
+
+For any other vendor, use [OpenRouter](providers/OPENROUTER.md) if it has the model you want, or write a [Tier 3](#tier-3) provider.
+
 ### Tier 3
 
 Tier 3 providers aren't included in Riffer. You [write and test your own](providers/CUSTOM_PROVIDERS.md), most likely on top of one of the [compatible base classes](providers/CUSTOM_PROVIDERS.md#overriding-the-compatible-bases).
