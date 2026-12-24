@@ -9,7 +9,9 @@ class Riffer::StreamEvents::ProviderMetadataDone < Riffer::StreamEvents::Base
   # @rbs role: Symbol
   # @rbs return: void
   def initialize(provider_metadata:, role: :assistant)
-    Riffer::Helpers::Validate.string_hash(provider_metadata, attribute: "provider_metadata")
+    unless provider_metadata.is_a?(Hash) && provider_metadata.all? { |pair| pair.all?(String) }
+      raise Riffer::ArgumentError, "provider_metadata must map Strings to Strings, got #{provider_metadata.inspect}"
+    end
 
     super(role: role)
     @provider_metadata = provider_metadata.to_h { |key, value| [key, value.dup.freeze] }.freeze

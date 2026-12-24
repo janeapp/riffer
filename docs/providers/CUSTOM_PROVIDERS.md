@@ -557,21 +557,20 @@ class ProxiedAnthropic < Riffer::Providers::Anthropic
 end
 ```
 
-It runs once for each HTTP response, and header lookups are case-insensitive. After retries, only the response that is used counts. A paused Anthropic turn takes several responses, and a later value wins on a shared key.
+It runs once for each successful HTTP response, and header lookups are case-insensitive. A paused Anthropic turn takes several responses, and a later value wins on a shared key.
 
-| Call                                    | Where the value goes                                                              |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| `generate_text` succeeds                | The message's `provider_metadata`                                                 |
-| `stream_text` succeeds                  | A `ProviderMetadataDone` event, emitted before any other event from that response |
-| `stream_text` gets a non-success status | The same event, then `Riffer::APIError` is raised                                 |
-| A stream fails partway                  | The same event, emitted before the failure                                        |
-| `generate_text` fails                   | Nowhere, as there is no message. Read [`APIError#headers`][errors] instead.       |
+| Call                   | Where the value goes                                                              |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `generate_text`        | The message's `provider_metadata`                                                 |
+| `stream_text`          | A `ProviderMetadataDone` event, emitted before any other event from that response |
+| A stream fails partway | The same event, emitted before the failure                                        |
+| A non-success status   | Nowhere, as the hook doesn't run. Read [`APIError#headers`][errors] instead.      |
 
-When the hook and `extract_provider_metadata` return the same key, `extract_provider_metadata` wins. The hook doesn't run if a stream's connection drops before the first byte of the body arrives. What it returns is saved with the history, so don't return sensitive headers.
+When the hook and `extract_provider_metadata` return the same key, `extract_provider_metadata` wins. A stream passes its headers on with the first part of the body, so the hook doesn't run for a stream that ends before sending any. What it returns is saved with the history, so don't return sensitive headers.
 
 Every built-in provider that calls a model API supports the hook, except [Amazon Bedrock](AMAZON_BEDROCK.md#response-headers). If you replaced Riffer's HTTP client, see [Your own HTTP client](#your-own-http-client).
 
-In a provider you write from `Riffer::Providers::Base`, `execute_generate` and `execute_stream` receive a block. Call it with each response's headers, before yielding any stream event:
+In a provider you write from `Riffer::Providers::Base`, yield the headers from `execute_generate`, and pass them to `yield_header_metadata` in `execute_stream` before emitting any other event:
 
 ```ruby
 def execute_generate(params, request:)
@@ -579,11 +578,17 @@ def execute_generate(params, request:)
   yield response.headers
   response
 end
+
+def execute_stream(params, yielder, request:)
+  stream = client.stream(**params)
+  yield_header_metadata(yielder, stream.headers, request: request)
+  # ...
+end
 ```
 
 #### Your own HTTP client
 
-The HTTP client is what receives the headers, so a client you write has to pass them on. Riffer gives it a callable as `on_response_headers:`. Call it once per request with the response headers, before yielding the first chunk and before raising `Riffer::APIError`. A client that wraps one of Riffer's only has to forward it:
+The HTTP client is what receives the headers, so a client you write has to pass them on. Yield them from `post`, and as a second value with the first chunk from `post_stream`. A client that doesn't still works, but the hook doesn't run. A client that wraps one of Riffer's only has to forward the block:
 
 ```ruby
 class InstrumentedClient
@@ -591,17 +596,15 @@ class InstrumentedClient
     @client = client
   end
 
-  def post(path, body, on_response_headers: nil)
-    @client.post(path, body, on_response_headers: on_response_headers)
+  def post(path, body, &block)
+    @client.post(path, body, &block)
   end
 
-  def post_stream(path, body, on_response_headers: nil, &block)
-    @client.post_stream(path, body, on_response_headers: on_response_headers, &block)
+  def post_stream(path, body, &block)
+    @client.post_stream(path, body, &block)
   end
 end
 ```
-
-Write the keyword out in both methods, as above. Riffer passes it only to a method that names it, so one that takes `...` or `**options`, or a `SimpleDelegator`, still works but the hook doesn't run.
 
 [errors]: ../CONFIGURATION.md#errors
 

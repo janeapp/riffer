@@ -43,9 +43,8 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) ?{ (Hash[String, String]) -> void } -> Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
 
   # @rbs choice: Hash[Symbol, untyped]
   # @rbs return: String?

@@ -35,29 +35,27 @@ class Riffer::HTTP::Client
     "#<#{self.class.name}>"
   end
 
-  # Raises Riffer::APIError on a non-success status.
+  # Raises Riffer::APIError on a non-success status, otherwise yields the response headers.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
-  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
+  # @rbs &: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def post(path, body, on_response_headers: nil)
+  def post(path, body)
     response = request(path, body)
-    on_response_headers&.call(response.headers)
     raise_api_error!(response) unless response.success?
+    yield response.headers if block_given?
     JSON.parse(response.body, symbolize_names: true)
   end
 
+  # Yields the response headers with the first chunk, and nil with the rest.
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
-  # +on_response_headers+ is called once, whatever the status, before the first
-  # chunk is yielded.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
-  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
-  # @rbs &: (String) -> void
+  # @rbs &: (String, Hash[String, String]?) -> void
   # @rbs return: void
-  def post_stream(path, body, on_response_headers: nil, &)
+  def post_stream(path, body, &)
     streamed = false
     yielded = false
     held = +""
@@ -78,9 +76,9 @@ class Riffer::HTTP::Client
 
       if env&.success?
         unless chunk.empty?
-          on_response_headers&.call(env.response_headers) unless yielded
+          response_headers = env.response_headers unless yielded
           yielded = true
-          yield(chunk)
+          yield(chunk, response_headers)
         end
       else
         held << chunk
@@ -88,10 +86,9 @@ class Riffer::HTTP::Client
     end
 
     response = request(path, body, on_data: on_data)
-    on_response_headers&.call(response.headers) unless yielded
     unyielded = streamed ? held : response.body
     raise_api_error!(response, unyielded) unless response.success?
-    yield(unyielded) unless unyielded.empty?
+    yield(unyielded, response.headers) unless unyielded.empty?
   end
 
   private

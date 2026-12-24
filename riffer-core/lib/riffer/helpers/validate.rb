@@ -18,16 +18,6 @@ module Riffer::Helpers::Validate
 
   # @rbs value: untyped
   # @rbs attribute: String
-  # @rbs return: Hash[String, String]
-  def string_hash(value, attribute:)
-    return value if value.is_a?(Hash) && value.all? { |pair| pair.all?(String) }
-
-    got = value.is_a?(Hash) ? value.transform_values(&:class) : value.class
-    raise Riffer::ArgumentError, "#{attribute} must map Strings to Strings, got #{got}"
-  end
-
-  # @rbs value: untyped
-  # @rbs attribute: String
   # @rbs return: String
   def model_id(value, attribute:)
     segments = value.to_s.split("/", 2)

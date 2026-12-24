@@ -22,24 +22,22 @@ class Riffer::HTTP::Client
   # @rbs return: String
   def inspect: () -> String
 
-  # Raises Riffer::APIError on a non-success status.
+  # Raises Riffer::APIError on a non-success status, otherwise yields the response headers.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
-  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
+  # @rbs &: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def post: (String path, Hash[Symbol, untyped] body, ?on_response_headers: (^(Hash[String, String]) -> void)?) -> Hash[Symbol, untyped]
+  def post: (String path, Hash[Symbol, untyped] body) ?{ (Hash[String, String]) -> void } -> Hash[Symbol, untyped]
 
+  # Yields the response headers with the first chunk, and nil with the rest.
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
-  # +on_response_headers+ is called once, whatever the status, before the first
-  # chunk is yielded.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
-  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
-  # @rbs &: (String) -> void
+  # @rbs &: (String, Hash[String, String]?) -> void
   # @rbs return: void
-  def post_stream: (String path, Hash[Symbol, untyped] body, ?on_response_headers: (^(Hash[String, String]) -> void)?) { (String) -> void } -> void
+  def post_stream: (String path, Hash[Symbol, untyped] body) { (String, Hash[String, String]?) -> void } -> void
 
   private
 

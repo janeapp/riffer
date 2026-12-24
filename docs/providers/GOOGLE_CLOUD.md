@@ -124,7 +124,7 @@ The class is a default implementation, not a required base: any object implement
 | `post(path, body)`                      | POST `body` as JSON to `path`; return the parsed response `Hash` (symbol keys); raise `Riffer::APIError` on a non-success status |
 | `post_stream(path, body) { \|chunk\| }` | POST `body` as JSON to `path`; yield raw response body chunks; raise `Riffer::APIError` on a non-success status                  |
 
-To support the [`provider_metadata_from_headers`](CUSTOM_PROVIDERS.md#from-response-headers) hook, your client also needs to accept `on_response_headers:` (see [Your own HTTP client](CUSTOM_PROVIDERS.md#your-own-http-client)).
+To support the [`provider_metadata_from_headers`](CUSTOM_PROVIDERS.md#from-response-headers) hook, your client also needs to yield the response headers (see [Your own HTTP client](CUSTOM_PROVIDERS.md#your-own-http-client)).
 
 [connections]: ../CONFIGURATION.md#connections
 

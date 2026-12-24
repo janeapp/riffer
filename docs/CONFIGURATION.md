@@ -160,7 +160,7 @@ The feature is **experimental**: it can change in any minor release (see [Stabil
 
 #### Errors
 
-- A non-success status raises `Riffer::APIError` (a `Riffer::Error`). `status` holds the HTTP status (`nil` for an error event inside a stream), `body` the raw response text and `headers` the response headers, looked up case-insensitively. `headers` is empty when the client doesn't report them. They can hold sensitive values, so log them with care.
+- A non-success status raises `Riffer::APIError` (a `Riffer::Error`). `status` holds the HTTP status (`nil` for an error event inside a stream), `body` the raw response text and `headers` the response headers, looked up case-insensitively. `headers` is empty for an error inside a successful response, such as a stream's error event. Headers can hold sensitive values, so log them with care.
 - Transport failures are raised as Faraday's own errors, such as `Faraday::TimeoutError` and `Faraday::ConnectionFailed` (both `Faraday::Error`s).
 
 ### Tool Runtime

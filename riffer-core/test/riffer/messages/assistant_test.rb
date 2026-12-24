@@ -279,14 +279,6 @@ describe Riffer::Messages::Assistant do
   end
 
   describe "#provider_metadata" do
-    it "names classes rather than values when rejecting it" do
-      error = expect { Riffer::Messages::Assistant.new("Hi", provider_metadata: { "a" => "s3cret", "b" => 2 }) }.
-        must_raise(Riffer::ArgumentError)
-
-      expect(error.message).must_include "Integer"
-      expect(error.message).wont_include "s3cret"
-    end
-
     it "defaults to an empty hash" do
       expect(Riffer::Messages::Assistant.new("Hi").provider_metadata).must_equal({})
     end

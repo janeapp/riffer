@@ -4,16 +4,16 @@ Each breaking release has an upgrade guide below. See the [stability policy](htt
 
 ## 0.72.0
 
-### HTTP client bodies need braces
+### `post_stream` yields two values
 
-This only affects you if you call `post` or `post_stream` on one of riffer's HTTP clients yourself. Both now take an `on_response_headers:` keyword, so Ruby no longer turns `key: value` pairs into the body, and a call without braces raises `ArgumentError`. Put braces around the body:
+This only affects you if you call `post_stream` on one of riffer's HTTP clients yourself and pass it a lambda or a method object. It now yields a second value, the response headers. One that takes a single argument raises `ArgumentError`, and one that takes more, such as `io.method(:write)`, receives the headers too. Use a block, which ignores the extra value:
 
 ```ruby
 # Before
-client.post("v1/messages", model: "claude-haiku-4-5", messages: messages)
+client.post_stream("v1/messages", body, &parser.method(:feed))
 
 # After
-client.post("v1/messages", { model: "claude-haiku-4-5", messages: messages })
+client.post_stream("v1/messages", body) { |chunk| parser.feed(chunk) }
 ```
 
 ## 0.71.0

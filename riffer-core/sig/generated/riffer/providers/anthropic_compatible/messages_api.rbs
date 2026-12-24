@@ -46,7 +46,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
   def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) ?{ (Hash[String, String]) -> void } -> Hash[Symbol, untyped]
 
@@ -56,16 +56,14 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) ?{ (Hash[String, String]) -> void } -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) -> void
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def stream_message: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, Riffer::Providers::Request request) ?{ (Hash[String, String]) -> void } -> Hash[Symbol, untyped]
+  def stream_message: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
   # To resume a paused turn, resend the same request with the paused response's
   # content array appended as an assistant message, copied as-is and with nothing after it.

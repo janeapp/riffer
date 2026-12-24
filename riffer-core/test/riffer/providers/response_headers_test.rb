@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "delegate"
 require "json"
 require "socket"
 
@@ -122,11 +123,11 @@ describe "provider metadata from response headers" do
         expect(error.headers["X-Upstream"]).must_equal "a"
       end
 
-      it "delivers the header value before raising for a failed stream" do
+      it "exposes the headers of a failed stream on the error" do
         stub_request(:post, url).to_return(respond("{}", status: 429))
         events, error = drain(stream(wire, provider))
 
-        expect(metadata(events)).must_equal [{ "upstream" => "a" }]
+        expect(events).must_be_empty
         expect(error.headers["X-Upstream"]).must_equal "a"
       end
 
@@ -136,7 +137,6 @@ describe "provider metadata from response headers" do
 
         expect(metadata(events)).must_equal [{ "upstream" => "a" }]
         expect(error).must_be_kind_of Riffer::APIError
-        expect(error.headers["X-Upstream"]).must_equal "a"
       end
 
       it "delivers the header value before IncompleteStreamError" do
@@ -193,19 +193,12 @@ describe "provider metadata from response headers" do
       expect(metadata(events)).must_equal [{ "upstream" => "a" }]
     end
 
-    it "exposes the headers of an error in a 200" do
-      stub_request(:post, url).to_return(respond({ error: { code: 502, message: "no" } }.to_json))
-      error = expect { provider.generate_text(prompt: "Hi", model: "openai/gpt-5-mini") }.must_raise Riffer::APIError
-
-      expect(error.headers["X-Upstream"]).must_equal "a"
-    end
-
-    it "exposes the headers of an error chunk" do
+    it "delivers the header value before an error chunk" do
       stub_request(:post, url).to_return(respond(sse([{ error: { code: 502, message: "no" } }])))
       events, error = drain(provider.stream_text(prompt: "Hi", model: "openai/gpt-5-mini"))
 
       expect(metadata(events)).must_equal [{ "upstream" => "a" }]
-      expect(error.headers["X-Upstream"]).must_equal "a"
+      expect(error).must_be_kind_of Riffer::APIError
     end
   end
 
@@ -242,6 +235,59 @@ describe "provider metadata from response headers" do
     end
   end
 
+  describe "a paused streamed turn" do
+    let(:provider) { UpstreamAnthropic.new(api_key: "k") }
+
+    def turn(text, stop_reason)
+      sse([
+            { type: "message_start", message: { id: "msg_1", content: [] } },
+            { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+            { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: text } },
+            { type: "content_block_stop", index: 0 },
+            { type: "message_delta", delta: { stop_reason: stop_reason } },
+            { type: "message_stop" },
+          ])
+    end
+
+    it "delivers each response's value before its content" do
+      stub_request(:post, /anthropic/).to_return(
+        respond(turn("a", "pause_turn"), upstream: "one"), respond(turn("b", "end_turn"), upstream: "two"),
+      )
+      seen = provider.stream_text(prompt: "Hi", model: "claude-haiku-4-5").filter_map do |event|
+        case event
+        when Riffer::StreamEvents::ProviderMetadataDone then event.provider_metadata["upstream"]
+        when Riffer::StreamEvents::TextDelta then event.content
+        end
+      end
+
+      expect(seen).must_equal %w[one a two b]
+    end
+  end
+
+  describe "a hook that requires a header the failed response lacks" do
+    let(:provider) do
+      Class.new(Riffer::Providers::Anthropic) do
+        private
+
+        def provider_metadata_from_headers(headers, request:) = { "upstream" => headers.fetch("x-upstream") }
+      end.new(api_key: "k")
+    end
+
+    before { stub_request(:post, /anthropic/).to_return(status: 502, body: "bad gateway") }
+
+    it "leaves the APIError of a failed generate" do
+      error = expect { provider.generate_text(prompt: "Hi", model: "claude-haiku-4-5") }.must_raise Riffer::APIError
+
+      expect(error.status).must_equal 502
+    end
+
+    it "leaves the APIError of a failed stream" do
+      error = expect { provider.stream_text(prompt: "Hi", model: "claude-haiku-4-5").to_a }.must_raise Riffer::APIError
+
+      expect(error.status).must_equal 502
+    end
+  end
+
   describe "merging with extract_provider_metadata" do
     let(:provider_class) do
       Class.new(UpstreamAnthropic) do
@@ -261,82 +307,61 @@ describe "provider metadata from response headers" do
 
   describe "configured clients" do
     let(:response) { { content: [] } }
+    let(:inner) { Riffer::Providers::Anthropic::Client.new(api_key: "k") }
 
     def generate(client)
       UpstreamAnthropic.new(client: client).generate_text(prompt: "Hi", model: "claude-haiku-4-5")
     end
 
-    it "calls a client that takes two arguments without the keyword" do
+    def stream(client)
+      metadata(UpstreamAnthropic.new(client: client).stream_text(prompt: "Hi", model: "claude-haiku-4-5"))
+    end
+
+    def expect_headers_through(client)
+      stub_request(:post, /anthropic/).
+        to_return(respond(response.to_json), respond(sse([{ type: "message_stop" }]), upstream: "b"))
+
+      expect(generate(client).provider_metadata).must_equal({ "upstream" => "a" })
+      expect(stream(client)).must_equal [{ "upstream" => "b" }]
+    end
+
+    it "calls a client that yields no headers" do
       body = response
+      chunk = sse([{ type: "message_stop" }])
       client = Object.new
       client.define_singleton_method(:post) { |_path, _body| body }
+      client.define_singleton_method(:post_stream) { |_path, _body, &block| block.call(chunk) }
 
       expect(generate(client).provider_metadata).must_equal({})
+      expect(stream(client)).must_be_empty
     end
 
-    it "passes the keyword to a client that names it" do
-      body = response
-      client = Object.new
-      client.define_singleton_method(:post) do |_path, _body, on_response_headers: nil|
-        on_response_headers.call({ "X-UPSTREAM" => "named" })
-        body
-      end
-
-      expect(generate(client).provider_metadata).must_equal({ "upstream" => "named" })
+    it "reads the headers through a delegator" do
+      expect_headers_through(SimpleDelegator.new(inner))
     end
 
-    it "leaves the keyword out for a client that takes any keyword" do
-      body = response
-      received = nil
-      client = Object.new
-      client.define_singleton_method(:post) do |_path, _body, **options|
-        received = options
-        body
-      end
-      generate(client)
-
-      expect(received).must_be_empty
-    end
-
-    it "calls a forwarding wrapper around a two-argument client" do
-      body = response
-      inner = Object.new
-      inner.define_singleton_method(:post) { |_path, _body| body }
+    it "reads the headers through a wrapper that forwards the block" do
       wrapper = Class.new do
         def initialize(inner) = @inner = inner
 
-        def post(...) = @inner.post(...)
+        def post(path, body, &) = @inner.post(path, body, &)
+
+        def post_stream(path, body, &) = @inner.post_stream(path, body, &)
       end
 
-      expect(generate(wrapper.new(inner)).provider_metadata).must_equal({})
+      expect_headers_through(wrapper.new(inner))
     end
 
-    it "calls a client that answers through method_missing" do
-      client = Class.new do
-        def initialize(body) = @body = body
+    it "reads the headers through a BasicObject proxy" do
+      proxy = Class.new(BasicObject) do
+        def initialize(inner) = @inner = inner
 
-        # rubocop:disable Style/OptionalBooleanParameter, Style/MissingRespondToMissing
-        def respond_to?(name, include_private = false) = name == :post || super
+        def respond_to_missing?(...) = true
 
-        def method_missing(name, *args) = name == :post && args.length == 2 ? @body : super
-        # rubocop:enable Style/OptionalBooleanParameter, Style/MissingRespondToMissing
+        def method_missing(name, *args, &) = @inner.public_send(name, *args, &)
       end
 
-      expect(generate(client.new(response)).provider_metadata).must_equal({})
-    end
-
-    it "resolves a Proc client once per request" do
-      body = response
-      resolved = 0
-      factory = lambda do
-        resolved += 1
-        client = Object.new
-        client.define_singleton_method(:post) { |_path, _body| body }
-        client
-      end
-      generate(factory)
-
-      expect(resolved).must_equal 1
+      expect_headers_through(proxy.new(inner))
     end
   end
 

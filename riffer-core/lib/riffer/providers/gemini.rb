@@ -136,12 +136,12 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_response_headers)
+  def execute_generate(params, request:, &on_headers)
     model = params[:model]
     body = params.except(:model)
-    call_client(:post, api_path(model, "generateContent"), body, on_response_headers: on_response_headers)
+    client.post(api_path(model, "generateContent"), body, &on_headers)
   end
 
   # @rbs response: Hash[Symbol, untyped]
@@ -292,9 +292,8 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream(params, yielder, request:, &on_response_headers)
+  def execute_stream(params, yielder, request:)
     model = params[:model]
     body = params.except(:model)
 
@@ -350,7 +349,8 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"
-    call_client(:post_stream, path, body, on_response_headers: on_response_headers) do |chunk|
+    client.post_stream(path, body) do |chunk, headers|
+      yield_header_metadata(yielder, headers, request: request)
       decoder.feed(chunk) { |data, _event| process_data.call(data) }
     end
 

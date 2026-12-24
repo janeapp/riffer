@@ -75,12 +75,12 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_response_headers)
+  def execute_generate(params, request:, &on_headers)
     continue_paused_turn(params) do |turn_params|
       path = messages_path(turn_params[:model], stream: false)
-      call_client(:post, path, request_body(turn_params, stream: false), on_response_headers: on_response_headers)
+      client.post(path, request_body(turn_params, stream: false), &on_headers)
     end
   end
 
@@ -90,12 +90,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream(params, yielder, request:, &on_response_headers)
-    message = continue_paused_turn(params) do |turn_params|
-      stream_message(turn_params, yielder, request, &on_response_headers)
-    end
+  def execute_stream(params, yielder, request:)
+    message = continue_paused_turn(params) { |turn_params| stream_message(turn_params, yielder, request) }
 
     text = message[:content].filter_map { |block| block[:text] if block[:type] == "text" }.join
     yielder << Riffer::StreamEvents::TextDone.new(text) unless text.empty?
@@ -108,18 +105,15 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def stream_message(params, yielder, request, &on_response_headers)
+  def stream_message(params, yielder, request)
     stream = Stream.new(tools: decodable_tools(request))
     decoder = Riffer::Wire::SSE.new
 
     path = messages_path(params[:model], stream: true)
-    body = request_body(params, stream: true)
-    call_client(:post_stream, path, body, on_response_headers: on_response_headers) do |chunk, headers|
-      decoder.feed(chunk) do |data, _event|
-        stream.handle(JSON.parse(data, symbolize_names: true), yielder, headers: headers)
-      end
+    client.post_stream(path, request_body(params, stream: true)) do |chunk, headers|
+      yield_header_metadata(yielder, headers, request: request)
+      decoder.feed(chunk) { |data, _event| stream.handle(JSON.parse(data, symbolize_names: true), yielder) }
     end
 
     stream.finish!

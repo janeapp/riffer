@@ -147,11 +147,11 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_response_headers)
+  def execute_generate(params, request:, &on_headers)
     path = chat_completions_path(params[:model], stream: false)
-    call_client(:post, path, request_body(params, stream: false), on_response_headers: on_response_headers)
+    client.post(path, request_body(params, stream: false), &on_headers)
   end
 
   # @rbs usage: Hash[Symbol, untyped]
@@ -213,9 +213,8 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream(params, yielder, request:, &on_response_headers)
+  def execute_stream(params, yielder, request:)
     # Chat Completions omits usage from streams unless explicitly opted in.
     stream_options = (params[:stream_options] || {}).merge(include_usage: true)
     stream_params = supports_option?(:stream_options) ? params.merge(stream_options: stream_options) : params
@@ -232,8 +231,8 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     decoder = Riffer::Wire::SSE.new
 
     path = chat_completions_path(params[:model], stream: true)
-    body = request_body(stream_params, stream: true)
-    call_client(:post_stream, path, body, on_response_headers: on_response_headers) do |chunk, headers|
+    client.post_stream(path, request_body(stream_params, stream: true)) do |chunk, headers|
+      yield_header_metadata(yielder, headers, request: request)
       decoder.feed(chunk) do |data, _event|
         # Chat Completions ends the stream with a non-JSON [DONE] sentinel.
         if data.start_with?("[DONE]")
@@ -246,7 +245,6 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
           state: state,
           yielder: yielder,
           request: request,
-          headers: headers,
         )
       end
     end
@@ -270,13 +268,12 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
-  # @rbs headers: Hash[String, String]
   # @rbs return: void
-  def handle_stream_chunk(chunk, state:, yielder:, request:, headers:)
+  def handle_stream_chunk(chunk, state:, yielder:, request:)
     error = chunk[:error]
     if error
-      message = "Chat Completions stream error (#{error[:code]}): #{error[:message]}"
-      raise Riffer::APIError.new(message, body: chunk.to_json, headers: headers)
+      raise Riffer::APIError.new("Chat Completions stream error (#{error[:code]}): #{error[:message]}",
+                                 body: chunk.to_json,)
     end
 
     choice = chunk.dig(:choices, 0)
