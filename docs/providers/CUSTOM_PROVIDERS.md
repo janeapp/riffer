@@ -324,7 +324,7 @@ end
 - **Fields riffer adds itself are left out.** These are `metadata` on every base, which riffer fills from [tags](#tags), `stream_options` on Chat Completions and `include` on Responses. Tags still go on spans. Without `stream_options`, a stream reports token usage only if the vendor sends it unasked.
 - **An option the caller passes raises `Riffer::ArgumentError`** before the request is sent, e.g. `AcmeChat does not support seed`. That includes `metadata` or `stream_options` set in `model_options`. `nil` and `[]` don't count as passing it.
 
-List option names, not the fields they turn into. Besides the vendor API's own fields, these riffer options can be listed:
+The list can hold any field a caller can set in `model_options`, such as `seed` or `reasoning_effort`. It can also hold the options below, which riffer turns into the vendor's fields. List those by the name here: `structured_output`, not the `response_format` it's sent as.
 
 | Option              | Asked for by                                                                                                                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -332,7 +332,9 @@ List option names, not the fields they turn into. Besides the vendor API's own f
 | `tools`             | an agent with tools, skills, or deferred tools using the gateway                                                                                                                           |
 | `deferred_tools`    | deferred tools with the `:native` strategy; the error suggests `:gateway`. Only needed on `MessagesAPI`, since the OpenAI-compatible bases reject them unless the vendor supports them     |
 | `web_search`        | the `web_search` option. Not needed on `ResponsesAPI`, which rejects it unless you override `web_search_tool`                                                                              |
-| `reasoning`         | the `reasoning` option on the OpenAI-compatible bases, and an agent's [reasoning level](#reasoning-level) there. List `reasoning_effort` too if the vendor has no such field               |
+| `reasoning`         | the `reasoning` option on the OpenAI-compatible bases, and an agent's [reasoning level](#reasoning-level) there                                                                            |
+
+On Chat Completions, a caller can ask for reasoning with `reasoning` or by setting `reasoning_effort` directly. If your vendor supports neither, list both: `%i[reasoning reasoning_effort]`.
 
 On `MessagesAPI`, a reasoning level turns into the `thinking` and `output_config` options, so list those instead of `reasoning`.
 
