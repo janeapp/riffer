@@ -304,8 +304,7 @@ class Riffer::Providers::Base
     end
     return if requested.empty?
 
-    hint = "; use structured_output strategy: :prompted instead" if requested.include?(:structured_output)
-    raise Riffer::ArgumentError, "#{self.class} does not support #{requested.join(', ')}#{hint}"
+    raise Riffer::ArgumentError, "#{self.class} does not support #{requested.join(', ')}"
   end
 
   # @rbs request: Riffer::Providers::Request

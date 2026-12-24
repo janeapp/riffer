@@ -328,7 +328,7 @@ List option names, not the fields they turn into. Besides the vendor API's own f
 
 | Option              | Asked for by                                                                                                                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `structured_output` | an agent's [`structured_output`](../AGENTS.md#structured_output) with the `:native` strategy; the error suggests `:prompted`, which still works                                            |
+| `structured_output` | an agent's [`structured_output`](../AGENTS.md#structured_output) with the `:native` strategy. The experimental [`:prompted` strategy](../AGENTS.md#structured-output-strategy-experimental) isn't rejected, but nothing makes the model follow the schema |
 | `tools`             | an agent with tools, skills, or deferred tools using the gateway                                                                                                                           |
 | `deferred_tools`    | deferred tools with the `:native` strategy; the error suggests `:gateway`. Only needed on `MessagesAPI`, since the OpenAI-compatible bases reject them unless the vendor supports them     |
 | `web_search`        | the `web_search` option. Not needed on `ResponsesAPI`, which rejects it unless you override `web_search_tool`                                                                              |

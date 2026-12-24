@@ -191,9 +191,9 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
       expect(error.message).must_match(/does not support reasoning\z/)
     end
 
-    it "points native structured output at the prompted strategy" do
+    it "raises for native structured output" do
       error = expect { request(structured_output: structured_output) }.must_raise Riffer::ArgumentError
-      expect(error.message).must_match(/does not support structured_output; use .*strategy: :prompted/)
+      expect(error.message).must_match(/does not support structured_output\z/)
     end
 
     it "allows prompted structured output" do
