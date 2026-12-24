@@ -56,7 +56,7 @@ Set a provider's settings on `config.<identifier>`, or use its environment varia
 | xAI               | `XAI`         | `api_key`, `base_url` | `XAI_API_KEY`                                   | OpenAI Responses        | `xai/grok-4.7`                                 |
 | Z.ai              | `ZAI`         | `api_key`, `base_url` | `ZAI_API_KEY`                                   | OpenAI Chat Completions | `zai/glm-5.4`                                  |
 
-The classes are under `Riffer::Providers`, e.g. `Riffer::Providers::Alibaba`. `api_key` and `endpoint` are required. `base_url` is optional: set it to use another of the vendor's endpoints, such as a regional one.
+The classes are under `Riffer::Providers`, e.g. `Riffer::Providers::Alibaba`. `api_key` is required, and so is `endpoint` on Azure. `base_url` is optional: set it to use another of the vendor's endpoints, such as a regional one.
 
 We built these from the vendors' docs in December 2026, and they don't all support the same features:
 
