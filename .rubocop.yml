@@ -117,8 +117,7 @@ Naming/PredicatePrefix:
 Performance/Sum:
   Exclude:
     - riffer-core/lib/riffer/providers/base.rb
-    - riffer-evals/lib/riffer/evals/run_result.rb
-    - riffer-evals/lib/riffer/evals/scenario_result.rb
+    - riffer-core/lib/riffer/providers/token_usage.rb
 
 # Each accessor carries its own trailing rbs-inline `#:` type; grouping them
 # onto one line drops every type but the first.

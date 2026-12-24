@@ -69,7 +69,7 @@ module Riffer::Agent::Run
     run_steps = 0
     record_usage = lambda { |usage|
       track_token_usage(agent, usage)
-      run_usage = sum_usage(run_usage, usage)
+      run_usage = Riffer::Providers::TokenUsage.sum([run_usage, usage])
     }
 
     run_input_guardrails(agent, :before, stream_yielder, all_modifications, tags) do |tripwire|
@@ -637,16 +637,7 @@ module Riffer::Agent::Run
   def track_token_usage(agent, usage)
     return unless usage
 
-    agent.context.token_usage = sum_usage(agent.context.token_usage, usage)
-  end
-
-  # @rbs current: Riffer::Providers::TokenUsage?
-  # @rbs usage: Riffer::Providers::TokenUsage?
-  # @rbs return: Riffer::Providers::TokenUsage?
-  def sum_usage(current, usage)
-    return current unless usage
-
-    current ? current + usage : usage
+    agent.context.token_usage = Riffer::Providers::TokenUsage.sum([agent.context.token_usage, usage])
   end
 
   # @rbs agent: Riffer::Agent

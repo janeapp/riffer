@@ -5,6 +5,10 @@ class Riffer::Providers::TokenUsage
   # @rbs return: Riffer::Providers::TokenUsage
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Providers::TokenUsage usage) -> Riffer::Providers::TokenUsage
 
+  # @rbs usages: Array[Riffer::Providers::TokenUsage?]
+  # @rbs return: Riffer::Providers::TokenUsage?
+  def self.sum: (Array[Riffer::Providers::TokenUsage?] usages) -> Riffer::Providers::TokenUsage?
+
   # Normalized across providers: includes cache reads and writes.
   attr_reader input_tokens: Integer
 

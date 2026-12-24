@@ -196,7 +196,7 @@ r.token_usage      # => TokenUsage for the judge call (nil for rule-based evalua
 
 `token_usage` is a `Riffer::Providers::TokenUsage`, the same type the agent exposes on `Agent::Response`, so eval usage accumulates with the `+` operator just like agent usage. On a `Result` it's populated for LLM-as-judge evaluators and `nil` for rule-based ones that never call an LLM.
 
-`ScenarioResult` and `RunResult` keep the two sources separate rather than exposing a single total: `token_usage` is what the agent under test spent generating the output, and `evaluator_token_usage` is what the judges spent scoring it. Add them yourself if you want a combined figure.
+`ScenarioResult` and `RunResult` keep the two sources separate rather than exposing a single total: `token_usage` is what the agent under test spent generating the output, and `evaluator_token_usage` is what the judges spent scoring it. For a combined figure, use `Riffer::Providers::TokenUsage.sum([result.token_usage, result.evaluator_token_usage])`, which [allows for either being `nil`](MESSAGES.md#token-usage-semantics).
 
 ## Defining Custom Evaluators
 

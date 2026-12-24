@@ -35,7 +35,7 @@ class Riffer::Evals::ScenarioResult
 
   # @rbs return: Riffer::Providers::TokenUsage?
   def evaluator_token_usage
-    results.filter_map(&:token_usage).reduce(:+)
+    Riffer::Providers::TokenUsage.sum(results.map(&:token_usage))
   end
 
   # @rbs return: Hash[Symbol, untyped]
