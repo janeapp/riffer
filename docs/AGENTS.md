@@ -652,6 +652,7 @@ A tag you pass with the same key wins, which is how [evals](EVALS.md) judge call
 | Amazon Bedrock        | `request_metadata` (all tags)  | Ordinary entry; no dedicated user field |
 | OpenAI / Azure        | `metadata` (all tags)          | Also mapped to `safety_identifier`      |
 | OpenRouter            | `metadata` (all tags)          | Also mapped to `user`                   |
+| Mistral               | `metadata` (all tags)          | Ordinary entry; no dedicated user field |
 | Anthropic             | `metadata.user_id` **only**    | The only tag forwarded                  |
 | Gemini                | _(none — observability only)_  | Tag only; no request field              |
 | Google Cloud (Gemini) | `labels` (all tags, rewritten) | Ordinary entry; no dedicated user field |

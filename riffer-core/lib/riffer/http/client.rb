@@ -112,10 +112,11 @@ class Riffer::HTTP::Client
   # @rbs return: String
   def error_message(parsed, raw)
     error = parsed[:error]
+    detail = parsed[:detail]
     case error
     when Hash then error[:message] || parsed[:message] || raw
     when String then error
-    else parsed[:message] || raw
+    else parsed[:message] || (detail.is_a?(String) ? detail : raw)
     end
   end
 

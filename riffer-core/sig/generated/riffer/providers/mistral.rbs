@@ -1,0 +1,17 @@
+# Generated from lib/riffer/providers/mistral.rb with RBS::Inline
+
+class Riffer::Providers::Mistral < Riffer::Providers::OpenAICompatible::ResponsesAPI
+  # @rbs return: String
+  def self.semconv_provider_name: () -> String
+
+  private
+
+  # @rbs return: Symbol
+  def config_key: () -> Symbol
+
+  # @rbs return: String
+  def label: () -> String
+
+  # @rbs return: String
+  def default_base_url: () -> String
+end

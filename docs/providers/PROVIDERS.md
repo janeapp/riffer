@@ -14,6 +14,7 @@ Providers are adapters that connect Riffer to LLM services. They implement a com
 | Google Cloud (Claude) | `anthropic_vertex` | Tier 1               | `googleauth`             |
 | OpenRouter            | `openrouter`       | Tier 1               | None                     |
 | Azure                 | `azure`            | Tier 2               | None                     |
+| Mistral               | `mistral`          | Tier 2               | None                     |
 | Mock                  | `mock`             | None, it's for tests | None                     |
 
 ## Provider Tiers
@@ -23,7 +24,7 @@ A provider's tier tells you how much testing is behind it:
 | Tier   | What it means                                                                                   | Providers                                                                                           |
 | ------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | Tier 1 | Actively maintained, and tested against the provider's API                                      | `openai`, `anthropic`, `gemini`, `amazon_bedrock`, `openrouter`, `anthropic_vertex`, `google_cloud` |
-| Tier 2 | **Not tested against the vendor's API.** Included because the vendor says its API is compatible | `azure`                                                                                             |
+| Tier 2 | **Not tested against the vendor's API.** Included because the vendor says its API is compatible | `azure`, `mistral`                                                                                  |
 | Tier 3 | Not included in Riffer. You write it yourself                                                   | Your own [custom providers](CUSTOM_PROVIDERS.md)                                                    |
 
 Try a Tier 2 provider with your own models and features before you rely on it. See [Stability → Provider tiers](../STABILITY.md#provider-tiers) for what each tier promises.
@@ -42,6 +43,7 @@ class MyAgent < Riffer::Agent
   model 'google_cloud/gemini-3.5-flash-lite'                          # Google Cloud (Gemini)
   model 'anthropic_vertex/claude-haiku-5-5'                           # Google Cloud (Claude)
   model 'openrouter/anthropic/claude-sonnet-4.6'                      # OpenRouter
+  model 'mistral/mistral-5-nano'                                      # Mistral
   model 'mock/any'                                                    # Mock provider
 end
 ```
@@ -59,6 +61,7 @@ By default, credentials come from configuration, so `Riffer::Providers::OpenAI.n
 | Gemini                        | `config.gemini.api_key`, `config.gemini.base_url`                 |
 | Google Cloud (Gemini, Claude) | `config.google_cloud.project_id`, `.location`, `.credentials`     |
 | OpenRouter                    | `config.openrouter.api_key`                                       |
+| Mistral                       | `config.mistral.api_key`, `config.mistral.base_url`               |
 
 Out of the box, each provider builds a client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a `Proc` resolved on every LLM call) to `Riffer.config.<provider>.client`. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
 
@@ -209,6 +212,9 @@ Riffer::Providers::Repository.find(:anthropic_vertex)
 
 Riffer::Providers::Repository.find(:openrouter)
 # => Riffer::Providers::OpenRouter
+
+Riffer::Providers::Repository.find(:mistral)
+# => Riffer::Providers::Mistral
 
 Riffer::Providers::Repository.find(:mock)
 # => Riffer::Providers::Mock
