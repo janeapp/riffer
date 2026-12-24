@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -209,11 +204,12 @@
               <li><a href="#deprecations">Deprecations</a></li>
               <li><a href="#breaking-releases">Breaking releases</a></li>
               <li><a href="#saved-formats">Saved formats</a></li>
+              <li><a href="#provider-tiers">Provider tiers</a></li>
               <li><a href="#packages">Packages</a></li>
             </ul>
           </nav>
           
-<p>This page covers which parts of Riffer you can depend on, how changes to them are announced, how breaking releases work, and which gems this repo maintains. Riffer is not at 1.0 yet; the <a href="https://github.com/janeapp/riffer/issues/528">roadmap</a> tracks the path there.</p>
+<p>This page covers which parts of Riffer you can depend on, how changes to them are announced, how breaking releases work, what each provider tier promises, and which gems this repo maintains. Riffer is not at 1.0 yet; the <a href="https://github.com/janeapp/riffer/issues/528">roadmap</a> tracks the path there.</p>
 
 <h2 id="public-api">Public API</h2>
 
@@ -245,6 +241,41 @@
 </ul>
 
 <p>See <a href="/guides/serialization/#versioning">Serialization → Versioning</a> for how agent data records its format version.</p>
+
+<h2 id="provider-tiers">Provider tiers</h2>
+
+<p>Every <a href="/guides/providers/overview/#provider-tiers">provider</a> except Mock, which is only for tests, belongs to one of three tiers. Its tier sets what we promise for it.</p>
+
+<h3 id="tier-1">Tier 1</h3>
+
+<p>Tier 1 providers are actively maintained and tested against the provider’s API. Riffer’s acceptance tests run each feature a provider supports against responses recorded from its real API.</p>
+
+<h3 id="tier-2">Tier 2</h3>
+
+<p>Tier 2 providers are <strong>not tested against the vendor’s API</strong>. We include them because the vendor says it’s compatible with an API spec Riffer supports: OpenAI Responses, OpenAI Chat Completions or Anthropic Messages. We build them from the vendor’s docs, so some features may not work.</p>
+
+<ul>
+  <li>Class names, model prefixes and config keys are public API, and change only in the ways this page describes.</li>
+  <li>What Riffer sends to the vendor can change in any minor release, even after 1.0.</li>
+  <li>We may remove a provider in any minor release if its vendor shuts down, even after 1.0.</li>
+</ul>
+
+<p>If something doesn’t work, please <a href="https://github.com/janeapp/riffer/issues">open an issue</a> with the request and response, leaving out any keys or private data.</p>
+
+<h4 id="adding-a-tier-2-provider">Adding a Tier 2 provider</h4>
+
+<p>A vendor joins Tier 2 when it says it’s compatible with one of those API specs, and at least one of these holds:</p>
+
+<ul>
+  <li>Its API mainly serves models the vendor makes itself.</li>
+  <li>Someone has asked for it. To ask for one, <a href="https://github.com/janeapp/riffer/issues">open an issue</a>.</li>
+</ul>
+
+<p>For any other vendor, use <a href="/guides/providers/openrouter/">OpenRouter</a> if it has the model you want, or write a <a href="#tier-3">Tier 3</a> provider.</p>
+
+<h3 id="tier-3">Tier 3</h3>
+
+<p>Tier 3 providers aren’t included in Riffer. You <a href="/guides/providers/custom/">write and test your own</a>, most likely on top of one of the <a href="/guides/providers/custom/#overriding-the-compatible-bases">compatible base classes</a>.</p>
 
 <h2 id="packages">Packages</h2>
 

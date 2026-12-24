@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -355,7 +350,7 @@
 
 <h3 id="reasoningdelta">ReasoningDelta</h3>
 
-<p>Emitted when reasoning/thinking content is streamed (OpenAI with reasoning enabled):</p>
+<p>Emitted when reasoning/thinking content is streamed:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">event</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">StreamEvents</span><span class="o">::</span><span class="no">ReasoningDelta</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"Let me think about "</span><span class="p">)</span>
 <span class="n">event</span><span class="p">.</span><span class="nf">role</span>     <span class="c1"># =&gt; :assistant</span>
@@ -555,7 +550,7 @@
 
 <p>If a provider’s stream ends before its terminal event, the enumerator raises <code>Riffer::IncompleteStreamError</code> (a <code>Riffer::Error</code> subclass) instead of finishing normally, so a truncated or empty response is never returned as a complete message. Events already yielded before the raise were delivered as usual, but nothing from the failed step is added to the session: there is no partial assistant message to resume from, and messages from earlier completed steps (tool calls and their results) are untouched.</p>
 
-<p>Supported on Amazon Bedrock, Anthropic, and OpenAI / Azure.</p>
+<p>Every built-in provider that calls a model API does this.</p>
 
 <p>The user prompt is added to the session before the run starts and stays there after the failure, so retry with <code>agent.stream</code> and no prompt. Passing the prompt again would add a second user turn.</p>
 

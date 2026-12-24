@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/" class="active" aria-current="page"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -199,7 +194,7 @@
 
       <main>
         <article>
-          <p class="kicker"><span class="chapter">Providers · 10</span></p>
+          <p class="kicker"><span class="chapter">Providers · 09</span></p>
           <h1>Creating Custom Providers</h1>
           <nav class="toc" aria-label="On this page">
             <span class="toc-label">On this page</span>
@@ -212,6 +207,7 @@
               <li><a href="#using-your-provider">Using Your Provider</a></li>
               <li><a href="#anthropic-compatible-endpoints">Anthropic-Compatible Endpoints</a></li>
               <li><a href="#openai-compatible-endpoints">OpenAI-Compatible Endpoints</a></li>
+              <li><a href="#unsupported-options">Unsupported Options</a></li>
               <li><a href="#streaming-request-bodies-experimental">Streaming Request Bodies (experimental)</a></li>
               <li><a href="#overriding-the-compatible-bases">Overriding the Compatible Bases</a></li>
               <li><a href="#tool-support">Tool Support</a></li>
@@ -230,7 +226,7 @@
             </ul>
           </nav>
           
-<p>You can create custom providers to connect Riffer to other LLM services.</p>
+<p>You can create custom providers to connect Riffer to other LLM services. These are <a href="/guides/stability/#tier-3">Tier 3</a> providers: you maintain and test them yourself.</p>
 
 <h2 id="basic-structure">Basic Structure</h2>
 
@@ -435,7 +431,7 @@
 
 <p>Requests send <code>max_tokens: 16000</code> unless the caller sets it. Set it explicitly for a model with a lower output limit.</p>
 
-<p>An endpoint that takes a bearer key can use <code>Riffer::Providers::Anthropic::Client</code> with its own <code>base_url</code>. For other auth, subclass <code>Riffer::HTTP::Client</code>:</p>
+<p>An endpoint that takes a bearer key can use <code>Riffer::Providers::Anthropic::Client</code> with its own <code>base_url</code>, and a <code>label</code> so its errors name the vendor. For other auth, subclass <code>Riffer::HTTP::Client</code>:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">AcmeClaude</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">AnthropicCompatible</span><span class="o">::</span><span class="no">MessagesAPI</span>
   <span class="k">class</span> <span class="nc">Client</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">HTTP</span><span class="o">::</span><span class="no">Client</span>
@@ -546,6 +542,9 @@
     <span class="p">)</span>
   <span class="k">end</span>
 
+  <span class="c1"># Only when the vendor takes a model's reasoning back:</span>
+  <span class="k">def</span> <span class="nf">reasoning_format</span> <span class="o">=</span> <span class="s2">"acme-chat-v1"</span>
+
   <span class="c1"># Only when the endpoint differs from POST &lt;base_url&gt;/chat/completions with the standard body:</span>
   <span class="k">def</span> <span class="nf">chat_completions_path</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">stream</span><span class="p">:)</span> <span class="o">=</span> <span class="s2">"deployments/</span><span class="si">#{</span><span class="n">model</span><span class="si">}</span><span class="s2">/chat/completions"</span>
   <span class="k">def</span> <span class="nf">request_body</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">stream</span><span class="p">:)</span> <span class="o">=</span> <span class="k">super</span><span class="p">.</span><span class="nf">except</span><span class="p">(</span><span class="ss">:model</span><span class="p">)</span>
@@ -576,23 +575,28 @@
       <td>also send it in a vendor field (OpenRouter: <code>user</code>)</td>
     </tr>
     <tr>
+      <td><code>reasoning_format</code></td>
+      <td><code>nil</code>: reasoning is captured, never replayed</td>
+      <td>name the vendor’s reasoning, so it’s replayed</td>
+    </tr>
+    <tr>
       <td><code>extract_reasoning(response, request:)</code></td>
-      <td><code>[]</code></td>
+      <td>reads plain-text reasoning</td>
       <td>return the reasoning parts a response carries</td>
     </tr>
     <tr>
       <td><code>accumulate_reasoning_delta(delta, accumulated)</code></td>
-      <td><code>[]</code></td>
+      <td>reads plain-text reasoning</td>
       <td>fold a stream delta’s reasoning into <code>accumulated</code>; return its text fragments</td>
     </tr>
     <tr>
       <td><code>streamed_reasoning(accumulated)</code></td>
-      <td><code>[]</code></td>
+      <td>returns the plain-text reasoning</td>
       <td>return the reasoning parts accumulated over a stream</td>
     </tr>
     <tr>
       <td><code>reasoning_replay_params(reasoning)</code></td>
-      <td><code>{}</code></td>
+      <td>replays plain-text reasoning</td>
       <td>add a replayed assistant message’s reasoning in the vendor’s fields</td>
     </tr>
     <tr>
@@ -603,13 +607,74 @@
   </tbody>
 </table>
 
-<p>The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor’s own fields are there to read:</p>
+<p>A stream that ends with neither a <code>finish_reason</code> nor the <code>[DONE]</code> sentinel raises <a href="/guides/stream-events/#incomplete-streams"><code>Riffer::IncompleteStreamError</code></a>.</p>
+
+<p>The spec has no reasoning field, but many vendors return reasoning as plain text in <code>reasoning_content</code> or <code>reasoning</code>. The base reads whichever one is there, from responses and streams, into <code>:text</code> <a href="/guides/messages/#reasoning">reasoning parts</a>.</p>
+
+<p>Some vendors want that reasoning back on later requests, and some reject a tool-calling conversation without it. Define <code>reasoning_format</code> to replay it: each part goes back unchanged, in the field it came from. The name must be unique to the vendor, because it tags the parts the provider captures and only parts carrying it are replayed. Without it, reasoning is kept for display and never sent back.</p>
+
+<p>For a vendor that returns reasoning any other way, override the four hooks below <code>reasoning_format</code> in the table. They receive the parsed JSON, Hashes with Symbol keys, so a vendor’s own fields are there to read:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">extract_reasoning</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">request</span><span class="p">:)</span>
-  <span class="n">text</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">dig</span><span class="p">(</span><span class="ss">:choices</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="ss">:message</span><span class="p">,</span> <span class="ss">:reasoning_content</span><span class="p">)</span>
+  <span class="n">text</span> <span class="o">=</span> <span class="n">response</span><span class="p">.</span><span class="nf">dig</span><span class="p">(</span><span class="ss">:choices</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="ss">:message</span><span class="p">,</span> <span class="ss">:thoughts</span><span class="p">)</span>
   <span class="n">text</span> <span class="p">?</span> <span class="p">[</span><span class="no">Riffer</span><span class="o">::</span><span class="no">Messages</span><span class="o">::</span><span class="no">Assistant</span><span class="o">::</span><span class="no">ReasoningPart</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">type: :text</span><span class="p">,</span> <span class="ss">text: </span><span class="n">text</span><span class="p">)]</span> <span class="p">:</span> <span class="p">[]</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<h2 id="unsupported-options">Unsupported Options</h2>
+
+<p>A vendor with a compatible API rarely takes every option the API defines. On any of the three compatible bases, override the private <code>unsupported_options</code> to list the <a href="/guides/agents/#model_options">model options</a> your vendor doesn’t support:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">AcmeChat</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">OpenAICompatible</span><span class="o">::</span><span class="no">ChatCompletionsAPI</span>
+  <span class="kp">private</span>
+
+  <span class="k">def</span> <span class="nf">unsupported_options</span> <span class="o">=</span> <span class="sx">%i[metadata stream_options structured_output seed]</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>Fields riffer adds itself are left out.</strong> These are <code>metadata</code> on every base, which riffer fills from <a href="#tags">tags</a>, <code>stream_options</code> on Chat Completions and <code>include</code> on Responses. Tags still go on spans. Without <code>stream_options</code>, a stream reports token usage only if the vendor sends it unasked.</li>
+  <li><strong>An option the caller passes raises <code>Riffer::ArgumentError</code></strong> before the request is sent, e.g. <code>AcmeChat does not support seed</code>. That includes <code>metadata</code> or <code>stream_options</code> set in <code>model_options</code>. <code>nil</code> and <code>[]</code> don’t count as passing it.</li>
+</ul>
+
+<p>The list can hold any field a caller can set in <code>model_options</code>, such as <code>seed</code> or <code>reasoning_effort</code>. It can also hold the options below, which riffer turns into the vendor’s fields. List those by the name here: <code>structured_output</code>, not the <code>response_format</code> it’s sent as.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Asked for by</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>structured_output</code></td>
+      <td>an agent’s <a href="/guides/agents/#structured_output"><code>structured_output</code></a> with the <code>:native</code> strategy. The experimental <a href="/guides/agents/#structured-output-strategy-experimental"><code>:prompted</code> strategy</a> isn’t rejected, but nothing makes the model follow the schema</td>
+    </tr>
+    <tr>
+      <td><code>tools</code></td>
+      <td>an agent with tools, skills, or deferred tools using the gateway</td>
+    </tr>
+    <tr>
+      <td><code>deferred_tools</code></td>
+      <td>deferred tools with the <code>:native</code> strategy; the error suggests <code>:gateway</code>. Only needed on <code>MessagesAPI</code>, since the OpenAI-compatible bases reject them unless the vendor supports them</td>
+    </tr>
+    <tr>
+      <td><code>web_search</code></td>
+      <td>the <code>web_search</code> option. Not needed on <code>ResponsesAPI</code>, which rejects it unless you override <code>web_search_tool</code></td>
+    </tr>
+    <tr>
+      <td><code>reasoning</code></td>
+      <td>the <code>reasoning</code> option on the OpenAI-compatible bases, and an agent’s <a href="#reasoning-level">reasoning level</a> there</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>On Chat Completions, a caller can ask for reasoning with <code>reasoning</code> or by setting <code>reasoning_effort</code> directly. If your vendor supports neither, list both: <code>%i[reasoning reasoning_effort]</code>.</p>
+
+<p>On <code>MessagesAPI</code>, a reasoning level turns into the <code>thinking</code> and <code>output_config</code> options, so list those instead of <code>reasoning</code>.</p>
+
+<p>For a vendor that doesn’t take files, or only some types, override the public <code>file_delivery(file)</code> to return <code>:unsupported</code> for them, which raises <code>Riffer::FileUnsupportedError</code>. Call <code>super</code> for the rest.</p>
 
 <h2 id="streaming-request-bodies-experimental">Streaming Request Bodies (experimental)</h2>
 
@@ -627,7 +692,7 @@
   <li><code>OpenAICompatible::ChatCompletionsAPI</code>: <code>chat_completions_path</code>, <code>request_body</code> and the hooks in <a href="#chat-completions-api">its table</a>.</li>
 </ul>
 
-<p>The hooks every provider has, documented on the rest of this page, apply to all three as well, such as <a href="#provider-metadata"><code>extract_provider_metadata</code></a> and <a href="#reasoning-level"><code>default_reasoning_options</code></a>. Everything else in a base is internal, even though a subclass can reach it.</p>
+<p><a href="#unsupported-options"><code>unsupported_options</code> and <code>file_delivery</code></a> work on all three. The hooks every provider has, documented on the rest of this page, apply as well, such as <a href="#provider-metadata"><code>extract_provider_metadata</code></a> and <a href="#reasoning-level"><code>default_reasoning_options</code></a>. Everything else in a base is internal, even though a subclass can reach it.</p>
 
 <h2 id="tool-support">Tool Support</h2>
 

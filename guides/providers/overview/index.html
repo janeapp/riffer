@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -205,6 +200,8 @@
             <span class="toc-label">On this page</span>
             <ul>
               <li><a href="#available-providers">Available Providers</a></li>
+              <li><a href="#provider-tiers">Provider Tiers</a></li>
+              <li><a href="#tier-2-providers">Tier 2 Providers</a></li>
               <li><a href="#model-string-format">Model String Format</a></li>
               <li><a href="#credentials-and-clients">Credentials and Clients</a></li>
               <li><a href="#provider-interface">Provider Interface</a></li>
@@ -225,6 +222,7 @@
     <tr>
       <th>Provider</th>
       <th>Identifier</th>
+      <th>Tier</th>
       <th>Gem Required</th>
     </tr>
   </thead>
@@ -232,50 +230,395 @@
     <tr>
       <td>OpenAI</td>
       <td><code>openai</code></td>
-      <td>None</td>
-    </tr>
-    <tr>
-      <td>Azure</td>
-      <td><code>azure</code></td>
+      <td>Tier 1</td>
       <td>None</td>
     </tr>
     <tr>
       <td>Amazon Bedrock</td>
       <td><code>amazon_bedrock</code></td>
+      <td>Tier 1</td>
       <td><code>aws-sdk-bedrockruntime</code></td>
     </tr>
     <tr>
       <td>Anthropic</td>
       <td><code>anthropic</code></td>
+      <td>Tier 1</td>
       <td>None</td>
     </tr>
     <tr>
       <td>Gemini</td>
       <td><code>gemini</code></td>
+      <td>Tier 1</td>
       <td>None</td>
     </tr>
     <tr>
       <td>Google Cloud (Gemini)</td>
       <td><code>google_cloud</code></td>
+      <td>Tier 1</td>
       <td><code>googleauth</code></td>
     </tr>
     <tr>
       <td>Google Cloud (Claude)</td>
       <td><code>anthropic_vertex</code></td>
+      <td>Tier 1</td>
       <td><code>googleauth</code></td>
     </tr>
     <tr>
       <td>OpenRouter</td>
       <td><code>openrouter</code></td>
+      <td>Tier 1</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Alibaba Cloud</td>
+      <td><code>alibaba</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Azure</td>
+      <td><code>azure</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>DeepSeek</td>
+      <td><code>deepseek</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Hugging Face</td>
+      <td><code>hugging_face</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>MiniMax</td>
+      <td><code>minimax</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Mistral</td>
+      <td><code>mistral</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Moonshot AI</td>
+      <td><code>moonshot</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Ollama</td>
+      <td><code>ollama</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Vercel AI Gateway</td>
+      <td><code>vercel</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>xAI</td>
+      <td><code>xai</code></td>
+      <td>Tier 2</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>Z.ai</td>
+      <td><code>zai</code></td>
+      <td>Tier 2</td>
       <td>None</td>
     </tr>
     <tr>
       <td>Mock</td>
       <td><code>mock</code></td>
+      <td>None, it’s for tests</td>
       <td>None</td>
     </tr>
   </tbody>
 </table>
+
+<h2 id="provider-tiers">Provider Tiers</h2>
+
+<p>A provider’s tier tells you how much testing is behind it:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tier</th>
+      <th>What it means</th>
+      <th>Providers</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tier 1</td>
+      <td>Actively maintained, and tested against the provider’s API</td>
+      <td><code>openai</code>, <code>anthropic</code>, <code>gemini</code>, <code>amazon_bedrock</code>, <code>openrouter</code>, <code>anthropic_vertex</code>, <code>google_cloud</code></td>
+    </tr>
+    <tr>
+      <td>Tier 2</td>
+      <td><strong>Not tested against the vendor’s API.</strong> Included because the vendor says its API is compatible</td>
+      <td><code>alibaba</code>, <code>azure</code>, <code>deepseek</code>, <code>hugging_face</code>, <code>minimax</code>, <code>mistral</code>, <code>moonshot</code>, <code>ollama</code>, <code>vercel</code>, <code>xai</code>, <code>zai</code></td>
+    </tr>
+    <tr>
+      <td>Tier 3</td>
+      <td>Not included in Riffer. You write it yourself</td>
+      <td>Your own <a href="/guides/providers/custom/">custom providers</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Try a Tier 2 provider with your own models and features before you rely on it. See <a href="/guides/stability/#provider-tiers">Stability → Provider tiers</a> for what each tier promises.</p>
+
+<h2 id="tier-2-providers">Tier 2 Providers</h2>
+
+<p>Set a provider’s settings on <code>config.&lt;identifier&gt;</code>, or use its environment variables, and put its identifier in front of the model:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Provider</th>
+      <th>Class</th>
+      <th>Settings</th>
+      <th>Environment variables</th>
+      <th>API</th>
+      <th>Example model</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Alibaba Cloud</td>
+      <td><code>Alibaba</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>DASHSCOPE_API_KEY</code></td>
+      <td>OpenAI Chat Completions</td>
+      <td><code>alibaba/qwen4-max</code></td>
+    </tr>
+    <tr>
+      <td>Azure</td>
+      <td><code>Azure</code></td>
+      <td><code>api_key</code>, <code>endpoint</code></td>
+      <td><code>AZURE_OPENAI_API_KEY</code>, <code>AZURE_OPENAI_ENDPOINT</code></td>
+      <td>OpenAI Responses</td>
+      <td><code>azure/gpt-5-mini</code></td>
+    </tr>
+    <tr>
+      <td>DeepSeek</td>
+      <td><code>DeepSeek</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>DEEPSEEK_API_KEY</code></td>
+      <td>OpenAI Responses</td>
+      <td><code>deepseek/deepseek-flash</code></td>
+    </tr>
+    <tr>
+      <td>Hugging Face</td>
+      <td><code>HuggingFace</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>HF_TOKEN</code></td>
+      <td>OpenAI Chat Completions</td>
+      <td><code>hugging_face/deepseek-ai/DeepSeek-V4.1-Flash</code></td>
+    </tr>
+    <tr>
+      <td>MiniMax</td>
+      <td><code>MiniMax</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>MINIMAX_API_KEY</code></td>
+      <td>OpenAI Chat Completions</td>
+      <td><code>minimax/MiniMax-M4</code></td>
+    </tr>
+    <tr>
+      <td>Mistral</td>
+      <td><code>Mistral</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>MISTRAL_API_KEY</code></td>
+      <td>OpenAI Responses</td>
+      <td><code>mistral/mistral-5-nano</code></td>
+    </tr>
+    <tr>
+      <td>Moonshot AI</td>
+      <td><code>Moonshot</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>MOONSHOT_API_KEY</code></td>
+      <td>OpenAI Chat Completions</td>
+      <td><code>moonshot/kimi-k3.1-pro</code></td>
+    </tr>
+    <tr>
+      <td>Ollama</td>
+      <td><code>Ollama</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>OLLAMA_API_KEY</code></td>
+      <td>OpenAI Chat Completions</td>
+      <td><code>ollama/gemma4:31b</code></td>
+    </tr>
+    <tr>
+      <td>Vercel AI Gateway</td>
+      <td><code>Vercel</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>AI_GATEWAY_API_KEY</code></td>
+      <td>OpenAI Chat Completions</td>
+      <td><code>vercel/anthropic/claude-sonnet-5</code></td>
+    </tr>
+    <tr>
+      <td>xAI</td>
+      <td><code>XAI</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>XAI_API_KEY</code></td>
+      <td>OpenAI Responses</td>
+      <td><code>xai/grok-4.7</code></td>
+    </tr>
+    <tr>
+      <td>Z.ai</td>
+      <td><code>ZAI</code></td>
+      <td><code>api_key</code>, <code>base_url</code></td>
+      <td><code>ZAI_API_KEY</code></td>
+      <td>OpenAI Chat Completions</td>
+      <td><code>zai/glm-5.4</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The classes are under <code>Riffer::Providers</code>, e.g. <code>Riffer::Providers::Alibaba</code>. <code>api_key</code> is required, and so is <code>endpoint</code> on Azure. <code>base_url</code> is optional: set it to use another of the vendor’s endpoints, such as a regional one.</p>
+
+<p>We built these from the vendors’ docs in December 2026, and they don’t all support the same features:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Provider</th>
+      <th>Images</th>
+      <th>Documents</th>
+      <th>Structured output</th>
+      <th>Reasoning replay</th>
+      <th>Tags</th>
+      <th>Native deferred tools</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Alibaba Cloud</td>
+      <td>URL or base64</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Azure</td>
+      <td>URL or base64</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td><code>metadata</code>, <code>safety_identifier</code></td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>DeepSeek</td>
+      <td>URL or base64</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Hugging Face</td>
+      <td>URL or base64</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>MiniMax</td>
+      <td>URL or base64</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Mistral</td>
+      <td>URL or base64</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td><code>metadata</code></td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Moonshot AI</td>
+      <td>Base64 only</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Ollama</td>
+      <td>Base64 only</td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Vercel AI Gateway</td>
+      <td>URL or base64</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>xAI</td>
+      <td>URL or base64</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Z.ai</td>
+      <td>URL or base64</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Spans only</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>Images and documents</strong> a provider doesn’t take raise <code>Riffer::FileUnsupportedError</code>. For “Base64 only”, pass the image’s data or <a href="/guides/configuration/#file-downloads">allow downloads</a>.</li>
+  <li><strong>Structured output</strong> means the vendor’s native support, and it also depends on the model. “No” raises <code>Riffer::ArgumentError</code>.</li>
+  <li><strong>Reasoning replay</strong> is whether the model’s reasoning is sent back on later turns.</li>
+  <li><strong><a href="/guides/agents/#per-call-tags">Tags</a></strong> are always recorded on spans. The table shows the request fields they’re also sent in; <code>safety_identifier</code> takes the <code>user_id</code> tag.</li>
+  <li><strong><a href="/guides/agents/#deferred-tools-strategy-experimental">Deferred tools</a></strong> work on every provider with <code>strategy: :gateway</code>. Without it, “No” raises <code>Riffer::ArgumentError</code>.</li>
+  <li><strong><a href="/guides/catalog/#provider-defaults">Reasoning levels</a></strong> depend on the model, and many models can’t turn reasoning off.</li>
+</ul>
+
+<p>Some vendors also have quirks of their own:</p>
+
+<ul>
+  <li><strong>Alibaba Cloud</strong> keys work in one region only. The default endpoint is Singapore.</li>
+  <li><strong>Azure</strong> takes the name of your deployment as the model, and the same <a href="/guides/providers/openai/#model-options">model options</a> as the OpenAI provider.</li>
+  <li><strong>Ollama</strong> means Ollama’s cloud. A local Ollama server is self-hosted, so it’s <a href="/guides/stability/#tier-3">Tier 3</a>.</li>
+</ul>
 
 <h2 id="model-string-format">Model String Format</h2>
 
@@ -283,7 +626,6 @@
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">MyAgent</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Agent</span>
   <span class="n">model</span> <span class="s1">'openai/gpt-5-mini'</span>                                           <span class="c1"># OpenAI</span>
-  <span class="n">model</span> <span class="s1">'azure/gpt-5-mini'</span>                                            <span class="c1"># Azure</span>
   <span class="n">model</span> <span class="s1">'amazon_bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0'</span>  <span class="c1"># Bedrock</span>
   <span class="n">model</span> <span class="s1">'anthropic/claude-haiku-4-5-20251001'</span>                         <span class="c1"># Anthropic</span>
   <span class="n">model</span> <span class="s1">'gemini/gemini-3.5-flash-lite'</span>                                <span class="c1"># Gemini</span>
@@ -293,6 +635,8 @@
   <span class="n">model</span> <span class="s1">'mock/any'</span>                                                    <span class="c1"># Mock provider</span>
 <span class="k">end</span>
 </code></pre></div></div>
+
+<p>Tier 2 providers use the same format. See <a href="#tier-2-providers">Tier 2 Providers</a> for an example model on each.</p>
 
 <h2 id="credentials-and-clients">Credentials and Clients</h2>
 
@@ -309,10 +653,6 @@
     <tr>
       <td>OpenAI</td>
       <td><code>config.openai.api_key</code>, <code>config.openai.base_url</code></td>
-    </tr>
-    <tr>
-      <td>Azure</td>
-      <td><code>config.azure.api_key</code>, <code>config.azure.endpoint</code></td>
     </tr>
     <tr>
       <td>Anthropic</td>
@@ -334,10 +674,14 @@
       <td>OpenRouter</td>
       <td><code>config.openrouter.api_key</code></td>
     </tr>
+    <tr>
+      <td><a href="#tier-2-providers">Tier 2 providers</a></td>
+      <td><code>config.&lt;identifier&gt;</code>, with the provider’s settings from the table above</td>
+    </tr>
   </tbody>
 </table>
 
-<p>Out of the box, each provider builds an SDK client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a <code>Proc</code> resolved on every LLM call) to <code>Riffer.config.&lt;provider&gt;.client</code>. See <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
+<p>Out of the box, each provider builds a client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a <code>Proc</code> resolved on every LLM call) to <code>Riffer.config.&lt;provider&gt;.client</code>. See <a href="/guides/configuration/#provider-clients">Configuration → Provider Clients</a>.</p>
 
 <p>To use other credentials for one provider instance, pass them to its constructor, e.g. <code>Riffer::Providers::OpenAI.new(api_key: key)</code>. See <a href="/guides/configuration/#provider-constructor-arguments">Configuration → Provider constructor arguments</a>.</p>
 
@@ -487,9 +831,6 @@
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">find</span><span class="p">(</span><span class="ss">:openai</span><span class="p">)</span>
 <span class="c1"># =&gt; Riffer::Providers::OpenAI</span>
 
-<span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">find</span><span class="p">(</span><span class="ss">:azure</span><span class="p">)</span>
-<span class="c1"># =&gt; Riffer::Providers::Azure</span>
-
 <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">Repository</span><span class="p">.</span><span class="nf">find</span><span class="p">(</span><span class="ss">:amazon_bedrock</span><span class="p">)</span>
 <span class="c1"># =&gt; Riffer::Providers::AmazonBedrock</span>
 
@@ -512,13 +853,14 @@
 <span class="c1"># =&gt; Riffer::Providers::Mock</span>
 </code></pre></div></div>
 
+<p>Tier 2 providers are found by their <a href="#available-providers">identifier</a> in the same way.</p>
+
 <h2 id="provider-specific-guides">Provider-Specific Guides</h2>
 
 <ul>
   <li><a href="/guides/providers/amazon-bedrock/">Amazon Bedrock</a> - Claude and other models via AWS</li>
   <li><a href="/guides/providers/anthropic/">Anthropic</a> - Claude models via Anthropic API</li>
   <li><a href="/guides/providers/openai/">OpenAI</a> - GPT models</li>
-  <li><a href="/guides/providers/azure/">Azure</a> - OpenAI and other models hosted on Azure</li>
   <li><a href="/guides/providers/mock/">Mock</a> - Mock provider for testing</li>
   <li><a href="/guides/providers/custom/">Custom Providers</a> - Creating your own provider</li>
   <li><a href="/guides/providers/gemini/">Gemini</a> - Gemini models via Google GenAI API</li>

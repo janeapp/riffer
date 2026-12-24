@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -231,7 +226,7 @@
 
 <p>These settings apply to every instance of a provider. To give one instance its own, pass them to its <a href="#provider-constructor-arguments">constructor</a>.</p>
 
-<p>Credential and endpoint settings — <code>amazon_bedrock.api_token</code> / <code>.region</code>, <code>anthropic.api_key</code> / <code>.base_url</code>, <code>azure.api_key</code> / <code>.endpoint</code>, <code>gemini.api_key</code> / <code>.base_url</code>, <code>google_cloud.project_id</code> / <code>.location</code>, <code>openai.api_key</code> / <code>.base_url</code> / <code>.organization</code> / <code>.project</code>, <code>openrouter.api_key</code> — accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. <code>client</code> is not validated (see <a href="#provider-clients">Provider Clients</a>).</p>
+<p>Credential and endpoint settings — <code>amazon_bedrock.api_token</code> / <code>.region</code>, <code>anthropic.api_key</code> / <code>.base_url</code>, <code>gemini.api_key</code> / <code>.base_url</code>, <code>google_cloud.project_id</code> / <code>.location</code>, <code>openai.api_key</code> / <code>.base_url</code> / <code>.organization</code> / <code>.project</code>, <code>openrouter.api_key</code>, and the settings of each <a href="/guides/providers/overview/#tier-2-providers">Tier 2 provider</a> — accept a <code>String</code> or <code>nil</code> and raise <code>Riffer::ArgumentError</code> naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. <code>client</code> is not validated (see <a href="#provider-clients">Provider Clients</a>).</p>
 
 <h2 id="accessing-configuration">Accessing Configuration</h2>
 
@@ -284,11 +279,6 @@
       <td><code>Riffer::Providers::OpenAI::Client</code> (riffer-owned)</td>
     </tr>
     <tr>
-      <td>Azure</td>
-      <td><code>config.azure.client</code></td>
-      <td><code>Riffer::Providers::Azure::Client</code> (riffer-owned)</td>
-    </tr>
-    <tr>
       <td>Anthropic</td>
       <td><code>config.anthropic.client</code></td>
       <td><code>Riffer::Providers::Anthropic::Client</code> (riffer-owned)</td>
@@ -312,6 +302,11 @@
       <td>OpenRouter</td>
       <td><code>config.openrouter.client</code></td>
       <td><code>Riffer::Providers::OpenAI::Client</code> (riffer-owned, with the OpenRouter endpoint as <code>base_url</code>)</td>
+    </tr>
+    <tr>
+      <td><a href="/guides/providers/overview/#tier-2-providers">Tier 2 providers</a></td>
+      <td><code>config.&lt;identifier&gt;.client</code></td>
+      <td><code>Riffer::Providers::OpenAI::Client</code> or a subclass (riffer-owned, with the vendor’s endpoint as <code>base_url</code>)</td>
     </tr>
   </tbody>
 </table>
@@ -344,9 +339,11 @@
 
 <p>A credential you leave unset in riffer is omitted from the default client rather than passed as <code>nil</code>, so each vendor SDK still applies its own resolution. The AWS chains — region from <code>AWS_REGION</code> / <code>AWS_DEFAULT_REGION</code> / shared config, credentials from the environment, the shared credentials file, or an instance/task IAM role — all work with no riffer configuration at all.</p>
 
-<p>The OpenAI and Azure providers use no vendor SDK. Riffer reads <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code> itself for the OpenAI provider when the matching <code>config.openai</code> setting is unset, and only <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> for Azure, raising <code>Riffer::ArgumentError</code> when a required one is missing. Their clients, <code>Riffer::Providers::OpenAI::Client</code> and <code>Riffer::Providers::Azure::Client</code>, take <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a>, <a href="/guides/providers/openai/">OpenAI</a> and <a href="/guides/providers/azure/">Azure</a>).</p>
+<p>The OpenAI provider uses no vendor SDK. Riffer reads <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_ORG_ID</code> and <code>OPENAI_PROJECT_ID</code> itself when the matching <code>config.openai</code> setting is unset, and raises <code>Riffer::ArgumentError</code> when no key is found. Its client, <code>Riffer::Providers::OpenAI::Client</code>, takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/openai/">OpenAI</a>).</p>
 
 <p>The OpenRouter provider uses no vendor SDK. Riffer reads <code>OPENROUTER_API_KEY</code> itself when <code>config.openrouter.api_key</code> is unset, and raises <code>Riffer::ArgumentError</code> when neither is set. It builds a <code>Riffer::Providers::OpenAI::Client</code> pointed at OpenRouter, which takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/openrouter/">OpenRouter</a>).</p>
+
+<p>Tier 2 providers use no vendor SDK. Riffer reads each one’s <a href="/guides/providers/overview/#tier-2-providers">environment variables</a> itself when the matching settings are unset, and raises <code>Riffer::ArgumentError</code> when a required one is missing. Their client is a <code>Riffer::Providers::OpenAI::Client</code>, or a subclass, pointed at the vendor. It takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a>).</p>
 
 <p>The Anthropic provider uses no vendor SDK. Riffer reads <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_BASE_URL</code> itself when <code>config.anthropic.api_key</code> / <code>.base_url</code> are unset, and raises <code>Riffer::ArgumentError</code> when no key is found. Its client, <code>Riffer::Providers::Anthropic::Client</code>, takes <code>headers:</code> and a <code>connection:</code> (see <a href="#connections">Connections</a> and <a href="/guides/providers/anthropic/">Anthropic</a>).</p>
 
@@ -516,6 +513,10 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
+<blockquote>
+  <p><strong>Warning:</strong> The default downloader is basic and isn’t meant for production. There, set your own <a href="#custom-downloaders">downloader</a> that covers <a href="#what-the-default-downloader-leaves-out">what the default leaves out</a>.</p>
+</blockquote>
+
 <p>In an agent run:</p>
 
 <ol>
@@ -556,17 +557,29 @@
 
 <ul>
   <li>follows up to 3 redirects, resolving a relative <code>Location</code> against the URL that sent it, between http and https too;</li>
-  <li>sets no timeouts, so Net::HTTP’s defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download;</li>
-  <li>has no size cap, and reads the whole body into memory;</li>
   <li>raises <code>Riffer::FileDownloadError</code> for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as <code>cause</code>;</li>
   <li>raises <code>Riffer::FileDataMissingError</code> for a file loaded without its content, which has no URL.</li>
 </ul>
+
+<h4 id="what-the-default-downloader-leaves-out">What the default downloader leaves out</h4>
+
+<p>File URLs often come from your users, and your server is what requests them. The default downloader doesn’t protect against a hostile or broken URL, and riffer leaves these checks to your app:</p>
+
+<ul>
+  <li><strong>Private addresses.</strong> It fetches any address your server can reach, including <code>localhost</code>, internal hosts and cloud metadata endpoints such as <code>169.254.169.254</code>, whether the URL points there or a redirect does.</li>
+  <li><strong>Plain http.</strong> It accepts http URLs, and redirects from https to http.</li>
+  <li><strong>Size.</strong> It has no size cap, and reads the whole body into memory.</li>
+  <li><strong>Time.</strong> It sets no timeouts, so Net::HTTP’s defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download, so a slow server can keep one going for much longer.</li>
+  <li><strong>Checksums.</strong> It never checks <a href="#sha256"><code>sha256</code></a>.</li>
+</ul>
+
+<p>Put these checks in a custom downloader. A <code>:before</code> guardrail sees only the file’s own URL, not its redirects or the address the download connects to. Check the resolved address on every request, redirects included, and connect to the address you checked, because a second DNS lookup can return a different one.</p>
 
 <h4 id="custom-downloaders">Custom downloaders</h4>
 
 <p>A downloader gets the files that need bytes and returns their raw bytes (not base64) in the same order. Each file has a <code>url</code>, except a file <a href="/guides/messages/#saving-and-loading-files">loaded without its content</a>, which your downloader supplies from your own storage. It isn’t called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn’t handle partial results. It gets no <code>context:</code>, so anything that depends on the tenant goes in a <code>:before</code> guardrail that transforms the file, for example by presigning its URL.</p>
 
-<p>The examples below subclass the default downloader. For example, a downloader that fetches up to four files at a time:</p>
+<p>The examples below subclass the default downloader, so they share <a href="#what-the-default-downloader-leaves-out">its gaps</a>. For example, a downloader that fetches up to four files at a time:</p>
 
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ParallelDownloader</span> <span class="o">&lt;</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Files</span><span class="o">::</span><span class="no">Downloader</span>
   <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="ss">max_concurrency: </span><span class="mi">4</span><span class="p">)</span>
@@ -800,7 +813,7 @@
       <td>Sampling temperature (0.0-2.0)</td>
     </tr>
     <tr>
-      <td><code>max_tokens</code></td>
+      <td><code>max_output_tokens</code></td>
       <td>Maximum tokens in response</td>
     </tr>
     <tr>
@@ -954,10 +967,6 @@
       <td><code>api_key</code>, <code>base_url</code>, <code>organization</code>, <code>project</code></td>
     </tr>
     <tr>
-      <td><code>Azure</code></td>
-      <td><code>api_key</code>, <code>endpoint</code></td>
-    </tr>
-    <tr>
       <td><code>Anthropic</code>, <code>Gemini</code></td>
       <td><code>api_key</code>, <code>base_url</code></td>
     </tr>
@@ -972,6 +981,10 @@
     <tr>
       <td><code>OpenRouter</code></td>
       <td><code>api_key</code></td>
+    </tr>
+    <tr>
+      <td><a href="/guides/providers/overview/#tier-2-providers">Tier 2 providers</a></td>
+      <td>The provider’s settings in the Tier 2 table</td>
     </tr>
   </tbody>
 </table>

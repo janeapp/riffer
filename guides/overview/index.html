@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -269,15 +264,36 @@
 
 <h3 id="provider">Provider</h3>
 
-<p>Providers are adapters that connect to LLM services. Riffer supports:</p>
+<p>Providers are adapters that connect to LLM services. They’re grouped into <a href="/guides/stability/#provider-tiers">tiers</a> by how they’re tested.</p>
+
+<p>Tier 1 providers are tested against the provider’s API:</p>
 
 <ul>
   <li><strong>OpenAI</strong> - GPT models via the OpenAI API</li>
-  <li><strong>Azure</strong> - OpenAI and other models hosted on Azure</li>
   <li><strong>Amazon Bedrock</strong> - Claude and other models via AWS Bedrock</li>
   <li><strong>Anthropic</strong> - Claude models via the Anthropic API</li>
-  <li><strong>Mock</strong> - Mock provider for testing</li>
+  <li><strong>Gemini</strong> - Gemini models via the Gemini API</li>
+  <li><strong>Google Cloud</strong> - Gemini and Claude models on Agent Platform</li>
+  <li><strong>OpenRouter</strong> - Models from many vendors via one API</li>
 </ul>
+
+<p>Tier 2 providers are <strong>not tested against the vendor’s API</strong>. They’re included because the vendor says it’s compatible with an API spec Riffer supports:</p>
+
+<ul>
+  <li><strong>Alibaba Cloud</strong> - Qwen models via Model Studio</li>
+  <li><strong>Azure</strong> - OpenAI and other models hosted on Azure</li>
+  <li><strong>DeepSeek</strong> - DeepSeek models via the DeepSeek API</li>
+  <li><strong>Hugging Face</strong> - Models from many vendors via Inference Providers</li>
+  <li><strong>MiniMax</strong> - MiniMax models via the MiniMax API</li>
+  <li><strong>Mistral</strong> - Mistral models via the Mistral API</li>
+  <li><strong>Moonshot AI</strong> - Kimi models via the Kimi API</li>
+  <li><strong>Ollama</strong> - Open models via Ollama’s cloud</li>
+  <li><strong>Vercel AI Gateway</strong> - Models from many vendors via one API</li>
+  <li><strong>xAI</strong> - Grok models via the xAI API</li>
+  <li><strong>Z.ai</strong> - GLM models via the Z.ai API</li>
+</ul>
+
+<p>There’s also a <strong>Mock</strong> provider for your tests, and you can <a href="/guides/providers/custom/">write your own</a> (Tier 3).</p>
 
 <p>See <a href="/guides/providers/overview/">Providers</a> for details.</p>
 

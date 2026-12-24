@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -619,7 +614,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>How a load reaches the model depends on the agent’s <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a>. By default <a href="/guides/providers/anthropic/#deferred-tools">Anthropic</a>, Anthropic Vertex, <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a>, <a href="/guides/providers/azure/#deferred-tools-experimental">Azure</a> and Mock load deferred tools natively, and a request with deferred tools on Gemini, Google Cloud, Amazon Bedrock or OpenRouter raises <code>Riffer::ArgumentError</code>; with <code>strategy: :gateway</code>, any provider goes through the <a href="#the-gateway-strategy">gateway</a>.</p>
+<p>How a load reaches the model depends on the agent’s <a href="/guides/agents/#deferred-tools-strategy-experimental">strategy</a>. By default <a href="/guides/providers/anthropic/#deferred-tools">Anthropic</a>, Anthropic Vertex, <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a> and Mock load deferred tools natively, and a request with deferred tools on Gemini, Google Cloud, Amazon Bedrock or OpenRouter raises <code>Riffer::ArgumentError</code>. For Tier 2 providers, see the <a href="/guides/providers/overview/#tier-2-providers">Tier 2 table</a>. With <code>strategy: :gateway</code>, any provider goes through the <a href="#the-gateway-strategy">gateway</a>.</p>
 
 <p>A load takes effect from the model’s next turn. The model made every call in a turn before it saw any of that turn’s results, so a call to a tool loaded in the same turn is refused like any other unloaded call; the model calls it again once it has seen the load.</p>
 

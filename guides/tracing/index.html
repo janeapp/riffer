@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -768,7 +763,96 @@ cache_read.input_tokens      =  800   → 800 of the 1000 were cache hits
 
 <h2 id="provider-names">Provider names</h2>
 
-<p><code>gen_ai.provider.name</code> carries a GenAI-semconv well-known value where one exists: <code>openai</code>, <code>anthropic</code>, <code>aws.bedrock</code>, <code>azure.ai.openai</code>, <code>gcp.gemini</code>, <code>gcp.vertex_ai</code>, <code>openrouter</code>. A custom provider that doesn’t override the value defaults to the snake_cased form of its class name, so enabling tracing never breaks an otherwise-working provider.</p>
+<p><code>gen_ai.provider.name</code> carries a GenAI-semconv well-known value where one exists, and the provider’s identifier otherwise:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Provider</th>
+      <th><code>gen_ai.provider.name</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>OpenAI</td>
+      <td><code>openai</code></td>
+    </tr>
+    <tr>
+      <td>Amazon Bedrock</td>
+      <td><code>aws.bedrock</code></td>
+    </tr>
+    <tr>
+      <td>Anthropic</td>
+      <td><code>anthropic</code></td>
+    </tr>
+    <tr>
+      <td>Gemini</td>
+      <td><code>gcp.gemini</code></td>
+    </tr>
+    <tr>
+      <td>Google Cloud (Gemini)</td>
+      <td><code>gcp.vertex_ai</code></td>
+    </tr>
+    <tr>
+      <td>Google Cloud (Claude)</td>
+      <td><code>gcp.vertex_ai</code></td>
+    </tr>
+    <tr>
+      <td>OpenRouter</td>
+      <td><code>openrouter</code></td>
+    </tr>
+    <tr>
+      <td>Alibaba Cloud</td>
+      <td><code>alibaba</code></td>
+    </tr>
+    <tr>
+      <td>Azure</td>
+      <td><code>azure.ai.openai</code></td>
+    </tr>
+    <tr>
+      <td>DeepSeek</td>
+      <td><code>deepseek</code></td>
+    </tr>
+    <tr>
+      <td>Hugging Face</td>
+      <td><code>hugging_face</code></td>
+    </tr>
+    <tr>
+      <td>MiniMax</td>
+      <td><code>minimax</code></td>
+    </tr>
+    <tr>
+      <td>Mistral</td>
+      <td><code>mistral_ai</code></td>
+    </tr>
+    <tr>
+      <td>Moonshot AI</td>
+      <td><code>moonshot_ai</code></td>
+    </tr>
+    <tr>
+      <td>Ollama</td>
+      <td><code>ollama</code></td>
+    </tr>
+    <tr>
+      <td>Vercel AI Gateway</td>
+      <td><code>vercel</code></td>
+    </tr>
+    <tr>
+      <td>xAI</td>
+      <td><code>x_ai</code></td>
+    </tr>
+    <tr>
+      <td>Z.ai</td>
+      <td><code>zai</code></td>
+    </tr>
+    <tr>
+      <td>Mock</td>
+      <td><code>mock</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A custom provider that doesn’t override the value defaults to the snake_cased form of its class name, so enabling tracing never breaks an otherwise-working provider.</p>
 
 <h2 id="stability">Stability</h2>
 

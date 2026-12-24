@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -407,7 +402,7 @@
 
 <p><code>token_usage</code> is a <code>Riffer::Providers::TokenUsage</code>, the same type the agent exposes on <code>Agent::Response</code>, so eval usage accumulates with the <code>+</code> operator just like agent usage. On a <code>Result</code> it’s populated for LLM-as-judge evaluators and <code>nil</code> for rule-based ones that never call an LLM.</p>
 
-<p><code>ScenarioResult</code> and <code>RunResult</code> keep the two sources separate rather than exposing a single total: <code>token_usage</code> is what the agent under test spent generating the output, and <code>evaluator_token_usage</code> is what the judges spent scoring it. Add them yourself if you want a combined figure.</p>
+<p><code>ScenarioResult</code> and <code>RunResult</code> keep the two sources separate rather than exposing a single total: <code>token_usage</code> is what the agent under test spent generating the output, and <code>evaluator_token_usage</code> is what the judges spent scoring it. For a combined figure, use <code>Riffer::Providers::TokenUsage.sum([result.token_usage, result.evaluator_token_usage])</code>, which <a href="/guides/messages/#token-usage-semantics">allows for either being <code>nil</code></a>.</p>
 
 <h2 id="defining-custom-evaluators">Defining Custom Evaluators</h2>
 

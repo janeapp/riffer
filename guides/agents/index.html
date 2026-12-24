@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -383,7 +378,7 @@
 
 <p>Any tool loads deferred tools by returning <code>load_tools(...)</code>; see <a href="/guides/tools/#loading-deferred-tools-experimental">Tools → Loading deferred tools</a>. Riffer records each load in the conversation, so a loaded tool stays loaded for the rest of it, including after the agent and its session are <a href="/guides/serialization/">serialized</a> and restored. A call to a deferred tool that hasn’t been loaded is refused.</p>
 
-<p>By default deferred tools load natively. <code>anthropic</code> and <code>anthropic_vertex</code> (see <a href="/guides/providers/anthropic/#deferred-tools">Anthropic → Deferred Tools</a>), <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a> and <a href="/guides/providers/azure/#deferred-tools-experimental">Azure</a> load them natively, and the <a href="/guides/providers/mock/">Mock provider</a> does too, for tests. The agent builds on any provider, but on one without native loading in riffer, each <code>generate</code> or <code>stream</code> raises <code>Riffer::ArgumentError</code> before sending a request, pointing at the <a href="#deferred-tools-strategy-experimental">gateway strategy</a>; a <a href="/guides/providers/custom/#deferred-tools-experimental">custom provider</a> decides for itself. Native loading is per model, and riffer doesn’t check which models support it, so an unsupported model on one of those providers gets the provider’s own error.</p>
+<p>By default deferred tools load natively. <code>anthropic</code> and <code>anthropic_vertex</code> (see <a href="/guides/providers/anthropic/#deferred-tools">Anthropic → Deferred Tools</a>) and <a href="/guides/providers/openai/#deferred-tools-experimental">OpenAI</a> load them natively, the <a href="/guides/providers/overview/#tier-2-providers">Tier 2 table</a> shows which Tier 2 providers do, and the <a href="/guides/providers/mock/">Mock provider</a> does too, for tests. The agent builds on any provider, but on one without native loading in riffer, each <code>generate</code> or <code>stream</code> raises <code>Riffer::ArgumentError</code> before sending a request, pointing at the <a href="#deferred-tools-strategy-experimental">gateway strategy</a>; a <a href="/guides/providers/custom/#deferred-tools-experimental">custom provider</a> decides for itself. Native loading is per model, and riffer doesn’t check which models support it, so an unsupported model on one of those providers gets the provider’s own error.</p>
 
 <p>Only one of the agent’s own tools can load a deferred tool, so an agent with deferred tools and no tool in <code>uses_tools</code> or from skills raises <code>Riffer::InvalidToolsError</code> when it’s built. Web search and the <a href="#deferred-tools-strategy-experimental">gateway</a> don’t count: neither loads tools.</p>
 
@@ -884,7 +879,7 @@
       <td>Ordinary entry; no dedicated user field</td>
     </tr>
     <tr>
-      <td>OpenAI / Azure</td>
+      <td>OpenAI</td>
       <td><code>metadata</code> (all tags)</td>
       <td>Also mapped to <code>safety_identifier</code></td>
     </tr>
@@ -912,6 +907,11 @@
       <td>Google Cloud (Claude)</td>
       <td><code>metadata.user_id</code> <strong>only</strong></td>
       <td>The only tag forwarded</td>
+    </tr>
+    <tr>
+      <td><a href="/guides/providers/overview/#tier-2-providers">Tier 2 providers</a></td>
+      <td>Depends on the provider</td>
+      <td>Depends on the provider</td>
     </tr>
   </tbody>
 </table>

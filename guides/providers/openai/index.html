@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -239,7 +234,7 @@
 <span class="k">end</span>
 </code></pre></div></div>
 
-<p>Each falls back to <code>OPENAI_ORG_ID</code> / <code>OPENAI_PROJECT_ID</code>, and with neither set no header is sent. The settings apply to the OpenAI provider only; <a href="/guides/providers/azure/">Azure</a> doesn’t read them.</p>
+<p>Each falls back to <code>OPENAI_ORG_ID</code> / <code>OPENAI_PROJECT_ID</code>, and with neither set no header is sent. The settings apply to the OpenAI provider only.</p>
 
 <h2 id="http-client">HTTP Client</h2>
 
@@ -323,11 +318,11 @@
 <div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model_options</span> <span class="ss">temperature: </span><span class="mf">0.7</span>
 </code></pre></div></div>
 
-<h3 id="max_tokens">max_tokens</h3>
+<h3 id="max_output_tokens">max_output_tokens</h3>
 
 <p>Maximum tokens in response:</p>
 
-<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model_options</span> <span class="ss">max_tokens: </span><span class="mi">4096</span>
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">model_options</span> <span class="ss">max_output_tokens: </span><span class="mi">4096</span>
 </code></pre></div></div>
 
 <h3 id="reasoning">reasoning</h3>
@@ -562,10 +557,10 @@
               ><span class="name">Anthropic Provider</span></span
             ></a
           >
-          <a class="doc next" href="/guides/providers/azure/"
+          <a class="doc next" href="/guides/providers/gemini/"
             ><span
               ><span class="desc">Next</span
-              ><span class="name">Azure Provider</span></span
+              ><span class="name">Gemini Provider</span></span
             ><span class="go">→</span></a
           >
         </nav>

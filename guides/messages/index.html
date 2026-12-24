@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -310,6 +305,15 @@
   <li><code>cost</code> — the computed cost of the call, set when a <a href="/guides/catalog/#pricing">catalog</a> prices the model in use; <code>nil</code> when the model is unpriced. It’s for observability, not billing. Run-level usage sums per-call costs through <code>TokenUsage#+</code>, so <code>response.token_usage.cost</code> is the total spend across the run, including what <a href="/guides/tools/#reporting-token-usage">tools report</a> — but the sum is <code>nil</code> if any call in the run used an unpriced model, or a tool reported usage without a cost, rather than silently under-reporting.</li>
 </ul>
 
+<p><code>TokenUsage.sum</code> adds up usages from several messages, turns or runs. It skips <code>nil</code> entries and returns <code>nil</code> when no usage was reported:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">responses</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Hello"</span><span class="p">,</span> <span class="s2">"Tell me more"</span><span class="p">].</span><span class="nf">map</span> <span class="p">{</span> <span class="o">|</span><span class="n">prompt</span><span class="o">|</span> <span class="n">agent</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span> <span class="p">}</span>
+<span class="n">total</span> <span class="o">=</span> <span class="no">Riffer</span><span class="o">::</span><span class="no">Providers</span><span class="o">::</span><span class="no">TokenUsage</span><span class="p">.</span><span class="nf">sum</span><span class="p">(</span><span class="n">responses</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:token_usage</span><span class="p">))</span>
+<span class="n">total</span><span class="o">&amp;</span><span class="p">.</span><span class="nf">total_tokens</span>  <span class="c1"># =&gt; 420</span>
+</code></pre></div></div>
+
+<p>As with <code>+</code>, the total’s <code>cost</code> is <code>nil</code> if any of the usages has no cost.</p>
+
 <h4 id="finish-reasons">Finish Reasons</h4>
 
 <p><code>finish_reason</code> carries the same meaning for every provider — each adapter maps its raw wire value (Anthropic’s <code>end_turn</code>, OpenAI’s response status, Gemini’s <code>STOP</code>, …) into a normalized vocabulary:</p>
@@ -406,7 +410,7 @@
   </thead>
   <tbody>
     <tr>
-      <td><code>openai</code>, <code>azure</code></td>
+      <td><code>openai</code>, Tier 2 providers</td>
       <td><code>model</code> on the response</td>
     </tr>
     <tr>
@@ -930,6 +934,8 @@
 </code></pre></div></div>
 
 <p><code>Riffer::Agent::Session.new(messages:)</code> accepts <code>Riffer::Messages::Base</code> objects. If your persistence layer hands back hashes, normalize them first via <code>Riffer::Messages::Base.from_hash</code> (which dispatches on <code>:role</code>), a role’s own <code>from_hash</code> such as <code>Riffer::Messages::User.from_hash</code> when the role is already known, or your own adapter.</p>
+
+<p>The session copies the array it’s given, here and in <code>session.set</code>, so adding, updating or removing messages never changes your array.</p>
 
 <h3 id="accessing-message-history">Accessing Message History</h3>
 

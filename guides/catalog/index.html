@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -365,7 +360,7 @@
   </thead>
   <tbody>
     <tr>
-      <td>OpenAI, Azure</td>
+      <td>OpenAI, Tier 2 providers</td>
       <td><code>reasoning: "none"</code></td>
       <td><code>reasoning: "&lt;level&gt;"</code></td>
     </tr>
@@ -402,6 +397,7 @@
 <ul>
   <li>Claude 4.5 and earlier, which take a <code>budget_tokens</code> thinking budget instead of adaptive thinking.</li>
   <li>Gemini 2.5, which takes <code>thinkingBudget</code>.</li>
+  <li>Models on <a href="/guides/providers/overview/#tier-2-providers">Tier 2 providers</a> that take only some levels. For example, Grok 4.7, GLM-5.4 and MiniMax-M4 reject <code>"none"</code>, and Mistral 5 Nano takes only <code>low</code>, <code>high</code> and <code>max</code>.</li>
   <li>Non-Claude models on Amazon Bedrock (Nova, OpenAI), which use their own fields.</li>
 </ul>
 

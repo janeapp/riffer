@@ -22,7 +22,7 @@
           <div class="links">
             <a href="/guides/overview/">Guides</a>
             <a href="https://github.com/janeapp/riffer">GitHub</a>
-            <span class="version">v0.71.0</span>
+            <span class="version">v0.72.0</span>
           </div>
         </nav>
       </div>
@@ -150,33 +150,28 @@
                 >
               </li>
               <li>
-                <a href="/guides/providers/azure/"
-                  ><span class="num">05</span> Azure Provider</a
-                >
-              </li>
-              <li>
                 <a href="/guides/providers/gemini/"
-                  ><span class="num">06</span> Gemini Provider</a
+                  ><span class="num">05</span> Gemini Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/google-cloud/"
-                  ><span class="num">07</span> Google Cloud Providers</a
+                  ><span class="num">06</span> Google Cloud Providers</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/openrouter/"
-                  ><span class="num">08</span> OpenRouter Provider</a
+                  ><span class="num">07</span> OpenRouter Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/mock/"
-                  ><span class="num">09</span> Mock Provider</a
+                  ><span class="num">08</span> Mock Provider</a
                 >
               </li>
               <li>
                 <a href="/guides/providers/custom/"
-                  ><span class="num">10</span> Creating Custom Providers</a
+                  ><span class="num">09</span> Creating Custom Providers</a
                 >
               </li>
             </ul>
@@ -602,7 +597,7 @@
 <p>Riffer checks nothing about files itself, and file policy goes in guardrails (see <a href="/guides/configuration/#file-downloads">File Downloads</a>). Both phases see every file in the messages:</p>
 
 <ul>
-  <li><strong><code>:before</code></strong> runs before anything is downloaded. URL policy goes here: host allowlists, file counts, requiring <code>sha256</code>, hashing inline bytes, or presigning URLs with <code>transform</code>. A host allowlist only checks the first URL, and redirects can lead elsewhere.</li>
+  <li><strong><code>:before</code></strong> runs before anything is downloaded. URL policy goes here: host allowlists, file counts, requiring <code>sha256</code>, hashing inline bytes, or presigning URLs with <code>transform</code>. A host allowlist only checks the first URL, and redirects can lead elsewhere, so checks on where a download ends up go in a <a href="/guides/configuration/#what-the-default-downloader-leaves-out">custom downloader</a>.</li>
   <li><strong><code>:after_files_download</code></strong> runs with the downloaded bytes on the files. Content policy goes here: checking <code>sha256</code>, checking content against <code>media_type</code>, malware scans.</li>
 </ul>
 
