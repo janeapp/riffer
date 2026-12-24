@@ -145,42 +145,9 @@ A test that fails while recording leaves a partial cassette behind; delete it be
 
 To add a [Tier 1](https://riffer.ai/guides/stability/#tier-1) provider, add its entry to `ACCEPTANCE_PROVIDERS` in `riffer-core/test/acceptance/acceptance_helper.rb`, including the reasoning levels its model accepts, and its model's pricing to `riffer-core/test/acceptance/fixtures/catalog.json`. Every feature file then runs against it. A feature the provider can't support excludes it with a reason: `acceptance_providers(except: { amazon_bedrock: "Converse has no web search tool" })`.
 
+A [Tier 2](https://riffer.ai/guides/stability/#tier-2) provider has no acceptance tests. Subclass the compatible base for its API, define `provider_key`, `label` and `default_base_url`, then add the key to `REPO` in `repository.rb` and a `CompatibleProvider` section to `config.rb`. `compatible_provider_test.rb` picks it up from there.
+
 VCR records the HTTP interactions to `riffer-core/test/fixtures/vcr_cassettes/` on the first run. Subsequent runs replay from the cassettes without hitting the API. API keys are automatically filtered from recorded cassettes.
-
-### Adding a Compatible Provider
-
-A vendor that takes a bearer key and says it supports the OpenAI Responses, OpenAI Chat Completions or Anthropic Messages API needs only a small class in `riffer-core/lib/riffer/providers/`. Subclass that API's base class:
-
-```ruby
-# frozen_string_literal: true
-# rbs_inline: enabled
-
-class Riffer::Providers::Acme < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
-  private
-
-  # @rbs return: Symbol
-  def provider_key
-    :acme
-  end
-
-  # @rbs return: String
-  def label
-    "Acme"
-  end
-
-  # @rbs return: String
-  def default_base_url
-    "https://api.acme.example/v1"
-  end
-end
-```
-
-Then register the key in two places:
-
-- `riffer-core/lib/riffer/providers/repository.rb`: add `acme: -> { Riffer::Providers::Acme }` to `REPO`, for the `acme/…` model prefix.
-- `riffer-core/lib/riffer/config.rb`: add an `acme` reader and set it to `CompatibleProvider.new` in `initialize`, for `config.acme.api_key`, `.base_url` and `.client`.
-
-The API key also comes from `ACME_API_KEY`; override `api_key_env` if the vendor's docs use another name. `riffer-core/test/riffer/providers/compatible_provider_test.rb` runs against every such provider in `REPO` using canned responses, so it needs no API key or cassettes. Give the provider its own test file only for what it overrides.
 
 ## Contributing
 
