@@ -239,6 +239,8 @@ Riffer.configure do |config|
 end
 ```
 
+> **Warning:** The default downloader is basic and isn't meant for production. There, set your own [downloader](#custom-downloaders) that covers [what the default leaves out](#what-the-default-downloader-leaves-out).
+
 In an agent run:
 
 1. The `:before` guardrails run on every message, files included.
@@ -262,16 +264,26 @@ A file that riffer can't send raises a `Riffer::FileError` subclass: `Riffer::Fi
 `Riffer::Files::Downloader` fetches each file over http or https with Faraday's default adapter (`net_http` unless your app changes it), one file at a time, on a new connection each time. It:
 
 - follows up to 3 redirects, resolving a relative `Location` against the URL that sent it, between http and https too;
-- sets no timeouts, so Net::HTTP's defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download;
-- has no size cap, and reads the whole body into memory;
 - raises `Riffer::FileDownloadError` for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as `cause`;
 - raises `Riffer::FileDataMissingError` for a file loaded without its content, which has no URL.
+
+#### What the default downloader leaves out
+
+File URLs often come from your users, and your server is what requests them. The default downloader doesn't protect against a hostile or broken URL, and riffer leaves these checks to your app:
+
+- **Private addresses.** It fetches any address your server can reach, including `localhost`, internal hosts and cloud metadata endpoints such as `169.254.169.254`, whether the URL points there or a redirect does.
+- **Plain http.** It accepts http URLs, and redirects from https to http.
+- **Size.** It has no size cap, and reads the whole body into memory.
+- **Time.** It sets no timeouts, so Net::HTTP's defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download, so a slow server can keep one going for much longer.
+- **Checksums.** It never checks [`sha256`](#sha256).
+
+Put these checks in a custom downloader. A `:before` guardrail sees only the file's own URL, not its redirects or the address the download connects to. Check the resolved address on every request, redirects included, and connect to the address you checked, because a second DNS lookup can return a different one.
 
 #### Custom downloaders
 
 A downloader gets the files that need bytes and returns their raw bytes (not base64) in the same order. Each file has a `url`, except a file [loaded without its content](MESSAGES.md#saving-and-loading-files), which your downloader supplies from your own storage. It isn't called when no file needs bytes. Any error fails the whole batch and reaches the caller unchanged; riffer doesn't handle partial results. It gets no `context:`, so anything that depends on the tenant goes in a `:before` guardrail that transforms the file, for example by presigning its URL.
 
-The examples below subclass the default downloader. For example, a downloader that fetches up to four files at a time:
+The examples below subclass the default downloader, so they share [its gaps](#what-the-default-downloader-leaves-out). For example, a downloader that fetches up to four files at a time:
 
 ```ruby
 class ParallelDownloader < Riffer::Files::Downloader
