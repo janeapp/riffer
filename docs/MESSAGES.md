@@ -544,6 +544,8 @@ response = agent.generate   # session already carries the last user turn
 
 `Riffer::Agent::Session.new(messages:)` accepts `Riffer::Messages::Base` objects. If your persistence layer hands back hashes, normalize them first via `Riffer::Messages::Base.from_hash` (which dispatches on `:role`), a role's own `from_hash` such as `Riffer::Messages::User.from_hash` when the role is already known, or your own adapter.
 
+The session copies the array it's given, here and in `session.set`, so adding, updating or removing messages never changes your array.
+
 ### Accessing Message History
 
 Conversation state lives on `agent.session` — a `Riffer::Agent::Session` instance. After calling `generate` or `stream`, access the full conversation:
