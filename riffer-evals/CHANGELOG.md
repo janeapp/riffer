@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.71.0](https://github.com/janeapp/riffer/compare/riffer-evals/v0.70.0...riffer-evals/v0.71.0) (2026-12-24)
+
+
+### Features
+
+* **evals:** set a provider for the judge ([#722](https://github.com/janeapp/riffer/issues/722)) ([554d80a](https://github.com/janeapp/riffer/commit/554d80aa4c81819365a5cb64e0f4f56ba7bd05e6)), refs [#698](https://github.com/janeapp/riffer/issues/698)
+
 ## [0.70.0](https://github.com/janeapp/riffer/compare/riffer-evals/v0.69.0...riffer-evals/v0.70.0) (2026-12-23)
 
 
