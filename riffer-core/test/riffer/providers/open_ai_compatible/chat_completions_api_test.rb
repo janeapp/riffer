@@ -126,6 +126,24 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     end
   end
 
+  it "keeps a streamed tool call's id and name when later chunks send them empty" do
+    deltas = [
+      { index: 0, id: "call_1", function: { name: "get_weather", arguments: '{"city":' } },
+      { index: 0, id: "", function: { name: "", arguments: '"Toronto"}' } },
+    ]
+    chunks = deltas.map { |tool_call| { choices: [{ index: 0, delta: { tool_calls: [tool_call] } }] } }
+    chunks << { choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] }
+    stub_request(:post, "https://llm.example.test/v1/chat/completions").
+      to_return(status: 200, body: chunks.map { |chunk| "data: #{chunk.to_json}\n\n" }.join)
+
+    events = provider.stream_text(prompt: "Hi", model: "vendor-model").to_a
+    deltas_seen = events.grep(Riffer::StreamEvents::ToolCallDelta).map { |event| [event.item_id, event.name] }
+    done = events.grep(Riffer::StreamEvents::ToolCallDone).map { |event| [event.call_id, event.name, event.arguments] }
+
+    expect(deltas_seen).must_equal [%w[call_1 get_weather], %w[call_1 get_weather]]
+    expect(done).must_equal [["call_1", "get_weather", '{"city":"Toronto"}']]
+  end
+
   it "sends tags only as metadata" do
     params = request(tags: { "team" => "growth", "user_id" => "u_1" })
 

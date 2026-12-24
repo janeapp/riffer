@@ -333,12 +333,12 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
     tool_calls.each do |tc|
       entry = state[:tool_calls][tc[:index]] ||= { id: nil, name: nil, arguments: +"" }
-      entry[:id] = tc[:id] if tc[:id]
+      entry[:id] = tc[:id] unless tc[:id].to_s.empty?
 
       fn = tc[:function]
       next unless fn
 
-      entry[:name] = decode_tool_name(fn[:name], tools: decodable_tools(request)) if fn[:name]
+      entry[:name] = decode_tool_name(fn[:name], tools: decodable_tools(request)) unless fn[:name].to_s.empty?
 
       args_delta = fn[:arguments]
       next if args_delta.nil? || args_delta.empty?
