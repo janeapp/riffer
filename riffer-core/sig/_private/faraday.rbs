@@ -1,5 +1,4 @@
-# A gap in faraday's own signatures. Loaded only for riffer's own Steep run
-# (consumers skip sig/_private).
+# faraday's own signatures leave this middleware out.
 module Faraday
   class Request
     class Json < Middleware
