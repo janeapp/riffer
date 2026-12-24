@@ -29,7 +29,7 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
         {
           index: 0,
           finish_reason: "stop",
-          message: { role: "assistant", content: "Hello", reasoning_content: "thinking" },
+          message: { role: "assistant", content: "Hello" },
         },
       ],
     }
@@ -118,13 +118,102 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     expect(params.except(:messages, :model)).must_equal(reasoning_effort: "high")
   end
 
-  it "replays no reasoning" do
-    part = Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: "thinking", format: "unknown")
-    assistant = Riffer::Messages::Assistant.new("Hello", reasoning: [part])
+  describe "plain-text reasoning" do
+    let(:vendor) { Class.new(provider_class) { define_method(:reasoning_format) { "acme-v1" } }.new }
 
-    converted = provider.send(:convert_messages_to_chat_completions_format, [assistant])
+    def stub_completion(message)
+      stub_request(:post, "https://llm.example.test/v1/chat/completions").to_return(
+        status: 200,
+        headers: { "Content-Type" => "application/json" },
+        body: { choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", **message } }] }.to_json,
+      )
+    end
 
-    expect(converted).must_equal [{ role: "assistant", content: "Hello" }]
+    def stub_stream(*deltas)
+      chunks = deltas.map { |delta| "data: #{{ choices: [{ index: 0, delta: delta }] }.to_json}\n\n" }
+      stub_request(:post, "https://llm.example.test/v1/chat/completions").
+        to_return(status: 200, body: [*chunks, "data: [DONE]\n\n"].join)
+    end
+
+    def reasoning_part(text, format: nil)
+      Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text, format: format)
+    end
+
+    def convert(from, reasoning)
+      assistant = Riffer::Messages::Assistant.new("Hello", reasoning: reasoning)
+      from.send(:convert_messages_to_chat_completions_format, [assistant]).first
+    end
+
+    %i[reasoning_content reasoning].each do |field|
+      it "captures #{field} from a response" do
+        stub_completion(content: "Hello", field => "Think")
+
+        result = vendor.generate_text(prompt: "Hi", model: "vendor-model")
+
+        expect(result.reasoning).must_equal [reasoning_part("Think", format: "acme-v1:#{field}")]
+        expect(result.content).must_equal "Hello"
+      end
+
+      it "captures #{field} from a stream" do
+        stub_stream({ field => "Thi", content: nil }, { field => "nk" }, { content: "Hello", field => nil })
+
+        events = vendor.stream_text(prompt: "Hi", model: "vendor-model").to_a
+
+        expect(events.grep(Riffer::StreamEvents::ReasoningDelta).map(&:content)).must_equal %w[Thi nk]
+        expect(events.grep(Riffer::StreamEvents::ReasoningDone).map(&:part)).
+          must_equal [reasoning_part("Think", format: "acme-v1:#{field}")]
+        expect(events.grep(Riffer::StreamEvents::TextDone).map(&:content)).must_equal ["Hello"]
+      end
+
+      it "replays #{field} unchanged under the same field" do
+        reasoning = [reasoning_part(" Think\n", format: "acme-v1:#{field}")]
+
+        expect(convert(vendor, reasoning)).must_equal(role: "assistant", content: "Hello", field => " Think\n")
+      end
+    end
+
+    it "replays the reasoning of a tool-calling turn beside its tool calls" do
+      call = { id: "call_1", type: "function", function: { name: "lookup", arguments: "{}" } }
+      stub_completion(content: nil, reasoning_content: "Think", tool_calls: [call])
+
+      turn = vendor.generate_text(prompt: "Hi", model: "vendor-model")
+
+      expect(vendor.send(:convert_messages_to_chat_completions_format, [turn])).
+        must_equal [{ role: "assistant", tool_calls: [call], reasoning_content: "Think" }]
+    end
+
+    it "captures text sent in both fields once" do
+      stub_completion(content: "Hello", reasoning_content: "Think", reasoning: "Think")
+
+      expect(vendor.generate_text(prompt: "Hi", model: "vendor-model").reasoning.map(&:text)).must_equal ["Think"]
+    end
+
+    it "captures no reasoning from an empty field" do
+      stub_completion(content: "Hello", reasoning_content: "")
+
+      expect(vendor.generate_text(prompt: "Hi", model: "vendor-model").reasoning).must_equal []
+    end
+
+    it "joins the reasoning of merged turns" do
+      reasoning = %w[One Two].map { |text| reasoning_part(text, format: "acme-v1:reasoning") }
+
+      expect(convert(vendor, reasoning)[:reasoning]).must_equal "One\n\nTwo"
+    end
+
+    it "never replays another vendor's reasoning" do
+      reasoning = [reasoning_part("Think", format: "other-v1:reasoning"), reasoning_part("Think")]
+
+      expect(convert(vendor, reasoning)).must_equal(role: "assistant", content: "Hello")
+    end
+
+    it "captures but never replays reasoning without a reasoning format" do
+      stub_completion(content: "Hello", reasoning_content: "Think")
+
+      turn = provider.generate_text(prompt: "Hi", model: "vendor-model")
+
+      expect(turn.reasoning).must_equal [reasoning_part("Think")]
+      expect(convert(provider, turn.reasoning)).must_equal(role: "assistant", content: "Hello")
+    end
   end
 
   describe "unsupported options" do

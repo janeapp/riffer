@@ -267,7 +267,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
       end
     when "response.output_text.delta"
       handle_output_text_delta(event, state: state, yielder: yielder)
-    when "response.reasoning_summary_text.delta"
+    when "response.reasoning_summary_text.delta", "response.reasoning_text.delta"
       yielder << Riffer::StreamEvents::ReasoningDelta.new(event[:delta])
     when "response.function_call_arguments.delta"
       handle_function_call_arguments_delta(event, state: state, yielder: yielder)

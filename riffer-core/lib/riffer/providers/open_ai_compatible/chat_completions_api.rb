@@ -15,6 +15,9 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     "error" => :error,
   }.freeze #: Hash[String, Symbol]
 
+  # The spec has no reasoning field; vendors return the text in one of these, and some pick it per model.
+  REASONING_FIELDS = %i[reasoning_content reasoning].freeze #: Array[Symbol]
+
   private
 
   # @rbs reasoning: untyped
@@ -23,22 +26,72 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     { reasoning_effort: reasoning }
   end
 
-  # The spec has no reasoning field, so a vendor that streams reasoning overrides this and +streamed_reasoning+.
+  # Tags captured reasoning as this vendor's, so another vendor's is never replayed to it.
+  #
+  # @rbs return: String?
+  def reasoning_format
+    nil
+  end
+
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def extract_reasoning(response, request:)
+    message = response.dig(:choices, 0, :message) || {} #: Hash[Symbol, untyped]
+    field = present_reasoning_field(message)
+    field ? [build_plain_text_reasoning_part(field, message[field])] : []
+  end
+
   # +accumulated+ starts empty for each stream; return the text fragments to emit as they arrive.
   #
-  # @rbs (Hash[Symbol, untyped] _delta, Hash[untyped, untyped] _accumulated) -> Array[String]
-  def accumulate_reasoning_delta(_delta, _accumulated)
-    []
+  # @rbs delta: Hash[Symbol, untyped]
+  # @rbs accumulated: Hash[untyped, untyped]
+  # @rbs return: Array[String]
+  def accumulate_reasoning_delta(delta, accumulated)
+    field = present_reasoning_field(delta)
+    return [] unless field
+
+    (accumulated[field] ||= +"") << delta[field]
+    [delta[field]]
   end
 
-  # @rbs (Hash[untyped, untyped] _accumulated) -> Array[Riffer::Messages::Assistant::ReasoningPart]
-  def streamed_reasoning(_accumulated)
-    []
+  # @rbs accumulated: Hash[untyped, untyped]
+  # @rbs return: Array[Riffer::Messages::Assistant::ReasoningPart]
+  def streamed_reasoning(accumulated)
+    accumulated.map { |field, text| build_plain_text_reasoning_part(field, text) }
   end
 
-  # @rbs (Array[Riffer::Messages::Assistant::ReasoningPart] _reasoning) -> Hash[Symbol, untyped]
-  def reasoning_replay_params(_reasoning)
-    {}
+  # Vendors that take reasoning back expect it unchanged, under the field it came in.
+  #
+  # @rbs reasoning: Array[Riffer::Messages::Assistant::ReasoningPart]
+  # @rbs return: Hash[Symbol, untyped]
+  def reasoning_replay_params(reasoning)
+    return {} unless reasoning_format
+
+    REASONING_FIELDS.filter_map do |field|
+      format = plain_text_reasoning_format(field)
+      texts = reasoning.filter_map { |part| part.text if part.format == format }
+      [field, texts.join("\n\n")] unless texts.empty?
+    end.to_h
+  end
+
+  # @rbs message: Hash[Symbol, untyped]
+  # @rbs return: Symbol?
+  def present_reasoning_field(message)
+    REASONING_FIELDS.find { |field| !message[field].to_s.empty? }
+  end
+
+  # @rbs field: Symbol
+  # @rbs text: String
+  # @rbs return: Riffer::Messages::Assistant::ReasoningPart
+  def build_plain_text_reasoning_part(field, text)
+    Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text, format: plain_text_reasoning_format(field))
+  end
+
+  # @rbs field: Symbol
+  # @rbs return: String?
+  def plain_text_reasoning_format(field)
+    reasoning_format && "#{reasoning_format}:#{field}"
   end
 
   # The upstream model's own finish reason, for a vendor that reports one beside the normalized one.
