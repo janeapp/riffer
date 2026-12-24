@@ -18,7 +18,7 @@ end
 
 These settings apply to every instance of a provider. To give one instance its own, pass them to its [constructor](#provider-constructor-arguments).
 
-Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `mistral.api_key` / `.base_url`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key` — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
+Credential and endpoint settings — `amazon_bedrock.api_token` / `.region`, `anthropic.api_key` / `.base_url`, `azure.api_key` / `.endpoint`, `gemini.api_key` / `.base_url`, `google_cloud.project_id` / `.location`, `openai.api_key` / `.base_url` / `.organization` / `.project`, `openrouter.api_key`, and `.api_key` / `.base_url` on every other [Tier 2 provider](providers/PROVIDERS.md#tier-2-providers) — accept a `String` or `nil` and raise `Riffer::ArgumentError` naming the setting for anything else. An empty string is accepted; Amazon Bedrock treats it as unset. `client` is not validated (see [Provider Clients](#provider-clients)).
 
 ## Accessing Configuration
 
@@ -58,16 +58,16 @@ end
 
 Every provider accepts a client instance or a `Proc` returning one:
 
-| Provider       | Setting                        | Default client built from credentials                                                          |
-| -------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| OpenAI         | `config.openai.client`         | `Riffer::Providers::OpenAI::Client` (riffer-owned)                                             |
-| Azure          | `config.azure.client`          | `Riffer::Providers::Azure::Client` (riffer-owned)                                              |
-| Anthropic      | `config.anthropic.client`      | `Riffer::Providers::Anthropic::Client` (riffer-owned)                                          |
-| Amazon Bedrock | `config.amazon_bedrock.client` | `Aws::BedrockRuntime::Client`                                                                  |
-| Gemini         | `config.gemini.client`         | `Riffer::Providers::Gemini::Client` (riffer-owned, see below)                                  |
-| Google Cloud   | `config.google_cloud.client`   | `Riffer::Providers::GoogleCloud::Client` (riffer-owned, see below)                             |
-| OpenRouter     | `config.openrouter.client`     | `Riffer::Providers::OpenAI::Client` (riffer-owned, with the OpenRouter endpoint as `base_url`) |
-| Mistral        | `config.mistral.client`        | `Riffer::Providers::OpenAI::Client` (riffer-owned, with the Mistral endpoint as `base_url`)    |
+| Provider               | Setting                        | Default client built from credentials                                                          |
+| ---------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| OpenAI                 | `config.openai.client`         | `Riffer::Providers::OpenAI::Client` (riffer-owned)                                             |
+| Azure                  | `config.azure.client`          | `Riffer::Providers::Azure::Client` (riffer-owned)                                              |
+| Anthropic              | `config.anthropic.client`      | `Riffer::Providers::Anthropic::Client` (riffer-owned)                                          |
+| Amazon Bedrock         | `config.amazon_bedrock.client` | `Aws::BedrockRuntime::Client`                                                                  |
+| Gemini                 | `config.gemini.client`         | `Riffer::Providers::Gemini::Client` (riffer-owned, see below)                                  |
+| Google Cloud           | `config.google_cloud.client`   | `Riffer::Providers::GoogleCloud::Client` (riffer-owned, see below)                             |
+| OpenRouter             | `config.openrouter.client`     | `Riffer::Providers::OpenAI::Client` (riffer-owned, with the OpenRouter endpoint as `base_url`) |
+| Other Tier 2 providers | `config.<identifier>.client`   | `Riffer::Providers::OpenAI::Client` (riffer-owned, with the vendor's endpoint as `base_url`)   |
 
 A `Proc` takes **no arguments** and is resolved on **every LLM call**, never cached by riffer — memoize inside the Proc when construction is expensive. This makes the Proc the right tool for:
 
@@ -100,7 +100,7 @@ The OpenAI and Azure providers use no vendor SDK. Riffer reads `OPENAI_API_KEY`,
 
 The OpenRouter provider uses no vendor SDK. Riffer reads `OPENROUTER_API_KEY` itself when `config.openrouter.api_key` is unset, and raises `Riffer::ArgumentError` when neither is set. It builds a `Riffer::Providers::OpenAI::Client` pointed at OpenRouter, which takes `headers:` and a `connection:` (see [Connections](#connections) and [OpenRouter](providers/OPENROUTER.md)).
 
-The Mistral provider uses no vendor SDK. Riffer reads `MISTRAL_API_KEY` itself when `config.mistral.api_key` is unset, and raises `Riffer::ArgumentError` when neither is set. It builds a `Riffer::Providers::OpenAI::Client` pointed at Mistral's Responses API, which takes `headers:` and a `connection:` (see [Connections](#connections)).
+The other Tier 2 providers use no vendor SDK. Riffer reads each one's [environment variable](providers/PROVIDERS.md#tier-2-providers) when its `api_key` is unset, and raises `Riffer::ArgumentError` when neither is set. It builds a `Riffer::Providers::OpenAI::Client` pointed at the vendor, which takes `headers:` and a `connection:` (see [Connections](#connections)).
 
 The Anthropic provider uses no vendor SDK. Riffer reads `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` itself when `config.anthropic.api_key` / `.base_url` are unset, and raises `Riffer::ArgumentError` when no key is found. Its client, `Riffer::Providers::Anthropic::Client`, takes `headers:` and a `connection:` (see [Connections](#connections) and [Anthropic](providers/ANTHROPIC.md)).
 
@@ -566,14 +566,14 @@ provider = Riffer::Providers::Anthropic.new(api_key: tenant.api_key, base_url: '
 provider.generate_text(prompt: 'Hello!', model: 'claude-haiku-4-5-20251001')
 ```
 
-| Provider                         | Settings                                         |
-| -------------------------------- | ------------------------------------------------ |
-| `OpenAI`                         | `api_key`, `base_url`, `organization`, `project` |
-| `Azure`                          | `api_key`, `endpoint`                            |
-| `Anthropic`, `Gemini`, `Mistral` | `api_key`, `base_url`                            |
-| `AmazonBedrock`                  | `api_token`, `region`                            |
-| `GoogleCloud`, `AnthropicVertex` | `project_id`, `location`, `credentials`          |
-| `OpenRouter`                     | `api_key`                                        |
+| Provider                                      | Settings                                         |
+| --------------------------------------------- | ------------------------------------------------ |
+| `OpenAI`                                      | `api_key`, `base_url`, `organization`, `project` |
+| `Azure`                                       | `api_key`, `endpoint`                            |
+| `Anthropic`, `Gemini`, other Tier 2 providers | `api_key`, `base_url`                            |
+| `AmazonBedrock`                               | `api_token`, `region`                            |
+| `GoogleCloud`, `AnthropicVertex`              | `project_id`, `location`, `credentials`          |
+| `OpenRouter`                                  | `api_key`                                        |
 
 Each setting you leave out, or pass as `nil`, falls back to `Riffer.config` and then to the provider's environment variables. That applies to each setting on its own: an `OpenAI` provider given only an `api_key` still sends a configured `organization`, so pass everything that differs between the accounts.
 

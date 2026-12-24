@@ -76,7 +76,26 @@ Tier 1 providers are tested against the provider's API:
 Tier 2 providers are **not tested against the vendor's API**. They're included because the vendor says it's compatible with an API spec Riffer supports:
 
 - **Azure** - OpenAI and other models hosted on Azure
+- **Alibaba Cloud** - Qwen models via Model Studio
+- **Baseten** - Open models via Baseten Model APIs
+- **Cerebras** - Open models on Cerebras hardware
+- **DeepInfra** - Open models via DeepInfra
+- **DeepSeek** - DeepSeek models via the DeepSeek API
+- **Fireworks AI** - Open models via Fireworks AI
+- **Groq** - Open models on Groq hardware
+- **Hugging Face** - Models from many vendors via Inference Providers
+- **MiniMax** - MiniMax models via the MiniMax API
 - **Mistral** - Mistral models via the Mistral API
+- **Moonshot AI** - Kimi models via the Kimi API
+- **Nebius** - Open models via Nebius Token Factory
+- **Novita AI** - Open models via Novita AI
+- **Ollama** - Open models via Ollama's cloud
+- **Perplexity** - Models from many vendors via the Orchestrator API
+- **SambaNova** - Open models on SambaNova hardware
+- **Together AI** - Open models via Together AI
+- **Vercel AI Gateway** - Models from many vendors via one API
+- **xAI** - Grok models via the xAI API
+- **Z.ai** - GLM models via the Z.ai API
 
 There's also a **Mock** provider for your tests, and you can [write your own](providers/CUSTOM_PROVIDERS.md) (Tier 3).
 

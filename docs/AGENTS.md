@@ -647,16 +647,17 @@ A tag you pass with the same key wins, which is how [evals](EVALS.md) judge call
 
 ### Provider mapping
 
-| Provider              | Native request field           | `user_id` handling                      |
-| --------------------- | ------------------------------ | --------------------------------------- |
-| Amazon Bedrock        | `request_metadata` (all tags)  | Ordinary entry; no dedicated user field |
-| OpenAI / Azure        | `metadata` (all tags)          | Also mapped to `safety_identifier`      |
-| OpenRouter            | `metadata` (all tags)          | Also mapped to `user`                   |
-| Mistral               | `metadata` (all tags)          | Ordinary entry; no dedicated user field |
-| Anthropic             | `metadata.user_id` **only**    | The only tag forwarded                  |
-| Gemini                | _(none — observability only)_  | Tag only; no request field              |
-| Google Cloud (Gemini) | `labels` (all tags, rewritten) | Ordinary entry; no dedicated user field |
-| Google Cloud (Claude) | `metadata.user_id` **only**    | The only tag forwarded                  |
+| Provider                         | Native request field           | `user_id` handling                      |
+| -------------------------------- | ------------------------------ | --------------------------------------- |
+| Amazon Bedrock                   | `request_metadata` (all tags)  | Ordinary entry; no dedicated user field |
+| OpenAI / Azure                   | `metadata` (all tags)          | Also mapped to `safety_identifier`      |
+| OpenRouter                       | `metadata` (all tags)          | Also mapped to `user`                   |
+| Mistral, DeepInfra, Fireworks AI | `metadata` (all tags)          | Ordinary entry; no dedicated user field |
+| Other Tier 2 providers           | _(none — observability only)_  | Tag only; no request field              |
+| Anthropic                        | `metadata.user_id` **only**    | The only tag forwarded                  |
+| Gemini                           | _(none — observability only)_  | Tag only; no request field              |
+| Google Cloud (Gemini)            | `labels` (all tags, rewritten) | Ordinary entry; no dedicated user field |
+| Google Cloud (Claude)            | `metadata.user_id` **only**    | The only tag forwarded                  |
 
 If `model_options` already sets the native field (`metadata`, `request_metadata` or `labels`), the tags are merged into it; a tag wins on a shared key.
 

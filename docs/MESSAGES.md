@@ -163,7 +163,7 @@ agent.session.messages.last.model # same value, saved with the message
 
 | Provider                        | Where the id comes from                                                                                    |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `openai`, `azure`, `mistral`    | `model` on the response                                                                                    |
+| `openai`, Tier 2 providers      | `model` on the response                                                                                    |
 | `openrouter`                    | `model` on the response or chunk (the model OpenRouter routed to)                                          |
 | `anthropic`, `anthropic_vertex` | `model` on the message (`message_start` when streaming)                                                    |
 | `gemini`, `google_cloud`        | `modelVersion`                                                                                             |

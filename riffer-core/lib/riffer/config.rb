@@ -6,21 +6,59 @@ class Riffer::Config
 
   # @rbs @catalog: Riffer::Catalog?
 
+  attr_reader :alibaba #: Riffer::Config::Provider # @dynamic alibaba
+
   attr_reader :amazon_bedrock #: Riffer::Config::AmazonBedrock # @dynamic amazon_bedrock
 
   attr_reader :anthropic #: Riffer::Config::Provider # @dynamic anthropic
 
   attr_reader :azure #: Riffer::Config::Azure # @dynamic azure
 
+  attr_reader :baseten #: Riffer::Config::Provider # @dynamic baseten
+
+  attr_reader :cerebras #: Riffer::Config::Provider # @dynamic cerebras
+
+  attr_reader :deepinfra #: Riffer::Config::Provider # @dynamic deepinfra
+
+  attr_reader :deepseek #: Riffer::Config::Provider # @dynamic deepseek
+
+  attr_reader :fireworks #: Riffer::Config::Provider # @dynamic fireworks
+
   attr_reader :gemini #: Riffer::Config::Provider # @dynamic gemini
 
   attr_reader :google_cloud #: Riffer::Config::GoogleCloud # @dynamic google_cloud
 
+  attr_reader :groq #: Riffer::Config::Provider # @dynamic groq
+
+  attr_reader :hugging_face #: Riffer::Config::Provider # @dynamic hugging_face
+
+  attr_reader :minimax #: Riffer::Config::Provider # @dynamic minimax
+
   attr_reader :mistral #: Riffer::Config::Provider # @dynamic mistral
+
+  attr_reader :moonshot #: Riffer::Config::Provider # @dynamic moonshot
+
+  attr_reader :nebius #: Riffer::Config::Provider # @dynamic nebius
+
+  attr_reader :novita #: Riffer::Config::Provider # @dynamic novita
+
+  attr_reader :ollama #: Riffer::Config::Provider # @dynamic ollama
 
   attr_reader :openai #: Riffer::Config::OpenAI # @dynamic openai
 
   attr_reader :openrouter #: Riffer::Config::OpenRouter # @dynamic openrouter
+
+  attr_reader :perplexity #: Riffer::Config::Provider # @dynamic perplexity
+
+  attr_reader :sambanova #: Riffer::Config::Provider # @dynamic sambanova
+
+  attr_reader :together #: Riffer::Config::Provider # @dynamic together
+
+  attr_reader :vercel #: Riffer::Config::Provider # @dynamic vercel
+
+  attr_reader :xai #: Riffer::Config::Provider # @dynamic xai
+
+  attr_reader :zai #: Riffer::Config::Provider # @dynamic zai
 
   attr_reader :tool_runtime #: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc) # @dynamic tool_runtime
 
@@ -115,14 +153,33 @@ class Riffer::Config
 
   # @rbs return: void
   def initialize
+    @alibaba = Provider.new
     @amazon_bedrock = AmazonBedrock.new
     @anthropic = Provider.new
     @azure = Azure.new
+    @baseten = Provider.new
+    @cerebras = Provider.new
+    @deepinfra = Provider.new
+    @deepseek = Provider.new
+    @fireworks = Provider.new
     @gemini = Provider.new
     @google_cloud = GoogleCloud.new
+    @groq = Provider.new
+    @hugging_face = Provider.new
+    @minimax = Provider.new
     @mistral = Provider.new
+    @moonshot = Provider.new
+    @nebius = Provider.new
+    @novita = Provider.new
+    @ollama = Provider.new
     @openai = OpenAI.new
     @openrouter = OpenRouter.new
+    @perplexity = Provider.new
+    @sambanova = Provider.new
+    @together = Provider.new
+    @vercel = Provider.new
+    @xai = Provider.new
+    @zai = Provider.new
     @tool_runtime = Riffer::Tools::Runtime::Inline.new
     @skills = Skills.new
     @tracing = Tracing.new

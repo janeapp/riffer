@@ -1,0 +1,41 @@
+# Generated from lib/riffer/providers/mini_max.rb with RBS::Inline
+
+class Riffer::Providers::MiniMax < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
+  include Riffer::Providers::OpenAICompatible::ImagesOnly
+
+  # @rbs return: String
+  def self.semconv_provider_name: () -> String
+
+  private
+
+  # @rbs return: Symbol
+  def config_key: () -> Symbol
+
+  # @rbs return: String
+  def label: () -> String
+
+  # @rbs return: String
+  def default_base_url: () -> String
+
+  # @rbs return: Array[Symbol]
+  def unsupported_options: () -> Array[Symbol]
+
+  # @rbs return: String
+  def reasoning_format: () -> String
+
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: Hash[Symbol, untyped]
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> Hash[Symbol, untyped]
+
+  # @rbs chunk: Hash[Symbol, untyped]
+  # @rbs state: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs request: Riffer::Providers::Request
+  # @rbs return: void
+  def handle_stream_chunk: (Hash[Symbol, untyped] chunk, state: Hash[Symbol, untyped], yielder: Riffer::Providers::_EventSink, request: Riffer::Providers::Request) -> void
+
+  # @rbs response: Hash[Symbol, untyped]
+  # @rbs return: void
+  def raise_error_in_successful_response!: (Hash[Symbol, untyped] response) -> void
+end

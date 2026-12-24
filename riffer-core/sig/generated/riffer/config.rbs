@@ -5,21 +5,59 @@ class Riffer::Config
 
   @catalog: Riffer::Catalog?
 
+  attr_reader alibaba: Riffer::Config::Provider
+
   attr_reader amazon_bedrock: Riffer::Config::AmazonBedrock
 
   attr_reader anthropic: Riffer::Config::Provider
 
   attr_reader azure: Riffer::Config::Azure
 
+  attr_reader baseten: Riffer::Config::Provider
+
+  attr_reader cerebras: Riffer::Config::Provider
+
+  attr_reader deepinfra: Riffer::Config::Provider
+
+  attr_reader deepseek: Riffer::Config::Provider
+
+  attr_reader fireworks: Riffer::Config::Provider
+
   attr_reader gemini: Riffer::Config::Provider
 
   attr_reader google_cloud: Riffer::Config::GoogleCloud
 
+  attr_reader groq: Riffer::Config::Provider
+
+  attr_reader hugging_face: Riffer::Config::Provider
+
+  attr_reader minimax: Riffer::Config::Provider
+
   attr_reader mistral: Riffer::Config::Provider
+
+  attr_reader moonshot: Riffer::Config::Provider
+
+  attr_reader nebius: Riffer::Config::Provider
+
+  attr_reader novita: Riffer::Config::Provider
+
+  attr_reader ollama: Riffer::Config::Provider
 
   attr_reader openai: Riffer::Config::OpenAI
 
   attr_reader openrouter: Riffer::Config::OpenRouter
+
+  attr_reader perplexity: Riffer::Config::Provider
+
+  attr_reader sambanova: Riffer::Config::Provider
+
+  attr_reader together: Riffer::Config::Provider
+
+  attr_reader vercel: Riffer::Config::Provider
+
+  attr_reader xai: Riffer::Config::Provider
+
+  attr_reader zai: Riffer::Config::Provider
 
   attr_reader tool_runtime: singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc
 
