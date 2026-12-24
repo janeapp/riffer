@@ -19,4 +19,9 @@ class Riffer::Providers::XAI < Riffer::Providers::OpenAICompatible::ResponsesAPI
 
   # @rbs return: Array[Symbol]
   def unsupported_options: () -> Array[Symbol]
+
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs stream: bool
+  # @rbs return: Hash[Symbol, untyped]
+  def request_body: (Hash[Symbol, untyped] params, stream: bool) -> Hash[Symbol, untyped]
 end

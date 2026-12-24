@@ -30,4 +30,14 @@ class Riffer::Providers::XAI < Riffer::Providers::OpenAICompatible::ResponsesAPI
   def unsupported_options
     %i[metadata]
   end
+
+  # @rbs params: Hash[Symbol, untyped]
+  # @rbs stream: bool
+  # @rbs return: Hash[Symbol, untyped]
+  def request_body(params, stream:)
+    body = super
+    # xAI's docs only show the system role.
+    input = body[:input].map { |item| item[:role] == "developer" ? item.merge(role: "system") : item }
+    body.merge(input: input)
+  end
 end
