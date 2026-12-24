@@ -11,6 +11,11 @@ module Riffer::Helpers::Validate
 
   # @rbs value: untyped
   # @rbs attribute: String
+  # @rbs return: Hash[String, String]
+  def string_hash: (untyped value, attribute: String) -> Hash[String, String]
+
+  # @rbs value: untyped
+  # @rbs attribute: String
   # @rbs return: String
   def model_id: (untyped value, attribute: String) -> String
 end

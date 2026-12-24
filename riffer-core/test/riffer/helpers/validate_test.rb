@@ -27,6 +27,27 @@ describe Riffer::Helpers::Validate do
     end
   end
 
+  describe "#string_hash" do
+    it "passes a hash of strings through" do
+      expect(helper.string_hash({ "a" => "b" }, attribute: "provider_metadata")).must_equal({ "a" => "b" })
+    end
+
+    it "names the classes of the values it rejects" do
+      error = expect { helper.string_hash({ "a" => :secret_value }, attribute: "provider_metadata") }.
+        must_raise Riffer::ArgumentError
+
+      expect(error.message).must_match(/^provider_metadata must map Strings to Strings, got .*Symbol/)
+      expect(error.message).wont_include "secret_value"
+    end
+
+    it "names the class of a value that is not a hash" do
+      error = expect { helper.string_hash("secret_value", attribute: "provider_metadata") }.
+        must_raise Riffer::ArgumentError
+
+      expect(error.message).must_equal "provider_metadata must map Strings to Strings, got String"
+    end
+  end
+
   describe "#model_id" do
     it "passes a provider/model id through" do
       expect(helper.model_id("openai/gpt-4", attribute: "judge_model")).must_equal "openai/gpt-4"

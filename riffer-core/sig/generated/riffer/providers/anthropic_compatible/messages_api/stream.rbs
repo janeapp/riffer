@@ -33,8 +33,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   #
   # @rbs event: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs headers: Hash[String, String]
   # @rbs return: void
-  def handle: (Hash[Symbol, untyped] event, Riffer::Providers::_EventSink yielder) -> void
+  def handle: (Hash[Symbol, untyped] event, Riffer::Providers::_EventSink yielder, ?headers: Hash[String, String]) -> void
 
   # The caller reads the text, finish reason and usage from here, since one turn
   # can take several streams.
@@ -67,8 +68,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   def apply_message_delta: (Hash[Symbol, untyped] event) -> void
 
   # @rbs event: Hash[Symbol, untyped]
+  # @rbs headers: Hash[String, String]
   # @rbs return: void
-  def raise_stream_error: (Hash[Symbol, untyped] event) -> void
+  def raise_stream_error: (Hash[Symbol, untyped] event, Hash[String, String] headers) -> void
 
   # A response cut off by max_tokens can end a block mid-input, leaving JSON
   # that does not parse.

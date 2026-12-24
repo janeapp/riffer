@@ -347,7 +347,7 @@ The agent loop stamps these values onto the accumulated assistant message's `fin
 
 ### ProviderMetadataDone
 
-Emitted by a provider adapter that records [provider metadata](MESSAGES.md#provider-metadata), usually through `yield_provider_metadata` (see [Custom Providers — Provider Metadata](providers/CUSTOM_PROVIDERS.md#provider-metadata)). There is no ordering guarantee relative to the other done events, and the built-in providers don't emit it:
+Emitted by a provider adapter that records [provider metadata](MESSAGES.md#provider-metadata), usually through `yield_provider_metadata` (see [Custom Providers — Provider Metadata](providers/CUSTOM_PROVIDERS.md#provider-metadata)). There is no ordering guarantee relative to the other done events. The built-in providers emit it only for a subclass that overrides [`provider_metadata_from_headers`](providers/CUSTOM_PROVIDERS.md#from-response-headers), and then before any other event from that response:
 
 ```ruby
 event = Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: {"upstream" => "us-east-1"})

@@ -111,9 +111,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
       raise Riffer::ArgumentError, "finish_reason must be one of #{values}, got #{finish_reason.inspect}"
     end
 
-    unless provider_metadata.is_a?(Hash) && provider_metadata.all? { |pair| pair.all?(String) }
-      raise Riffer::ArgumentError, "provider_metadata must map Strings to Strings, got #{provider_metadata.inspect}"
-    end
+    Riffer::Helpers::Validate.string_hash(provider_metadata, attribute: "provider_metadata")
 
     if parts && (content || !tool_calls.empty? || !reasoning.empty?)
       raise Riffer::ArgumentError, "pass either parts: or content, tool_calls: and reasoning:, not both"

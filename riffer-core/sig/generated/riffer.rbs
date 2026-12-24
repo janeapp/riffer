@@ -20,11 +20,14 @@ module Riffer
 
     attr_reader body: String?
 
+    attr_reader headers: Hash[String, String]
+
     # @rbs message: String?
     # @rbs status: Integer?
     # @rbs body: String?
+    # @rbs headers: Hash[String, String]
     # @rbs return: void
-    def initialize: (?String? message, ?status: Integer?, ?body: String?) -> void
+    def initialize: (?String? message, ?status: Integer?, ?body: String?, ?headers: Hash[String, String]) -> void
   end
 
   # Rescue it in the tool to clean up; otherwise it becomes a

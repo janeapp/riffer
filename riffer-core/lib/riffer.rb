@@ -41,15 +41,18 @@ module Riffer
   class APIError < Error
     attr_reader :status #: Integer? # @dynamic status
     attr_reader :body #: String? # @dynamic body
+    attr_reader :headers #: Hash[String, String] # @dynamic headers
 
     # @rbs message: String?
     # @rbs status: Integer?
     # @rbs body: String?
+    # @rbs headers: Hash[String, String]
     # @rbs return: void
-    def initialize(message = nil, status: nil, body: nil)
+    def initialize(message = nil, status: nil, body: nil, headers: {})
       super(message)
       @status = status
       @body = body
+      @headers = headers
     end
   end
 

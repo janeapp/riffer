@@ -107,9 +107,11 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:)
-    client.post(responses_path(params[:model], stream: false), request_body(params, stream: false))
+  def execute_generate(params, request:, &on_response_headers)
+    path = responses_path(params[:model], stream: false)
+    call_client(:post, path, request_body(params, stream: false), on_response_headers: on_response_headers)
   end
 
   # @rbs usage: Hash[Symbol, untyped]
@@ -229,12 +231,15 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream(params, yielder, request:)
+  def execute_stream(params, yielder, request:, &on_response_headers)
     state = { text: nil, tool_names: {}, finished: false } #: Hash[Symbol, untyped]
     decoder = Riffer::Wire::SSE.new
 
-    client.post_stream(responses_path(params[:model], stream: true), request_body(params, stream: true)) do |chunk|
+    path = responses_path(params[:model], stream: true)
+    body = request_body(params, stream: true)
+    call_client(:post_stream, path, body, on_response_headers: on_response_headers) do |chunk, headers|
       decoder.feed(chunk) do |data, _event|
         # Some Responses-compatible gateways end the stream with a non-JSON [DONE] sentinel.
         next if data.start_with?("[DONE]")
@@ -244,6 +249,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
           state: state,
           yielder: yielder,
           request: request,
+          headers: headers,
         )
       end
     end
@@ -258,8 +264,9 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs state: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
+  # @rbs headers: Hash[String, String]
   # @rbs return: void
-  def handle_stream_event(event, state:, yielder:, request:)
+  def handle_stream_event(event, state:, yielder:, request:, headers:)
     case event[:type]
     when "response.output_item.added"
       if event.dig(:item, :type) == "function_call"
@@ -283,7 +290,8 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
       state[:finished] = true
       handle_response_finished(event, state: state, yielder: yielder, request: request)
     when "error"
-      raise Riffer::APIError.new("Responses stream error (#{event[:code]}): #{event[:message]}", body: event.to_json)
+      message = "Responses stream error (#{event[:code]}): #{event[:message]}"
+      raise Riffer::APIError.new(message, body: event.to_json, headers: headers)
     end
   end
 

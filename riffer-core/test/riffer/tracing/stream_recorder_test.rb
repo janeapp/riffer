@@ -23,6 +23,17 @@ describe Riffer::Tracing::StreamRecorder do
       expect(recorder.time_to_first_chunk).must_equal 0.25
     end
 
+    it "does not count provider metadata as the first chunk" do
+      now = 1.0
+      recorder = Riffer::Tracing::StreamRecorder.new([], clock: -> { now })
+      now = 1.25
+      recorder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: { "upstream" => "a" })
+      now = 1.5
+      recorder << Riffer::StreamEvents::TextDelta.new("Hi")
+
+      expect(recorder.time_to_first_chunk).must_equal 0.5
+    end
+
     it "keeps the first measurement across subsequent events" do
       recorder = build_recorder([1.0, 1.5, 9.0])
       recorder << Riffer::StreamEvents::TextDelta.new("Hi")

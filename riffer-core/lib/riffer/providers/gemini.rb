@@ -136,11 +136,12 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:)
+  def execute_generate(params, request:, &on_response_headers)
     model = params[:model]
     body = params.except(:model)
-    client.post(api_path(model, "generateContent"), body)
+    call_client(:post, api_path(model, "generateContent"), body, on_response_headers: on_response_headers)
   end
 
   # @rbs response: Hash[Symbol, untyped]
@@ -291,8 +292,9 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream(params, yielder, request:)
+  def execute_stream(params, yielder, request:, &on_response_headers)
     model = params[:model]
     body = params.except(:model)
 
@@ -348,7 +350,9 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"
-    client.post_stream(path, body) { |chunk| decoder.feed(chunk) { |data, _event| process_data.call(data) } }
+    call_client(:post_stream, path, body, on_response_headers: on_response_headers) do |chunk|
+      decoder.feed(chunk) { |data, _event| process_data.call(data) }
+    end
 
     unless raw_finish_reason || block_reason
       raise Riffer::IncompleteStreamError, "Gemini stream ended without a finishReason"

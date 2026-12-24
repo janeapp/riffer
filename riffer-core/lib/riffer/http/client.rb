@@ -39,21 +39,25 @@ class Riffer::HTTP::Client
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
+  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
   # @rbs return: Hash[Symbol, untyped]
-  def post(path, body)
+  def post(path, body, on_response_headers: nil)
     response = request(path, body)
-    status = response.status #: Integer
-    raise_api_error!(status, response.body) unless response.success?
+    on_response_headers&.call(response.headers)
+    raise_api_error!(response) unless response.success?
     JSON.parse(response.body, symbolize_names: true)
   end
 
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
+  # +on_response_headers+ is called once, whatever the status, before the first
+  # chunk is yielded.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
+  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
   # @rbs &: (String) -> void
   # @rbs return: void
-  def post_stream(path, body, &)
+  def post_stream(path, body, on_response_headers: nil, &)
     streamed = false
     yielded = false
     held = +""
@@ -74,6 +78,7 @@ class Riffer::HTTP::Client
 
       if env&.success?
         unless chunk.empty?
+          on_response_headers&.call(env.response_headers) unless yielded
           yielded = true
           yield(chunk)
         end
@@ -83,9 +88,9 @@ class Riffer::HTTP::Client
     end
 
     response = request(path, body, on_data: on_data)
+    on_response_headers&.call(response.headers) unless yielded
     unyielded = streamed ? held : response.body
-    status = response.status #: Integer
-    raise_api_error!(status, unyielded) unless response.success?
+    raise_api_error!(response, unyielded) unless response.success?
     yield(unyielded) unless unyielded.empty?
   end
 
@@ -162,10 +167,11 @@ class Riffer::HTTP::Client
     @connection.builder.handlers.last == Riffer::HTTP::JSONBody::FreshReader
   end
 
-  # @rbs status: Integer
+  # @rbs response: Faraday::Response
   # @rbs raw: String
   # @rbs return: bot
-  def raise_api_error!(status, raw)
+  def raise_api_error!(response, raw = response.body)
+    status = response.status #: Integer
     parsed = begin
       JSON.parse(raw, symbolize_names: true)
     rescue JSON::ParserError
@@ -176,6 +182,6 @@ class Riffer::HTTP::Client
     fields = parsed.is_a?(Hash) ? parsed : {} #: Hash[Symbol, untyped]
 
     message = "#{error_label} API error (#{status}): #{error_message(fields, raw)}"
-    raise Riffer::APIError.new(message, status: status, body: raw)
+    raise Riffer::APIError.new(message, status: status, body: raw, headers: response.headers)
   end
 end

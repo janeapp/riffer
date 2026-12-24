@@ -362,7 +362,7 @@ The request and response hooks of the three compatible bases are [public API](..
 - `OpenAICompatible::ResponsesAPI`: `responses_path`, `request_body`, `reasoning_format` and the hooks in [its table](#responses-api).
 - `OpenAICompatible::ChatCompletionsAPI`: `chat_completions_path`, `request_body` and the hooks in [its table](#chat-completions-api).
 
-[`unsupported_options` and `file_delivery`](#unsupported-options) work on all three. The hooks every provider has, documented on the rest of this page, apply as well, such as [`extract_provider_metadata`](#provider-metadata) and [`default_reasoning_options`](#reasoning-level). Everything else in a base is internal, even though a subclass can reach it.
+[`unsupported_options` and `file_delivery`](#unsupported-options) work on all three. The hooks every provider has, documented on the rest of this page, apply as well, such as [`extract_provider_metadata`](#provider-metadata), [`provider_metadata_from_headers`](#from-response-headers) and [`default_reasoning_options`](#reasoning-level). Everything else in a base is internal, even though a subclass can reach it.
 
 ## Tool Support
 
@@ -514,7 +514,7 @@ def extract_provider_metadata(response, params, request:)
 end
 ```
 
-A stream has no single response to read it from, so riffer doesn't call the hook when streaming. Call `yield_provider_metadata` from `execute_stream` instead. It emits a `ProviderMetadataDone` event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.
+A stream has no single response to read it from, so riffer doesn't call `extract_provider_metadata` when streaming. Call `yield_provider_metadata` from `execute_stream` instead. It emits a `ProviderMetadataDone` event, which the agent loop puts on the streamed message, and emits nothing for an empty hash.
 
 For example, a subclass of a built-in adapter that picks the upstream from the request can report it on both paths, letting the parent do the rest. `upstream_for` stands for your own code:
 
@@ -542,6 +542,46 @@ def build_request_params(request)
   # ...
 end
 ```
+
+### From Response Headers
+
+`provider_metadata_from_headers` is the optional hook for values a response reports in its HTTP headers, such as which upstream a gateway used. The base class returns `{}`.
+
+```ruby
+class ProxiedAnthropic < Riffer::Providers::Anthropic
+  private
+
+  def provider_metadata_from_headers(headers, request:)
+    {"upstream" => headers["x-upstream"]}.compact
+  end
+end
+```
+
+It runs once for each HTTP response, and header lookups are case-insensitive. After retries, only the response that is used counts. A paused Anthropic turn takes several responses, and a later value wins on a shared key.
+
+| Call                                    | Where the value goes                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------- |
+| `generate_text` succeeds                | The message's `provider_metadata`                                                 |
+| `stream_text` succeeds                  | A `ProviderMetadataDone` event, emitted before any other event from that response |
+| `stream_text` gets a non-success status | The same event, then `Riffer::APIError` is raised                                 |
+| A stream fails partway                  | The same event, emitted before the failure                                        |
+| `generate_text` fails                   | Nowhere, as there is no message. Read [`APIError#headers`][errors] instead.       |
+
+When a hook and `extract_provider_metadata` return the same key, `extract_provider_metadata` wins. The hook doesn't run if a stream's connection drops before the first byte of the body arrives. What it returns is saved with the history, so don't return sensitive headers.
+
+Every built-in provider that calls a model API supports the hook, except [Amazon Bedrock](AMAZON_BEDROCK.md#response-headers). A custom client's method has to name the [`on_response_headers:` keyword](GEMINI.md#configuration), or the hook doesn't run. A wrapper that forwards with `...`, `**options` or `SimpleDelegator` doesn't name it.
+
+In a provider you write from `Riffer::Providers::Base`, `execute_generate` and `execute_stream` receive a block. Call it with each response's headers, before yielding any stream event:
+
+```ruby
+def execute_generate(params, request:)
+  response = client.generate(**params)
+  yield response.headers
+  response
+end
+```
+
+[errors]: ../CONFIGURATION.md#errors
 
 ## Response Model
 
@@ -654,7 +694,7 @@ end
 
 ## Error Handling
 
-Turn your SDK's errors into Riffer errors, so callers rescue the same classes whatever the provider. An API failure becomes a `Riffer::APIError` carrying the HTTP status and body, like the built-in providers raise:
+Turn your SDK's errors into Riffer errors, so callers rescue the same classes whatever the provider. An API failure becomes a `Riffer::APIError` carrying the HTTP status and body, like the built-in providers raise. `headers:` is optional and takes the response's headers:
 
 ```ruby
 def execute_generate(params, request:)

@@ -165,16 +165,21 @@ class Riffer::Providers::Base
   # @rbs return: Hash[Symbol, untyped]
   def build_request_params: (Riffer::Providers::Request request) -> Hash[Symbol, untyped]
 
+  # Call the block with each HTTP response's headers to support
+  # +provider_metadata_from_headers+.
+  #
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: untyped
-  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) -> untyped
+  def execute_generate: (Hash[Symbol, untyped] params, request: Riffer::Providers::Request) ?{ (Hash[String, String]) -> void } -> untyped
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) -> void
+  def execute_stream: (Hash[Symbol, untyped] params, Riffer::Providers::_EventSink yielder, request: Riffer::Providers::Request) ?{ (Hash[String, String]) -> void } -> void
 
   # @rbs response: untyped
   # @rbs request: Riffer::Providers::Request
@@ -221,6 +226,29 @@ class Riffer::Providers::Base
   #
   # @rbs (untyped _response, Hash[Symbol, untyped] _params, request: Riffer::Providers::Request) -> Hash[String, String]
   def extract_provider_metadata: (untyped _response, Hash[Symbol, untyped] _params, request: Riffer::Providers::Request) -> Hash[String, String]
+
+  # The pairs returned are saved on the assistant message with the history, and
+  # +extract_provider_metadata+ wins on a shared key.
+  #
+  # @rbs (Hash[String, String] _headers, request: Riffer::Providers::Request) -> Hash[String, String]
+  def provider_metadata_from_headers: (Hash[String, String] _headers, request: Riffer::Providers::Request) -> Hash[String, String]
+
+  # @rbs method_name: Symbol
+  # @rbs path: String
+  # @rbs body: Hash[Symbol, untyped]
+  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
+  # @rbs &: ?(String, Hash[String, String]) -> void
+  # @rbs return: untyped
+  def call_client: (Symbol method_name, String path, Hash[Symbol, untyped] body, ?on_response_headers: (^(Hash[String, String]) -> void)?) ?{ (String, Hash[String, String]) -> void } -> untyped
+
+  # A configured client may be any object with +post+ and +post_stream+, so only
+  # a method that names the keyword gets it: one that forwards its arguments may
+  # wrap a method that rejects it.
+  #
+  # @rbs target: untyped
+  # @rbs method_name: Symbol
+  # @rbs return: bool
+  def accepts_response_headers?: (untyped target, Symbol method_name) -> bool
 
   # @rbs (untyped _response, request: Riffer::Providers::Request) -> String?
   def extract_model: (untyped _response, request: Riffer::Providers::Request) -> String?

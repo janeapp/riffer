@@ -26,16 +26,20 @@ class Riffer::HTTP::Client
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
+  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
   # @rbs return: Hash[Symbol, untyped]
-  def post: (String path, Hash[Symbol, untyped] body) -> Hash[Symbol, untyped]
+  def post: (String path, Hash[Symbol, untyped] body, ?on_response_headers: (^(Hash[String, String]) -> void)?) -> Hash[Symbol, untyped]
 
   # Raises Riffer::APIError on a non-success status; the error body is never yielded.
+  # +on_response_headers+ is called once, whatever the status, before the first
+  # chunk is yielded.
   #
   # @rbs path: String
   # @rbs body: Hash[Symbol, untyped]
+  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
   # @rbs &: (String) -> void
   # @rbs return: void
-  def post_stream: (String path, Hash[Symbol, untyped] body) { (String) -> void } -> void
+  def post_stream: (String path, Hash[Symbol, untyped] body, ?on_response_headers: (^(Hash[String, String]) -> void)?) { (String) -> void } -> void
 
   private
 
@@ -74,8 +78,8 @@ class Riffer::HTTP::Client
   # @rbs return: bool
   def fresh_reader_last?: () -> bool
 
-  # @rbs status: Integer
+  # @rbs response: Faraday::Response
   # @rbs raw: String
   # @rbs return: bot
-  def raise_api_error!: (Integer status, String raw) -> bot
+  def raise_api_error!: (Faraday::Response response, ?String raw) -> bot
 end

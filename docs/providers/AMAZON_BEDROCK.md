@@ -247,6 +247,22 @@ response = provider.generate_text(
 puts response.content
 ```
 
+## Response Headers
+
+The [`provider_metadata_from_headers`](CUSTOM_PROVIDERS.md#from-response-headers) hook doesn't run for Bedrock. For `generate_text`, a subclass can read the headers from the SDK response:
+
+```ruby
+class MyBedrock < Riffer::Providers::AmazonBedrock
+  private
+
+  def extract_provider_metadata(response, params, request:)
+    {"request_id" => response.context.http_response.headers["x-amzn-requestid"]}.compact
+  end
+end
+```
+
+AWS errors are raised as the SDK's own classes, not `Riffer::APIError`.
+
 ## AWS IAM Permissions
 
 Ensure your IAM role/user has the following permissions:

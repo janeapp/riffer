@@ -27,7 +27,8 @@ class Riffer::Tracing::StreamRecorder
   # @rbs event: Riffer::StreamEvents::Base
   # @rbs return: self
   def <<(event)
-    @time_to_first_chunk ||= @clock.call - @started_at
+    # Provider metadata can arrive with the response headers, before any content.
+    @time_to_first_chunk ||= @clock.call - @started_at unless event.is_a?(Riffer::StreamEvents::ProviderMetadataDone)
     record(event)
     @yielder << event
     self

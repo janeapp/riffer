@@ -424,4 +424,100 @@ describe Riffer::HTTP::Client do
       expect(collect(client_class.new(connection: connection))).must_equal ["data: ok\n\n"]
     end
   end
+
+  describe "on_response_headers" do
+    let(:seen) { [] }
+    let(:record) { ->(headers) { seen << headers["X-UPSTREAM"] } }
+
+    def post_stream(client, chunks = [])
+      client.post_stream("v1/messages", {}, on_response_headers: record) { |chunk| chunks << [chunk, seen.dup] }
+      chunks
+    end
+
+    def retrying_client
+      stub_request(:post, url).to_return(
+        { status: 529, headers: { "x-upstream" => "first" }, body: "{}" },
+        { status: 200, headers: { "x-upstream" => "second" }, body: "{}" },
+      )
+      retry_overloaded = Class.new(repeat_middleware) do
+        def repeat?(response) = response.status == 529
+      end
+      client_class.new(connection: Faraday.new { |f| f.use retry_overloaded })
+    end
+
+    def env_less_client(status)
+      adapter = Class.new(two_arg_adapter) do
+        def save_response(env, status, body) = super(env, status, body, { "X-Upstream" => "noenv" })
+      end
+      client_class.new(connection: Faraday.new(headers: { "x-status" => status }) { |f| f.adapter adapter })
+    end
+
+    it "is called once by post" do
+      stub_request(:post, url).to_return(status: 200, headers: { "x-upstream" => "a" }, body: "{}")
+      client.post("v1/messages", {}, on_response_headers: record)
+
+      expect(seen).must_equal ["a"]
+    end
+
+    it "is called by post before a failing status raises, and the error carries the headers" do
+      stub_request(:post, url).to_return(status: 429, headers: { "x-upstream" => "a" }, body: "{}")
+      error = expect { client.post("v1/messages", {}, on_response_headers: record) }.must_raise Riffer::APIError
+
+      expect(seen).must_equal ["a"]
+      expect(error.headers["X-UPSTREAM"]).must_equal "a"
+    end
+
+    it "is called by post_stream before the first chunk" do
+      stub_request(:post, url).to_return(status: 200, headers: { "x-upstream" => "a" }, body: "data: a\n\n")
+
+      expect(post_stream(client)).must_equal [["data: a\n\n", ["a"]]]
+      expect(seen).must_equal ["a"]
+    end
+
+    it "is called by post_stream for an empty body" do
+      stub_request(:post, url).to_return(status: 200, headers: { "x-upstream" => "a" }, body: "")
+
+      expect(post_stream(client)).must_be_empty
+      expect(seen).must_equal ["a"]
+    end
+
+    it "is called by post_stream before a failing status raises" do
+      stub_request(:post, url).to_return(status: 500, headers: { "x-upstream" => "a" }, body: "{}")
+      error = expect { post_stream(client) }.must_raise Riffer::APIError
+
+      expect(seen).must_equal ["a"]
+      expect(error.headers["x-Upstream"]).must_equal "a"
+    end
+
+    it "is called before held chunks are yielded when the adapter passes no env" do
+      expect(post_stream(env_less_client("200")).map(&:last).uniq).must_equal [["noenv"]]
+      expect(seen).must_equal ["noenv"]
+    end
+
+    it "is called for a failing status when the adapter passes no env" do
+      error = expect { post_stream(env_less_client("500")) }.must_raise Riffer::APIError
+
+      expect(seen).must_equal ["noenv"]
+      expect(error.headers["X-UPSTREAM"]).must_equal "noenv"
+    end
+
+    it "reports only the final attempt of a retried post" do
+      retrying_client.post("v1/messages", {}, on_response_headers: record)
+
+      expect(seen).must_equal ["second"]
+    end
+
+    it "reports only the final attempt of a retried post_stream" do
+      post_stream(retrying_client)
+
+      expect(seen).must_equal ["second"]
+    end
+
+    it "keeps header values out of the error's message and inspect" do
+      stub_request(:post, url).to_return(status: 500, headers: { "x-upstream" => "s3cret" }, body: "{}")
+      error = expect { client.post("v1/messages", {}) }.must_raise Riffer::APIError
+
+      expect([error.message, error.inspect, error.full_message].join).wont_include "s3cret"
+    end
+  end
 end

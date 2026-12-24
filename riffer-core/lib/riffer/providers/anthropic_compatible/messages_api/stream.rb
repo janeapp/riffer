@@ -62,8 +62,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   #
   # @rbs event: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs headers: Hash[String, String]
   # @rbs return: void
-  def handle(event, yielder)
+  def handle(event, yielder, headers: {})
     case event[:type]
     when "message_start" then start_message(event)
     when "content_block_start" then start_block(event)
@@ -71,7 +72,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
     when "content_block_stop" then stop_block(event, yielder)
     when "message_delta" then apply_message_delta(event)
     when "message_stop" then @completed = true
-    when "error" then raise_stream_error(event)
+    when "error" then raise_stream_error(event, headers)
     end
   end
 
@@ -189,10 +190,12 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI::Stream
   end
 
   # @rbs event: Hash[Symbol, untyped]
+  # @rbs headers: Hash[String, String]
   # @rbs return: void
-  def raise_stream_error(event)
+  def raise_stream_error(event, headers)
     error = event[:error] || {}
-    raise Riffer::APIError.new("Messages stream error (#{error[:type]}): #{error[:message]}", body: event.to_json)
+    message = "Messages stream error (#{error[:type]}): #{error[:message]}"
+    raise Riffer::APIError.new(message, body: event.to_json, headers: headers)
   end
 
   # A response cut off by max_tokens can end a block mid-input, leaving JSON

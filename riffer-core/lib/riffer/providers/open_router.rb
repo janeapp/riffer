@@ -86,13 +86,20 @@ class Riffer::Providers::OpenRouter < Riffer::Providers::OpenAICompatible::ChatC
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:)
-    response = super
+  def execute_generate(params, request:, &on_response_headers)
+    response_headers = {} #: Hash[String, String]
+    keep_headers = lambda do |headers|
+      response_headers = headers
+      on_response_headers&.call(headers)
+    end
+    response = super(params, request: request, &keep_headers)
     error = response[:error] #: Hash[Symbol, untyped]?
     return response unless error
 
-    raise Riffer::APIError.new("OpenRouter API error (#{error[:code]}): #{error[:message]}", body: response.to_json)
+    message = "OpenRouter API error (#{error[:code]}): #{error[:message]}"
+    raise Riffer::APIError.new(message, body: response.to_json, headers: response_headers)
   end
 
   # @rbs choice: Hash[Symbol, untyped]

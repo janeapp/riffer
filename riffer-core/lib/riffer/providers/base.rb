@@ -65,7 +65,10 @@ class Riffer::Providers::Base
     params = build_request_params(request)
 
     in_chat_span(model, messages, options) do |span|
-      response = execute_generate(params, request: request)
+      header_metadata = {} #: Hash[String, String]
+      response = execute_generate(params, request: request) do |headers|
+        header_metadata.merge!(provider_metadata_from_headers(headers, request: request))
+      end
 
       parts = Riffer::Providers::DeferredToolGateway.unwrap_parts(
         extract_parts(response, request: request), gateway_tools, tools: decodable_tools(request),
@@ -88,7 +91,7 @@ class Riffer::Providers::Base
         structured_output: structured_output,
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
-        provider_metadata: extract_provider_metadata(response, params, request: request),
+        provider_metadata: header_metadata.merge(extract_provider_metadata(response, params, request: request)),
         model: response_model,
       )
     end
@@ -124,7 +127,9 @@ class Riffer::Providers::Base
           unwrapping_sink = Riffer::Providers::DeferredToolGateway.unwrapping_sink(
             sink, gateway_tools, tools: decodable_tools(request),
           )
-          execute_stream(params, unwrapping_sink, request: request)
+          execute_stream(params, unwrapping_sink, request: request) do |headers|
+            yield_provider_metadata(unwrapping_sink, provider_metadata_from_headers(headers, request: request))
+          end
           record_stream_outcome(span, sink, model) if sink.is_a?(Riffer::Tracing::StreamRecorder)
         end
       end
@@ -356,18 +361,23 @@ class Riffer::Providers::Base
     raise NotImplementedError, "Subclasses must implement #build_request_params"
   end
 
+  # Call the block with each HTTP response's headers to support
+  # +provider_metadata_from_headers+.
+  #
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: untyped
-  def execute_generate(params, request:)
+  def execute_generate(params, request:, &on_response_headers)
     raise NotImplementedError, "Subclasses must implement #execute_generate"
   end
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs yielder: Riffer::Providers::_EventSink
   # @rbs request: Riffer::Providers::Request
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: void
-  def execute_stream(params, yielder, request:)
+  def execute_stream(params, yielder, request:, &on_response_headers)
     raise NotImplementedError, "Subclasses must implement #execute_stream"
   end
 
@@ -475,6 +485,52 @@ class Riffer::Providers::Base
   # @rbs (untyped _response, Hash[Symbol, untyped] _params, request: Riffer::Providers::Request) -> Hash[String, String]
   def extract_provider_metadata(_response, _params, request:)
     {}
+  end
+
+  # The pairs returned are saved on the assistant message with the history, and
+  # +extract_provider_metadata+ wins on a shared key.
+  #
+  # @rbs (Hash[String, String] _headers, request: Riffer::Providers::Request) -> Hash[String, String]
+  def provider_metadata_from_headers(_headers, request:)
+    {}
+  end
+
+  # @rbs method_name: Symbol
+  # @rbs path: String
+  # @rbs body: Hash[Symbol, untyped]
+  # @rbs on_response_headers: (^(Hash[String, String]) -> void)?
+  # @rbs &: ?(String, Hash[String, String]) -> void
+  # @rbs return: untyped
+  def call_client(method_name, path, body, on_response_headers: nil)
+    # Read once, since a Proc can return a different object on each call.
+    target = client #: untyped
+    headers = {} #: Hash[String, String]
+    keywords = {} #: Hash[Symbol, untyped]
+    if accepts_response_headers?(target, method_name)
+      keywords[:on_response_headers] = lambda do |response_headers|
+        headers = response_headers
+        on_response_headers&.call(response_headers)
+      end
+    end
+    on_chunk = (proc { |chunk| yield chunk, headers } if block_given?)
+    target.public_send(method_name, path, body, **keywords, &on_chunk)
+  end
+
+  # A configured client may be any object with +post+ and +post_stream+, so only
+  # a method that names the keyword gets it: one that forwards its arguments may
+  # wrap a method that rejects it.
+  #
+  # @rbs target: untyped
+  # @rbs method_name: Symbol
+  # @rbs return: bool
+  def accepts_response_headers?(target, method_name)
+    parameters = begin
+      target.method(method_name).parameters
+    rescue NameError
+      # Mocks and method_missing objects have no method to inspect.
+      [] #: Array[untyped]
+    end
+    parameters.include?(%i[key on_response_headers]) || parameters.include?(%i[keyreq on_response_headers])
   end
 
   # @rbs (untyped _response, request: Riffer::Providers::Request) -> String?
