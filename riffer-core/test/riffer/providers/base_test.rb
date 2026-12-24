@@ -822,6 +822,26 @@ describe Riffer::Providers::Base do
       expect(result.first.content).must_equal "First\n\nSecond"
     end
 
+    it "merges subclasses whose constructor needs more than the role class's" do
+      klasses = [Riffer::Messages::System, Riffer::Messages::User, Riffer::Messages::Assistant].map do |role_class|
+        Class.new(role_class) do
+          def initialize(content, source:)
+            super(content)
+            @source = source
+          end
+        end
+      end
+
+      klasses.each do |klass|
+        messages = [klass.new("First", source: "app"), klass.superclass.new("Second")]
+
+        result = provider.send(:merge_consecutive_messages, messages)
+
+        expect(result.map(&:class)).must_equal [klass.superclass]
+        expect(result.first.content).must_equal "First\n\nSecond"
+      end
+    end
+
     it "combines files when merging consecutive user messages" do
       file_a = Riffer::Messages::User::FilePart.new(data: "abc", media_type: "image/png")
       file_b = Riffer::Messages::User::FilePart.new(data: "def", media_type: "image/jpeg")

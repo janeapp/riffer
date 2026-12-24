@@ -542,7 +542,7 @@ agent = MyAgent.new(session: session)
 response = agent.generate   # session already carries the last user turn
 ```
 
-`Riffer::Agent::Session.new(messages:)` accepts `Riffer::Messages::Base` objects. If your persistence layer hands back hashes, normalize them first via `Riffer::Messages::Base.from_hash` (which dispatches on `:role`), a role's own `from_hash` such as `Riffer::Messages::User.from_hash` when the role is already known, or your own adapter.
+`Riffer::Agent::Session.new(messages:)` accepts `Riffer::Messages::Base` objects. If your persistence layer hands back hashes, normalize them first via `Riffer::Messages::Base.from_hash` (which dispatches on `:role`, then on the `:type` of an [app-defined message](#app-defined-messages)), a role's own `from_hash` such as `Riffer::Messages::User.from_hash` when you always want that class, or your own adapter.
 
 ### Accessing Message History
 
@@ -617,6 +617,8 @@ MyAgent.new(session: session).generate
 #   2. User    — "The repository uses RSpec for testing.\n\nReview this pull request."
 ```
 
+The merged message is always a plain role class, even when one of the originals is an [app-defined message](#app-defined-messages).
+
 Merging happens at serialization time only. The session's `messages` array still contains the original separate messages for logging, evals, and debugging.
 
 ## IDs
@@ -668,6 +670,47 @@ end
 ```
 
 Subclasses implement `role` and optionally extend `to_h` with additional fields. `Assistant` writes `parts` in place of `content`.
+
+## App-Defined Messages
+
+Subclass a role's class to carry your own kind of message, such as a user message your app adds itself. Set an `identifier` so it loads back as your class after saving:
+
+```ruby
+class Note < Riffer::Messages::User
+  identifier "note"
+
+  attr_reader :source
+
+  def self.from_hash(msg)
+    new(msg[:content], id: msg[:id], source: msg[:source])
+  end
+
+  def initialize(content, source:, id: nil)
+    super(content, id: id)
+    @source = source
+  end
+
+  def to_h
+    super.merge(source: source)
+  end
+end
+
+saved = Note.new("The build finished.", source: "ci").to_h
+# => {role: :user, content: "The build finished.", type: "note", source: "ci"}
+
+Riffer::Messages::Base.from_hash(saved)  # => #<Note ...>
+```
+
+`to_h` writes the identifier as `type`, and `Riffer::Messages::Base.from_hash` uses it to pick the class. A subclass with fields of its own adds them in `to_h` and reads them in `from_hash`. That `from_hash` replaces the role's own, so it also has to read any of the role's fields you use, such as `files`. A subclass with no extra fields only needs the `identifier`.
+
+Providers treat the message like any other with its role, and your own fields are never sent to the model.
+
+- Without an `identifier`, a subclass is saved without a `type` and loads back as its role's class.
+- A `type` that matches no class loads as the role's class, without your fields. Load your message classes before you load history: an autoloaded class can't be found until something references it.
+- Only a direct subclass of `System`, `User`, `Assistant` or `Tool` can set an `identifier`; any other class raises `Riffer::ArgumentError`. To share code between messages, use a module.
+- Two subclasses of the same role with one identifier raise `Riffer::DuplicateIdentifierError` when a message of that role is loaded.
+- An anonymous class is found only after you register it on its role's class, as in `Riffer::Messages::User.register(klass)`. This works the same as [registering a tool](TOOLS.md#registering-a-tool-explicitly).
+- `agent.session.update` rebuilds a `User`, `Assistant` or `Tool` subclass as its role's class. To edit one and keep its type, replace it in `agent.session.messages`.
 
 ## Editing history after the fact
 

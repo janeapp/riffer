@@ -1,0 +1,7 @@
+# `Riffer::Messages::Base` extends `Riffer::Registrable`, whose generic signatures
+# return `Class`. Narrow them here so callers get the message singleton type back.
+class Riffer::Messages::Base
+  def self.find: (String | Symbol) -> singleton(Riffer::Messages::Base)?
+
+  def self.all: () -> Array[singleton(Riffer::Messages::Base)]
+end

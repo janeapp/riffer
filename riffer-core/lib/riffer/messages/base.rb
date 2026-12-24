@@ -4,6 +4,25 @@
 require "securerandom"
 
 class Riffer::Messages::Base
+  extend Riffer::Registrable
+
+  # @rbs self.@identifier: String?
+
+  # @rbs value: (String | Symbol)?
+  # @rbs return: String?
+  def self.identifier(value = nil)
+    return @identifier if value.nil?
+
+    # +from_hash+ only searches the direct subclasses of a role class, so any other class would
+    # save a type that never loads back.
+    unless superclass&.superclass.equal?(Riffer::Messages::Base)
+      raise Riffer::ArgumentError,
+            "#{self} must be a direct subclass of a role class, such as Riffer::Messages::User, to set an identifier"
+    end
+
+    @identifier = value.to_s
+  end
+
   # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Base
   # @rbs return: Riffer::Messages::Base
   def self.from_hash(msg)
@@ -11,13 +30,15 @@ class Riffer::Messages::Base
 
     raise Riffer::ArgumentError, "Message hash must include a 'role' key" if msg[:role].nil? || msg[:role].empty?
 
-    case msg[:role].to_sym
-    when :user then Riffer::Messages::User.from_hash(msg)
-    when :assistant then Riffer::Messages::Assistant.from_hash(msg)
-    when :system then Riffer::Messages::System.from_hash(msg)
-    when :tool then Riffer::Messages::Tool.from_hash(msg)
-    else raise Riffer::ArgumentError, "Unknown message role: #{msg[:role]}"
-    end
+    role_class = case msg[:role].to_sym
+                 when :user then Riffer::Messages::User
+                 when :assistant then Riffer::Messages::Assistant
+                 when :system then Riffer::Messages::System
+                 when :tool then Riffer::Messages::Tool
+                 else raise Riffer::ArgumentError, "Unknown message role: #{msg[:role]}"
+                 end
+
+    (role_class.find(msg[:type].to_s) || role_class).from_hash(msg)
   end
 
   attr_reader :content #: String # @dynamic content
@@ -34,7 +55,8 @@ class Riffer::Messages::Base
 
   # @rbs return: Hash[Symbol, untyped]
   def to_h
-    hash = { role: role, content: content }
+    hash = { role: role, content: content } #: Hash[Symbol, untyped]
+    hash[:type] = self.class.identifier if self.class.identifier
     hash[:id] = id if id
     hash
   end

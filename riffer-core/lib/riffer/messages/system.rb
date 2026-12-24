@@ -19,6 +19,6 @@ class Riffer::Messages::System < Riffer::Messages::Base
   # @rbs other: Riffer::Messages::System
   # @rbs return: Riffer::Messages::System
   def +(other)
-    self.class.new("#{content}\n\n#{other.content}")
+    Riffer::Messages::System.new("#{content}\n\n#{other.content}")
   end
 end

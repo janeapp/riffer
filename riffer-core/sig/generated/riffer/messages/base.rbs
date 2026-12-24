@@ -1,6 +1,14 @@
 # Generated from lib/riffer/messages/base.rb with RBS::Inline
 
 class Riffer::Messages::Base
+  extend Riffer::Registrable
+
+  self.@identifier: String?
+
+  # @rbs value: (String | Symbol)?
+  # @rbs return: String?
+  def self.identifier: (?(String | Symbol)? value) -> String?
+
   # @rbs msg: Hash[Symbol, untyped] | Riffer::Messages::Base
   # @rbs return: Riffer::Messages::Base
   def self.from_hash: (Hash[Symbol, untyped] | Riffer::Messages::Base msg) -> Riffer::Messages::Base
