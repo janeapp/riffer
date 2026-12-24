@@ -2151,47 +2151,6 @@ describe Riffer::Agent::Run do
       end
     end
 
-    describe "with a provider set on the agent" do
-      let(:catalog) do
-        Riffer::Catalog.new(
-          models: {
-            "anthropic/riffer-1" => {
-              pricing: Riffer::Catalog::Rates.new(input: 3.0, output: 0.0),
-              reasoning: { low: { effort: "catalog" } },
-            },
-            "mock/riffer-1" => { pricing: Riffer::Catalog::Rates.new(input: 100.0, output: 0.0) },
-          },
-          aliases: {},
-        )
-      end
-      let(:usage) { Riffer::Providers::TokenUsage.new(input_tokens: 1_000_000, output_tokens: 0) }
-      let(:provider) { Riffer::Providers::Mock.new(catalog: catalog) }
-      let(:agent) do
-        stub_agent("TenantAgent") do
-          model "anthropic/riffer-1"
-          reasoning :low
-        end.new(provider: provider)
-      end
-
-      before { provider.stub_response("Hi", token_usage: usage) }
-
-      it "prices the run from the model string's catalog entry" do
-        expect(agent.generate("Hello").token_usage.cost).must_equal 3.0
-      end
-
-      it "prices a streamed run from the model string's catalog entry" do
-        done = agent.stream("Hello").grep(Riffer::StreamEvents::TokenUsageDone).first
-
-        expect(done.token_usage.cost).must_equal 3.0
-      end
-
-      it "sends the reasoning options from the model string's catalog entry" do
-        agent.generate("Hello")
-
-        expect(provider.calls.last.except(:messages, :model, :tools, :tags)).must_equal({ effort: "catalog" })
-      end
-    end
-
     describe "with max_steps" do
       let(:tool_class) do
         stub_tool("MaxStepsTool") do

@@ -83,7 +83,7 @@ To set the provider for one instance, pass it to the constructor. It overrides t
 SupportAgent.new(provider: Riffer::Providers::Mock.new)
 ```
 
-The model string still names the model, its [catalog](CATALOG.md#lookup) entry and what gets [serialized](SERIALIZATION.md#provider). Its prefix doesn't have to be a registered provider.
+The model string still names the model and what gets [serialized](SERIALIZATION.md#provider). Its prefix doesn't have to be a registered provider. Pricing and reasoning follow the provider you set, not the prefix (see [Catalog lookup](CATALOG.md#lookup)).
 
 See [Provider constructor arguments](CONFIGURATION.md#provider-constructor-arguments) for what each provider accepts.
 

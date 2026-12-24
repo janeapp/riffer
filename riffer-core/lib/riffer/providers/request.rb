@@ -6,6 +6,5 @@ module Riffer::Providers
     :messages, #: Array[Riffer::Messages::Base]
     :model, #: String?
     :options, #: Hash[Symbol, untyped]
-    :catalog_key, #: String?
   )
 end

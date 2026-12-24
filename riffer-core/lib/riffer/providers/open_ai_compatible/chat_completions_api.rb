@@ -108,7 +108,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
         output_tokens: usage[:completion_tokens],
         cache_read_tokens: usage.dig(:prompt_tokens_details, :cached_tokens),
       ),
-      request,
+      request.model,
     )
   end
 

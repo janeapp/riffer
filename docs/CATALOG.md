@@ -88,7 +88,7 @@ A model id matches an entry by its exact key first, then by an alias. There are 
 
 The provider part of the key is the provider's [repository](providers/CUSTOM_PROVIDERS.md#registering-your-provider) identifier, so a custom provider registered as `:my_provider` reads entries under `my_provider/...`.
 
-An agent with its own [`provider`](AGENTS.md#provider) reads the entry under its model string instead, whatever the provider is. An agent with `model 'anthropic/claude-sonnet-5-6'` and an `AmazonBedrock` provider reads `anthropic/claude-sonnet-5-6`, so that entry's reasoning fragments have to be in Bedrock's format.
+The same goes for an agent with its own [`provider`](AGENTS.md#provider), whatever its model prefix: with `model 'anthropic/claude-sonnet-5-6'` and a `Mock` provider, it reads `mock/claude-sonnet-5-6`. A provider class that isn't registered has no catalog entries, so its calls carry no cost and `reasoning` uses the provider's default.
 
 ## Reasoning
 

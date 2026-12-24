@@ -127,7 +127,7 @@ def install_in_memory_tracer_provider
 end
 
 def provider_request(messages = [], model = nil, options = {})
-  Riffer::Providers::Request.new(messages: messages, model: model, options: options, catalog_key: nil)
+  Riffer::Providers::Request.new(messages: messages, model: model, options: options)
 end
 
 def malformed_tool_call_history

@@ -223,7 +223,6 @@ class Riffer::Providers::Base
       messages: gateway_messages(messages, options).freeze,
       model: model,
       options: request_options(options, messages).freeze,
-      catalog_key: resolve_catalog_key(model, options),
     )
   end
 
@@ -311,10 +310,10 @@ class Riffer::Providers::Base
   end
 
   # @rbs usage: Riffer::Providers::TokenUsage
-  # @rbs request_or_model: (Riffer::Providers::Request | String)?
+  # @rbs model: String?
   # @rbs return: Riffer::Providers::TokenUsage
-  def apply_pricing(usage, request_or_model)
-    rates = pricing_rates(request_or_model)
+  def apply_pricing(usage, model)
+    rates = pricing_rates(model)
     return usage unless rates
 
     cost = rates.cost_for(
@@ -332,21 +331,15 @@ class Riffer::Providers::Base
     )
   end
 
-  # @rbs request_or_model: (Riffer::Providers::Request | String)?
-  # @rbs return: Riffer::Catalog::Rates?
-  def pricing_rates(request_or_model)
-    key = case request_or_model
-          when Riffer::Providers::Request then request_or_model.catalog_key
-          when String then catalog_key(request_or_model)
-          end
-    key && model_catalog.rates_for(key)
-  end
-
   # @rbs model: String?
-  # @rbs options: Hash[Symbol, untyped]
-  # @rbs return: String?
-  def resolve_catalog_key(model, options)
-    options[:riffer_catalog_key] || (model && catalog_key(model))
+  # @rbs return: Riffer::Catalog::Rates?
+  def pricing_rates(model)
+    return nil unless model
+
+    key = catalog_key(model)
+    return nil unless key
+
+    model_catalog.rates_for(key)
   end
 
   # @rbs model: String
@@ -372,7 +365,7 @@ class Riffer::Providers::Base
       raise Riffer::ArgumentError, "riffer_reasoning_level must be one of #{levels.join(', ')}, got #{value.inspect}"
     end
 
-    key = resolve_catalog_key(model, options)
+    key = model && catalog_key(model)
     fragment = (key && model_catalog.reasoning_options(key, level)) || default_reasoning_options(level)
     unless fragment
       raise Riffer::ArgumentError,
@@ -665,7 +658,7 @@ class Riffer::Providers::Base
     # The tool list stays the same for the whole conversation, so the prompt cache holds.
     carries_gateway = !gateway_deferred_tools(options).empty? ||
                       (gateway && Riffer::Providers::DeferredToolGateway.used_in?(messages))
-    options = options.except(:riffer_reasoning_level, :riffer_deferred_tools_strategy, :riffer_catalog_key)
+    options = options.except(:riffer_reasoning_level, :riffer_deferred_tools_strategy)
     # A gateway request must not also load natively.
     options = options.except(:deferred_tools) if gateway
     if carries_gateway

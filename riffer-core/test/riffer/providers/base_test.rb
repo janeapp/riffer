@@ -133,13 +133,6 @@ describe Riffer::Providers::Base do
       )
     end
 
-    it "prices usage by the model name alone" do
-      usage = Riffer::Providers::TokenUsage.new(input_tokens: 1_000_000, output_tokens: 0)
-      provider = Riffer::Providers::Mock.new(catalog: catalog)
-
-      expect(provider.send(:apply_pricing, usage, "riffer-1").cost).must_equal 1.0
-    end
-
     it "prices usage from the catalog passed in" do
       provider = Riffer::Providers::Mock.new(catalog: catalog)
       usage = Riffer::Providers::TokenUsage.new(input_tokens: 1_000_000, output_tokens: 1_000_000)

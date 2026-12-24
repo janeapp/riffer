@@ -119,12 +119,11 @@ The base class builds the assistant message from the response: `extract_content`
 
 Every hook above except `build_client` gets the call it is running for as a `Riffer::Providers::Request`: `build_request_params` as its only argument, the others as the `request:` keyword. It can't be changed; `request.with(options: ...)` returns a copy, which is how an override passes a changed request to `super`.
 
-| Attribute     | What it holds                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `messages`    | The messages to send, as `Riffer::Messages` objects.                                                                            |
-| `model`       | The model name, without the provider prefix.                                                                                    |
-| `options`     | The caller's options, such as `:temperature`, with the tools to send under `:tools` and the call's [tags](#tags) under `:tags`. |
-| `catalog_key` | The call's `provider/model` [catalog](../CATALOG.md#lookup) key. `nil` for an unregistered provider, unless an agent set it.    |
+| Attribute  | What it holds                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `messages` | The messages to send, as `Riffer::Messages` objects.                                                                            |
+| `model`    | The model name, without the provider prefix.                                                                                    |
+| `options`  | The caller's options, such as `:temperature`, with the tools to send under `:tools` and the call's [tags](#tags) under `:tags`. |
 
 Read what a hook needs from the request, not from instance variables you set in another hook. One provider instance can run several calls at once, and a stream is read after `stream_text` returns, so an instance variable may already belong to another call.
 
@@ -168,7 +167,7 @@ end
 
 ## Registering Your Provider
 
-Register your provider under an identifier to select it by model prefix. An agent that sets its [`provider`](../AGENTS.md#provider) doesn't need this.
+Register your provider under an identifier to select it by model prefix. An agent that sets its [`provider`](../AGENTS.md#provider) only needs this for the provider's [catalog](../CATALOG.md#lookup) entries, such as its pricing.
 
 ```ruby
 Riffer::Providers::Repository.register(:my_provider) { Riffer::Providers::MyProvider }
@@ -570,7 +569,7 @@ For streaming, emit `ServerToolDone` for each server tool block, and keep text d
 
 ## Reasoning Level
 
-When an agent sets [`reasoning`](../AGENTS.md#reasoning), riffer resolves the level to `model_options` params before calling `build_request_params`, so your provider receives ordinary options and never sees the level itself. It uses the model's [catalog](../CATALOG.md#reasoning) entry first (see [Lookup](../CATALOG.md#lookup)), then your provider's default. Override the private `default_reasoning_options` to supply one:
+When an agent sets [`reasoning`](../AGENTS.md#reasoning), riffer resolves the level to `model_options` params before calling `build_request_params`, so your provider receives ordinary options and never sees the level itself. It uses the model's [catalog](../CATALOG.md#reasoning) entry under your registration key first, then your provider's default. Override the private `default_reasoning_options` to supply one:
 
 ```ruby
 private

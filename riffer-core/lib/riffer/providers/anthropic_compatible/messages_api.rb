@@ -205,7 +205,7 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
         cache_write_tokens: cache_write,
         cache_read_tokens: cache_read,
       ),
-      request,
+      request.model,
     )
   end
 

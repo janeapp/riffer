@@ -119,7 +119,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
         output_tokens: usage[:output_tokens],
         cache_read_tokens: usage.dig(:input_tokens_details, :cached_tokens),
       ),
-      request,
+      request.model,
     )
   end
 
