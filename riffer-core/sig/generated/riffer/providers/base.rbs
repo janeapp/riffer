@@ -19,10 +19,12 @@ class Riffer::Providers::Base
   # @rbs return: String
   def self.semconv_provider_name: () -> String
 
+  # @rbs api_key: String?
+  # @rbs base_url: String?
   # @rbs client: untyped
   # @rbs catalog: Riffer::Catalog?
   # @rbs return: void
-  def initialize: (?client: untyped, ?catalog: Riffer::Catalog?) -> void
+  def initialize: (?api_key: String?, ?base_url: String?, ?client: untyped, ?catalog: Riffer::Catalog?) -> void
 
   # Subclasses hold credentials in ivars, which the default inspect would print.
   #
@@ -69,6 +71,12 @@ class Riffer::Providers::Base
   # @rbs return: untyped
   def fallback_client: () -> untyped
 
+  # Both the model prefix and the name of the provider's config section. A custom provider has no section, so it has
+  # no key.
+  #
+  # @rbs return: Symbol?
+  def provider_key: () -> Symbol?
+
   # @rbs return: untyped
   def config_section: () -> untyped
 
@@ -86,6 +94,21 @@ class Riffer::Providers::Base
 
   # @rbs return: Riffer::Catalog
   def model_catalog: () -> Riffer::Catalog
+
+  # @rbs return: String
+  def label: () -> String
+
+  # @rbs return: String
+  def default_base_url: () -> String
+
+  # @rbs return: untyped
+  def client_class: () -> untyped
+
+  # @rbs return: String?
+  def api_key_env: () -> String?
+
+  # @rbs return: Array[String]
+  def api_key_sources: () -> Array[String]
 
   # @rbs return: untyped
   def build_client: () -> untyped

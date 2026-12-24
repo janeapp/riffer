@@ -4,8 +4,6 @@
 require "base64"
 
 class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::Base
-  include Riffer::Providers::CompatibleProvider
-
   WEB_SEARCH_TOOL_TYPE = "web_search_20250305" #: String
 
   # Thinking counts toward the limit, and newer Claude models always think.

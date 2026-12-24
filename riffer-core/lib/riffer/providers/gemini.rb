@@ -44,16 +44,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     "gcp.gemini"
   end
 
-  # @rbs api_key: String?
-  # @rbs base_url: String?
-  # @rbs client: untyped
-  # @rbs catalog: Riffer::Catalog?
-  # @rbs return: void
-  def initialize(api_key: nil, base_url: nil, client: nil, catalog: nil)
-    super(client: client, catalog: catalog)
-    @constructor_settings = string_settings(api_key: api_key, base_url: base_url)
-  end
-
   # @rbs (Riffer::Messages::User::FilePart _file) -> Symbol
   def file_delivery(_file)
     :base64

@@ -4,7 +4,6 @@
 require "json"
 
 class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Base
-  include Riffer::Providers::CompatibleProvider
   include Riffer::Providers::OpenAICompatible::Shared
 
   # Without this include, a web_search_call's search action carries no sources.

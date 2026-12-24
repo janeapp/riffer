@@ -1,8 +1,6 @@
 # Generated from lib/riffer/providers/open_ai_compatible/responses_api.rb with RBS::Inline
 
 class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Base
-  include Riffer::Providers::CompatibleProvider
-
   include Riffer::Providers::OpenAICompatible::Shared
 
   # Without this include, a web_search_call's search action carries no sources.

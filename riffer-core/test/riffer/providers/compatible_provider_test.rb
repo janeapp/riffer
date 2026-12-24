@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-describe Riffer::Providers::CompatibleProvider do
+describe "compatible providers" do
   sse = ->(events) { events.map { |event| "event: #{event[:type]}\ndata: #{event.to_json}\n\n" }.join }
 
   apis = {
@@ -82,7 +82,7 @@ describe Riffer::Providers::CompatibleProvider do
   end
 
   built_in = Riffer::Providers::Repository::REPO.transform_values(&:call).select do |_key, provider_class|
-    provider_class < Riffer::Providers::CompatibleProvider && provider_class.new.send(:provider_key)
+    apis.keys.any? { |base| provider_class < base } && provider_class.new.send(:provider_key)
   end
 
   before do
@@ -235,11 +235,11 @@ describe Riffer::Providers::CompatibleProvider do
     end
   end
 
-  %i[label default_base_url].each do |hook|
+  %i[label default_base_url client_class].each do |hook|
     it "requires a provider without its own client to define ##{hook}" do
-      bare = Class.new(Riffer::Providers::OpenAICompatible::ChatCompletionsAPI)
+      error = expect { Class.new(Riffer::Providers::Base).new.send(hook) }.must_raise NotImplementedError
 
-      expect { bare.new.send(hook) }.must_raise NotImplementedError
+      expect(error.message).must_equal "Subclasses must implement #build_client, or ##{hook}"
     end
   end
 end
