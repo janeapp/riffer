@@ -149,7 +149,7 @@ Only `stream` emits these. A call that raises past the runtime (from host code i
 
 ### ReasoningDelta
 
-Emitted when reasoning/thinking content is streamed (OpenAI with reasoning enabled):
+Emitted when reasoning/thinking content is streamed:
 
 ```ruby
 event = Riffer::StreamEvents::ReasoningDelta.new("Let me think about ")

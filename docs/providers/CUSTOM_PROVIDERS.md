@@ -278,6 +278,9 @@ class AcmeChat < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
     )
   end
 
+  # Only when the vendor takes a model's reasoning back:
+  def reasoning_format = "acme-chat-v1"
+
   # Only when the endpoint differs from POST <base_url>/chat/completions with the standard body:
   def chat_completions_path(model, stream:) = "deployments/#{model}/chat/completions"
   def request_body(params, stream:) = super.except(:model)
@@ -292,19 +295,24 @@ Riffer::Providers::Repository.register(:acme) { AcmeChat }
 | ------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------- |
 | `reasoning_params(reasoning)`                    | `{ reasoning_effort: reasoning }`               | send the `reasoning` option in the vendor's own fields (OpenRouter: `reasoning`) |
 | `user_id_params(user_id)`                        | `{}`: the `user_id` tag goes in `metadata` only | also send it in a vendor field (OpenRouter: `user`)                              |
-| `extract_reasoning(response, request:)`          | `[]`                                            | return the reasoning parts a response carries                                    |
-| `accumulate_reasoning_delta(delta, accumulated)` | `[]`                                            | fold a stream delta's reasoning into `accumulated`; return its text fragments    |
-| `streamed_reasoning(accumulated)`                | `[]`                                            | return the reasoning parts accumulated over a stream                             |
-| `reasoning_replay_params(reasoning)`             | `{}`                                            | add a replayed assistant message's reasoning in the vendor's fields              |
+| `reasoning_format`                               | `nil`: reasoning is captured, never replayed    | name the vendor's reasoning, so it's replayed                                    |
+| `extract_reasoning(response, request:)`          | reads plain-text reasoning                      | return the reasoning parts a response carries                                    |
+| `accumulate_reasoning_delta(delta, accumulated)` | reads plain-text reasoning                      | fold a stream delta's reasoning into `accumulated`; return its text fragments    |
+| `streamed_reasoning(accumulated)`                | returns the plain-text reasoning                | return the reasoning parts accumulated over a stream                             |
+| `reasoning_replay_params(reasoning)`             | replays plain-text reasoning                    | add a replayed assistant message's reasoning in the vendor's fields              |
 | `native_finish_reason(choice)`                   | `nil`                                           | return the upstream finish reason a vendor reports beside the normalized one     |
 
 A stream that ends with neither a `finish_reason` nor the `[DONE]` sentinel raises [`Riffer::IncompleteStreamError`](../STREAM_EVENTS.md#incomplete-streams).
 
-The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor's own fields are there to read:
+The spec has no reasoning field, but many vendors return reasoning as plain text in `reasoning_content` or `reasoning`. The base reads whichever one is there, from responses and streams, into `:text` [reasoning parts](../MESSAGES.md#reasoning).
+
+Some vendors want that reasoning back on later requests, and some reject a tool-calling conversation without it. Define `reasoning_format` to replay it: each part goes back unchanged, in the field it came from. The name must be unique to the vendor, because it tags the parts the provider captures and only parts carrying it are replayed. Without it, reasoning is kept for display and never sent back.
+
+For a vendor that returns reasoning any other way, override the four hooks below `reasoning_format` in the table. They receive the parsed JSON, Hashes with Symbol keys, so a vendor's own fields are there to read:
 
 ```ruby
 def extract_reasoning(response, request:)
-  text = response.dig(:choices, 0, :message, :reasoning_content)
+  text = response.dig(:choices, 0, :message, :thoughts)
   text ? [Riffer::Messages::Assistant::ReasoningPart.new(type: :text, text: text)] : []
 end
 ```

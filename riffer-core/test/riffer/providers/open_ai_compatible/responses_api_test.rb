@@ -113,6 +113,24 @@ describe Riffer::Providers::OpenAICompatible::ResponsesAPI do
     expect(provider.send(:build_reasoning_parts, item).map(&:format)).must_equal ["vendor-v1"]
   end
 
+  it "streams raw reasoning text" do
+    item = { type: "reasoning", id: "rs_1", summary: [], content: [{ type: "reasoning_text", text: "Think" }] }
+    events = [
+      { type: "response.reasoning_text.delta", item_id: "rs_1", delta: "Thi" },
+      { type: "response.reasoning_text.delta", item_id: "rs_1", delta: "nk" },
+      { type: "response.output_item.done", item: item },
+      { type: "response.completed", response: { status: "completed" } },
+    ]
+    stub_request(:post, "https://llm.example.test/v1/responses").
+      to_return(status: 200, body: events.map { |event| "data: #{event.to_json}\n\n" }.join)
+
+    stream_events = provider.stream_text(prompt: "Hi", model: "vendor-model").to_a
+
+    expect(stream_events.grep(Riffer::StreamEvents::ReasoningDelta).map(&:content)).must_equal %w[Thi nk]
+    expect(stream_events.grep(Riffer::StreamEvents::ReasoningDone).filter_map { |event| event.part.text }).
+      must_equal ["Think"]
+  end
+
   it "requires a subclass to name its reasoning format" do
     bare = Class.new(Riffer::Providers::OpenAICompatible::ResponsesAPI).new
 
