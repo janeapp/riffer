@@ -30,7 +30,7 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   #
   # @rbs return: String
   def reasoning_format
-    return "#{provider_key}-v1" if provider_key
+    return "#{config_key}-v1" if config_key
 
     raise NotImplementedError, "Subclasses must implement #reasoning_format"
   end

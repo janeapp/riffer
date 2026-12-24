@@ -72,7 +72,7 @@ class Riffer::Providers::Base
   def fallback_client: () -> untyped
 
   # @rbs return: Symbol?
-  def provider_key: () -> Symbol?
+  def config_key: () -> Symbol?
 
   # @rbs return: untyped
   def config_section: () -> untyped

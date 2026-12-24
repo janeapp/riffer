@@ -185,13 +185,13 @@ class Riffer::Providers::Base
   end
 
   # @rbs return: Symbol?
-  def provider_key
+  def config_key
     nil
   end
 
   # @rbs return: untyped
   def config_section
-    key = provider_key
+    key = config_key
     Riffer.config.public_send(key) if key
   end
 
@@ -235,7 +235,7 @@ class Riffer::Providers::Base
 
   # @rbs return: String?
   def api_key_env
-    key = provider_key
+    key = config_key
     "#{key.upcase}_API_KEY" if key
   end
 
@@ -243,7 +243,7 @@ class Riffer::Providers::Base
   def api_key_sources
     [
       "pass api_key:",
-      ("set config.#{provider_key}.api_key" if provider_key),
+      ("set config.#{config_key}.api_key" if config_key),
       ("set #{api_key_env}" if api_key_env),
     ].compact
   end

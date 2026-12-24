@@ -72,7 +72,7 @@ describe "compatible providers" do
     provider_class = Class.new(base) do
       private
 
-      define_method(:provider_key) { key }
+      define_method(:config_key) { key }
 
       def label = "Example"
 
@@ -82,7 +82,7 @@ describe "compatible providers" do
   end
 
   built_in = Riffer::Providers::Repository::REPO.transform_values(&:call).select do |_key, provider_class|
-    apis.keys.any? { |base| provider_class < base } && provider_class.new.send(:provider_key)
+    apis.keys.any? { |base| provider_class < base } && provider_class.new.send(:config_key)
   end
 
   before do
@@ -199,7 +199,7 @@ describe "compatible providers" do
     expect(parts.map(&:format)).must_equal ["example_responses-v1"]
   end
 
-  describe "a custom provider without a provider_key" do
+  describe "a custom provider without a config_key" do
     let(:provider_class) do
       Class.new(Riffer::Providers::OpenAICompatible::ChatCompletionsAPI) do
         private
