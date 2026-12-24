@@ -33,6 +33,16 @@ rebuilt.generate # continues from the seeded history
 
 The session is used **as-is**: the rebuilt agent does not prepend anything to it, so the caller owns its full contents — **including the system instruction message**. Omit `session:` and the rebuilt agent builds a fresh session, seeded with the hash's `instructions` and an empty history. Because a supplied session is authoritative, the hash's `instructions` are not re-injected into it — make sure your persisted session already contains the system message.
 
+### Provider
+
+The hash carries the model string, not a [`provider`](AGENTS.md#provider) set on the agent. The rebuilt agent gets its provider from the model prefix, so pass `provider:` when the original had its own:
+
+```ruby
+rebuilt = Riffer::Agent.from_h(data, provider: Tenants.provider_for("acme"))
+```
+
+It takes what `Agent.new(provider:)` takes. A lambda receives the `context:` you pass to `from_h`.
+
 ## What the hash carries
 
 ```ruby
@@ -114,12 +124,13 @@ A finite integer round-trips as-is; a hash missing the key falls back to the def
 
 ## Secrets
 
-`model_options` **rides on the wire as plain data** — it is part of the hash and _will_ transfer. Keep sensitive values out of it; credentials live in global provider configuration and never serialize.
+`model_options` **rides on the wire as plain data** — it is part of the hash and _will_ transfer. Keep sensitive values out of it; credentials live in the provider or its global configuration, and never serialize.
 
-The hash describes the agent, not how to authenticate as one. The destination process configures the provider itself — `config.<provider>.client`, or the credentials riffer builds a default client from. Clients resolve lazily on the first LLM call, so `from_h` succeeds in a process with no provider configuration; the `generate` is what fails. See [Configuration](CONFIGURATION.md).
+The hash describes the agent, not how to authenticate as one. The destination process configures the provider itself — a [`provider:`](#provider) passed to `from_h`, `config.<provider>.client`, or the credentials riffer builds a default client from. Clients resolve lazily on the first LLM call, so `from_h` succeeds in a process with no provider configuration; the `generate` is what fails. See [Configuration](CONFIGURATION.md).
 
 ## What does **not** transfer
 
+- **The provider** — pass it to `from_h` again (see [Provider](#provider)).
 - **Guardrails and skills** are **not supported yet** — neither is serialized, so a rebuilt agent enforces no guardrails and has no skills catalog. (As a stopgap, a skills-enabled agent's `skill_activate` tool still crosses as an ordinary tool descriptor.) Both are expected to be revisited.
 
 ## Next Steps

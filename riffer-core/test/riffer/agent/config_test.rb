@@ -14,6 +14,10 @@ describe Riffer::Agent::Config do
       expect(config.model).must_be_nil
     end
 
+    it "starts with provider nil" do
+      expect(config.provider).must_be_nil
+    end
+
     it "starts with instructions nil" do
       expect(config.instructions).must_be_nil
     end
@@ -216,6 +220,37 @@ describe Riffer::Agent::Config do
       config = Riffer::Agent::Config.new
       error = expect { config.model = "   " }.must_raise(Riffer::ArgumentError)
       expect(error.message).must_match(/model cannot be empty/)
+    end
+  end
+
+  describe "#provider=" do
+    let(:config) { Riffer::Agent::Config.new }
+
+    it "accepts a provider instance" do
+      provider = Riffer::Providers::Mock.new
+      config.provider = provider
+
+      expect(config.provider).must_be_same_as provider
+    end
+
+    it "accepts a Proc" do
+      proc_value = -> { Riffer::Providers::Mock.new }
+      config.provider = proc_value
+
+      expect(config.provider).must_be_same_as proc_value
+    end
+
+    it "accepts nil" do
+      config.provider = Riffer::Providers::Mock.new
+      config.provider = nil
+
+      expect(config.provider).must_be_nil
+    end
+
+    it "raises on a provider class" do
+      error = expect { config.provider = Riffer::Providers::Mock }.must_raise(Riffer::ArgumentError)
+
+      expect(error.message).must_equal "provider must be a Riffer::Providers::Base instance or a Proc"
     end
   end
 

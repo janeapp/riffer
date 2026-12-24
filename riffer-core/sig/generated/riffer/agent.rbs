@@ -22,6 +22,10 @@ class Riffer::Agent
   # @rbs return: (String | Proc)?
   def self.model: (?(String | Proc)? value) -> (String | Proc)?
 
+  # @rbs value: (Riffer::Providers::Base | Proc)?
+  # @rbs return: (Riffer::Providers::Base | Proc)?
+  def self.provider: (?(Riffer::Providers::Base | Proc)? value) -> (Riffer::Providers::Base | Proc)?
+
   # @rbs value: (String | Proc)?
   # @rbs return: (String | Proc)?
   def self.instructions: (?(String | Proc)? value) -> (String | Proc)?
@@ -80,16 +84,18 @@ class Riffer::Agent
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def self.from_h: (Hash[Symbol, untyped] hash, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  def self.from_h: (Hash[Symbol, untyped] hash, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, ?provider: (Riffer::Providers::Base | Proc)?) -> Riffer::Agent
 
   # @rbs json: String
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs session: Riffer::Agent::Session?
   # @rbs tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool)
   # @rbs tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: Riffer::Agent
-  def self.from_json: (String json, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?) -> Riffer::Agent
+  def self.from_json: (String json, ?context: Hash[Symbol, untyped]?, ?session: Riffer::Agent::Session?, ?tool_resolver: ^(Hash[Symbol, untyped]) -> singleton(Riffer::Tool), ?tool_runtime: (singleton(Riffer::Tools::Runtime) | Riffer::Tools::Runtime | Proc)?, ?provider: (Riffer::Providers::Base | Proc)?) -> Riffer::Agent
 
   # @rbs phase: Symbol
   # @rbs with: singleton(Riffer::Guardrail)
@@ -127,8 +133,9 @@ class Riffer::Agent
   # @rbs session: Riffer::Agent::Session?
   # @rbs context: Hash[Symbol, untyped]?
   # @rbs config: Riffer::Agent::Config?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: void
-  def initialize: (?session: Riffer::Agent::Session?, ?context: Hash[Symbol, untyped]?, ?config: Riffer::Agent::Config?) -> void
+  def initialize: (?session: Riffer::Agent::Session?, ?context: Hash[Symbol, untyped]?, ?config: Riffer::Agent::Config?, ?provider: (Riffer::Providers::Base | Proc)?) -> void
 
   # @rbs return: String
   def identifier: () -> String
@@ -172,6 +179,9 @@ class Riffer::Agent
 
   # @rbs return: [String, String]
   def resolve_provider_and_model: () -> [ String, String ]
+
+  # @rbs return: Riffer::Providers::Base
+  def resolve_provider: () -> Riffer::Providers::Base
 
   # @rbs return: Riffer::Providers::Base
   def build_provider: () -> Riffer::Providers::Base

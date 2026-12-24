@@ -12,6 +12,7 @@ class Riffer::Agent::Config
 
   attr_reader :identifier #: String? # @dynamic identifier
   attr_reader :model #: (String | Proc)? # @dynamic model
+  attr_reader :provider #: (Riffer::Providers::Base | Proc)? # @dynamic provider
   attr_reader :instructions #: (String | Proc)? # @dynamic instructions
   attr_accessor :model_options #: Hash[Symbol, untyped] # @dynamic model_options, model_options=
   attr_reader :structured_output #: Riffer::Params? # @dynamic structured_output
@@ -26,6 +27,7 @@ class Riffer::Agent::Config
 
   # @rbs identifier: String?
   # @rbs model: (String | Proc)?
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs instructions: (String | Proc)?
   # @rbs model_options: Hash[Symbol, untyped]
   # @rbs structured_output: Riffer::Params?
@@ -42,6 +44,7 @@ class Riffer::Agent::Config
   def initialize(
     identifier: nil,
     model: nil,
+    provider: nil,
     instructions: nil,
     model_options: {},
     structured_output: nil,
@@ -63,6 +66,7 @@ class Riffer::Agent::Config
     @guardrails = guardrails
     self.identifier = identifier
     self.model = model
+    self.provider = provider
     self.instructions = instructions
     self.structured_output = structured_output
     self.structured_output_strategy = structured_output_strategy
@@ -145,6 +149,16 @@ class Riffer::Agent::Config
   def model=(value)
     validate_string_or_proc!(value, "model")
     @model = value
+  end
+
+  # @rbs value: (Riffer::Providers::Base | Proc)?
+  # @rbs return: (Riffer::Providers::Base | Proc)?
+  def provider=(value)
+    unless value.nil? || value.is_a?(Riffer::Providers::Base) || value.is_a?(Proc)
+      raise Riffer::ArgumentError, "provider must be a Riffer::Providers::Base instance or a Proc"
+    end
+
+    @provider = value
   end
 
   # @rbs value: (String | Proc)?

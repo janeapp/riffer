@@ -4,14 +4,28 @@ The Mock provider is a mock provider for testing agents without making real API 
 
 ## Usage
 
-No additional gems required. Use the `mock` provider identifier:
+No additional gems required. Pass an instance as the agent's [`provider`](../AGENTS.md#provider), so the agent keeps the model it uses in production:
+
+```ruby
+class SupportAgent < Riffer::Agent
+  model 'openai/gpt-5-mini'
+  instructions 'You are helpful.'
+  uses_tools [MyTool]
+end
+
+provider = Riffer::Providers::Mock.new
+agent = SupportAgent.new(provider: provider)
+```
+
+Or use the `mock` provider identifier, for an agent that only exists in tests:
 
 ```ruby
 class TestableAgent < Riffer::Agent
   model 'mock/any'  # The model name doesn't matter for mock provider
-  instructions 'You are helpful.'
-  uses_tools [MyTool]
 end
+
+agent = TestableAgent.new
+provider = agent.provider
 ```
 
 ## Stubbing Responses
@@ -19,9 +33,8 @@ end
 Use `stub_response` to queue responses:
 
 ```ruby
-# Get the provider instance from the agent
-agent = TestableAgent.new
-provider = agent.provider
+provider = Riffer::Providers::Mock.new
+agent = SupportAgent.new(provider: provider)
 
 # Stub a simple text response
 provider.stub_response("Hello, I'm here to help!")
@@ -128,8 +141,8 @@ require 'minitest/autorun'
 
 class MyAgentTest < Minitest::Test
   def setup
-    @agent = TestableAgent.new
-    @provider = @agent.provider
+    @provider = Riffer::Providers::Mock.new
+    @agent = SupportAgent.new(provider: @provider)
   end
 
   def test_generates_response
@@ -158,7 +171,7 @@ class MyAgentTest < Minitest::Test
     ])
     @provider.stub_response("Done.")
 
-    agent = TestableAgent.new(context: {user_id: 123})
+    agent = SupportAgent.new(context: {user_id: 123}, provider: @provider)
     agent.generate("Do something")
 
     # Tool receives the context

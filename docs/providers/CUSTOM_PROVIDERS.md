@@ -129,7 +129,7 @@ Read what a hook needs from the request, not from instance variables you set in 
 
 ## Client resolution
 
-An agent builds its provider with `provider_class.new`, so every argument your `initialize` takes needs a default. `Riffer::Providers::Base` accepts `client:` and `catalog:` (see [Provider constructor arguments](../CONFIGURATION.md#provider-constructor-arguments)) and provides a private `client` method for your `execute_generate`/`execute_stream` to call. It resolves, in order:
+An agent that gets its provider from its model prefix builds it with `provider_class.new`, so every argument your `initialize` takes needs a default. An agent can also be given an instance you built, with [`provider`](../AGENTS.md#provider). `Riffer::Providers::Base` accepts `client:` and `catalog:` (see [Provider constructor arguments](../CONFIGURATION.md#provider-constructor-arguments)) and provides a private `client` method for your `execute_generate`/`execute_stream` to call. It resolves, in order:
 
 1. **The `client:` argument** — a client instance, or a no-argument `Proc` resolved on **every** call.
 2. **A memoized client** from `build_client` — implement this hook to build your SDK client from your own configuration or environment.
@@ -167,7 +167,7 @@ end
 
 ## Registering Your Provider
 
-Register your provider under an identifier.
+Register your provider under an identifier to select it by model prefix. An agent that sets its [`provider`](../AGENTS.md#provider) only needs this for the provider's [catalog](../CATALOG.md#lookup) entries, such as its pricing.
 
 ```ruby
 Riffer::Providers::Repository.register(:my_provider) { Riffer::Providers::MyProvider }
