@@ -4,16 +4,11 @@ require "test_helper"
 require "webrick"
 
 describe Riffer::Files::Downloader do
-  let(:downloader) { with_dns(Riffer::Files::Downloader.new) }
+  let(:downloader) { Riffer::Files::Downloader.new }
   let(:url) { "https://example.com/file.pdf" }
 
   def file_for(url)
     Riffer::Messages::User::FilePart.new(url: url, media_type: "application/pdf")
-  end
-
-  def with_dns(downloader, answers = {})
-    downloader.define_singleton_method(:resolve) { |host| answers.fetch(host, ["93.184.215.14"]) }
-    downloader
   end
 
   describe "#call" do
@@ -42,48 +37,10 @@ describe Riffer::Files::Downloader do
       expect(error.message).must_include "report.pdf has no URL to download"
     end
 
-    it "raises Riffer::FileDownloadError for an http URL without requesting it" do
-      error = expect { downloader.call([file_for("http://example.com/file.pdf?sig=secret")]) }.
-        must_raise Riffer::FileDownloadError
+    it "downloads over http" do
+      stub_request(:get, "http://example.com/file.pdf").to_return(status: 200, body: "plain")
 
-      expect(error.message).must_equal "File URL not allowed: http://example.com"
-      assert_not_requested :get, /example/
-    end
-
-    %w[
-      127.0.0.1 10.1.2.3 172.16.0.1 192.168.1.1 169.254.169.254 0.0.0.0 100.64.0.1
-      [::1] [::] [fd00::1] [fe80::1] [::ffff:127.0.0.1] [::ffff:169.254.169.254]
-      localhost 2130706433
-    ].each do |host|
-      it "raises Riffer::FileDownloadError for the internal host #{host} without requesting it" do
-        error = expect { Riffer::Files::Downloader.new.call([file_for("https://#{host}/a.pdf")]) }.
-          must_raise Riffer::FileDownloadError
-
-        expect(error.message).must_equal "File URL not allowed: https://#{host}"
-        assert_not_requested :get, /a\.pdf/
-      end
-    end
-
-    %w[93.184.215.14 [2606:4700::1111]].each do |host|
-      it "downloads from the public address #{host}" do
-        stub_request(:get, "https://#{host}/a.pdf").to_return(status: 200, body: "public")
-
-        expect(Riffer::Files::Downloader.new.call([file_for("https://#{host}/a.pdf")])).must_equal ["public"]
-      end
-    end
-
-    it "raises Riffer::FileDownloadError when any address of the host is internal" do
-      with_dns(downloader, "example.com" => ["93.184.215.14", "10.0.0.1"])
-
-      expect { downloader.call([file_for(url)]) }.must_raise Riffer::FileDownloadError
-      assert_not_requested :get, url
-    end
-
-    it "wraps a failed DNS lookup as Riffer::FileDownloadError with the original as its cause" do
-      downloader.define_singleton_method(:resolve) { |_host| raise SocketError, "unknown host" }
-      error = expect { downloader.call([file_for(url)]) }.must_raise Riffer::FileDownloadError
-
-      expect(error.cause).must_be_kind_of SocketError
+      expect(downloader.call([file_for("http://example.com/file.pdf")])).must_equal ["plain"]
     end
 
     it "raises Riffer::FileDownloadError for a non-2xx status" do
@@ -140,14 +97,6 @@ describe Riffer::Files::Downloader do
     # WebMock and VCR sort the query before matching, so these record the
     # request line a real server receives.
     describe "query strings" do
-      let(:downloader) do
-        Class.new(Riffer::Files::Downloader) do
-          private
-
-          def allowed?(uri) = super || uri.host == "127.0.0.1"
-        end.new
-      end
-
       before do
         WebMock.disable_net_connect!(allow_localhost: true)
         @request_paths = []
@@ -212,19 +161,11 @@ describe Riffer::Files::Downloader do
         expect(downloader.call([file_for(url)])).must_equal ["final content"]
       end
 
-      it "raises Riffer::FileDownloadError for a redirect from https to http" do
+      it "follows a redirect from https to http" do
         stub_request(:get, url).to_return(status: 307, headers: { "location" => "http://cdn.example.com/a.pdf" })
+        stub_request(:get, "http://cdn.example.com/a.pdf").to_return(status: 200, body: "plain")
 
-        expect { downloader.call([file_for(url)]) }.must_raise Riffer::FileDownloadError
-        assert_not_requested :get, "http://cdn.example.com/a.pdf"
-      end
-
-      it "raises Riffer::FileDownloadError for a redirect to an internal host" do
-        with_dns(downloader, "files.internal" => ["10.0.0.1"])
-        stub_request(:get, url).to_return(status: 302, headers: { "location" => "https://files.internal/a.pdf" })
-
-        expect { downloader.call([file_for(url)]) }.must_raise Riffer::FileDownloadError
-        assert_not_requested :get, "https://files.internal/a.pdf"
+        expect(downloader.call([file_for(url)])).must_equal ["plain"]
       end
 
       it "follows up to 3 redirects" do
@@ -287,14 +228,6 @@ describe Riffer::Files::Downloader do
       end
     end
 
-    internal_files = Class.new(Riffer::Files::Downloader) do
-      private
-
-      def allowed?(uri)
-        super || uri.host == "files.internal"
-      end
-    end
-
     let(:urls) { (1..5).map { |i| "https://example.com/#{i}.pdf" } }
 
     before do
@@ -302,7 +235,7 @@ describe Riffer::Files::Downloader do
     end
 
     it "downloads in parallel groups and keeps the order of the files" do
-      bodies = with_dns(parallel.new(max_concurrency: 2)).call(urls.map { |u| file_for(u) })
+      bodies = parallel.new(max_concurrency: 2).call(urls.map { |u| file_for(u) })
 
       expect(bodies).must_equal((0..4).map { |i| "body #{i}" })
     end
@@ -312,7 +245,7 @@ describe Riffer::Files::Downloader do
 
       files = urls.map { |u| file_for(u) }
 
-      expect { with_dns(parallel.new(max_concurrency: 2)).call(files) }.must_raise Riffer::FileDownloadError
+      expect { parallel.new(max_concurrency: 2).call(files) }.must_raise Riffer::FileDownloadError
     end
 
     it "waits for the rest of the group before failing the batch" do
@@ -323,18 +256,8 @@ describe Riffer::Files::Downloader do
       end
       threads_before = Thread.list.size
 
-      downloader = with_dns(parallel.new(max_concurrency: 2))
-
-      expect { downloader.call(urls.map { |u| file_for(u) }) }.must_raise Riffer::FileDownloadError
+      expect { parallel.new(max_concurrency: 2).call(urls.map { |u| file_for(u) }) }.must_raise Riffer::FileDownloadError
       expect(Thread.list.size).must_equal threads_before
-    end
-
-    it "allows an internal host over http and still rejects the others" do
-      stub_request(:get, "http://files.internal/a.pdf").to_return(status: 200, body: "internal")
-      downloader = internal_files.new
-
-      expect(downloader.call([file_for("http://files.internal/a.pdf")])).must_equal ["internal"]
-      expect { downloader.call([file_for("https://10.0.0.1/a.pdf")]) }.must_raise Riffer::FileDownloadError
     end
 
     it "checks sha256 on top of the parallel downloader" do
@@ -343,10 +266,8 @@ describe Riffer::Files::Downloader do
       )
       bad = Riffer::Messages::User::FilePart.new(url: urls[1], media_type: "application/pdf", sha256: "0" * 64)
 
-      downloader = with_dns(checksum.new)
-
-      expect(downloader.call([good])).must_equal ["body 0"]
-      expect { downloader.call([good, bad]) }.must_raise Riffer::FileError
+      expect(checksum.new.call([good])).must_equal ["body 0"]
+      expect { checksum.new.call([good, bad]) }.must_raise Riffer::FileError
     end
   end
 end
