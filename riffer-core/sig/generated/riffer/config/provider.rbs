@@ -1,6 +1,6 @@
-# Generated from lib/riffer/config/anthropic.rb with RBS::Inline
+# Generated from lib/riffer/config/provider.rb with RBS::Inline
 
-class Riffer::Config::Anthropic
+class Riffer::Config::Provider
   attr_reader api_key: String?
 
   attr_reader base_url: String?

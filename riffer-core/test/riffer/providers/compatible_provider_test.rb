@@ -87,7 +87,7 @@ describe "compatible providers" do
 
   before do
     examples.each do |key, provider_class|
-      section = Riffer::Config::CompatibleProvider.new
+      section = Riffer::Config::Provider.new
       Riffer.config.define_singleton_method(key) { section }
       Riffer::Providers::Repository.register(key) { provider_class }
     end

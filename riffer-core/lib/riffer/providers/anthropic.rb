@@ -21,7 +21,7 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
     resolved
   end
 
-  # @rbs return: Riffer::Config::Anthropic
+  # @rbs return: Riffer::Config::Provider
   def config_section
     Riffer.config.anthropic
   end

@@ -7,11 +7,11 @@ class Riffer::Config
 
   attr_reader amazon_bedrock: Riffer::Config::AmazonBedrock
 
-  attr_reader anthropic: Riffer::Config::Anthropic
+  attr_reader anthropic: Riffer::Config::Provider
 
   attr_reader azure: Riffer::Config::Azure
 
-  attr_reader gemini: Riffer::Config::Gemini
+  attr_reader gemini: Riffer::Config::Provider
 
   attr_reader google_cloud: Riffer::Config::GoogleCloud
 

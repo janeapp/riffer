@@ -9,8 +9,8 @@ class Riffer::Providers::Anthropic < Riffer::Providers::AnthropicCompatible::Mes
   # @rbs return: untyped
   def client: () -> untyped
 
-  # @rbs return: Riffer::Config::Anthropic
-  def config_section: () -> Riffer::Config::Anthropic
+  # @rbs return: Riffer::Config::Provider
+  def config_section: () -> Riffer::Config::Provider
 
   # @rbs return: Riffer::Providers::Anthropic::Client
   def build_client: () -> Riffer::Providers::Anthropic::Client

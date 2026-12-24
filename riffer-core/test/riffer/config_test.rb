@@ -16,9 +16,9 @@ describe Riffer::Config do
 
       expect(classes).must_equal [
         Riffer::Config::AmazonBedrock,
-        Riffer::Config::Anthropic,
+        Riffer::Config::Provider,
         Riffer::Config::Azure,
-        Riffer::Config::Gemini,
+        Riffer::Config::Provider,
         Riffer::Config::GoogleCloud,
         Riffer::Config::OpenAI,
         Riffer::Config::OpenRouter,

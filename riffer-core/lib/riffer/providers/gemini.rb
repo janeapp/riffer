@@ -51,7 +51,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   private
 
-  # @rbs return: Riffer::Config::Gemini
+  # @rbs return: Riffer::Config::Provider
   def config_section
     Riffer.config.gemini
   end
