@@ -21,6 +21,13 @@ describe Riffer::Agent::Session do
     it "accepts a seeded messages array" do
       expect(Riffer::Agent::Session.new(messages: [user]).messages).must_equal [user]
     end
+
+    it "leaves the caller's array unchanged" do
+      history = [user]
+      Riffer::Agent::Session.new(messages: history).add(plain_assistant)
+
+      expect(history).must_equal [user]
+    end
   end
 
   describe "#on_message" do
@@ -147,6 +154,13 @@ describe Riffer::Agent::Session do
       s.set([plain_assistant])
 
       expect(s.messages).must_equal [plain_assistant]
+    end
+
+    it "leaves the caller's array unchanged" do
+      history = [user]
+      Riffer::Agent::Session.new.set(history).add(plain_assistant)
+
+      expect(history).must_equal [user]
     end
 
     it "returns self for chaining" do

@@ -11,7 +11,7 @@ class Riffer::Agent::Session
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: void
   def initialize(messages: [])
-    @messages = messages
+    @messages = messages.dup
     @callbacks = [] #: Array[^(Riffer::Messages::Base) -> void]
   end
 
@@ -37,7 +37,7 @@ class Riffer::Agent::Session
   # @rbs messages: Array[Riffer::Messages::Base]
   # @rbs return: self
   def set(messages)
-    @messages = messages
+    @messages = messages.dup
     self
   end
 
