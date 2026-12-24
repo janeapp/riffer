@@ -362,7 +362,7 @@ The agent loop puts this value on the accumulated assistant message's `provider_
 
 If a provider's stream ends before its terminal event, the enumerator raises `Riffer::IncompleteStreamError` (a `Riffer::Error` subclass) instead of finishing normally, so a truncated or empty response is never returned as a complete message. Events already yielded before the raise were delivered as usual, but nothing from the failed step is added to the session: there is no partial assistant message to resume from, and messages from earlier completed steps (tool calls and their results) are untouched.
 
-Supported on Amazon Bedrock, Anthropic, and OpenAI / Azure.
+Every built-in provider that calls a model API does this.
 
 The user prompt is added to the session before the run starts and stays there after the failure, so retry with `agent.stream` and no prompt. Passing the prompt again would add a second user turn.
 

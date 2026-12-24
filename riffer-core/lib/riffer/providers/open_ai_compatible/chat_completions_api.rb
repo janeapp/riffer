@@ -170,6 +170,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
       finish_reason: nil,
       native_finish_reason: nil,
       model: nil,
+      done: false,
     } #: Hash[Symbol, untyped]
     decoder = Riffer::Wire::SSE.new
 
@@ -177,7 +178,10 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     client.post_stream(path, request_body(stream_params, stream: true)) do |chunk|
       decoder.feed(chunk) do |data, _event|
         # Chat Completions ends the stream with a non-JSON [DONE] sentinel.
-        next if data.start_with?("[DONE]")
+        if data.start_with?("[DONE]")
+          state[:done] = true
+          next
+        end
 
         handle_stream_chunk(
           JSON.parse(data, symbolize_names: true),
@@ -186,6 +190,11 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
           request: request,
         )
       end
+    end
+
+    # Some vendors omit one of the two, so either marks a complete stream.
+    unless state[:done] || state[:finish_reason]
+      raise Riffer::IncompleteStreamError, "Chat Completions stream ended without a finish_reason or [DONE]"
     end
 
     # Chat Completions has no per-tool terminal event, so flush any leftover
@@ -221,7 +230,7 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
     end
 
     finish_reason = choice && choice[:finish_reason]
-    state[:finish_reason] = finish_reason if finish_reason
+    state[:finish_reason] = finish_reason unless finish_reason.nil? || finish_reason.empty?
     state[:native_finish_reason] = (choice && native_finish_reason(choice)) || state[:native_finish_reason]
 
     emit_tool_call_done_events(state: state, yielder: yielder) if finish_reason == "tool_calls"

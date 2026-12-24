@@ -298,6 +298,8 @@ Riffer::Providers::Repository.register(:acme) { AcmeChat }
 | `reasoning_replay_params(reasoning)`             | `{}`                                            | add a replayed assistant message's reasoning in the vendor's fields              |
 | `native_finish_reason(choice)`                   | `nil`                                           | return the upstream finish reason a vendor reports beside the normalized one     |
 
+A stream that ends with neither a `finish_reason` nor the `[DONE]` sentinel raises [`Riffer::IncompleteStreamError`](../STREAM_EVENTS.md#incomplete-streams).
+
 The spec has no reasoning field, so the base captures and replays none; vendors return it in fields of their own. The hooks receive the parsed JSON, Hashes with Symbol keys, so a vendor's own fields are there to read:
 
 ```ruby

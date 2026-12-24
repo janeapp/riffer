@@ -221,6 +221,16 @@ describe Riffer::Providers::GoogleCloud do
     end
   end
 
+  it "raises IncompleteStreamError when the stream ends without a finishReason" do
+    chunk = { candidates: [{ content: { parts: [{ text: "Hel" }] } }] }
+    client = Object.new
+    client.define_singleton_method(:post_stream) { |_path, _body, &block| block.call("data: #{chunk.to_json}\n\n") }
+    Riffer.config.google_cloud.client = client
+
+    expect { provider.stream_text(prompt: "Hi", model: "gemini-3.5-flash-lite").to_a }.
+      must_raise Riffer::IncompleteStreamError
+  end
+
   describe "structured output" do
     it "sends the JSON schema as a responseFormat list" do
       params = Riffer::Params.new
