@@ -3,6 +3,9 @@
 class Riffer::Files::Downloader
   MAX_REDIRECTS: Integer
 
+  # The internal ranges that IPAddr's own predicates don't cover.
+  OTHER_INTERNAL_RANGES: Array[IPAddr]
+
   # Faraday rebuilds every query string from a params hash, which reorders and
   # re-escapes it. This encoder passes the query through untouched, so each
   # request goes to exactly the URL it was given.
@@ -29,4 +32,23 @@ class Riffer::Files::Downloader
   # @rbs url: String
   # @rbs return: Faraday::Response
   def get: (String url) -> Faraday::Response
+
+  # @rbs uri: URI::HTTP
+  # @rbs return: boolish
+  def allowed?: (URI::HTTP uri) -> boolish
+
+  # The request looks the host up again, so a DNS server that changes its
+  # answer in between gets past this check.
+  #
+  # @rbs host: String
+  # @rbs return: bool
+  def public_host?: (String host) -> bool
+
+  # @rbs host: String
+  # @rbs return: Array[String]
+  def resolve: (String host) -> Array[String]
+
+  # @rbs address: IPAddr
+  # @rbs return: bool
+  def internal?: (IPAddr address) -> bool
 end

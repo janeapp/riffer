@@ -2,6 +2,29 @@
 
 Each breaking release has an upgrade guide below. See the [stability policy](https://riffer.ai/guides/stability/) for when breaking changes can happen. To try a breaking release's new behaviour early, turn on its [future flag](https://riffer.ai/guides/configuration/#future-flags).
 
+## 0.72.0
+
+### The default downloader rejects http and internal URLs
+
+`Riffer::Files::Downloader` now only fetches https URLs on public hosts, redirects included. Anything else raises `Riffer::FileDownloadError`. This only affects you if `config.files.allow_downloads` is on and you use the default downloader or a subclass of it.
+
+- **You download over http or from internal hosts:** allow those hosts in a subclass, and set it as `config.files.downloader`:
+
+  ```ruby
+  class InternalFilesDownloader < Riffer::Files::Downloader
+    private
+
+    def allowed?(uri)
+      super || uri.host == "files.internal"
+    end
+  end
+  ```
+
+- **Your servers can't look up public hosts themselves**, for example because a proxy does it: the lookup fails and so does the download. Override `allowed?` without calling `super`.
+- **Your tests stub the HTTP request:** the downloader now looks the host up first, so set a fake `config.files.downloader` in those tests, or stub the lookup too.
+
+See [Allowing http or internal hosts](https://riffer.ai/guides/configuration/#allowing-http-or-internal-hosts).
+
 ## 0.71.0
 
 ### Deprecated provider APIs are removed

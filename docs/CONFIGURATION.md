@@ -261,23 +261,39 @@ A file that riffer can't send raises a `Riffer::FileError` subclass: `Riffer::Fi
 
 #### The default downloader
 
-`Riffer::Files::Downloader` fetches each file over http or https with Faraday's default adapter (`net_http` unless your app changes it), one file at a time, on a new connection each time. It:
+`Riffer::Files::Downloader` fetches each file with Faraday's default adapter (`net_http` unless your app changes it), one file at a time, on a new connection each time. It:
 
-- follows up to 3 redirects, resolving a relative `Location` against the URL that sent it, between http and https too;
-- raises `Riffer::FileDownloadError` for any other scheme, a non-2xx response, too many redirects, or a Faraday error, with the original exception as `cause`;
+- only fetches https URLs on public hosts, and checks each redirect the same way. See [Allowing http or internal hosts](#allowing-http-or-internal-hosts);
+- follows up to 3 redirects, resolving a relative `Location` against the URL that sent it;
+- raises `Riffer::FileDownloadError` for a URL it doesn't allow, a host it can't look up, a non-2xx response, too many redirects, or a Faraday error, with the original exception, if any, as `cause`;
 - raises `Riffer::FileDataMissingError` for a file loaded without its content, which has no URL.
+
+#### Allowing http or internal hosts
+
+The default downloader looks up each https host and rejects it if any of its addresses is private, loopback, link-local (which includes cloud metadata endpoints such as `169.254.169.254`), unspecified or shared (`100.64.0.0/10`). To allow more, override the private `allowed?(uri)` method in a subclass. It gets the `URI` of the file and of every redirect:
+
+```ruby
+class InternalFilesDownloader < Riffer::Files::Downloader
+  private
+
+  def allowed?(uri)
+    super || uri.host == "files.internal"
+  end
+end
+
+Riffer.configure { |config| config.files.downloader = InternalFilesDownloader.new }
+```
+
+This allows `files.internal` over both http and https. Allow the hosts you need instead of returning `true`: file URLs often come from your users, and your server is what requests them.
 
 #### What the default downloader leaves out
 
-File URLs often come from your users, and your server is what requests them. The default downloader doesn't protect against a hostile or broken URL, and riffer leaves these checks to your app:
+Riffer leaves these to your app. Cover them in a [custom downloader](#custom-downloaders):
 
-- **Private addresses.** It fetches any address your server can reach, including `localhost`, internal hosts and cloud metadata endpoints such as `169.254.169.254`, whether the URL points there or a redirect does.
-- **Plain http.** It accepts http URLs, and redirects from https to http.
 - **Size.** It has no size cap, and reads the whole body into memory.
 - **Time.** It sets no timeouts, so Net::HTTP's defaults apply: 60 seconds each to open, read and write. They apply to each read, not to the whole download, so a slow server can keep one going for much longer.
+- **DNS rebinding.** It looks the host up once to check it and again to connect, so a hostile DNS server can answer with a public address first and an internal one second. To close this, connect to the address you checked, or block internal addresses in your network.
 - **Checksums.** It never checks [`sha256`](#sha256).
-
-Put these checks in a custom downloader. A `:before` guardrail sees only the file's own URL, not its redirects or the address the download connects to. Check the resolved address on every request, redirects included, and connect to the address you checked, because a second DNS lookup can return a different one.
 
 #### Custom downloaders
 
