@@ -9,11 +9,14 @@ class Riffer::Evals::Judge
 
   attr_reader structured_output_strategy: Symbol
 
+  attr_reader provider: (Riffer::Providers::Base | Proc)?
+
   # @rbs model: String
   # @rbs identifier: String
   # @rbs structured_output_strategy: Symbol
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: void
-  def initialize: (model: String, ?identifier: String, ?structured_output_strategy: Symbol) -> void
+  def initialize: (model: String, ?identifier: String, ?structured_output_strategy: Symbol, ?provider: (Riffer::Providers::Base | Proc)?) -> void
 
   # @rbs instructions: String
   # @rbs input: String

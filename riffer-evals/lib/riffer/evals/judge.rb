@@ -11,15 +11,23 @@ class Riffer::Evals::Judge
   attr_reader :model #: String # @dynamic model
   attr_reader :identifier #: String # @dynamic identifier
   attr_reader :structured_output_strategy #: Symbol # @dynamic structured_output_strategy
+  attr_reader :provider #: (Riffer::Providers::Base | Proc)? # @dynamic provider
 
   # @rbs model: String
   # @rbs identifier: String
   # @rbs structured_output_strategy: Symbol
+  # @rbs provider: (Riffer::Providers::Base | Proc)?
   # @rbs return: void
-  def initialize(model:, identifier: Riffer::Evals::Evaluator::DEFAULT_IDENTIFIER, structured_output_strategy: :native)
+  def initialize(
+    model:,
+    identifier: Riffer::Evals::Evaluator::DEFAULT_IDENTIFIER,
+    structured_output_strategy: :native,
+    provider: nil
+  )
     @model = model
     @identifier = identifier
     @structured_output_strategy = structured_output_strategy
+    @provider = provider
   end
 
   # @rbs instructions: String
@@ -31,6 +39,7 @@ class Riffer::Evals::Judge
     config = Riffer::Agent::Config.new(
       identifier: identifier,
       model: model,
+      provider: provider,
       instructions: build_system_message(instructions),
       structured_output: EVALUATION,
       structured_output_strategy: structured_output_strategy,
