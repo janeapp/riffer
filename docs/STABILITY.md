@@ -33,7 +33,7 @@ See [Serialization → Versioning](SERIALIZATION.md#versioning) for how agent da
 
 ## Provider tiers
 
-Every [provider](providers/PROVIDERS.md#provider-tiers) belongs to one of three tiers, which set what we promise for it.
+Every [provider](providers/PROVIDERS.md#provider-tiers) except Mock, which is only for tests, belongs to one of three tiers. Its tier sets what we promise for it.
 
 ### Tier 1
 
