@@ -68,14 +68,16 @@ describe Riffer::Agent::StructuredOutput do
       example = so.prompt_instructions[/^Example of the shape \(placeholder values\):\n(.+)$/, 1]
 
       expect(JSON.parse(example)).must_equal(
-        "count" => "<integer>",
-        "score" => "<number>",
-        "active" => "<boolean>",
-        "level" => "1 | 2 | 3",
-        "tags" => ["<string>"],
-        "grid" => [["<integer>"]],
-        "anything" => [],
-        "metadata" => {},
+        {
+          "count" => "<integer>",
+          "score" => "<number>",
+          "active" => "<boolean>",
+          "level" => "1 | 2 | 3",
+          "tags" => ["<string>"],
+          "grid" => [["<integer>"]],
+          "anything" => [],
+          "metadata" => {},
+        },
       )
     end
 
@@ -89,7 +91,7 @@ describe Riffer::Agent::StructuredOutput do
 
       example = so.prompt_instructions[/^Example of the shape \(placeholder values\):\n(.+)$/, 1]
 
-      expect(JSON.parse(example)).must_equal("contact" => { "email" => "<string>" })
+      expect(JSON.parse(example)).must_equal({ "contact" => { "email" => "<string>" } })
     end
 
     it "shows every primitive variant of an AnyOf field in the example" do
@@ -102,7 +104,7 @@ describe Riffer::Agent::StructuredOutput do
 
       example = so.prompt_instructions[/^Example of the shape \(placeholder values\):\n(.+)$/, 1]
 
-      expect(JSON.parse(example)).must_equal("quantity" => "<integer> | some | many")
+      expect(JSON.parse(example)).must_equal({ "quantity" => "<integer> | some | many" })
     end
 
     it "shows the first variant of an array of AnyOf items in the example" do
@@ -115,7 +117,7 @@ describe Riffer::Agent::StructuredOutput do
 
       example = so.prompt_instructions[/^Example of the shape \(placeholder values\):\n(.+)$/, 1]
 
-      expect(JSON.parse(example)).must_equal("contacts" => [{ "email" => "<string>" }])
+      expect(JSON.parse(example)).must_equal({ "contacts" => [{ "email" => "<string>" }] })
     end
   end
 

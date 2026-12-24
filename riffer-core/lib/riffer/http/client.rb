@@ -42,7 +42,8 @@ class Riffer::HTTP::Client
   # @rbs return: Hash[Symbol, untyped]
   def post(path, body)
     response = request(path, body)
-    raise_api_error!(response.status, response.body) unless response.success?
+    status = response.status #: Integer
+    raise_api_error!(status, response.body) unless response.success?
     JSON.parse(response.body, symbolize_names: true)
   end
 
@@ -83,7 +84,8 @@ class Riffer::HTTP::Client
 
     response = request(path, body, on_data: on_data)
     unyielded = streamed ? held : response.body
-    raise_api_error!(response.status, unyielded) unless response.success?
+    status = response.status #: Integer
+    raise_api_error!(status, unyielded) unless response.success?
     yield(unyielded) unless unyielded.empty?
   end
 

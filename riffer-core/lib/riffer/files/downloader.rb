@@ -51,8 +51,9 @@ class Riffer::Files::Downloader
       return response.body.to_s if response.success?
 
       location = response.headers["location"]
-      unless location && response.status.between?(300, 399)
-        raise Riffer::FileDownloadError, "File download failed, status: #{response.status}"
+      status = response.status #: Integer
+      unless location && status.between?(300, 399)
+        raise Riffer::FileDownloadError, "File download failed, status: #{status}"
       end
       raise Riffer::FileDownloadError, "Too many redirects" if redirects == MAX_REDIRECTS
 

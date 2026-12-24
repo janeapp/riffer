@@ -1,19 +1,7 @@
-# Gaps in the collection's faraday 2.7 stubs. Loaded only for riffer's own
-# Steep run (consumers skip sig/_private).
+# A gap in faraday's own signatures. Loaded only for riffer's own Steep run
+# (consumers skip sig/_private).
 module Faraday
-  class Connection
-    def builder: () -> RackBuilder
-  end
-
-  class RackBuilder
-    def handlers: () -> Array[untyped]
-    def locked?: () -> bool
-  end
-
   class Request
-    # The reader that streaming needs to set on_data; only the writer is declared.
-    def options: () -> Faraday::RequestOptions
-
     class Json < Middleware
     end
   end

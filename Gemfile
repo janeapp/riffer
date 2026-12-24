@@ -21,12 +21,11 @@ gem "rubocop-performance", require: false
 gem "rubocop-rake", require: false
 gem "steep", "~> 2.1"
 gem "vcr", "~> 6.0"
-gem "webmock", "~> 3.34"
+gem "webmock", "~> 6.0"
 
 gem "kramdown"
 gem "kramdown-parser-gfm"
-# kramdown's rouge integration trips deprecation warnings on rouge 5.
-gem "rouge", "~> 4.6"
+gem "rouge", "~> 5.1"
 gem "webrick"
 
 # A Gemfile group (not a gemspec dev dep) so the no-OTEL CI lane can exclude it

@@ -710,7 +710,8 @@ describe Riffer::Providers::OpenRouter do
       end.must_raise Riffer::APIError
 
       expect(error.message).must_equal "OpenRouter API error (400): Provider returned error"
-      expect(JSON.parse(error.body, symbolize_names: true)[:error][:metadata]).must_equal(provider_name: "DeepInfra")
+      expect(JSON.parse(error.body,
+                        symbolize_names: true,)[:error][:metadata]).must_equal({ provider_name: "DeepInfra" })
     end
 
     it "raises an APIError for an error chunk sent mid-stream" do
@@ -1295,7 +1296,7 @@ describe Riffer::Providers::OpenRouter do
         stream_options: { include_obfuscation: false },
       ).to_a
 
-      expect(requests.first[:stream_options]).must_equal(include_obfuscation: false, include_usage: true)
+      expect(requests.first[:stream_options]).must_equal({ include_obfuscation: false, include_usage: true })
       expect(requests.first[:stream]).must_equal true
     end
   end
@@ -1366,12 +1367,14 @@ describe Riffer::Providers::OpenRouter do
       message = generate(provider, prompt: "What's on?")
 
       expect(requests.first[:tools].last).must_equal(
-        type: "function",
-        function: {
-          name: gateway_wire_name,
-          description: gateway_tool.description,
-          parameters: gateway_tool.parameters_schema(strict: true),
-          strict: true,
+        {
+          type: "function",
+          function: {
+            name: gateway_wire_name,
+            description: gateway_tool.description,
+            parameters: gateway_tool.parameters_schema(strict: true),
+            strict: true,
+          },
         },
       )
       expect(requests.first.key?(:deferred_tools)).must_equal false

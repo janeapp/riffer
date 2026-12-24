@@ -105,17 +105,17 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
   it "sends tags only as metadata" do
     params = request(tags: { "team" => "growth", "user_id" => "u_1" })
 
-    expect(params.except(:messages, :model)).must_equal(metadata: { "team" => "growth", "user_id" => "u_1" })
+    expect(params.except(:messages, :model)).must_equal({ metadata: { "team" => "growth", "user_id" => "u_1" } })
   end
 
   it "sends the reasoning option as the spec's reasoning_effort" do
-    expect(request(reasoning: "low").except(:messages, :model)).must_equal(reasoning_effort: "low")
+    expect(request(reasoning: "low").except(:messages, :model)).must_equal({ reasoning_effort: "low" })
   end
 
   it "keeps an explicit reasoning_effort over the reasoning option" do
     params = request(reasoning: "low", reasoning_effort: "high")
 
-    expect(params.except(:messages, :model)).must_equal(reasoning_effort: "high")
+    expect(params.except(:messages, :model)).must_equal({ reasoning_effort: "high" })
   end
 
   describe "plain-text reasoning" do
@@ -241,7 +241,7 @@ describe Riffer::Providers::OpenAICompatible::ChatCompletionsAPI do
     it "still sends the vendor's own field for the user_id tag" do
       unsupported_class.define_method(:user_id_params) { |user_id| { user: user_id } }
 
-      expect(request(tags: { "user_id" => "u_1" }).except(:messages, :model)).must_equal(user: "u_1")
+      expect(request(tags: { "user_id" => "u_1" }).except(:messages, :model)).must_equal({ user: "u_1" })
     end
 
     {

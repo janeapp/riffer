@@ -255,8 +255,10 @@ describe Riffer::Params::Param do
 
       expect(schema[:type]).must_equal "object"
       expect(schema[:properties]).must_equal(
-        "street" => { type: "string" },
-        "zip" => { type: "string" },
+        {
+          "street" => { type: "string" },
+          "zip" => { type: "string" },
+        },
       )
       expect(schema[:required]).must_equal ["street"]
       expect(schema[:additionalProperties]).must_equal false

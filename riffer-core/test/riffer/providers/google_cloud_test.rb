@@ -248,9 +248,11 @@ describe Riffer::Providers::GoogleCloud do
       )
 
       expect(result[:generationConfig]).must_equal(
-        responseFormat: [{
-          text: { mimeType: "APPLICATION_JSON", schema: structured_output.json_schema(strict: true) },
-        }],
+        {
+          responseFormat: [{
+            text: { mimeType: "APPLICATION_JSON", schema: structured_output.json_schema(strict: true) },
+          }],
+        },
       )
     end
   end

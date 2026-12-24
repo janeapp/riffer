@@ -132,7 +132,7 @@ describe Riffer::Tool do
       end
 
       it "renders the schema in non-strict mode" do
-        expect(tool_class.parameters_schema[:properties]["applies_when"]).must_equal(type: "object")
+        expect(tool_class.parameters_schema[:properties]["applies_when"]).must_equal({ type: "object" })
       end
     end
 
@@ -153,20 +153,22 @@ describe Riffer::Tool do
 
       it "renders each variant in strict mode" do
         expect(tool_class.parameters_schema(strict: true)[:properties]["lookup"]).must_equal(
-          anyOf: [
-            {
-              type: "object",
-              properties: { "email" => { type: "string" } },
-              required: ["email"],
-              additionalProperties: false,
-            },
-            {
-              type: "object",
-              properties: { "phone" => { type: "string" } },
-              required: ["phone"],
-              additionalProperties: false,
-            },
-          ],
+          {
+            anyOf: [
+              {
+                type: "object",
+                properties: { "email" => { type: "string" } },
+                required: ["email"],
+                additionalProperties: false,
+              },
+              {
+                type: "object",
+                properties: { "phone" => { type: "string" } },
+                required: ["phone"],
+                additionalProperties: false,
+              },
+            ],
+          },
         )
       end
     end
@@ -188,7 +190,7 @@ describe Riffer::Tool do
 
       it "renders each variant and a null branch in strict mode" do
         expect(tool_class.parameters_schema(strict: true)[:properties]["quantity"]).must_equal(
-          anyOf: [{ type: "integer" }, { type: "string" }, { type: "null" }],
+          { anyOf: [{ type: "integer" }, { type: "string" }, { type: "null" }] },
         )
       end
     end
@@ -207,7 +209,7 @@ describe Riffer::Tool do
 
       it "renders the enum on the items in strict mode" do
         expect(tool_class.parameters_schema(strict: true)[:properties]["tags"]).must_equal(
-          type: "array", items: { type: "string", enum: %w[urgent billing] },
+          { type: "array", items: { type: "string", enum: %w[urgent billing] } },
         )
       end
     end
@@ -226,7 +228,7 @@ describe Riffer::Tool do
 
       it "renders the format next to the nullable type in strict mode" do
         expect(tool_class.parameters_schema(strict: true)[:properties]["on"]).must_equal(
-          type: %w[string null], format: "date",
+          { type: %w[string null], format: "date" },
         )
       end
     end
@@ -245,7 +247,7 @@ describe Riffer::Tool do
 
       it "makes only the field nullable in strict mode" do
         expect(tool_class.parameters_schema(strict: true)[:properties]["points"]).must_equal(
-          type: %w[array null], items: { type: "array", items: { type: "number" } },
+          { type: %w[array null], items: { type: "array", items: { type: "number" } } },
         )
       end
     end
