@@ -448,13 +448,13 @@ Riffer maps the level to the provider's own params, from a [catalog](CATALOG.md#
 
 ### OpenAI
 
-| Option        | Description                                      |
-| ------------- | ------------------------------------------------ |
-| `temperature` | Sampling temperature (0.0-2.0)                   |
-| `max_tokens`  | Maximum tokens in response                       |
-| `top_p`       | Nucleus sampling parameter                       |
-| `reasoning`   | Reasoning effort level (`low`, `medium`, `high`) |
-| `web_search`  | Enable web search (`true` or config hash)        |
+| Option              | Description                                      |
+| ------------------- | ------------------------------------------------ |
+| `temperature`       | Sampling temperature (0.0-2.0)                   |
+| `max_output_tokens` | Maximum tokens in response                       |
+| `top_p`             | Nucleus sampling parameter                       |
+| `reasoning`         | Reasoning effort level (`low`, `medium`, `high`) |
+| `web_search`        | Enable web search (`true` or config hash)        |
 
 ```ruby
 class MyAgent < Riffer::Agent

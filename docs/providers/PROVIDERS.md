@@ -4,17 +4,29 @@ Providers are adapters that connect Riffer to LLM services. They implement a com
 
 ## Available Providers
 
-| Provider              | Identifier         | Gem Required             |
-| --------------------- | ------------------ | ------------------------ |
-| OpenAI                | `openai`           | None                     |
-| Azure                 | `azure`            | None                     |
-| Amazon Bedrock        | `amazon_bedrock`   | `aws-sdk-bedrockruntime` |
-| Anthropic             | `anthropic`        | None                     |
-| Gemini                | `gemini`           | None                     |
-| Google Cloud (Gemini) | `google_cloud`     | `googleauth`             |
-| Google Cloud (Claude) | `anthropic_vertex` | `googleauth`             |
-| OpenRouter            | `openrouter`       | None                     |
-| Mock                  | `mock`             | None                     |
+| Provider              | Identifier         | Tier                 | Gem Required             |
+| --------------------- | ------------------ | -------------------- | ------------------------ |
+| OpenAI                | `openai`           | Tier 1               | None                     |
+| Amazon Bedrock        | `amazon_bedrock`   | Tier 1               | `aws-sdk-bedrockruntime` |
+| Anthropic             | `anthropic`        | Tier 1               | None                     |
+| Gemini                | `gemini`           | Tier 1               | None                     |
+| Google Cloud (Gemini) | `google_cloud`     | Tier 1               | `googleauth`             |
+| Google Cloud (Claude) | `anthropic_vertex` | Tier 1               | `googleauth`             |
+| OpenRouter            | `openrouter`       | Tier 1               | None                     |
+| Azure                 | `azure`            | Tier 2               | None                     |
+| Mock                  | `mock`             | None, it's for tests | None                     |
+
+## Provider Tiers
+
+A provider's tier tells you how much testing is behind it:
+
+| Tier   | What it means                                                                                   | Providers                                                                                           |
+| ------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Tier 1 | Actively maintained, and tested against the provider's API                                      | `openai`, `anthropic`, `gemini`, `amazon_bedrock`, `openrouter`, `anthropic_vertex`, `google_cloud` |
+| Tier 2 | **Not tested against the vendor's API.** Included because the vendor says its API is compatible | `azure`                                                                                             |
+| Tier 3 | Not included in Riffer. You write it yourself                                                   | Your own [custom providers](CUSTOM_PROVIDERS.md)                                                    |
+
+Try a Tier 2 provider with your own models and features before you rely on it. See [Stability → Provider tiers](../STABILITY.md#provider-tiers) for what each tier promises.
 
 ## Model String Format
 
@@ -48,7 +60,7 @@ By default, credentials come from configuration, so `Riffer::Providers::OpenAI.n
 | Google Cloud (Gemini, Claude) | `config.google_cloud.project_id`, `.location`, `.credentials`     |
 | OpenRouter                    | `config.openrouter.api_key`                                       |
 
-Out of the box, each provider builds an SDK client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a `Proc` resolved on every LLM call) to `Riffer.config.<provider>.client`. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
+Out of the box, each provider builds a client from these credentials. Everything else — timeouts, retries, proxies, custom auth — is configured by assigning your own client (an instance, or a `Proc` resolved on every LLM call) to `Riffer.config.<provider>.client`. See [Configuration → Provider Clients](../CONFIGURATION.md#provider-clients).
 
 To use other credentials for one provider instance, pass them to its constructor, e.g. `Riffer::Providers::OpenAI.new(api_key: key)`. See [Configuration → Provider constructor arguments](../CONFIGURATION.md#provider-constructor-arguments).
 

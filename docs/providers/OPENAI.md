@@ -84,12 +84,12 @@ Controls randomness (0.0-2.0):
 model_options temperature: 0.7
 ```
 
-### max_tokens
+### max_output_tokens
 
 Maximum tokens in response:
 
 ```ruby
-model_options max_tokens: 4096
+model_options max_output_tokens: 4096
 ```
 
 ### reasoning
