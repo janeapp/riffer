@@ -10,6 +10,7 @@ Ruby gem framework for building AI-powered agents with LLM provider adapters.
 - **Autoloading**: Zeitwerk (file paths must match module/class names)
 - **Model format**: `provider/model` (e.g., `openai/gpt-4`)
 - **Docs**: when adding a public config option or message attribute, update the matching page in `docs/` (e.g., `docs/CONFIGURATION.md`, `docs/MESSAGES.md`). Adding a NEW page under `docs/` also requires a `docs-site/manifest.yml` entry — the site build fails without one.
+- **Tier 2 providers**: subclass the compatible base for the vendor's API and define `provider_key`, `label` and `default_base_url`, then add the key to `REPO` in `repository.rb` and a `CompatibleProvider` section to `config.rb`. `compatible_provider_test.rb` picks it up from there; they have no acceptance tests
 - **Provider bugs**: reproduce bugs in what goes over the wire in the acceptance suite (`riffer-core/test/acceptance/`) and confirm the failure before fixing. Recording is described in `acceptance_helper.rb`
 
 ## Commands

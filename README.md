@@ -145,8 +145,6 @@ A test that fails while recording leaves a partial cassette behind; delete it be
 
 To add a [Tier 1](https://riffer.ai/guides/stability/#tier-1) provider, add its entry to `ACCEPTANCE_PROVIDERS` in `riffer-core/test/acceptance/acceptance_helper.rb`, including the reasoning levels its model accepts, and its model's pricing to `riffer-core/test/acceptance/fixtures/catalog.json`. Every feature file then runs against it. A feature the provider can't support excludes it with a reason: `acceptance_providers(except: { amazon_bedrock: "Converse has no web search tool" })`.
 
-A [Tier 2](https://riffer.ai/guides/stability/#tier-2) provider has no acceptance tests. Subclass the compatible base for its API, define `provider_key`, `label` and `default_base_url`, then add the key to `REPO` in `repository.rb` and a `CompatibleProvider` section to `config.rb`. `compatible_provider_test.rb` picks it up from there.
-
 VCR records the HTTP interactions to `riffer-core/test/fixtures/vcr_cassettes/` on the first run. Subsequent runs replay from the cassettes without hitting the API. API keys are automatically filtered from recorded cassettes.
 
 ## Contributing
