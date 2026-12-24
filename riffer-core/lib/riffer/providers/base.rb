@@ -184,9 +184,6 @@ class Riffer::Providers::Base
     config_section&.client if constructor_settings.empty?
   end
 
-  # Both the model prefix and the name of the provider's config section. A custom provider has no section, so it has
-  # no key.
-  #
   # @rbs return: Symbol?
   def provider_key
     nil

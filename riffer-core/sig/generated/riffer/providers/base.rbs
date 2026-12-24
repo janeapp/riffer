@@ -71,9 +71,6 @@ class Riffer::Providers::Base
   # @rbs return: untyped
   def fallback_client: () -> untyped
 
-  # Both the model prefix and the name of the provider's config section. A custom provider has no section, so it has
-  # no key.
-  #
   # @rbs return: Symbol?
   def provider_key: () -> Symbol?
 
