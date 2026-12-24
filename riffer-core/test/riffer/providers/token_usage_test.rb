@@ -94,6 +94,32 @@ describe Riffer::Providers::TokenUsage do
     end
   end
 
+  describe ".sum" do
+    it "adds up the usages, skipping nil" do
+      usage1 = Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50, cost: 0.10)
+      usage2 = Riffer::Providers::TokenUsage.new(input_tokens: 200, output_tokens: 75, cost: 0.25)
+
+      total = Riffer::Providers::TokenUsage.sum([nil, usage1, nil, usage2])
+
+      expect(total.to_h).must_equal({ input_tokens: 300, output_tokens: 125, cost: 0.35 })
+    end
+
+    it "returns nil when every usage is nil" do
+      expect(Riffer::Providers::TokenUsage.sum([nil, nil])).must_be_nil
+    end
+
+    it "returns nil for an empty array" do
+      expect(Riffer::Providers::TokenUsage.sum([])).must_be_nil
+    end
+
+    it "keeps cost nil when any usage is unpriced" do
+      priced = Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50, cost: 0.10)
+      unpriced = Riffer::Providers::TokenUsage.new(input_tokens: 200, output_tokens: 75)
+
+      expect(Riffer::Providers::TokenUsage.sum([priced, unpriced, priced]).cost).must_be_nil
+    end
+  end
+
   describe "#total_tokens" do
     it "returns sum of input and output tokens" do
       usage = Riffer::Providers::TokenUsage.new(input_tokens: 100, output_tokens: 50)

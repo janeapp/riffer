@@ -192,11 +192,6 @@ module Riffer::Agent::Run
   # @rbs return: void
   def track_token_usage: (Riffer::Agent agent, Riffer::Providers::TokenUsage? usage) -> void
 
-  # @rbs current: Riffer::Providers::TokenUsage?
-  # @rbs usage: Riffer::Providers::TokenUsage?
-  # @rbs return: Riffer::Providers::TokenUsage?
-  def sum_usage: (Riffer::Providers::TokenUsage? current, Riffer::Providers::TokenUsage? usage) -> Riffer::Providers::TokenUsage?
-
   # @rbs agent: Riffer::Agent
   # @rbs tags: Hash[String, String]
   # @rbs return: Hash[String, untyped]

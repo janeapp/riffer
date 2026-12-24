@@ -16,6 +16,12 @@ class Riffer::Providers::TokenUsage
     )
   end
 
+  # @rbs usages: Array[Riffer::Providers::TokenUsage?]
+  # @rbs return: Riffer::Providers::TokenUsage?
+  def self.sum(usages)
+    usages.compact.reduce(:+)
+  end
+
   # Normalized across providers: includes cache reads and writes.
   attr_reader :input_tokens #: Integer # @dynamic input_tokens
 

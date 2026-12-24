@@ -95,6 +95,16 @@ The cache buckets are subsets of `input_tokens`, never additions to it — summi
 
 - `cost` — the computed cost of the call, set when a [catalog](CATALOG.md#pricing) prices the model in use; `nil` when the model is unpriced. It's for observability, not billing. Run-level usage sums per-call costs through `TokenUsage#+`, so `response.token_usage.cost` is the total spend across the run, including what [tools report](TOOLS.md#reporting-token-usage) — but the sum is `nil` if any call in the run used an unpriced model, or a tool reported usage without a cost, rather than silently under-reporting.
 
+`TokenUsage.sum` adds up usages from several messages, turns or runs. It skips `nil` entries and returns `nil` when no usage was reported:
+
+```ruby
+responses = ["Hello", "Tell me more"].map { |prompt| agent.generate(prompt) }
+total = Riffer::Providers::TokenUsage.sum(responses.map(&:token_usage))
+total&.total_tokens  # => 420
+```
+
+As with `+`, the total's `cost` is `nil` if any of the usages has no cost.
+
 #### Finish Reasons
 
 `finish_reason` carries the same meaning for every provider — each adapter maps its raw wire value (Anthropic's `end_turn`, OpenAI's response status, Gemini's `STOP`, …) into a normalized vocabulary:
