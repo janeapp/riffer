@@ -48,6 +48,8 @@ class MyAgent < Riffer::Agent
 end
 ```
 
+For Azure, the model is the name of your deployment. Azure takes the same [model options](OPENAI.md#model-options) as the OpenAI provider.
+
 ## Credentials and Clients
 
 By default, credentials come from configuration, so `Riffer::Providers::OpenAI.new` needs no arguments.
@@ -225,7 +227,6 @@ Riffer::Providers::Repository.find(:mock)
 - [Amazon Bedrock](AMAZON_BEDROCK.md) - Claude and other models via AWS
 - [Anthropic](ANTHROPIC.md) - Claude models via Anthropic API
 - [OpenAI](OPENAI.md) - GPT models
-- [Azure](AZURE.md) - OpenAI and other models hosted on Azure
 - [Mock](MOCK_PROVIDER.md) - Mock provider for testing
 - [Custom Providers](CUSTOM_PROVIDERS.md) - Creating your own provider
 - [Gemini](GEMINI.md) - Gemini models via Google GenAI API

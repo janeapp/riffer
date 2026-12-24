@@ -82,9 +82,6 @@ groups:
       - source: providers/OPENAI.md
         slug: providers/openai
         description: GPT models via the OpenAI API
-      - source: providers/AZURE.md
-        slug: providers/azure
-        description: OpenAI and other models on Azure
       - source: providers/GEMINI.md
         slug: providers/gemini
         description: Google Gemini models
