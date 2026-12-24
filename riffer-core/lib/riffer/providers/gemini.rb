@@ -302,7 +302,6 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     usage = nil #: Hash[Symbol, untyped]?
     model_version = nil #: String?
     saw_function_call = false
-    decoder = Riffer::Wire::SSE.new
 
     process_data = lambda do |data|
       return if data.empty?
@@ -348,10 +347,7 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
     end
 
     path = "#{api_path(model, 'streamGenerateContent')}?alt=sse"
-    client.post_stream(path, body) do |chunk, metadata|
-      yield_provider_metadata(yielder, metadata) if metadata
-      decoder.feed(chunk) { |data, _event| process_data.call(data) }
-    end
+    stream_sse(path, body, yielder) { |data| process_data.call(data) }
 
     unless raw_finish_reason || block_reason
       raise Riffer::IncompleteStreamError, "Gemini stream ended without a finishReason"

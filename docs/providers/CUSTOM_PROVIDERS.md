@@ -575,6 +575,15 @@ It works on any client built on `Riffer::HTTP::Client`, so for every built-in pr
 
 When the client and `extract_provider_metadata` report the same key, `extract_provider_metadata` wins. A stream passes the values on with the first part of the body, so they are missing when a stream ends before sending any. They are also missing when one fails partway on a Faraday adapter that doesn't pass the response to its streaming callback, such as `httpx` or `typhoeus`, because riffer then holds the body until the response is complete. What the hook returns is saved with the history, so don't return sensitive headers.
 
+If your provider has its own `execute_stream` and calls `post_stream` itself, pass the second value on, or streams report nothing:
+
+```ruby
+client.post_stream(path, params) do |chunk, metadata|
+  yield_provider_metadata(yielder, metadata) if metadata
+  # ...
+end
+```
+
 A client that isn't built on `Riffer::HTTP::Client` can report values too. Add them to the hash `post` returns under `:riffer_provider_metadata`, and yield them from `post_stream` as a second value with the first chunk.
 
 [errors]: ../CONFIGURATION.md#errors

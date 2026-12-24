@@ -320,6 +320,13 @@ class Riffer::Providers::Base
   # @rbs return: void
   def yield_provider_metadata: (Riffer::Providers::_EventSink yielder, Hash[String, String] provider_metadata) -> void
 
+  # @rbs path: String
+  # @rbs body: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs &: (String) -> void
+  # @rbs return: void
+  def stream_sse: (String path, Hash[Symbol, untyped] body, Riffer::Providers::_EventSink yielder) { (String) -> void } -> void
+
   # @rbs content: String
   # @rbs return: Hash[Symbol, untyped]?
   def parse_structured_output: (String content) -> Hash[Symbol, untyped]?

@@ -106,12 +106,10 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
   # @rbs return: Hash[Symbol, untyped]
   def stream_message(params, yielder, request)
     stream = Stream.new(tools: decodable_tools(request))
-    decoder = Riffer::Wire::SSE.new
 
     path = messages_path(params[:model], stream: true)
-    client.post_stream(path, request_body(params, stream: true)) do |chunk, metadata|
-      yield_provider_metadata(yielder, metadata) if metadata
-      decoder.feed(chunk) { |data, _event| stream.handle(JSON.parse(data, symbolize_names: true), yielder) }
+    stream_sse(path, request_body(params, stream: true), yielder) do |data|
+      stream.handle(JSON.parse(data, symbolize_names: true), yielder)
     end
 
     stream.finish!
@@ -137,9 +135,9 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
       request[:container] = container_id if container_id
       continuation = yield request
       response = response.merge(continuation).merge(
-        Riffer::HTTP::Client::PROVIDER_METADATA_KEY => client_metadata(response).merge(client_metadata(continuation)),
         content: content_blocks(response) + content_blocks(continuation),
         usage: merge_usage(response[:usage], continuation[:usage]),
+        Riffer::HTTP::Client::PROVIDER_METADATA_KEY => client_metadata(response).merge(client_metadata(continuation)),
       )
     end
 

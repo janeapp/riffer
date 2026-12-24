@@ -226,25 +226,21 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
       model: nil,
       done: false,
     } #: Hash[Symbol, untyped]
-    decoder = Riffer::Wire::SSE.new
 
     path = chat_completions_path(params[:model], stream: true)
-    client.post_stream(path, request_body(stream_params, stream: true)) do |chunk, metadata|
-      yield_provider_metadata(yielder, metadata) if metadata
-      decoder.feed(chunk) do |data, _event|
-        # Chat Completions ends the stream with a non-JSON [DONE] sentinel.
-        if data.start_with?("[DONE]")
-          state[:done] = true
-          next
-        end
-
-        handle_stream_chunk(
-          JSON.parse(data, symbolize_names: true),
-          state: state,
-          yielder: yielder,
-          request: request,
-        )
+    stream_sse(path, request_body(stream_params, stream: true), yielder) do |data|
+      # Chat Completions ends the stream with a non-JSON [DONE] sentinel.
+      if data.start_with?("[DONE]")
+        state[:done] = true
+        next
       end
+
+      handle_stream_chunk(
+        JSON.parse(data, symbolize_names: true),
+        state: state,
+        yielder: yielder,
+        request: request,
+      )
     end
 
     # Some vendors omit one of the two, so either marks a complete stream.

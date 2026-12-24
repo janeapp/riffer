@@ -66,9 +66,6 @@ class Riffer::Providers::Base
 
     in_chat_span(model, messages, options) do |span|
       response = execute_generate(params, request: request)
-      provider_metadata = client_metadata(response).merge(
-        extract_provider_metadata(response, params, request: request),
-      )
 
       parts = Riffer::Providers::DeferredToolGateway.unwrap_parts(
         extract_parts(response, request: request), gateway_tools, tools: decodable_tools(request),
@@ -91,7 +88,9 @@ class Riffer::Providers::Base
         structured_output: structured_output,
         finish_reason: finish_reason&.reason,
         finish_reason_raw: finish_reason&.raw,
-        provider_metadata: provider_metadata,
+        provider_metadata: client_metadata(response).merge(
+          extract_provider_metadata(response, params, request: request),
+        ),
         model: response_model,
       )
     end
@@ -694,6 +693,19 @@ class Riffer::Providers::Base
     return if provider_metadata.empty?
 
     yielder << Riffer::StreamEvents::ProviderMetadataDone.new(provider_metadata: provider_metadata)
+  end
+
+  # @rbs path: String
+  # @rbs body: Hash[Symbol, untyped]
+  # @rbs yielder: Riffer::Providers::_EventSink
+  # @rbs &: (String) -> void
+  # @rbs return: void
+  def stream_sse(path, body, yielder)
+    decoder = Riffer::Wire::SSE.new
+    client.post_stream(path, body) do |chunk, metadata|
+      yield_provider_metadata(yielder, metadata) if metadata
+      decoder.feed(chunk) { |data, _event| yield data }
+    end
   end
 
   # @rbs content: String

@@ -232,22 +232,18 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
   # @rbs return: void
   def execute_stream(params, yielder, request:)
     state = { text: nil, tool_names: {}, finished: false } #: Hash[Symbol, untyped]
-    decoder = Riffer::Wire::SSE.new
 
     path = responses_path(params[:model], stream: true)
-    client.post_stream(path, request_body(params, stream: true)) do |chunk, metadata|
-      yield_provider_metadata(yielder, metadata) if metadata
-      decoder.feed(chunk) do |data, _event|
-        # Some Responses-compatible gateways end the stream with a non-JSON [DONE] sentinel.
-        next if data.start_with?("[DONE]")
+    stream_sse(path, request_body(params, stream: true), yielder) do |data|
+      # Some Responses-compatible gateways end the stream with a non-JSON [DONE] sentinel.
+      next if data.start_with?("[DONE]")
 
-        handle_stream_event(
-          JSON.parse(data, symbolize_names: true),
-          state: state,
-          yielder: yielder,
-          request: request,
-        )
-      end
+      handle_stream_event(
+        JSON.parse(data, symbolize_names: true),
+        state: state,
+        yielder: yielder,
+        request: request,
+      )
     end
 
     return if state[:finished]
