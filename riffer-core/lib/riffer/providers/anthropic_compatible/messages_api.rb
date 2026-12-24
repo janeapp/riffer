@@ -75,12 +75,12 @@ class Riffer::Providers::AnthropicCompatible::MessagesAPI < Riffer::Providers::B
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_headers)
+  def execute_generate(params, request:, &on_response_headers)
     continue_paused_turn(params) do |turn_params|
       path = messages_path(turn_params[:model], stream: false)
-      client.post(path, request_body(turn_params, stream: false), &on_headers)
+      client.post(path, request_body(turn_params, stream: false), &on_response_headers)
     end
   end
 

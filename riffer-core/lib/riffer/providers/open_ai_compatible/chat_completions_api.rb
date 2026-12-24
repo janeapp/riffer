@@ -147,11 +147,11 @@ class Riffer::Providers::OpenAICompatible::ChatCompletionsAPI < Riffer::Provider
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_headers)
+  def execute_generate(params, request:, &on_response_headers)
     path = chat_completions_path(params[:model], stream: false)
-    client.post(path, request_body(params, stream: false), &on_headers)
+    client.post(path, request_body(params, stream: false), &on_response_headers)
   end
 
   # @rbs usage: Hash[Symbol, untyped]

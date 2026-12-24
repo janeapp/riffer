@@ -136,12 +136,12 @@ class Riffer::Providers::Gemini < Riffer::Providers::Base
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_headers)
+  def execute_generate(params, request:, &on_response_headers)
     model = params[:model]
     body = params.except(:model)
-    client.post(api_path(model, "generateContent"), body, &on_headers)
+    client.post(api_path(model, "generateContent"), body, &on_response_headers)
   end
 
   # @rbs response: Hash[Symbol, untyped]

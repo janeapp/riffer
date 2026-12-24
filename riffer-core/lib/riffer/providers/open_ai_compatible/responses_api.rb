@@ -107,10 +107,10 @@ class Riffer::Providers::OpenAICompatible::ResponsesAPI < Riffer::Providers::Bas
 
   # @rbs params: Hash[Symbol, untyped]
   # @rbs request: Riffer::Providers::Request
-  # @rbs &on_headers: ?(Hash[String, String]) -> void
+  # @rbs &on_response_headers: ?(Hash[String, String]) -> void
   # @rbs return: Hash[Symbol, untyped]
-  def execute_generate(params, request:, &on_headers)
-    client.post(responses_path(params[:model], stream: false), request_body(params, stream: false), &on_headers)
+  def execute_generate(params, request:, &on_response_headers)
+    client.post(responses_path(params[:model], stream: false), request_body(params, stream: false), &on_response_headers)
   end
 
   # @rbs usage: Hash[Symbol, untyped]
