@@ -120,8 +120,7 @@ Add a catalog entry for models that need different params, for example:
 
 - Claude 4.5 and earlier, which take a `budget_tokens` thinking budget instead of adaptive thinking.
 - Gemini 2.5, which takes `thinkingBudget`.
-- Mistral models that reject `"none"` or other levels, such as Mistral 5 Nano, which takes only `low`, `high` and `max`.
-- Models on other [Tier 2 providers](providers/PROVIDERS.md#tier-2-providers) that take only some levels. Grok 4.7, GLM-5.4 and MiniMax-M4 all reject `"none"`, for example.
+- Models on [Tier 2 providers](providers/PROVIDERS.md#tier-2-providers) that take only some levels. For example, Grok 4.7, GLM-5.4 and MiniMax-M4 reject `"none"`, and Mistral 5 Nano takes only `low`, `high` and `max`.
 - Non-Claude models on Amazon Bedrock (Nova, OpenAI), which use their own fields.
 
 A [custom provider](providers/CUSTOM_PROVIDERS.md#reasoning-level) can supply its own default.

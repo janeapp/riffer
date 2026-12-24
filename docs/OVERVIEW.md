@@ -75,8 +75,8 @@ Tier 1 providers are tested against the provider's API:
 
 Tier 2 providers are **not tested against the vendor's API**. They're included because the vendor says it's compatible with an API spec Riffer supports:
 
-- **Azure** - OpenAI and other models hosted on Azure
 - **Alibaba Cloud** - Qwen models via Model Studio
+- **Azure** - OpenAI and other models hosted on Azure
 - **Baseten** - Open models via Baseten Model APIs
 - **Cerebras** - Open models on Cerebras hardware
 - **DeepInfra** - Open models via DeepInfra

@@ -283,7 +283,41 @@ When enabled, content is serialized as GenAI-semconv JSON strings. File attachme
 
 ## Provider names
 
-`gen_ai.provider.name` carries a GenAI-semconv well-known value where one exists: `openai`, `anthropic`, `aws.bedrock`, `azure.ai.openai`, `gcp.gemini`, `gcp.vertex_ai`, `mistral_ai`, `openrouter`, `deepseek`, `groq`, `moonshot_ai`, `ollama`, `perplexity`, `x_ai`. The other Tier 2 providers use their [identifier](providers/PROVIDERS.md#available-providers). A custom provider that doesn't override the value defaults to the snake_cased form of its class name, so enabling tracing never breaks an otherwise-working provider.
+`gen_ai.provider.name` carries a GenAI-semconv well-known value where one exists, and the provider's identifier otherwise:
+
+| Provider              | `gen_ai.provider.name` |
+| --------------------- | ---------------------- |
+| OpenAI                | `openai`               |
+| Amazon Bedrock        | `aws.bedrock`          |
+| Anthropic             | `anthropic`            |
+| Gemini                | `gcp.gemini`           |
+| Google Cloud (Gemini) | `gcp.vertex_ai`        |
+| Google Cloud (Claude) | `gcp.vertex_ai`        |
+| OpenRouter            | `openrouter`           |
+| Alibaba Cloud         | `alibaba`              |
+| Azure                 | `azure.ai.openai`      |
+| Baseten               | `baseten`              |
+| Cerebras              | `cerebras`             |
+| DeepInfra             | `deepinfra`            |
+| DeepSeek              | `deepseek`             |
+| Fireworks AI          | `fireworks`            |
+| Groq                  | `groq`                 |
+| Hugging Face          | `hugging_face`         |
+| MiniMax               | `minimax`              |
+| Mistral               | `mistral_ai`           |
+| Moonshot AI           | `moonshot_ai`          |
+| Nebius                | `nebius`               |
+| Novita AI             | `novita`               |
+| Ollama                | `ollama`               |
+| Perplexity            | `perplexity`           |
+| SambaNova             | `sambanova`            |
+| Together AI           | `together`             |
+| Vercel AI Gateway     | `vercel`               |
+| xAI                   | `x_ai`                 |
+| Z.ai                  | `zai`                  |
+| Mock                  | `mock`                 |
+
+A custom provider that doesn't override the value defaults to the snake_cased form of its class name, so enabling tracing never breaks an otherwise-working provider.
 
 ## Stability
 
