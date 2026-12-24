@@ -44,6 +44,17 @@ describe Riffer::Providers::Anthropic::Client do
     expect([error.status, error.body]).must_equal [401, body]
   end
 
+  it "names the vendor it was given in error messages" do
+    stub_request(:post, "https://llm.example.test/anthropic/v1/messages").
+      to_return(status: 401, body: '{"error":{"type":"authentication_error","message":"invalid key"}}')
+    client = Riffer::Providers::Anthropic::Client.new(
+      api_key: "secret", base_url: "https://llm.example.test/anthropic", label: "Example",
+    )
+    error = expect { client.post("v1/messages", {}) }.must_raise Riffer::APIError
+
+    expect(error.message).must_equal "Example API error (401): authentication_error: invalid key"
+  end
+
   it "falls back to the shared error message for another shape" do
     stub_request(:post, url).to_return(status: 502, body: "Bad Gateway")
     client = Riffer::Providers::Anthropic::Client.new(api_key: "secret")

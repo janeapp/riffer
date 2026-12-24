@@ -1,0 +1,20 @@
+# Generated from lib/riffer/config/compatible_vendor.rb with RBS::Inline
+
+class Riffer::Config::CompatibleVendor
+  attr_reader api_key: String?
+
+  attr_reader base_url: String?
+
+  attr_accessor client: untyped
+
+  # @rbs return: void
+  def initialize: () -> void
+
+  # @rbs value: untyped
+  # @rbs return: void
+  def api_key=: (untyped value) -> void
+
+  # @rbs value: untyped
+  # @rbs return: void
+  def base_url=: (untyped value) -> void
+end

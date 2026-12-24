@@ -147,6 +147,43 @@ To add a [Tier 1](https://riffer.ai/guides/stability/#tier-1) provider, add its 
 
 VCR records the HTTP interactions to `riffer-core/test/fixtures/vcr_cassettes/` on the first run. Subsequent runs replay from the cassettes without hitting the API. API keys are automatically filtered from recorded cassettes.
 
+### Adding a Compatible Vendor
+
+A vendor that takes a bearer key and says it supports the OpenAI Responses, OpenAI Chat Completions or Anthropic Messages API needs only a small class in `riffer-core/lib/riffer/providers/`. Subclass that API's base class and include `CompatibleVendor`:
+
+```ruby
+# frozen_string_literal: true
+# rbs_inline: enabled
+
+class Riffer::Providers::Acme < Riffer::Providers::OpenAICompatible::ChatCompletionsAPI
+  include Riffer::Providers::CompatibleVendor
+
+  private
+
+  # @rbs return: Symbol
+  def vendor_key
+    :acme
+  end
+
+  # @rbs return: String
+  def vendor_name
+    "Acme"
+  end
+
+  # @rbs return: String
+  def default_base_url
+    "https://api.acme.example/v1"
+  end
+end
+```
+
+Then register the key in two places:
+
+- `riffer-core/lib/riffer/providers/repository.rb`: add `acme: -> { Riffer::Providers::Acme }` to `REPO`, for the `acme/…` model prefix.
+- `riffer-core/lib/riffer/config.rb`: add an `acme` reader and set it to `CompatibleVendor.new` in `initialize`, for `config.acme.api_key`, `.base_url` and `.client`.
+
+The API key also comes from `ACME_API_KEY`; override `api_key_env` if the vendor's docs use another name. `riffer-core/test/riffer/providers/compatible_vendor_test.rb` runs against every vendor in `REPO` using canned responses, so it needs no API key or cassettes. Give the provider its own test file only for what it overrides.
+
 ## Contributing
 
 1. Fork the repository and create your branch: `git checkout -b feature/foo`
