@@ -42,21 +42,21 @@ Try a Tier 2 provider with your own models and features before you rely on it. S
 
 Set a provider's settings on `config.<identifier>`, or use its environment variables, and put its identifier in front of the model:
 
-| Provider          | Settings              | Environment variables                           | API                     | Example model                                  |
-| ----------------- | --------------------- | ----------------------------------------------- | ----------------------- | ---------------------------------------------- |
-| Alibaba Cloud     | `api_key`, `base_url` | `DASHSCOPE_API_KEY`                             | OpenAI Chat Completions | `alibaba/qwen4-max`                            |
-| Azure             | `api_key`, `endpoint` | `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT` | OpenAI Responses        | `azure/gpt-5-mini`                             |
-| DeepSeek          | `api_key`, `base_url` | `DEEPSEEK_API_KEY`                              | OpenAI Responses        | `deepseek/deepseek-flash`                      |
-| Hugging Face      | `api_key`, `base_url` | `HF_TOKEN`                                      | OpenAI Chat Completions | `hugging_face/deepseek-ai/DeepSeek-V4.1-Flash` |
-| MiniMax           | `api_key`, `base_url` | `MINIMAX_API_KEY`                               | OpenAI Chat Completions | `minimax/MiniMax-M4`                           |
-| Mistral           | `api_key`, `base_url` | `MISTRAL_API_KEY`                               | OpenAI Responses        | `mistral/mistral-5-nano`                       |
-| Moonshot AI       | `api_key`, `base_url` | `MOONSHOT_API_KEY`                              | OpenAI Chat Completions | `moonshot/kimi-k3.1-pro`                       |
-| Ollama            | `api_key`, `base_url` | `OLLAMA_API_KEY`                                | OpenAI Chat Completions | `ollama/gemma4:31b`                            |
-| Vercel AI Gateway | `api_key`, `base_url` | `AI_GATEWAY_API_KEY`                            | OpenAI Chat Completions | `vercel/anthropic/claude-sonnet-5`             |
-| xAI               | `api_key`, `base_url` | `XAI_API_KEY`                                   | OpenAI Responses        | `xai/grok-4.7`                                 |
-| Z.ai              | `api_key`, `base_url` | `ZAI_API_KEY`                                   | OpenAI Chat Completions | `zai/glm-5.4`                                  |
+| Provider          | Class         | Settings              | Environment variables                           | API                     | Example model                                  |
+| ----------------- | ------------- | --------------------- | ----------------------------------------------- | ----------------------- | ---------------------------------------------- |
+| Alibaba Cloud     | `Alibaba`     | `api_key`, `base_url` | `DASHSCOPE_API_KEY`                             | OpenAI Chat Completions | `alibaba/qwen4-max`                            |
+| Azure             | `Azure`       | `api_key`, `endpoint` | `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT` | OpenAI Responses        | `azure/gpt-5-mini`                             |
+| DeepSeek          | `DeepSeek`    | `api_key`, `base_url` | `DEEPSEEK_API_KEY`                              | OpenAI Responses        | `deepseek/deepseek-flash`                      |
+| Hugging Face      | `HuggingFace` | `api_key`, `base_url` | `HF_TOKEN`                                      | OpenAI Chat Completions | `hugging_face/deepseek-ai/DeepSeek-V4.1-Flash` |
+| MiniMax           | `MiniMax`     | `api_key`, `base_url` | `MINIMAX_API_KEY`                               | OpenAI Chat Completions | `minimax/MiniMax-M4`                           |
+| Mistral           | `Mistral`     | `api_key`, `base_url` | `MISTRAL_API_KEY`                               | OpenAI Responses        | `mistral/mistral-5-nano`                       |
+| Moonshot AI       | `Moonshot`    | `api_key`, `base_url` | `MOONSHOT_API_KEY`                              | OpenAI Chat Completions | `moonshot/kimi-k3.1-pro`                       |
+| Ollama            | `Ollama`      | `api_key`, `base_url` | `OLLAMA_API_KEY`                                | OpenAI Chat Completions | `ollama/gemma4:31b`                            |
+| Vercel AI Gateway | `Vercel`      | `api_key`, `base_url` | `AI_GATEWAY_API_KEY`                            | OpenAI Chat Completions | `vercel/anthropic/claude-sonnet-5`             |
+| xAI               | `XAI`         | `api_key`, `base_url` | `XAI_API_KEY`                                   | OpenAI Responses        | `xai/grok-4.7`                                 |
+| Z.ai              | `ZAI`         | `api_key`, `base_url` | `ZAI_API_KEY`                                   | OpenAI Chat Completions | `zai/glm-5.4`                                  |
 
-`api_key` and `endpoint` are required. `base_url` is optional: set it to use another of the vendor's endpoints, such as a regional one.
+The classes are under `Riffer::Providers`, e.g. `Riffer::Providers::Alibaba`. `api_key` and `endpoint` are required. `base_url` is optional: set it to use another of the vendor's endpoints, such as a regional one.
 
 We built these from the vendors' docs in December 2026, and they don't all support the same features:
 
