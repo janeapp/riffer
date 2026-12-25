@@ -72,6 +72,7 @@ class Riffer::Messages::Tool < Riffer::Messages::Base
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content, tool_call_id: tool_call_id, name: name } #: Hash[Symbol, untyped]
+    hash[:type] = self.class.identifier if self.class.identifier
     hash[:id] = id if id
     if error?
       hash[:error] = error

@@ -164,10 +164,13 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
     unless [self, other].all? { |message| described_by_fields?(message) }
       merged = parts.dup
       merged << Riffer::Messages::Assistant::TextPart.new("\n\n") unless content.empty? || other.content.empty?
-      return self.class.new(parts: merged.concat(other.parts), provider_metadata: merged_provider_metadata)
+      return Riffer::Messages::Assistant.new(
+        parts: merged.concat(other.parts),
+        provider_metadata: merged_provider_metadata,
+      )
     end
 
-    self.class.new(
+    Riffer::Messages::Assistant.new(
       "#{content}\n\n#{other.content}",
       tool_calls: tool_calls + other.tool_calls,
       reasoning: reasoning + other.reasoning,
@@ -178,6 +181,7 @@ class Riffer::Messages::Assistant < Riffer::Messages::Base
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role } #: Hash[Symbol, untyped]
+    hash[:type] = self.class.identifier if self.class.identifier
     hash[:id] = id if id
     hash[:parts] = parts.map { |part| { part: PART_TAGS.fetch(part.class), **part.to_h } }
     hash[:token_usage] = token_usage.to_h if token_usage

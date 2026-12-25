@@ -2,6 +2,9 @@
 
 require "test_helper"
 
+# Only named classes are found without registering them.
+module MessageTestNamespace; end
+
 describe Riffer::Messages::Base do
   let(:base_message) { Riffer::Messages::Base.new("Test content") }
 
@@ -135,6 +138,112 @@ describe Riffer::Messages::Base do
       result = Riffer::Messages::Base.from_hash(msg)
 
       expect(result).must_equal msg
+    end
+  end
+
+  describe "app-defined messages" do
+    after do
+      MessageTestNamespace.constants.each { |const| MessageTestNamespace.send(:remove_const, const) }
+    end
+
+    def define_message(const_name, role_class, identifier: nil)
+      klass = Class.new(role_class)
+      klass.identifier(identifier) if identifier
+      MessageTestNamespace.const_set(const_name, klass)
+    end
+
+    def define_note
+      note = Class.new(Riffer::Messages::User) do
+        identifier "note"
+
+        attr_reader :source
+
+        def self.from_hash(msg)
+          new(msg[:content], id: msg[:id], source: msg[:source])
+        end
+
+        def initialize(content, source:, id: nil)
+          super(content, id: id)
+          @source = source
+        end
+
+        def to_h
+          super.merge(source: source)
+        end
+      end
+      MessageTestNamespace.const_set(:Note, note)
+    end
+
+    def json_round_trip(message)
+      Riffer::Messages::Base.from_hash(JSON.parse(JSON.generate(message.to_h), symbolize_names: true))
+    end
+
+    it "loads a subclass with its own fields from its saved hash" do
+      note = define_note
+      message = note.new("ping", source: "cron", id: "note-1")
+
+      loaded = json_round_trip(message)
+
+      expect(message.to_h).must_equal({ role: :user, type: "note", content: "ping", id: "note-1", source: "cron" })
+      expect(loaded).must_be_instance_of note
+      expect(loaded.source).must_equal "cron"
+      expect(loaded.to_h).must_equal message.to_h
+    end
+
+    it "loads a subclass of every role" do
+      system = define_message(:Policy, Riffer::Messages::System, identifier: "custom")
+      user = define_message(:Note, Riffer::Messages::User, identifier: "custom")
+      assistant = define_message(:Greeting, Riffer::Messages::Assistant, identifier: "custom")
+      tool = define_message(:Lookup, Riffer::Messages::Tool, identifier: "custom")
+
+      messages = [
+        system.new("Be brief"),
+        user.new("Hi"),
+        assistant.new("Hello"),
+        tool.new("42", tool_call_id: "call_1", name: "lookup"),
+      ]
+
+      expect(messages.map { |message| json_round_trip(message).class }).must_equal [system, user, assistant, tool]
+    end
+
+    it "loads an explicitly registered anonymous subclass" do
+      klass = Class.new(Riffer::Messages::User) { identifier "anonymous" }
+      Riffer::Messages::User.register(klass)
+
+      expect(json_round_trip(klass.new("ping"))).must_be_instance_of klass
+    ensure
+      Riffer::Messages::User.unregister(klass)
+    end
+
+    it "loads a subclass without an identifier as its role class" do
+      note = define_message(:Note, Riffer::Messages::User)
+
+      expect(note.new("ping").to_h.key?(:type)).must_equal false
+      expect(json_round_trip(note.new("ping"))).must_be_instance_of Riffer::Messages::User
+    end
+
+    it "loads a hash with an unknown type as its role class" do
+      define_note
+
+      result = Riffer::Messages::Base.from_hash({ role: "user", type: "missing", content: "ping" })
+
+      expect(result).must_be_instance_of Riffer::Messages::User
+      expect(result.content).must_equal "ping"
+    end
+
+    it "ignores a type that belongs to another role" do
+      define_note
+
+      result = Riffer::Messages::Base.from_hash({ role: "system", type: "note", content: "ping" })
+
+      expect(result).must_be_instance_of Riffer::Messages::System
+    end
+
+    it "raises when a class that isn't a direct subclass of a role class sets an identifier" do
+      [define_note, Riffer::Messages::Base].each do |parent|
+        error = expect { Class.new(parent) { identifier "nested" } }.must_raise(Riffer::ArgumentError)
+        expect(error.message).must_match(/must be a direct subclass of a role class/)
+      end
     end
   end
 end

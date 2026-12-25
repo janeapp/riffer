@@ -31,12 +31,13 @@ class Riffer::Messages::User < Riffer::Messages::Base
   # @rbs other: Riffer::Messages::User
   # @rbs return: Riffer::Messages::User
   def +(other)
-    self.class.new("#{content}\n\n#{other.content}", files: files + other.files)
+    Riffer::Messages::User.new("#{content}\n\n#{other.content}", files: files + other.files)
   end
 
   # @rbs return: Hash[Symbol, untyped]
   def to_h
     hash = { role: role, content: content } #: Hash[Symbol, untyped]
+    hash[:type] = self.class.identifier if self.class.identifier
     hash[:id] = id if id
     hash[:files] = files.map(&:to_h) unless files.empty?
     hash
